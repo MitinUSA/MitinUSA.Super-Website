@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>can.js demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 500 15px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: repeat(3, 1fr); min-height: 100vh }
+  section { display: flex; flex-direction: column; padding: 28px }
+  h2 { font-size: 15px; font-weight: 600 }
+  .stage { position: relative; flex: 1; min-height: 560px }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 7% 0 }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
+  button { font: inherit; color: inherit; background: none; border: 1px solid; border-radius: 4px; padding: 8px 14px; min-height: 40px; cursor: pointer }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+  .dark { --paper: #0c0b0e; --ink: #f2eef6 }
+  .light { --paper: #f4f1ea; --ink: #23201b }
+  .pop { --paper: #2b50ff; --ink: #ffffff }
+  section { background: var(--paper); color: var(--ink) }
+  @media (max-width: 860px) { body { grid-template-columns: 1fr } .stage { min-height: 600px } }
+</style>
+</head>
+<body>
+<section class="dark" data-lighting="dark" data-can="kuromi-goth-1"><h2>dark</h2></section>
+<section class="light" data-lighting="light" data-can="snoopy-tokyo-times-1"><h2>light</h2></section>
+<section class="pop" data-lighting="pop" data-can="bikini-bottom-1"><h2>pop</h2></section>
+
+<script type="module">
+  import { mountCan } from './can.js';
+
+  const names = {
+    'kuromi-goth-1': 'Kuromi', 'snoopy-tokyo-times-1': 'Snoopy',
+    'bikini-bottom-1': 'SpongeBob', 'pompompurin-2': 'Pompompurin',
+  };
+  const describe = (id) => `High Up sparkling water can, ${names[id] ?? id} design`;
+  const cans = await (await fetch('cans.json')).json();
+  window.viewers = {};   // for the console and the screenshot script
+
+  await Promise.all([...document.querySelectorAll('section')].map(async (section) => {
+    const { lighting, can } = section.dataset;
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+    stage.innerHTML = `<img src="dev-cans/${can}.webp" alt="${describe(can)}">`;
+    const row = document.createElement('div');
+    row.className = 'row';
+    section.append(stage, row);
+
+    const viewer = window.viewers[lighting] = await mountCan(stage, {
+      cansUrl: cans, imageBase: 'dev-cans/', can, lighting, label: describe,
+      ...(lighting === 'pop' && { shadowColor: '#05103f', shadowOpacity: 0.5 }),
+    });
+    for (const [id, name] of Object.entries(names)) {
+      const button = document.createElement('button');
+      button.textContent = name;
+      button.setAttribute('aria-pressed', id === can);
+      button.onclick = () => {
+        for (const other of row.children) other.setAttribute('aria-pressed', other === button);
+        if (viewer.supported) viewer.setCan(id);
+        else Object.assign(stage.querySelector('img'), { src: `dev-cans/${id}.webp`, alt: describe(id) });
+      };
+      row.append(button);
+    }
+  }));
+  document.documentElement.dataset.ready = 'true';
+</script>
+</body>
+</html>

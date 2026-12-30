@@ -1,0 +1,55 @@
+---
+type: proposal
+status: awaiting-approval
+updated: 2026-12-30
+---
+
+# Stack decision (proposal)
+
+Director's proposal — awaiting owner approval. Source: [[3D Pipeline and Tech Stack (research)]]. Nothing has been installed or built. "Compatible" means the packages' declared requirements agree, not that they were tested together.
+
+## Pinned versions
+
+| Part | Version | Job |
+|---|---|---|
+| Node.js | 24 LTS (24.24.0) | Runs the build tools |
+| Next.js, static export | 16.5.3 | Builds the site as plain files any host can serve |
+| React | 19.3.x pinned (19.3.1) | User interface |
+| TypeScript | 6.0.x (6.0.3) | Safer code |
+| three | 0.187.0 | 3D |
+| React Three Fiber | 9 (9.8.2) | 3D inside React |
+| drei | 10 (10.7.9) | 3D helpers |
+| GSAP with ScrollTrigger | 3.15 (3.15.1) | Choreographed motion |
+| Lenis | 1.3.32 | Smooth scrolling |
+| CSS Modules | Built in | Styling |
+
+All are free with no account or key. GSAP uses its own free "no charge" licence, which covers company websites.
+
+## Why not simply the newest of everything
+
+- **three 0.188.0:** the effects library (postprocessing 6.39.6) does not accept it, and it changed how materials look.
+- **TypeScript 7:** the Next.js code-checking setup does not support it yet.
+- **React 19.4 or later:** React Three Fiber 9 excludes it.
+
+## Why Next.js rather than Astro
+
+- One 3D canvas can stay alive while visitors move between pages, with animated page transitions.
+- The build centers on React Three Fiber.
+- Next.js is the owner's stated preference in the brief.
+
+**Astro remains a valid alternative.** The research rates it better on page weight and image handling, and worth switching to if the site ends up mostly static with a few 3D moments.
+
+## Consequences
+
+- Static export has no server, so the inquiry form needs a separate free service: [[Hosting and forms (proposal)]].
+- Next.js image optimization does not work in a static export; images are prepared during the build.
+- Ship on WebGL2, not WebGPU.
+- The cloud machine has Node 22.24.0, not 24. Check before the first build.
+
+## Where the researchers differ
+
+The technique researcher suggested Google's `<model-viewer>` for product pages. The 3D researcher advised against it, because it conflicts with three 0.187 and adds a second copy of the 3D library. The proposal uses React Three Fiber throughout; the accessibility features of `<model-viewer>` should still be matched. See [[Apple and Studio Technique Teardown (research)]].
+
+## First step after approval
+
+A small proof-of-concept build with exactly these versions, before any real page.

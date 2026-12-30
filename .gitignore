@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+out/
+.astro/
+
+# Tool caches and reports
+.lighthouseci/
+playwright-report/
+test-results/
+*.log
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+*.blend1
+*.blend2
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
