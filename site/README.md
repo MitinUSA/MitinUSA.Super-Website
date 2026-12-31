@@ -1,0 +1,84 @@
+# The MITIN website
+
+The new website of MITIN, a static site built with [Astro](https://astro.build). It has three kinds of pages so far: Home, Products and one page per High Up series. A style guide is in the preview only.
+
+Two versions are built from the same source:
+
+- **The preview** (`dist/preview/`) shows everything, with "to confirm" beside what the owner has not confirmed. Its addresses are all relative, so the folder works anywhere, also as a private page.
+- **The public build** (`dist/site/`) shows only what is confirmed. Today that is no product at all.
+
+Nothing is deployed, and no host is chosen.
+
+## Setting up a computer
+
+A fresh copy from GitHub cannot be built at once: the product pictures and the logo are not cleared for publication, so they are not in the repository. They come from the project's backup.
+
+1. Install [Node.js](https://nodejs.org) 22.24 or later.
+2. Copy the `design` folder from the backup into the top folder of the repository, beside `site`.
+3. In a terminal, in the `site` folder:
+
+   ```
+   npm ci
+   node tools/sync-pictures.mjs
+   npm run dev
+   ```
+
+`sync-pictures.mjs` copies the pictures from `design` into `src/pictures/`, which git ignores. Every page needs `src/pictures/brand/logo-mark.png` for the top bar, so without that step nothing builds.
+
+`npm run dev` starts the site in the background and prints its address. It shows the public version. Stop it with `node tools/run-astro.mjs dev stop`. To work on the preview, build it (below).
+
+These steps are written for Windows and are the same on macOS and Linux. The program behind the commands, `tools/run-astro.mjs`, is written to work on Windows but **has not been run on a Windows computer yet**.
+
+## Commands
+
+Run them in the `site` folder.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the site for working on it |
+| `npm run build` | Checks the records and room colors, then makes the public build in `dist/site/` |
+| `npm run build:preview` | The same for the preview, in `dist/preview/` |
+| `npm run build:fixture` | A trial public build in `dist/fixture/`, from a copy of the records in which a few are confirmed. Shows what the public site will look like once products are confirmed. Never for publication |
+| `npm run check` | Looks for mistakes in the code |
+| `npm run check:preview` | Checks that every address in the preview is relative and leads to a file that is there |
+| `npm run check:public` | Checks that no unconfirmed product, brand, fact or picture is in the public build |
+| `npm run test:unit` | Tests of the rules and tools |
+| `npm run test:fixture` | Makes the trial build and tests it |
+| `npm run test:e2e` | Builds both versions and tests them in a browser, in six window sizes |
+| `npm test` | All tests and checks. Takes about 15 minutes |
+
+The browser tests need Chromium. If Playwright does not find it, it says how to install it.
+
+Two more tools, after a build:
+
+- `node tools/page-weight.mjs index.html --phone --first-screen --max 1200000` says how much a page of the preview loads, and fails above the limit. Leave out `--phone` for a desktop and `--first-screen` for the whole page. It counts bytes as a server without compression sends them; a real host sends text at about a quarter of that.
+- `node tools/screens.mjs` takes pictures of every page type in every window size and puts them in `shots/pages/`.
+
+## The content
+
+Each series, product and brand is one file in `src/content/series/`, `products/` or `brands/`. They are edited by hand. A fact that is not known is left out, and the pages then leave it out too.
+
+To make something public:
+
+1. Set `status` in its file from `hold` to `confirmed`.
+2. In `pictures`, set the `status` of each picture that may be published to `cleared`.
+3. Confirm its brand in `src/content/brands/` as well. A product's page and its picture descriptions name the brand, so `check:public` fails until the brand is confirmed.
+4. Run `npm run build` and `npm run check:public`.
+
+A picture on `hold` stays out even when its product is confirmed.
+
+To add a picture, put it in the matching folder under `design/`, run `node tools/sync-pictures.mjs`, and name it in the record with its kind, size and description. A can cut out of its background also needs the number of its design. The build names the file and says what is wrong if something is missing.
+
+The public build may hold a few script files that no page loads (`can`, `three-parts`, `CanStage` and GSAP). They are program code, with no product in them.
+
+## The preview
+
+`npm run build:preview`, then `npm run check:preview`. The start page is `dist/preview/index.html`. A browser needs a web server for it; run `node tools/serve-preview.mjs dist/preview 8870 /preview/` and open `http://localhost:8870/preview/index.html`.
+
+## Not checked yet
+
+- Safari and Firefox. All tests run in Chromium.
+- A real phone, and how long pages take to load on one.
+- A screen reader.
+- How smoothly the 3D can moves on a computer with a graphics card. The test machine has none.
+- The commands on Windows.
