@@ -1,0 +1,40 @@
+* { box-sizing: border-box; margin: 0; }
+
+html { color-scheme: light; background: var(--paper); -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 18px/28px var(--text);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  letter-spacing: -.035em;
+  line-height: .95;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(56px, min(7.1vw, 13.4svh), 128px); }
+
+p { text-wrap: pretty; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+
+:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+
+/* Off screen until it has the keyboard focus. */
+.skip {
+  position: fixed;
+  z-index: 90;
+  left: var(--s-3);
+  top: -80px;
+  padding: var(--s-3) var(--s-4);
+  background: var(--ink);
+  color: var(--chalk);
+}
+.skip:focus { top: var(--s-3); }

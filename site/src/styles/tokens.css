@@ -1,0 +1,26 @@
+/* The room: the wall color and its lettering color. Registered, so a change can animate. */
+@property --room { syntax: '<color>'; inherits: true; initial-value: #F4F1EA; }
+@property --deep { syntax: '<color>'; inherits: true; initial-value: #14130F; }
+
+:root {
+  --paper: #F4F1EA;
+  --chalk: #FBFAF6;
+  --ink: #14130F;
+  --graphite: #5B584F;
+  --line: #D8D3C6;
+  --green: #075543;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 144px;
+
+  --display: 'Bricolage Grotesque Variable', 'Arial Nova', 'Helvetica Neue', Arial, sans-serif;
+  --text: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+}
