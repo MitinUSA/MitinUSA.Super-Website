@@ -40,11 +40,11 @@ Run them in the `site` folder.
 | `npm run build:preview` | The same for the preview, in `dist/preview/` |
 | `npm run build:fixture` | A trial public build in `dist/fixture/`, from a copy of the records in which a few are confirmed. Shows what the public site will look like once products are confirmed. Never for publication |
 | `npm run check` | Looks for mistakes in the code |
-| `npm run check:preview` | Checks that every address in the preview is relative and leads to a file that is there |
-| `npm run check:public` | Checks that no unconfirmed product, brand, fact or picture is in the public build |
+| `npm run check:preview` | Checks that the addresses in the preview's pages and style sheets are relative and lead to a file that is there. Email links and the link to Faire are let through |
+| `npm run check:public` | Checks that the public build has no series, product or brand on hold (found by id and name), no picture on hold (found by its file), no "to confirm", no status word "hold", and nothing of the style guide and its style sheet. It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
 | `npm run test:unit` | Tests of the rules and tools |
 | `npm run test:fixture` | Makes the trial build and tests it |
-| `npm run test:e2e` | Builds both versions and tests them in a browser, in six window sizes |
+| `npm run test:e2e` | Builds both versions and tests them in a browser: the preview in six window sizes, the public build in two. Some tests need only one size |
 | `npm test` | All tests and checks. Takes about 15 minutes |
 
 The browser tests need Chromium. If Playwright does not find it, it says how to install it.
@@ -77,7 +77,7 @@ The public build may hold a few script files that no page loads (`can`, `three-p
 
 ## Not checked yet
 
-- Safari and Firefox. All tests run in Chromium.
+- Safari and Firefox. The browser tests run in Chromium only.
 - A real phone, and how long pages take to load on one.
 - A screen reader.
 - How smoothly the 3D can moves on a computer with a graphics card. The test machine has none.

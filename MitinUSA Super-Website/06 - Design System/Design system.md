@@ -26,7 +26,7 @@ Behind a product that has no room color, Paper is mixed with a little Ink.
 
 Each High Up series has its own wall color, the "room", and one dark color for its name on the wall, the "lettering".
 
-Contrast says how clearly something stands out from its background. A higher number is clearer. On every wall, Ink text needs at least 7, MITIN Green at least 4.5 and the lettering at least 4.5. The build stops if a room fails, or if two neighbouring rooms look alike. All 24 pass.
+Contrast says how clearly something stands out from its background. A higher number is clearer. On every wall, Ink text needs at least 7, MITIN Green at least 4.5 and the lettering at least 4.5. The build stops if a room fails, or if two rooms that follow each other in the catalog look alike. All 24 pass.
 
 | Series | Room | Lettering | Ink on room | Green on room | Lettering on room |
 |---|---|---|---|---|---|

@@ -14,18 +14,21 @@ All tests pass: 107 tests of the rules and tools, 7 on a trial build with a few 
 
 ## What was tested
 
-- **Six window sizes:** 1440 x 900, 1366 x 620, 1024 x 768, 768 x 1024, 390 x 844 and 360 x 740.
-- **Every kind of page, in each size:** no error, nothing loaded from another website, nothing wider than the window, every link and button at least 44 px high, and nothing that jumps while the page loads.
-- **Accessibility, with an automatic scanner** (axe, against the WCAG 2.2 rules, levels A and AA): every kind of page, the middle of the scene on Home, the open inquiry list and the open phone menu. It finds nothing wrong. A scanner finds only part of what can be wrong.
-- **Keyboard and reduced motion:** the menus, the can, the scene and the inquiry list.
-- **Scripts switched off:** headings, facts and pictures are there and the links work. The can stays a still picture, and there is no inquiry list.
-- **The public build:** no unconfirmed product, brand, fact or picture is in it. The trial build shows that a product appears once it is confirmed, and only then.
-- **Every room:** its colors can be read, and no two neighbours look alike. See [[Design system]].
-- **By eye:** pictures of every kind of page in every size.
+- **Six window sizes:** 1440 x 900, 1366 x 620, 1024 x 768, 768 x 1024, 390 x 844 and 360 x 740. The public build was tested in two of them, 1440 x 900 and 390 x 844. Some tests ran in one size only.
+- **Every kind of page in the preview, in each size:** no error, nothing loaded from another website, nothing wider than the window, every visible link and button at least 44 px high, and no jump that a visitor would notice while the page loads or scrolls. Of the 24 series pages, three stand for the rest here. All 24 were opened in one size, to see that they load without an error and that the name fits.
+- **Accessibility, with an automatic scanner** (axe, against the WCAG 2.2 rules, levels A and AA): the same pages, the middle of the scene on Home, the open inquiry list and the open phone menu. It finds nothing wrong. A scanner finds only part of what can be wrong.
+- **Keyboard:** the top bar and footer, the phone menu, the can's buttons, "Skip the exhibit", the row of series on Home, the catalog and the inquiry list.
+- **Less motion** (a setting on the visitor's device): the can, the scene and the wall color on Home, the inquiry list, and the change from page to page.
+- **Scripts switched off** (Home, Products and one series page, in one size): headings, facts and pictures are there, the links within the site work, and no button is shown that would do nothing.
+- **The public build:** a check found nothing in it that is on hold. It looks for series, products and brands on hold by id and name, for pictures on hold by their file, for the words "to confirm", for the status word "hold", and for the style guide and its style sheet. It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product. The trial build shows that a product appears once it is confirmed, and only then.
+- **Every room:** the contrast of its colors was calculated and is high enough, and no two rooms that follow each other in the catalog look alike. See [[Design system]].
+- **By eye:** pictures of every kind of page in the preview in all six sizes, and of the public Home and Products in two. They were looked at made small, not at full size.
 
 ## How much a page loads
 
 Counted in bytes, without the compression that a real host adds. Real figures will be lower.
+
+One figure needs a note: Home's first screen on a phone. The page asks for one picture of the can twice, about 38,000 bytes each time. It is counted once, because the second time our test server answers "not changed" and the browser uses the copy it has. Web hosts normally answer the same way. If the picture were sent twice, the figure would be about 23,000 bytes over the limit, before compression.
 
 | Page | Desktop | Limit | Phone | Limit |
 |---|---|---|---|---|
@@ -37,14 +40,14 @@ Products and Home's first screen on a phone are close to their limits. The 3D pr
 
 ## Found and fixed
 
-- Home's first screen was about 90,000 bytes over its limit on a phone. The earlier measurement had stopped before the 3D can loaded. The page now loads one picture of the can instead of two, and smaller pictures in the rows below.
+- Home's first screen was about 90,000 bytes over its limit on a phone. The earlier measurement had stopped before the 3D can loaded. The page now uses one version of the can's picture instead of two (see the note above), and smaller pictures in the rows below.
 - On phones, the tagline on the public Home ran 6 px past the margin.
 - On phones set to show less motion, the name Hangyodon ran up to 11 px past the margin on Home.
 - In the buyer list on phones, the last bit of a size could stand alone on a line.
 
 ## Not tested
 
-- Safari and Firefox. All tests ran in Chromium, the engine behind Chrome.
+- Safari and Firefox. The browser tests ran in Chromium only, the engine behind Chrome.
 - Real phones, and how long pages take to load on one. That is measured in the third plan.
 - Screen readers.
 - How smoothly the 3D can moves on a computer with a graphics card. The test computer has none.
