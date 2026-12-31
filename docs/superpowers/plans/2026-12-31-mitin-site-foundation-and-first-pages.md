@@ -91,7 +91,7 @@ Modules in `src/lib/` use only erasable TypeScript syntax and import each other 
 - Produces: npm scripts `dev`, `build` (to `dist/site`), `build:preview` (`PORTABLE=1`, to `dist/preview`), `check` (`astro check`), `check:preview`, `test:unit` (`node --test "tests/unit/**/*.test.ts"`), `test:e2e` (`playwright test`).
 - Produces: `import.meta.env.PORTABLE` (boolean) for every later task.
 - Produces: `node tools/serve-preview.mjs <dir> <port> <prefix>`: serves files of `<dir>` under `<prefix>`, answers 404 for any folder address, prints `listening` when ready.
-- Produces: Playwright `baseURL` `http://localhost:8860/preview/abc123/`, one project per viewport in Global Constraints, Chromium args `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`, and a `webServer` that runs `npm run build:preview` then the preview server on port 8860. Tests open pages by file address, for example `page.goto('index.html')`.
+- Produces: Playwright `baseURL` `http://localhost:8860/preview/abc123/`, one project per viewport in Global Constraints, Chromium args `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`, and a `webServer` that runs `npm run build`, then `npm run build:preview`, then the preview server on port 8860 (so tests may also read files in `dist/site`). Tests open pages by file address, for example `page.goto('index.html')`.
 - Produces: `Base.astro` with props `{ title: string; description: string }` (Task 4 extends it).
 
 - [ ] **Step 1: Write the failing smoke test**
@@ -110,7 +110,7 @@ test('home opens from an unknown folder with nothing leaving the site', async ({
 ```
 
 - [ ] **Step 2: Run it and see it fail.** Run: `npm --prefix /home/user/MitinUSA.Super-Website/site run test:e2e -- smoke`. Expected: FAIL (no project yet).
-- [ ] **Step 3: Create the project.** Copy `astro.config.mjs` and `src/middleware.ts` from `spikes/tool-test/astro/` unchanged. (Later tasks add to the middleware's attribute list whenever a new attribute carries an address.) `Base.astro`: fonts imported from the two packages (`opsz.css` and `wght.css`), `tokens.css`, `base.css`, `<ClientRouter />`, a "Skip to content" link, `<main id="main">`. `index.astro`: only the h1 for now. `tokens.css`: the six colors, the spacing scale, and `@property --room` and `@property --deep` (`syntax: '<color>'; inherits: true;` initial values Paper and Ink). `.gitignore`: `node_modules/`, `dist/`, `.astro/`, `src/pictures/`, `src/data/cans.json`, `shots/`, `test-results/`, `playwright-report/`.
+- [ ] **Step 3: Create the project.** Copy `astro.config.mjs` and `src/middleware.ts` from `spikes/tool-test/astro/` unchanged. (Later tasks add to the middleware's attribute list whenever a new attribute carries an address.) `Base.astro`: fonts imported from the two packages (`opsz.css` and `wght.css`), `tokens.css`, `base.css`, `<ClientRouter />`, a "Skip to content" link, `<main id="main">`. `index.astro`: only the h1 and one sentence of body text for now, so both fonts load. `tokens.css`: the six colors, the spacing scale, and `@property --room` and `@property --deep` (`syntax: '<color>'; inherits: true;` initial values Paper and Ink). `.gitignore`: `node_modules/`, `dist/`, `.astro/`, `src/pictures/`, `src/data/cans.json`, `shots/`, `test-results/`, `playwright-report/`.
 - [ ] **Step 4: Write `tools/check-preview.mjs`.** It walks `dist/preview` and exits 1, naming the file, if: a path part starts with `_` or `.`; a symlink exists; a `.avif` file exists; an `href`, `src` or `srcset` in an HTML file starts with `/`, or is `http(s):` other than `https://mitin.faire.com`; a local address ends in `/`; a local address does not resolve to a file. It prints `preview ok: N files` otherwise.
 - [ ] **Step 5: Run all three.** `npm run test:e2e -- smoke` PASS on every viewport project; `npm run check:preview` prints `preview ok`; `npm run build` succeeds.
 - [ ] **Step 6: Commit** `site/` (the paths above and `package-lock.json`): "Set up the site project with a portable preview build".
@@ -118,7 +118,7 @@ test('home opens from an unknown folder with nothing leaving the site', async ({
 ### Task 2: Content records, picture sync and catalog rules
 
 **Files:**
-- Create: `site/src/content.config.ts`, `site/src/lib/catalog.ts`, `site/tools/import-content.mjs`, `site/tools/sync-pictures.mjs`, `site/tools/check-content.mjs`, `site/src/content/series/*.json`, `site/src/content/products/*.json`, `site/src/content/brands/*.json`
+- Create: `site/src/content.config.ts`, `site/src/lib/catalog.ts`, `site/src/lib/picture-files.ts`, `site/tools/import-content.mjs`, `site/tools/sync-pictures.mjs`, `site/tools/check-content.mjs`, `site/src/content/series/*.json`, `site/src/content/products/*.json`, `site/src/content/brands/*.json`
 - Test: `site/tests/unit/catalog.test.ts`
 
 **Interfaces:**
@@ -148,6 +148,8 @@ export function mode(): BuildMode;  // 'preview' when import.meta.env.PORTABLE, 
 
 - `seriesState`: `full` = a usable cut-out for every design 1..designs; `partial` = some; `lineup` = none but a usable lineup; `none` = neither (spec 4.4 table).
 - Picture `file` is relative to `site/src/pictures/`, for example `cans/hangyodon-1.webp`.
+- Produces, in `site/src/lib/picture-files.ts` (the one module in `lib/` that is not pure; it uses `import.meta.glob` over `/src/pictures/**`): `pictureFile(file: string): ImageMetadata` for Astro's `<Picture>` and `<Image>`, and `pictureUrl(file: string): string` for scripts. Both throw, naming the file, when it is missing.
+- Tasks 2 and 3 add their checks to the `build` and `build:preview` scripts in `site/package.json`.
 
 - [ ] **Step 1: Write the failing unit tests** (`node:test`, `node:assert/strict`), with small hand-made records:
 
@@ -170,7 +172,11 @@ test('a design without a cut-out falls back to the lineup', () => {
   assert.equal(designView(s, 1, 'preview')?.kind, 'cutout');
   assert.equal(designView(s, 2, 'preview')?.kind, 'lineup-crop');
 });
-test('the hero takes at most six full series with a room', () => { /* 8 full series in, 6 out, in order */ });
+test('the hero takes at most six full series with a room', () => {
+  const eight = Array.from({ length: 8 }, (_, i) => series({ id: `s${i}`, order: i, designs: 4, cutouts: [1, 2, 3, 4], room: '#C3D2E3', lettering: '#19367B' }));
+  assert.deepEqual(heroSeries(eight, 'preview').map(s => s.id), ['s0', 's1', 's2', 's3', 's4', 's5']);
+  assert.deepEqual(heroSeries([series({ designs: 4, cutouts: [1, 2, 3, 4] })], 'preview'), []);   // no room, so not a hero
+});
 ```
 
 - [ ] **Step 2: Run** `npm run test:unit`. Expected: FAIL, `catalog.ts` not found.
@@ -185,7 +191,7 @@ test('the hero takes at most six full series with a room', () => { /* 8 full ser
 
 **Files:**
 - Create: `site/src/lib/contrast.ts`, `site/tools/check-rooms.mjs`, `site/src/pages/[previewOnly].astro`
-- Modify: `site/src/styles/tokens.css`, `site/src/content/series/*.json`
+- Modify: `site/src/styles/tokens.css`, `site/src/content/series/*.json`, `site/package.json`
 - Test: `site/tests/unit/contrast.test.ts`
 
 **Interfaces:**
@@ -222,7 +228,7 @@ test('contrast', () => {
 **Interfaces:**
 - Produces: `Base.astro` props `{ title: string; description: string; room?: { room: string; lettering: string } }`. It sets `style="--room:…;--deep:…"` on `<html>` (Paper and Ink when no room), and `transition:animate` fade of `--t-page`. `:root { transition: --room var(--t-repaint), --deep var(--t-repaint) }`, removed under reduced motion.
 - Produces: `onPage(start: () => void | (() => void)): void` in `lifecycle.ts`: calls `start` now and after each `astro:page-load`; calls what it returned on `astro:before-swap`. Every later script uses it.
-- Produces: `navItems(mode: BuildMode): { label: string; href: string }[]` in `nav.ts`. In this plan: Products (`/products/`) only when `categoriesWithContent` is not empty. Plan 2 adds the rest. No link to a page that does not exist.
+- Produces: `navItems(mode: BuildMode): { label: string; href: string }[]` in `nav.ts`. It returns no items in this task; Task 8 adds Products (`/products/`), shown only when `categoriesWithContent` is not empty, and Plan 2 adds the rest. No link ever points to a page that does not exist.
 - Produces: the top bar, in the room color: the logo mark (`brand/logo-mark.png`, alt empty) with "MITIN" in the headline font as the home link; the nav items; an "Inquiry list" button with a count (`[data-open-list]`, `[data-inquiry-count]`, used by Task 5); a "Start an inquiry" button (also `[data-open-list]` until Plan 2). On phones: the logo, "List" with the count, and "Menu".
 - Footer: the nav items, `customerservice@mitinusa.com` as a `mailto:` link and as text, `https://mitin.faire.com`, the tagline beside the logo, and exactly: "Character and franchise names belong to their owners and appear here only as product names." `WriteToUs.astro`: the address as link and text, and a "Copy address" button. `PreviewTag.astro` renders only in preview: "Preview. Wording and product facts are drafts."
 
@@ -266,6 +272,7 @@ export function save(store: Store | null, items: readonly string[]): boolean;   
 
 **Files:**
 - Create: `site/src/scripts/can.js`, `site/src/scripts/three-parts.js` (both copied from `spikes/tool-test/astro/src/scripts/`), `site/src/scripts/can-stage.ts`, `site/src/styles/stage.css`, `site/src/components/{CanStage,DesignThumbs}.astro`
+- Modify: `site/src/pages/[previewOnly].astro` (add one stage for a `full` series and one for a `partial` series)
 - Test: `site/tests/e2e/can-stage.spec.ts` (exercised on the style guide page until Task 7)
 
 **Interfaces:**
@@ -273,7 +280,7 @@ export function save(store: Store | null, items: readonly string[]): boolean;   
 - Produces: `<CanStage series={Series} label={string} />`. Markup: `<div data-stage data-series="<id>">` holding the still `<img>` first, then `<DesignThumbs>`: one `<button data-design="<n>" aria-pressed>` per design, and two buttons `data-turn="-1"` ("Turn left") and `data-turn="1"` ("Turn right"). The stage element carries `data-can="<current can id>"` and `data-yaw="<degrees>"`, updated on every change, for tests and assistive text.
 - Produces: `startStages(): () => void` in `can-stage.ts`, registered with `onPage`. It mounts the viewer (`lighting: 'light'`, `idle: false`, `restYaw: -14`) when the stage is within 200 px of the screen, 850 ms after a page change, only if WebGL 2 exists and reduced motion is off. A newer start or the cleanup cancels an older one still loading. Turn buttons step 10° and clamp to ±20°. A design whose `designView` is `lineup-crop` hides the canvas and shows that still (the lineup cut into equal columns, as the prototype does).
 
-- [ ] **Step 1: Write the failing tests:** the canvas appears and a 40x40 pixel sample at its centre is not uniform; clicking design 3 sets `data-can` to `<series>-3` and `aria-pressed`; "Turn right" twice gives `data-yaw` of 6 (from -14) and never more than 20 after ten clicks; with `HTMLCanvasElement.prototype.getContext` stubbed to return `null` no canvas appears, the still stays and clicking design 3 changes the still's `src`; with reduced motion no canvas appears; five design clicks within 300 ms leave exactly one `canvas`, no page error, and `data-can` of the last; leaving and returning three times leaves exactly one `canvas`; a page without a stage requests no file whose name contains `three` or `can`.
+- [ ] **Step 1: Write the failing tests:** the canvas appears and a 40x40 pixel sample at its centre is not uniform; clicking design 3 sets `data-can` to `<series>-3` and `aria-pressed`; "Turn right" twice gives `data-yaw` of 6 (from -14) and never more than 20 after ten clicks; with `HTMLCanvasElement.prototype.getContext` stubbed to return `null` no canvas appears, the still stays and clicking design 3 changes the still's `src`; with reduced motion no canvas appears; five design clicks within 300 ms leave exactly one `canvas`, no page error, and `data-can` of the last; leaving and returning three times leaves exactly one `canvas`; a page without a stage (Home, at this point) requests no file whose name contains `three` or `can.`.
 - [ ] **Step 2: Run** `npm run test:e2e -- can-stage`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** the spec: PASS on desktop, short-laptop and phone projects.
@@ -300,13 +307,14 @@ export function save(store: Store | null, items: readonly string[]): boolean;   
 
 **Files:**
 - Create: `site/src/pages/products/index.astro`, `site/src/components/{SeriesCard,ProductCard,BuyerRow,CatalogTabs}.astro`, `site/src/scripts/catalog-ui.ts`, `site/src/styles/catalog.css`, `site/tools/page-weight.mjs`
+- Modify: `site/src/lib/nav.ts` (add Products)
 - Test: `site/tests/e2e/products.spec.ts`
 
 **Interfaces:**
 - Produces: the page per spec 4.4. A short introduction; tabs All, High Up, KitKat Japan, Ramen, showing only `categoriesWithContent`; two views of the same list, "Explore" (cards) and "Buyer list" (rows: name, flavor, size, case size, Add). A series card shows every design (cut-outs, or the lineup when there are none) and links to its series page when one exists. A record without a usable picture is a placard card: brand, name and facts in type. KitKat pictures hang in thin frames.
 - Pictures go through Astro's `<Picture>`: widths 1x and 2x of the shown size; formats `['avif', 'webp']` in the public build and `['webp']` in the preview build.
 - `catalog-ui.ts`: tabs and the view toggle set `hidden`; the tab is mirrored in a plain hash (`#high-up`, `#kitkat`, `#ramen`); the view is remembered in `sessionStorage` inside try/catch. With scripts off, both views show, stacked.
-- Produces: `node tools/page-weight.mjs <file address> [--phone]` prints requests and bytes by type for a cold load of the built preview, and exits 1 over the limit given with `--max <bytes>`.
+- Produces: `node tools/page-weight.mjs <file address> [--phone]` prints requests and bytes by type for a cold load of the built preview, and exits 1 over the limit given with `--max <bytes>`. With `--first-screen` it counts only what loads before any scrolling.
 - No 3D, no GSAP, no pinned scene on this page.
 
 - [ ] **Step 1: Write the failing tests:** in preview, at least 20 series cards and every card has an Add button; choosing "KitKat Japan" hides every High Up card and sets the hash; "Buyer list" shows rows and hides cards; no requested file name contains `three`, `gsap` or `can.`; axe finds no violation; in the public build (`dist/site/products/index.html` read as text) there is the introduction and the "Write to us" section, no tab list, no card, and no "to confirm".
@@ -345,7 +353,7 @@ export function save(store: Store | null, items: readonly string[]): boolean;   
 
 - [ ] **Step 1: Write `matrix.spec.ts` and `a11y.spec.ts`:** for Home, Products, one series of each state and the style guide, on every project: no console error, no request off the site's own address, no sideways scrolling, every button and link at least 44 px tall, cumulative layout shift during load below 0.1 (a `layout-shift` PerformanceObserver), and axe with tags `wcag2a, wcag2aa, wcag21aa, wcag22aa` finds no violation.
 - [ ] **Step 2: Run** `npm test` (unit, check, end-to-end). Fix what fails. Expected: all PASS.
-- [ ] **Step 3: Confirm the two outputs.** `npm run check:preview` prints `preview ok`. In `dist/site`, a search for `to confirm`, `hold`, `[` placeholder brackets and `styleguide` finds nothing in any HTML file.
+- [ ] **Step 3: Confirm the two outputs.** `npm run check:preview` prints `preview ok`. In `dist/site`, a search for `to confirm`, `"hold"`, `[case` and `styleguide` finds nothing in any HTML file.
 - [ ] **Step 4: Take the screenshots** and look at every one as an art director would. Fix careless spacing, alignment, line breaks and crowded phone layouts, then repeat steps 2 to 4 once.
 - [ ] **Step 5: Write `site/README.md`:** what the project is; on Windows, install Node 22.24 or later, then `npm ci`, `npm run dev`; what each script does; where the content records are and how a product becomes public (set `status` to `confirmed` and each cleared picture to `cleared`); how pictures get in (`node tools/sync-pictures.mjs`); how the preview is built.
 - [ ] **Step 6: Write the two vault notes** in plain language: the design system as built (tokens, every room with its checks, components, motion values), and the results of this preview (what was tested, the numbers from `page-weight`, what was not tested: Safari, Firefox, real phones, screen readers, and loading time on a real phone, which Plan 3 measures).
