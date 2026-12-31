@@ -1,0 +1,46 @@
+---
+// One KitKat or ramen product in the catalog's "Explore" view: a print in a thin frame, or a pack
+// standing on a floor. It has no page of its own, so its name is not a link.
+import { Picture } from 'astro:assets';
+import { mode, smallPicture, type Product } from '../lib/catalog.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import AddButton from './AddButton.astro';
+
+// One and two times the size shown in a 1440 px window, and between them what a phone needs. The sizes
+// follow the columns and the shares of the field in catalog.css.
+const PRINT = { widths: [210, 340, 420], sizes: '(min-width: 960px) 14.5vw, (min-width: 640px) 20vw, 29vw' };
+const PACK = { widths: [253, 415, 506], sizes: '(min-width: 960px) 17.5vw, (min-width: 640px) 24.5vw, 35.3vw' };
+/** A print this near to square fills its square frame. Any other is shown whole, on the mat. */
+const NEAR_SQUARE = .05;
+
+interface Props {
+  product: Product;
+  /** On the first screen: the picture loads at once. */
+  first: boolean;
+}
+const { product, first } = Astro.props;
+const { id, brand, name, flavor, size, caseSize, status } = product;
+
+const picture = smallPicture(product, mode());
+const framed = picture?.kind === 'framed';
+const fills = picture && Math.abs(picture.width / picture.height - 1) < NEAR_SQUARE;
+---
+<li class:list={['card', !picture && 'plain']}>
+  {picture && (
+    <div class:list={['field', !framed && 'floor']}>
+      <div class:list={framed ? ['frame', fills && 'fills'] : 'pack'}>
+        <Picture src={pictureFile(picture.file)} alt={picture.alt} {...(framed ? PRINT : PACK)}
+          loading={first ? 'eager' : 'lazy'} {...listPicture} />
+      </div>
+    </div>
+  )}
+  <div class="words">
+    {!picture && <p>{brand}</p>}
+    <h3>{name}</h3>
+    {flavor && <p class="fact">{flavor.value}</p>}
+    {size && <p class="fact">{size.value}</p>}
+    {caseSize && <p class="fact">Case, {caseSize.value}</p>}
+    {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+  </div>
+  <AddButton id={id} label={name} />
+</li>

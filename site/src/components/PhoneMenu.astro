@@ -16,7 +16,7 @@ const items = navItems(mode());
     <button class="menubtn" type="button" data-close>Close</button>
   </div>
   {items.length > 0 && (
-    <nav aria-label="Phone menu">{items.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+    <nav aria-label="Phone menu">{items.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</nav>
   )}
   <div class="sheet-foot">
     <button class="btn" type="button" data-open-list>Start an inquiry</button>

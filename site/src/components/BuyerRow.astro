@@ -1,0 +1,38 @@
+---
+// One series or product in the catalog's "Buyer list". A fact the record lacks leaves its cell empty.
+// The roles are written out because on a phone the row is laid out as a grid, and some browsers then
+// no longer tell a screen reader that it is a table row.
+import { Picture } from 'astro:assets';
+import { mode, seriesState, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import AddButton from './AddButton.astro';
+
+const TILE = 48;   // px, as in catalog.css
+
+interface Props { item: Series | Product }
+const { item } = Astro.props;
+const { id, name, flavor, size, caseSize, status } = item;
+
+const picture = smallPicture(item, mode());
+const room = item.category === 'high-up' ? item.room : undefined;
+const page = item.category === 'high-up' && seriesState(item, mode()) !== 'none' ? `/products/sparkling-water/${id}/` : undefined;
+// Whole inside the tile, so a tall can is narrower than the tile is wide.
+const width = picture && Math.round(TILE * Math.min(1, picture.width / picture.height));
+---
+<tr role="row">
+  <td class="tile" role="cell">
+    {picture && (
+      <span class:list={picture.kind} style={room && `--field: ${room}`}>
+        <Picture src={pictureFile(picture.file)} alt="" width={width} densities={[1, 2]} loading="lazy" {...listPicture} />
+      </span>
+    )}
+  </td>
+  <th class="name" scope="row" role="rowheader">
+    {page ? <a href={page}>{name}</a> : <span>{name}</span>}
+    {status === 'hold' && mode() === 'preview' && <span class="to-confirm">to confirm</span>}
+  </th>
+  <td role="cell">{flavor?.value}</td>
+  <td role="cell">{size?.value}</td>
+  <td class="case" role="cell">{caseSize?.value}</td>
+  <td class="act" role="cell"><AddButton id={id} label={name} /></td>
+</tr>

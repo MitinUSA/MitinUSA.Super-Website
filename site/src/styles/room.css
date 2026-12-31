@@ -57,7 +57,7 @@
 .placard dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s-3); }
 .placard dt { color: var(--graphite); }
 .placard dd { margin: 0; font-weight: 500; overflow-wrap: break-word; }
-.to-confirm { width: max-content; margin-top: var(--s-3); padding-inline: 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--graphite); font-size: 13px; line-height: 18px; }
+.placard .to-confirm { margin-top: var(--s-3); }
 
 @media (min-width: 960px) {
   .room { height: var(--tall); }

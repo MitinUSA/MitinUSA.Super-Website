@@ -2,8 +2,8 @@
 import { mode } from '../lib/catalog.ts';
 ---
 {mode() === 'preview' && (
-  <div class="tag" transition:persist="tag">
+  <aside class="tag" aria-label="Preview" transition:persist="tag">
     <p>Preview. Wording and product facts are drafts.</p>
     <a href="/styleguide/">Style guide</a>
-  </div>
+  </aside>
 )}

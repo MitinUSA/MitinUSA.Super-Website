@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  categoriesWithContent, designNumbers, designView, heroSeries, mode, seriesState, showcaseSeries, usable, visible,
+  categoriesWithContent, countText, designNumbers, designView, heroSeries, mode, seriesState, showcaseSeries, smallPicture, usable, visible,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -112,4 +112,19 @@ test('a design is numbered by its place in the lineup photo, not by its file nam
     [3, 'cans/hangyodon-1.webp', 'design 3'],
     [4, 'cans/hangyodon-2.webp', 'design 4'],
   ]);
+});
+
+test('the count names series and products, one or many, and leaves out a kind that is not there', () => {
+  assert.equal(countText(24, 18), '24 series, 18 products');
+  assert.equal(countText(1, 1), '1 series, 1 product');
+  assert.equal(countText(0, 10), '10 products');
+  assert.equal(countText(3, 0), '3 series');
+});
+
+test('the small picture is the first cut-out, else the lineup, or a product pack', () => {
+  assert.equal(smallPicture(series({ cutouts: [3, 2], lineup: true }), 'preview')?.file, 'cans/test-2.webp');
+  assert.equal(smallPicture(series({ lineup: true }), 'preview')?.file, 'lineups/test.webp');
+  assert.equal(smallPicture(series({ cutouts: [1] }), 'public'), undefined);
+  const framed = picture('framed', 'kitkat/a.webp');
+  assert.equal(smallPicture({ ...product('kitkat'), pictures: [picture('carton', 'b.webp'), framed] }, 'preview'), framed);
 });

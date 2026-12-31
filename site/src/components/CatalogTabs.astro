@@ -1,0 +1,29 @@
+---
+// Above the catalog: the filter, the count and the choice between the two views. What they do is in
+// scripts/catalog-ui.ts. All choices act on one list, so these are toggle buttons, not ARIA tabs.
+import type { Product, Series } from '../lib/catalog.ts';
+
+interface Props {
+  groups: { id: (Series | Product)['category']; title: string }[];
+  /** The count to begin with, for the whole catalog. */
+  count: string;
+}
+const { groups, count } = Astro.props;
+---
+<div class="toolbar" data-toolbar>
+  <div class="tools">
+    <div class="tabs" role="group" aria-label="Filter products">
+      <button type="button" data-filter="" aria-pressed="true">All</button>
+      {groups.map(({ id, title }) => <button type="button" data-filter={id} aria-pressed="false">{title}</button>)}
+    </div>
+    <p class="shown" role="status" data-shown>{count}</p>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-show="cards" aria-pressed="true">Explore</button>
+      <button type="button" data-show="rows" aria-pressed="false">Buyer list</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/catalog-ui.ts';
+</script>

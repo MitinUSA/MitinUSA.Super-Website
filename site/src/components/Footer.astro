@@ -14,7 +14,7 @@ const items = navItems(mode());
       <p><strong>MITIN</strong><span>MEETING HAPPINESS!</span></p>
     </div>
     {items.length > 0 && (
-      <nav class="foot-nav" aria-label="Footer">{items.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+      <nav class="foot-nav" aria-label="Footer">{items.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</nav>
     )}
     <WriteToUs />
     <div>

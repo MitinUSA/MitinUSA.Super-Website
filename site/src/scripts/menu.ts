@@ -12,5 +12,7 @@ onPage(() => {
   const { signal } = listeners;
   button.addEventListener('click', () => menu.showModal(), { signal });
   menu.querySelector('[data-close]')?.addEventListener('click', () => menu.close(), { signal });
+  // A wide window has no Menu button, and no place for an open menu.
+  matchMedia('(min-width: 960px)').addEventListener('change', ({ matches }) => { if (matches) menu.close(); }, { signal });
   return () => listeners.abort();
 });

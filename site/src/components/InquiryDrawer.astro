@@ -2,7 +2,7 @@
 // The inquiry list: the drawer, and the names and pictures its script needs. Mounted once, in Base.
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
-import { mode, usable, visible, type Picture, type Product, type Series } from '../lib/catalog.ts';
+import { mode, smallPicture, visible, type Product, type Series } from '../lib/catalog.ts';
 import { EMAIL } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import { portable } from '../lib/portable.ts';
@@ -21,17 +21,9 @@ const records = [
   ...products.filter(({ category }) => category === 'ramen'),
 ];
 
-/** A series: its first cut-out can, else its lineup. A product: its pack. */
-function smallPicture({ category, pictures }: Series | Product): Picture | undefined {
-  const shown = usable(pictures, mode());
-  if (category !== 'high-up') return shown.find(({ kind }) => kind === 'pack' || kind === 'framed');
-  const [firstCan] = shown.filter(({ kind }) => kind === 'cutout').sort((a, b) => (a.design ?? Infinity) - (b.design ?? Infinity));
-  return firstCan ?? shown.find(({ kind }) => kind === 'lineup');
-}
-
 const items = await Promise.all(records.map(async (record): Promise<ListItem> => {
   const { id, name, category, status } = record;
-  const found = smallPicture(record);
+  const found = smallPicture(record, mode());
   const small = found && await getImage({ src: pictureFile(found.file), width: PICTURE_WIDTH, format: 'webp' });
   return {
     id,

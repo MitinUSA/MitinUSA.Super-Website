@@ -56,6 +56,13 @@ test('the footer names the address, Faire and the trademark notice', async ({ pa
   await expect(footer.getByText('Character and franchise names belong to their owners and appear here only as product names.', { exact: true })).toBeVisible();
 });
 
+test('the address in the footer stays on one line', async ({ page }) => {
+  await page.goto('index.html');
+  await page.evaluate(() => document.fonts.ready);
+  const { height } = (await page.locator('footer').getByText(EMAIL, { exact: true }).boundingBox())!;
+  expect(height).toBeLessThan(40);
+});
+
 test('the bar offers the inquiry list, and nothing is wider than the window', async ({ page }) => {
   for (const address of ['index.html', 'styleguide/index.html']) {
     await page.goto(address);
@@ -95,6 +102,34 @@ test('the phone menu fills the screen, closes with Escape and gives the focus ba
   await menu.getByRole('link', { name: 'MITIN, home' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'MEETING HAPPINESS!' })).toBeVisible();
   await expect(menu).toBeHidden();
+});
+
+test('the phone menu closes when the window becomes wide', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto('index.html');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await expect(menu).toBeVisible();
+  await page.setViewportSize({ width: 960, height: 900 });
+  await expect(menu).toBeHidden();
+  await expect(page.locator('header nav')).toBeVisible();
+});
+
+test('the link to the page being read is marked, also after a page change', async ({ page }) => {
+  const marked = page.locator('header [aria-current], footer [aria-current], #menu [aria-current]');
+  // Before any script: the page itself says it.
+  const html = await (await page.request.get('products/index.html')).text();
+  expect(html.match(/aria-current="page"/g)).toHaveLength(3);
+
+  await page.goto('index.html');
+  await expect(marked).toHaveCount(0);
+  await page.locator('footer').getByRole('link', { name: 'Products' }).click();
+  await expect(page).toHaveTitle('The catalog | MITIN');
+  await expect(marked).toHaveText(['Products', 'Products', 'Products']);
+  for (const link of await marked.all()) await expect(link).toHaveAttribute('aria-current', 'page');
+  await page.locator('header').getByRole('link', { name: 'MITIN, home' }).click();
+  await expect(page).toHaveTitle('MITIN');
+  await expect(marked).toHaveCount(0);
 });
 
 test('the room carries over to the next page with no white or paper frame', async ({ page }) => {

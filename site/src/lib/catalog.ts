@@ -116,6 +116,20 @@ export function categoriesWithContent(series: Series[], products: Product[], mod
   return (['high-up', 'kitkat', 'ramen'] as const).filter(category => shown.has(category));
 }
 
+/** The picture for a small tile. A series: its first cut-out can, else its lineup. A product: its pack. */
+export function smallPicture({ category, pictures }: Series | Product, mode: BuildMode): Picture | undefined {
+  const shown = usable(pictures, mode);
+  if (category !== 'high-up') return shown.find(({ kind }) => kind === 'pack' || kind === 'framed');
+  const [firstCan] = shown.filter(({ kind }) => kind === 'cutout').sort((a, b) => (a.design ?? Infinity) - (b.design ?? Infinity));
+  return firstCan ?? shown.find(({ kind }) => kind === 'lineup');
+}
+
+/** "24 series, 18 products". A kind of which there is none is left out. */
+export function countText(series: number, products: number): string {
+  return [series && `${series} series`, products && `${products} ${products === 1 ? 'product' : 'products'}`]
+    .filter(Boolean).join(', ');
+}
+
 /** Which build this is. Under plain Node there is no import.meta.env, so the answer is the strict one. */
 export function mode(): BuildMode {
   return import.meta.env?.PORTABLE ? 'preview' : 'public';

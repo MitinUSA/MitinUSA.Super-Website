@@ -1,0 +1,363 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { test, expect, type Page } from '@playwright/test';
+import type { Product, Series } from '../../src/lib/catalog.ts';
+
+// The records themselves say what the page must show, so that a corrected fact breaks no test.
+function records<T extends Series | Product>(name: string): T[] {
+  const folder = new URL(`../../src/content/${name}/`, import.meta.url);
+  return readdirSync(folder)
+    .map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T)
+    .sort((a, b) => a.order - b.order);
+}
+const series = records<Series>('series');
+const products = records<Product>('products');
+const kitkat = products.filter(({ category }) => category === 'kitkat');
+const ramen = products.filter(({ category }) => category === 'ramen');
+const has = (item: Series | Product, kind: string) => item.pictures.some(picture => picture.kind === kind);
+
+const open = (page: Page, hash = '') => page.goto(`products/index.html${hash}`);
+const group = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+const filter = (page: Page, name: string) => page.getByRole('group', { name: 'Filter products' }).getByRole('button', { name, exact: true });
+const view = (page: Page, name: string) => page.getByRole('group', { name: 'View' }).getByRole('button', { name, exact: true });
+const cards = (page: Page) => page.locator('.card');
+const card = (page: Page, name: string) => cards(page).filter({ has: page.getByRole('heading', { name, exact: true }) });
+const rows = (page: Page) => page.locator('.buyers tbody tr');
+const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('rowheader', { name }) });
+const count = (page: Page) => page.locator('main').getByRole('status');
+const pressed = (page: Page, group: string) => page.getByRole('group', { name: group }).locator('[aria-pressed="true"]');
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
+/** "#B7DADD" as the browser writes a computed color. */
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
+
+let errors: string[];
+test.beforeEach(({ page }) => {
+  errors = [];
+  page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', e => errors.push(e.message));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+test('every series and product is a card with an Add button, under its category', async ({ page }) => {
+  await open(page);
+  await expect(page).toHaveTitle('The catalog | MITIN');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The catalog');
+  await expect(page.locator('main')).toContainText('High Up sparkling water, KitKat Japan and ramen. Collect what interests you, then send one inquiry.');
+  expect(series.length).toBeGreaterThanOrEqual(20);
+  for (const [name, items] of [['High Up', series], ['KitKat Japan', kitkat], ['Ramen', ramen]] as const) {
+    await expect(group(page, name).getByRole('heading', { level: 3 })).toHaveText(items.map(item => item.name));
+    await expect(group(page, name).locator('.card [data-add]:visible')).toHaveCount(items.length);
+  }
+  await expect(count(page)).toHaveText(`${series.length} series, ${products.length} products`);
+});
+
+test('a card and a row show the facts of the record and nothing for the ones it lacks', async ({ page }) => {
+  await open(page);
+  const item = series.find(({ size, caseSize, flavor }) => size && caseSize && flavor)!;
+  await expect(card(page, item.name)).toContainText(item.flavor!.value);
+  await expect(card(page, item.name)).toContainText(item.size!.value);
+  await expect(card(page, item.name)).toContainText(item.caseSize!.value);
+  const bare = products.find(({ flavor, size, caseSize }) => !flavor && !size && !caseSize)!;
+  await expect(card(page, bare.name).locator('.fact')).toHaveCount(0);
+
+  await view(page, 'Buyer list').click();
+  await expect(row(page, item.name).getByRole('cell')).toHaveText(
+    ['', item.flavor!.value, item.size!.value, item.caseSize!.value, 'Add to inquiry list']);
+  await expect(row(page, bare.name).getByRole('cell')).toHaveText(['', '', '', '', 'Add to inquiry list']);
+  await expect(group(page, 'High Up').locator('thead th')).toHaveText(['Series', 'Flavor', 'Size', 'Case size', 'Inquiry list']);
+});
+
+test('a series card shows every design: the cut-outs, else the lineup, and a lineup alone on Chalk', async ({ page }) => {
+  await open(page);
+  for (const item of series) {
+    const cutouts = item.pictures.filter(({ kind }) => kind === 'cutout').length;
+    const wanted = cutouts === item.designs ? cutouts : has(item, 'lineup') ? 1 : cutouts;
+    await expect(card(page, item.name).locator('.field img'), item.name).toHaveCount(wanted);
+    if (cutouts === 0) {
+      const mount = card(page, item.name).locator('.mount');
+      expect(await mount.evaluate(el => getComputedStyle(el).backgroundColor), item.name).toBe(rgb('#FBFAF6'));
+      await expect(mount.locator('img')).toHaveCount(1);
+    }
+  }
+  await expect(group(page, 'KitKat Japan').locator('.frame img')).toHaveCount(kitkat.length);
+});
+
+test('fields and frames are equally large, and cans equally large with their feet on one line', async ({ page }) => {
+  await open(page);
+  const { fields, frames, cans } = await page.evaluate(() => {
+    // How much of the height of each kind of picture is can, and how much is empty below its feet.
+    const SHARES = { cans: [.956, .022], lineup: [.895, .053], mount: [.892, .053] } as const;
+    const size = (el: Element) => { const { width, height } = el.getBoundingClientRect(); return `${Math.round(width)}x${Math.round(height)}`; };
+    return {
+      fields: [...document.querySelectorAll('.cards')].map(list => [...new Set([...list.querySelectorAll('.field')].map(size))]),
+      frames: [...new Set([...document.querySelectorAll('.frame')].map(size))],
+      cans: [...document.querySelectorAll('.wide .field')].flatMap(field => {
+        const floor = field.getBoundingClientRect();
+        return [...field.querySelectorAll('img')].map(img => {
+          const [can, below] = SHARES[img.closest('.cans, .lineup, .mount')!.className as keyof typeof SHARES];
+          const box = img.getBoundingClientRect();
+          // In a mount the photo is shown whole, so its own height follows from its width.
+          const height = Math.min(box.height, box.width * Number(img.getAttribute('height')) / Number(img.getAttribute('width')));
+          return {
+            name: img.alt,
+            height: 100 * can * height / floor.width,
+            foot: 100 * (floor.bottom - (box.bottom + box.top + height) / 2 + below * height) / floor.width,
+            inside: box.left >= floor.left && box.right <= floor.right,
+          };
+        });
+      }),
+    };
+  });
+  expect(fields.map(sizes => sizes.length)).toEqual([1, 1, 1]);
+  expect(frames).toHaveLength(1);
+  expect(cans.filter(({ inside }) => !inside)).toEqual([]);
+  // In hundredths of the field's width; the floor is 13.2 high. A mount's own edge lifts its cans a little.
+  expect(cans.filter(({ height }) => Math.abs(height - 31) > 1.7)).toEqual([]);
+  expect(cans.filter(({ foot }) => foot < 5.5 || foot > 11.5)).toEqual([]);
+});
+
+test('a filter shows one category, sets the hash and changes the count', async ({ page }) => {
+  await open(page);
+  await expect(pressed(page, 'Filter products')).toHaveText('All');
+  await filter(page, 'KitKat Japan').click();
+  await expect(group(page, 'High Up')).toBeHidden();
+  await expect(group(page, 'Ramen')).toBeHidden();
+  await expect(cards(page).filter({ visible: true })).toHaveCount(kitkat.length);
+  await expect(pressed(page, 'Filter products')).toHaveText('KitKat Japan');
+  await expect(count(page)).toHaveText(`${kitkat.length} products`);
+  await expect(page).toHaveURL(/\/preview\/abc123\/products\/index\.html#kitkat$/);
+
+  await filter(page, 'High Up').click();
+  await expect(count(page)).toHaveText(`${series.length} series`);
+  await expect(page).toHaveURL(/#high-up$/);
+  await filter(page, 'All').click();
+  await expect(cards(page).filter({ visible: true })).toHaveCount(series.length + products.length);
+  await expect(page).toHaveURL(/\/products\/index\.html$/);
+});
+
+test('a filter chosen far down the page shows its category from the top', async ({ page }) => {
+  await open(page);
+  test.skip(page.viewportSize()!.width < 960, 'the filter does not stay in view there');
+  await page.evaluate(() => scrollTo(0, 3000));
+  await filter(page, 'Ramen').click();
+  await expect(group(page, 'Ramen').getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
+  await expect(cards(page).filter({ visible: true }).first()).toBeInViewport();
+});
+
+test('an address with a hash opens on that filter, and a new hash changes it', async ({ page }) => {
+  await open(page, '#kitkat');
+  await expect(pressed(page, 'Filter products')).toHaveText('KitKat Japan');
+  await expect(cards(page).filter({ visible: true })).toHaveCount(kitkat.length);
+  await expect(group(page, 'KitKat Japan')).toBeVisible();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.evaluate(() => { location.hash = '#ramen'; });
+  // <base> sends a bare hash to the top folder only in links, not here.
+  await expect(pressed(page, 'Filter products')).toHaveText('Ramen');
+  await expect(cards(page).filter({ visible: true })).toHaveCount(ramen.length);
+});
+
+test('the buyer list replaces the cards, keeps the filter, and is remembered after a reload', async ({ page }) => {
+  await open(page);
+  await expect(rows(page).filter({ visible: true })).toHaveCount(0);
+  await expect(pressed(page, 'View')).toHaveText('Explore');
+  await view(page, 'Buyer list').click();
+  await expect(cards(page).filter({ visible: true })).toHaveCount(0);
+  await expect(rows(page).filter({ visible: true })).toHaveCount(series.length + products.length);
+  await filter(page, 'Ramen').click();
+  await expect(rows(page).filter({ visible: true })).toHaveCount(ramen.length);
+
+  await page.reload();
+  await expect(pressed(page, 'View')).toHaveText('Buyer list');
+  await expect(pressed(page, 'Filter products')).toHaveText('Ramen');
+  await expect(rows(page).filter({ visible: true })).toHaveCount(ramen.length);
+  await expect(cards(page).filter({ visible: true })).toHaveCount(0);
+});
+
+test('without session storage the views still change', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('refused', 'SecurityError'); } });
+  });
+  await open(page);
+  await view(page, 'Buyer list').click();
+  await expect(rows(page).first()).toBeVisible();
+  await expect(cards(page).first()).toBeHidden();
+});
+
+test('adding from a card marks the same item in the buyer list', async ({ page }) => {
+  await open(page);
+  await card(page, 'Hangyodon').getByRole('button').click();
+  await expect(page.locator('header [data-inquiry-count]')).toHaveText('1');
+  await view(page, 'Buyer list').click();
+  await expect(row(page, 'Hangyodon').getByRole('button')).toHaveText('On your list');
+  await expect(row(page, 'Hangyodon').getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(row(page, 'Kuromi Goth').getByRole('button')).toHaveText('Add to inquiry list');
+});
+
+test('a card and a row lead to the series page; a product has none', async ({ page }) => {
+  const item = series.find(({ id }) => id === 'hangyodon')!;
+  const products = page.locator('header').getByRole('link', { name: 'Products', includeHidden: true });
+  await open(page);
+  await page.evaluate(() => { (window as any).testKept = true; });
+  await expect(products).toHaveAttribute('aria-current', 'page');
+  await expect(group(page, 'KitKat Japan').getByRole('link')).toHaveCount(0);
+  await expect(group(page, 'Ramen').getByRole('link')).toHaveCount(0);
+
+  // The picture belongs to the link too.
+  await card(page, item.name).locator('.field').click({ force: true });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(item.name);
+  await expect.poll(() => roomColor(page)).toBe(rgb(item.room!));
+  await expect(products).not.toHaveAttribute('aria-current');
+  expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
+});
+
+test('Back from a series returns to the same filter and view, at the same place', async ({ page }) => {
+  await open(page);
+  await view(page, 'Buyer list').click();
+  await filter(page, 'High Up').click();
+  const link = row(page, 'Transformers Ukiyoe').getByRole('link');
+  await link.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  expect(before).toBeGreaterThan(0);
+  await link.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transformers Ukiyoe');
+  await page.goBack();
+  await expect(pressed(page, 'View')).toHaveText('Buyer list');
+  await expect(pressed(page, 'Filter products')).toHaveText('High Up');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, -1);
+});
+
+test('every card and row says once that it is to be confirmed', async ({ page }) => {
+  await open(page);
+  for (const name of ['Explore', 'Buyer list']) {
+    await view(page, name).click();
+    const items = (name === 'Explore' ? cards(page) : rows(page)).filter({ visible: true });
+    await expect(items).toHaveCount(series.length + products.length);
+    const tags = await items.evaluateAll(all => all.map(item =>
+      [...item.querySelectorAll<HTMLElement>('.to-confirm')].filter(tag => tag.checkVisibility() && tag.textContent === 'to confirm').length));
+    expect(tags).toEqual(tags.map(() => 1));
+  }
+});
+
+test('nothing is wider than the window, in both views', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => document.fonts.ready);
+  for (const name of ['Explore', 'Buyer list']) {
+    await view(page, name).click();
+    expect(await sideways(page), name).toBeLessThanOrEqual(0);
+    // Nor does a card, a table or the filter run out of its own column.
+    expect(await page.evaluate(() => {
+      const column = document.querySelector('.cards:not([hidden]), .buyers:not([hidden])')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.catalog :is(button, h3, td, th, .field, .frame, .shown)')]
+        .filter(el => el.checkVisibility())
+        .filter(el => {
+          const { left, right } = el.getBoundingClientRect();
+          return left < column.left - 1 || right > column.right + 1 || (!el.closest('.tools') && el.scrollWidth > el.clientWidth + 1);
+        }).map(el => el.textContent);
+    }), name).toEqual([]);
+  }
+});
+
+test('in the buyer list no text lies on other text', async ({ page }) => {
+  await open(page);
+  await view(page, 'Buyer list').click();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await rows(page).evaluateAll(all => all.filter(row => {
+    const range = document.createRange();
+    range.selectNodeContents(row.querySelector('.name > :first-child')!);
+    const tag = row.querySelector('.to-confirm')!.getBoundingClientRect();
+    return [...range.getClientRects()].some(line => tag.top < line.bottom - 2 && tag.bottom > line.top + 2 && tag.left < line.right && tag.right > line.left);
+  }).map(row => row.textContent))).toEqual([]);
+});
+
+test('axe finds nothing wrong in either view', async ({ page }) => {
+  await open(page);
+  for (const name of ['Explore', 'Buyer list']) {
+    await view(page, name).click();
+    // axe brings a newer Playwright with it, whose types differ a little.
+    const { violations } = await new AxeBuilder({ page: page as any }).analyze();
+    expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(node => node.target).join(' ')}`), name).toEqual([]);
+  }
+});
+
+test('every control is at least 44 px tall and shows the focus ring', async ({ page }) => {
+  await open(page);
+  for (const name of ['Explore', 'Buyer list']) {
+    await view(page, name).click();
+    const heights = await page.locator('main :is(a, button):visible').evaluateAll(all =>
+      all.map(el => ({ text: el.textContent, height: el.getBoundingClientRect().height })));
+    expect(heights.length).toBeGreaterThan(40);
+    expect(heights.filter(({ height }) => height < 44)).toEqual([]);
+  }
+  await filter(page, 'All').focus();
+  await page.keyboard.press('Tab');
+  await expect(filter(page, 'High Up')).toBeFocused();
+  expect(await filter(page, 'High Up').evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
+});
+
+test('a control reached with the keyboard is not hidden behind the bar or the filter', async ({ page }) => {
+  await open(page);
+  await view(page, 'Buyer list').click();
+  await page.evaluate(() => scrollTo(0, 1500));
+  const button = page.locator('.buyers button').first();
+  await button.focus();
+  await expect(button).toBeInViewport({ ratio: 1 });
+  expect(await button.evaluate(el => {
+    const { left, right, top, bottom } = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+  })).toBe(true);
+});
+
+test('the page asks for no 3D and no animation library', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', request => request.resourceType() === 'script' && scripts.push(new URL(request.url()).pathname.split('/').at(-1)!));
+  await open(page);
+  await view(page, 'Buyer list').click();
+  await expect(rows(page).first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(scripts.length).toBeGreaterThan(0);
+  expect(scripts.filter(name => /three|gsap|can\.|can-stage/.test(name))).toEqual([]);
+});
+
+test('every picture loads, has its size written down, and waits for the scroll below the first screen', async ({ page }) => {
+  await open(page);
+  const pictures = await page.locator('main .catalog img').evaluateAll(all => (all as HTMLImageElement[]).map(img => ({
+    sized: Number(img.getAttribute('width')) > 0 && Number(img.getAttribute('height')) > 0,
+    eager: img.loading !== 'lazy',
+    top: img.getBoundingClientRect().top,
+  })));
+  expect(pictures.filter(({ sized }) => !sized)).toEqual([]);
+  expect(pictures.filter(({ eager }) => eager).length).toBeLessThanOrEqual(12);
+  if (test.info().project.name === 'desktop') {
+    expect(pictures.filter(({ eager, top }) => !eager && top > 0 && top < 900)).toEqual([]);
+  }
+  for (const picture of await page.locator('main .field img').all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test.describe('scripts off', () => {
+  test.use({ javaScriptEnabled: false });
+  test('both views are there, one under the other, and no dead button', async ({ page }) => {
+    await open(page);
+    await expect(cards(page).filter({ visible: true })).toHaveCount(series.length + products.length);
+    await expect(rows(page).filter({ visible: true })).toHaveCount(series.length + products.length);
+    await expect(page.locator('button:visible')).toHaveCount(0);
+    await card(page, 'Hangyodon').getByRole('link').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hangyodon');
+  });
+});
+
+test('the public build shows only what is confirmed: today a sentence and how to write to us', () => {
+  test.skip(test.info().project.name !== 'desktop', 'about files, not a window');
+  const html = readFileSync(new URL('../../dist/site/products/index.html', import.meta.url), 'utf8');
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  expect(html).toContain('<title>The catalog | MITIN</title>');
+  expect(html).not.toContain('to confirm');
+  test.skip([...series, ...products].some(({ status }) => status === 'confirmed'), 'a record is confirmed now');
+  expect(main).toContain('The catalog is being prepared. Write to us to ask about the current range.');
+  expect(main).toContain('Write to us</h2>');
+  expect(main).not.toMatch(/role="group"|role="status" data-shown|class="card|<table|<img/);
+  expect(main).not.toMatch(/High Up|KitKat|[Rr]amen/);
+});

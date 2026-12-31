@@ -1,10 +1,21 @@
 // Finds a record's picture in src/pictures/. The one module in lib/ that needs Astro to run.
 // Import it only in the top part (frontmatter) of a page or component. In a browser script it would
 // put every picture into the build, held ones too.
-import type { ImageMetadata } from 'astro';
+import type { ImageMetadata, ImageOutputFormat } from 'astro';
+import { mode } from './catalog.ts';
 
 const FOLDER = '/src/pictures/';
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/pictures/**/*.{webp,png,jpg,jpeg}', { eager: true });
+
+/**
+ * What every <Picture> in a list shares. The private page viewer opens no AVIF. The quality keeps a
+ * page of some 100 pictures light on a phone; at these small sizes the loss cannot be seen.
+ */
+export const listPicture: { formats: ImageOutputFormat[]; fallbackFormat: ImageOutputFormat; quality: number } = {
+  formats: mode() === 'preview' ? ['webp'] : ['avif', 'webp'],
+  fallbackFormat: 'webp',
+  quality: 60,
+};
 
 /** For Astro's <Picture> and <Image>. `file` is as written in a record, for example "cans/hangyodon-1.webp". */
 export function pictureFile(file: string): ImageMetadata {

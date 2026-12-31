@@ -12,7 +12,7 @@ const items = navItems(mode());
     <span>MITIN</span>
   </a>
   {items.length > 0 && (
-    <nav class="links" aria-label="Main">{items.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+    <nav class="links" aria-label="Main">{items.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</nav>
   )}
   <div class="bar-end">
     <button class="listbtn" type="button" data-open-list>
@@ -23,3 +23,15 @@ const items = navItems(mode());
     <button class="menubtn" type="button" data-open-menu aria-haspopup="dialog">Menu</button>
   </div>
 </header>
+
+<script>
+  // The bar stays when the page changes, so the mark of the page being read must be moved. The menu
+  // and the footer come new with each page.
+  import { onPage } from '../scripts/lifecycle.ts';
+
+  onPage(() => {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.bar .links a')) {
+      link.ariaCurrent = link.pathname === location.pathname ? 'page' : null;
+    }
+  });
+</script>

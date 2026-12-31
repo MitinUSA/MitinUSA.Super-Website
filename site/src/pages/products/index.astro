@@ -1,0 +1,74 @@
+---
+// The whole catalog on one page, as picture cards and as a buyer's table.
+import '../../styles/catalog.css';
+import { getCollection } from 'astro:content';
+import BuyerRow from '../../components/BuyerRow.astro';
+import CatalogTabs from '../../components/CatalogTabs.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import SeriesCard from '../../components/SeriesCard.astro';
+import WriteToUs from '../../components/WriteToUs.astro';
+import Base from '../../layouts/Base.astro';
+import { categoriesWithContent, countText, mode, visible, type Product, type Series } from '../../lib/catalog.ts';
+
+const GROUPS = {
+  'high-up': { title: 'High Up', inSentence: 'High Up sparkling water' },
+  kitkat: { title: 'KitKat Japan', inSentence: 'KitKat Japan' },
+  ramen: { title: 'Ramen', inSentence: 'ramen' },
+};
+/** The cards of the first row, which a wide window shows without scrolling. */
+const FIRST_ROW = { 'high-up': 3, kitkat: 4, ramen: 4 };
+
+const inOrder = <T extends Series | Product>(records: T[]) =>
+  visible(records, mode()).toSorted((a, b) => a.order - b.order);
+const series = inOrder<Series>((await getCollection('series')).map(({ data }) => data));
+const products = inOrder<Product>((await getCollection('products')).map(({ data }) => data));
+const groups = categoriesWithContent(series, products, mode()).map((id, i) => ({
+  id,
+  ...GROUPS[id],
+  items: [...series, ...products].filter(({ category }) => category === id),
+  first: i === 0 ? FIRST_ROW[id] : 0,
+}));
+
+// British English lists have no comma before "and".
+const names = new Intl.ListFormat('en-GB').format(groups.map(({ inSentence }) => inSentence));
+const introduction = groups.length
+  ? `${names.charAt(0).toUpperCase()}${names.slice(1)}. Collect what interests you, then send one inquiry.`
+  : 'The catalog is being prepared. Write to us to ask about the current range.';
+---
+<Base title="The catalog | MITIN" description={introduction}>
+  <div class="catalog" data-catalog>
+    <header class="head">
+      <h1>The catalog</h1>
+      <p>{introduction}</p>
+    </header>
+
+    {groups.length === 0 ? <WriteToUs /> : (
+      <CatalogTabs groups={groups} count={countText(series.length, products.length)} />
+      <div data-list>
+        {groups.map(({ id, title, items, first }) => (
+          <section class="group" aria-labelledby={`group-${id}`} data-group={id} data-count={items.length}>
+            <h2 id={`group-${id}`}>{title}</h2>
+            <ul class:list={['cards', id === 'high-up' && 'wide']} role="list" data-view="cards">
+              {items.map((item, i) => item.category === 'high-up'
+                ? <SeriesCard series={item} first={i < first} />
+                : <ProductCard product={item} first={i < first} />)}
+            </ul>
+            <table class="buyers" role="table" aria-labelledby={`group-${id}`} data-view="rows">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <td class="tile" role="cell"></td>
+                  <th class="name" scope="col" role="columnheader">{id === 'high-up' ? 'Series' : 'Product'}</th>
+                  <th scope="col" role="columnheader">Flavor</th>
+                  <th scope="col" role="columnheader">Size</th>
+                  <th scope="col" role="columnheader">Case size</th>
+                  <th class="act" scope="col" role="columnheader"><span class="unseen">Inquiry list</span></th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">{items.map(item => <BuyerRow item={item} />)}</tbody>
+            </table>
+          </section>
+        ))}
+      </div>
+    )}
+  </div>
+</Base>
