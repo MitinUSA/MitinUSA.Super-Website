@@ -305,11 +305,19 @@ The review also looked at every small finding that earlier reviews had set aside
 |---|---|
 | The full test run, run again by the director after the fixes | Passed: 118 unit tests, 7 on the trial build, 830 in the browser, none failed; the six weight limits, the preview check (857 files) and the public check (39 files) all passed |
 | The repaired path, with the real 3D can | Entered on a series page (wide and phone) and on the style guide, went to Home by the logo, chose Hangyodon: can, small pictures, wall and fact card all changed to Hangyodon. Screenshots viewed |
-| The preview inside the real page viewer | Home, a series page, back to Home, another series; Products in both views; a series page from the buyer list. All opened without an error. The viewer's test tool has no 3D, so the still pictures showed there |
+| The preview inside the real page viewer's test tool | Home, a series page, back to Home, another series; Products in both views; a series page from the buyer list. All opened without an error. That tool has no 3D, so the still pictures showed there |
 
 ### How the preview is packaged for the private page
 
-The private page viewer takes files in batches, so each of the 799 pictures gets a short name (`p001.webp` and so on) in the copy that goes to the viewer, and every mention of the old name in the pages is replaced. Nothing else differs from the preview build. The copy passed the same preview check (857 files).
+The private page viewer holds at most 512 files a page. The preview build has 857, because it keeps each of its 113 pictures in several sizes (799 picture files). A first upload stopped at that limit, so the copy that goes to the viewer is slimmer:
+
+- Where two sizes of one picture are close, the smaller file is left out and the pages name the next larger one instead. Nothing is shown less sharp. 451 picture files remain, 509 files in all.
+- Each remaining picture gets a short name (`p001.webp` and so on).
+- Nothing else differs from the preview build.
+
+Checked: the copy passes the preview check (509 files). On seven pages in three window sizes, compared with the full preview: no picture missing, none with fewer pixels than its place needs, every picture within 1 px of its place, page heights the same. Pages load somewhat more picture data than the real build would (Home on a wide screen about 470 KB of pictures in place of 325 KB; Products on a phone 1.30 MB in place of 1.13 MB). The whole copy was then opened in the viewer's test tool and walked through: Home, Products, the buyer list, a series page, back to Home, another series.
+
+The helper that makes the copy is in the repository: `tools/pack_preview_for_viewer.py`. It is not part of the site.
 
 ### Still to verify (cannot be done on this machine)
 

@@ -54,6 +54,7 @@ This note has two lists:
 | 41 | The preview asks search engines to stay out, and the checks require that (and require the public build not to) | The preview holds everything that still waits for confirmation | One line |
 | 42 | The single round of fixes after the final review took the one real fault and the cheap, real items; the rest was left for the later stages (list 2 below) | The process allows one round of fixes after the final review | None |
 | 43 | The Home fault was fixed by letting any script that needs the can stage start it, instead of looking it up at each use | The builder showed the other way still failed when a series was chosen very early | One function |
+| 44 | The private preview page gets a slimmer copy of the preview: fewer sizes of each picture (never a smaller one in place of a larger), and short picture names | The private page viewer holds at most 512 files; the preview build has 857. Pages in the private preview load somewhat more picture data than the real build would | Rebuild the copy |
 
 ## 2. Small findings that were set aside
 
@@ -153,6 +154,7 @@ Housekeeping in the code
 73. The block that prints a product's facts is written six times; one shared piece should replace them before more pages are built.
 74. Two layout numbers are written twice in the catalog styles; the style guide shows only the desktop size of the main headline; one line in the can stage removes something that is no longer there; one branch in the address rewriter is no longer used; the public build carries script files that no public page loads (no held name in them).
 75. The 3D program is most of Home's script weight on a phone's first screen; loading it a moment later would free most of the weight budget.
+76. The preview build has more files (857) than the private page viewer holds (512), and the next stage adds pages and pictures. To decide then: let the build itself make fewer sizes of each picture, or keep slimming the copy for the viewer.
 
 ## Not verified by anyone yet
 
