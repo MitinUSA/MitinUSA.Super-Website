@@ -1,0 +1,56 @@
+---
+// One series with its cans side by side. Choosing a can paints this wall, and only this wall, with a
+// light tint of the can's own edge color. The tints are worked out here, when the site is built. A button
+// lies over each can, so that without scripts the cans are still there and no dead button is.
+import { Picture } from 'astro:assets';
+import cans from '../data/cans.json';
+import { designNumbers, designView, mode, seriesFacts, type Series } from '../lib/catalog.ts';
+import { lightTint } from '../lib/contrast.ts';
+import { ems, evenLines, widest } from '../lib/lettering.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import AddButton from './AddButton.astro';
+import Placard from './Placard.astro';
+
+const CAN = { widths: [180, 230, 380], sizes: '(min-width: 960px) 15vw, 21vw' };
+
+interface Props { series: Series }
+const { series } = Astro.props;
+const { id, name, room, status } = series;
+
+const edges = new Map(cans.cans.map(can => [can.id, can.edge_color]));
+const designs = designNumbers(series, mode()).map(design => {
+  const edge = edges.get(`${id}-${design}`);
+  return {
+    design,
+    picture: designView(series, design, mode())!.picture,
+    tint: edge ? lightTint(edge) : room,
+  };
+});
+const lines = evenLines(name);
+---
+<section class="show" data-showcase aria-labelledby="showcase-title" style={`--wall:${designs[0]!.tint};--one:${ems(name).toFixed(2)};--split:${widest(lines).toFixed(2)}`}>
+  <div class="wrap">
+    <div class="show-top" data-rise>
+      <h2 id="showcase-title">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h2>
+      <div class="show-side">
+        <Placard facts={seriesFacts(series)} toConfirm={status === 'hold'}>
+          <a class="more" href={`/products/sparkling-water/${id}/`}>See this series</a>
+        </Placard>
+        <AddButton id={id} label={name} />
+      </div>
+    </div>
+    <div class="show-cans" role="group" aria-label={`Designs of ${name}`} data-rise>
+      {designs.map(({ design, picture, tint }, i) => (
+        <div class="can">
+          <Picture src={pictureFile(picture.file)} alt={picture.alt} {...CAN} loading="lazy" {...listPicture} quality={75} />
+          <span aria-hidden="true">Design {design}</span>
+          <button type="button" data-wall aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Design ${design}`} style={`--tint:${tint}`}></button>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/showcase.ts';
+</script>

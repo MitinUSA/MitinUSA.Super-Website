@@ -54,13 +54,16 @@ async function colorsAtCentre(page: Page, target: Locator): Promise<number> {
 // graphics card lacks an extension that three.js asks for (and does without).
 const MACHINE = /GPU stall due to ReadPixels|KHR_parallel_shader_compile extension not supported/;
 
+// Astro asks for the next page's styles before it changes to it. On a busy machine the browser sometimes
+// notes, seconds later, that this request was not used. The styles themselves are on the page.
+const EARLY_STYLES = /\.css was preloaded using link preload but not used/;
 let problems: string[];
 test.beforeEach(({ page }) => {
   problems = [];
   page.on('console', m => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
   page.on('pageerror', e => problems.push(e.message));
 });
-test.afterEach(() => expect(problems.filter(text => !MACHINE.test(text))).toEqual([]));
+test.afterEach(() => expect(problems.filter(text => !MACHINE.test(text) && !EARLY_STYLES.test(text))).toEqual([]));
 
 test('the still shows first, then the 3D can takes its place without moving the page', async ({ page }) => {
   await page.addInitScript(() => {

@@ -65,7 +65,10 @@ onPage(() => {
             },
           },
         });
-        scene.to('[data-leaves]', { autoAlpha: 0, duration: 0.32, ease: 'power1.in' }, 0);
+        // The headline goes out of sight only: a screen reader keeps the page's heading. What can be
+        // pressed goes altogether.
+        scene.to('h1', { opacity: 0, duration: 0.32, ease: 'power1.in' }, 0);
+        scene.to('[data-leaves]:not(h1)', { autoAlpha: 0, duration: 0.32, ease: 'power1.in' }, 0);
         scene.to(conditions.narrow ? 'h1' : '[data-leaves]', { y: -32, duration: 0.32, ease: 'power1.in' }, 0);
         scene.fromTo('.hero', { '--t': 0 }, { '--t': 1, duration: 0.75, ease: 'power2.inOut' }, 0.05);
         scene.fromTo(shown.querySelector('[data-lettering]'), { '--here': 0 }, { '--here': 1, duration: 0.4, ease: 'power2.out' }, 0.42);

@@ -8,6 +8,7 @@
   --ink: #14130F;
   --graphite: #5B584F;
   --line: #D8D3C6;
+  --paper-tone: color-mix(in oklab, var(--paper), var(--ink) 7%);   /* behind a product without a room color */
   --green: #075543;
   --green-lit: #0A6B55;
 

@@ -1,0 +1,106 @@
+---
+// "The collection" on Home: one exhibit for each category there is. High Up is a row of series that
+// the hero does not have; KitKat Japan hangs in frames; ramen stands on a floor. Each leads on to
+// Products.
+import '../styles/catalog.css';
+import { Picture } from 'astro:assets';
+import { mode, seriesState, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import SeriesCard from './SeriesCard.astro';
+
+const TILES = 6;
+const SHOWN = 3;
+/** Prints this near to square hang together best. */
+const NEAR_SQUARE = .05;
+// One and two times the size shown in a 1440 px window (home.css): a third of a wall is a wall's 25%.
+const PRINT = { widths: [150, 300, 450], sizes: '(min-width: 960px) 10.5vw, 22vw' };
+const PACK = { widths: [190, 380, 570], sizes: '(min-width: 960px) 13vw, 27vw' };
+
+interface Props {
+  id: string;
+  categories: Array<'high-up' | 'kitkat' | 'ramen'>;
+  /** What this build shows, in order. */
+  series: Series[];
+  products: Product[];
+  /** The series the hero has already. */
+  except: Series[];
+}
+const { id, categories, series, products, except } = Astro.props;
+
+const tiles = series
+  .filter(item => seriesState(item, mode()) !== 'none' && !except.some(other => other.id === item.id))
+  .slice(0, TILES);
+
+const pictured = (category: Product['category']) => products
+  .filter(product => product.category === category)
+  .flatMap(product => {
+    const picture = smallPicture(product, mode());
+    return picture ? [{ product, picture }] : [];
+  });
+const square = ({ picture }: { picture: { width: number; height: number } }) => Math.abs(picture.width / picture.height - 1) < NEAR_SQUARE;
+const prints = pictured('kitkat').toSorted((a, b) => Number(square(b)) - Number(square(a))).slice(0, SHOWN);
+// One pack of each brand first, so that the shelf shows the range.
+const packs = pictured('ramen');
+const newBrand = packs.filter(({ product }, i) => packs.findIndex(other => other.product.brand === product.brand) === i);
+const shelf = [...new Set([...newBrand, ...packs])].slice(0, SHOWN);
+
+const walls = ([
+  { category: 'kitkat', title: 'KitKat Japan', shown: prints },
+  { category: 'ramen', title: 'Ramen', shown: shelf },
+] as const).filter(({ category }) => categories.includes(category)).map(wall => ({
+  ...wall,
+  // Without any picture the wall is a list of names.
+  names: wall.shown.length ? wall.shown.map(({ product }) => product) : products.filter(({ category }) => category === wall.category).slice(0, SHOWN),
+}));
+---
+<section id={id} class="collection" tabindex="-1" aria-labelledby="collection-title">
+  <h2 id="collection-title" class="wrap" data-rise>The collection</h2>
+
+  {categories.includes('high-up') && (
+    <div class="wrap" data-rise>
+      <div class="rail-top">
+        <h3>High Up</h3>
+        {tiles.length > 1 && (
+          <div class="rail-turn" hidden>
+            <button type="button" data-turn-rail="-1" aria-label="Previous series" aria-disabled="true">Previous</button>
+            <button type="button" data-turn-rail="1" aria-label="Next series" aria-disabled="false">Next</button>
+          </div>
+        )}
+      </div>
+      {tiles.length > 0 && (
+        <ul class="rail wide" role="list" aria-label="High Up series" data-rail>
+          {tiles.map(item => <SeriesCard series={item} first={false} inRail />)}
+        </ul>
+      )}
+      <a class="tlink" href="/products/#high-up">All High Up series</a>
+    </div>
+  )}
+
+  {walls.length > 0 && (
+    <div class="walls wrap">
+      {walls.map(({ category, title, shown, names }) => (
+        <div class="wall" data-category={category} data-rise>
+          <h3><a href={`/products/#${category}`}>{title}</a></h3>
+          {shown.length > 0 && (
+            <div class:list={['field', category === 'ramen' && 'floor']}>
+              {shown.map(item => (
+                <div class:list={category === 'kitkat' ? ['frame', square(item) && 'fills'] : 'pack'}>
+                  <Picture src={pictureFile(item.picture.file)} alt={item.product.name} {...(category === 'kitkat' ? PRINT : PACK)} loading="lazy" {...listPicture} />
+                </div>
+              ))}
+            </div>
+          )}
+          <ul class="names" role="list">
+            {names.map(({ name, status }) => (
+              <li>{name}{status === 'hold' && mode() === 'preview' && <> <span class="to-confirm">to confirm</span></>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
+<script>
+  import '../scripts/rail.ts';
+</script>

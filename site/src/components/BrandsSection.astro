@@ -1,0 +1,15 @@
+---
+// The names of the brands, and nothing more. index.astro leaves it out when there are fewer than two.
+import { mode, type Brand } from '../lib/catalog.ts';
+
+interface Props { brands: Brand[] }
+const { brands } = Astro.props;
+---
+<section class="brands wrap" aria-labelledby="brands-title" data-rise>
+  <h2 id="brands-title">Brands</h2>
+  <ul role="list">
+    {brands.map(({ name, status }) => (
+      <li><span>{name}</span>{status === 'hold' && mode() === 'preview' && <> <span class="to-confirm">to confirm</span></>}</li>
+    ))}
+  </ul>
+</section>

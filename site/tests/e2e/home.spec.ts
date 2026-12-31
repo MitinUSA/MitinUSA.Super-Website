@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { heroSeries, type Series } from '../../src/lib/catalog.ts';
+import { heroSeries, seriesState, showcaseSeries, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -17,6 +17,10 @@ const series = records<Series>('series').sort((a, b) => a.order - b.order);
 const heroes = heroSeries(series, 'preview');
 const [first, second] = heroes as [Series, Series];
 const last = heroes.at(-1)!;
+const products = records<Product>('products').sort((a, b) => a.order - b.order);
+const brands = records<Brand>('brands');
+const shownCans = showcaseSeries(series, 'preview', heroes)!;
+const tiles = series.filter(item => !heroes.includes(item) && seriesState(item, 'preview') !== 'none').slice(0, 6);
 
 const open = (page: Page) => page.goto('index.html');
 const headline = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -213,7 +217,8 @@ test.describe('the exhibit', () => {
     await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '0');
 
     await scrollTo(page, length * 0.4);
-    await expect(headline(page)).toBeHidden();
+    await expect(headline(page)).toHaveCSS('opacity', '0');
+    await expect(page.locator('.lead')).toBeHidden();
     await expect(lettering(page)).toHaveText(first.name);
     await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '1');
     await expect(lettering(page)).toHaveCSS('color', rgb(first.lettering!));
@@ -276,7 +281,8 @@ test.describe('the exhibit', () => {
     await expect(captions(page)).toContainText(facts(second));
     await expect(captions(page).last()).toHaveCSS('opacity', '1');
     expect(await travel(page)).toBe(length);
-    await expect(headline(page)).toBeHidden();
+    await expect(headline(page)).toHaveCSS('opacity', '0');
+    await expect(page.locator('.lead')).toBeHidden();
   });
 
   test('"Skip the exhibit" is reached by keyboard and leads to the next section', async ({ page }) => {
@@ -364,6 +370,167 @@ test.describe('the exhibit', () => {
   });
 });
 
+const collection = (page: Page) => page.locator('#collection');
+const rail = (page: Page) => collection(page).locator('[data-rail]');
+const showcase = (page: Page) => page.locator('[data-showcase]');
+const wallOf = (page: Page) => showcase(page).evaluate(el => getComputedStyle(el).backgroundColor);
+const brandsSection = (page: Page) => page.locator('main section').filter({ has: page.getByRole('heading', { level: 2, name: 'Brands', exact: true }) });
+const wholesale = (page: Page) => page.locator('main section').filter({ has: page.getByRole('heading', { name: 'Bring the collection to your shelves.' }) });
+
+test.describe('the sections below', () => {
+  test('have one h1 and a heading each, in order', async ({ page }) => {
+    await open(page);
+    await expect(headline(page)).toHaveCount(1);
+    await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText([first.name, 'The collection', shownCans.name, 'Brands', 'Bring the collection to your shelves.']);
+    await expect(collection(page).getByRole('heading', { level: 3 })).toHaveText(['High Up', 'KitKat Japan', 'Ramen']);
+  });
+
+  test('the rail holds six series that the hero does not, moves by button and by keyboard, and never the page', async ({ page }) => {
+    await open(page);
+    await expect(rail(page).getByRole('heading', { level: 4 })).toHaveText(tiles.map(({ name }) => name));
+    for (const { id, name } of tiles) {
+      await expect(rail(page).getByRole('link', { name, exact: true })).toHaveAttribute('href', new RegExp(`products/sparkling-water/${id}/`));
+    }
+    await expect(rail(page).getByText('to confirm', { exact: true })).toHaveCount(tiles.length);
+    const at = () => rail(page).evaluate(el => el.scrollLeft);
+    const previous = collection(page).getByRole('button', { name: 'Previous series' });
+    const next = collection(page).getByRole('button', { name: 'Next series' });
+    await expect(previous).toHaveAttribute('aria-disabled', 'true');
+    await next.click();
+    await expect.poll(at).toBeGreaterThan(100);
+    await expect(previous).toHaveAttribute('aria-disabled', 'false');
+    await next.focus();
+    await expect(async () => {
+      await page.keyboard.press('Enter');
+      await expect(next).toHaveAttribute('aria-disabled', 'true', { timeout: 1500 });
+    }).toPass({ timeout: 20_000 });
+    await expect(next).toBeFocused();
+    await rail(page).getByRole('link').last().evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
+    await expect(rail(page).getByRole('link').last()).toBeInViewport({ ratio: 1 });
+    // The Tab key reaches the first tile again, and brings it into the row.
+    await rail(page).getByRole('link').first().focus();
+    await expect(rail(page).getByRole('link').first()).toBeInViewport({ ratio: 1 });
+    expect(await sideways(page)).toBe(0);
+  });
+
+  test('every category leads to its part of the catalog, and names what it shows', async ({ page }) => {
+    await open(page);
+    await expect(collection(page).getByRole('link', { name: 'All High Up series' })).toHaveAttribute('href', /products\/(index\.html)?#high-up$/);
+    for (const [name, id] of [['KitKat Japan', 'kitkat'], ['Ramen', 'ramen']] as const) {
+      const wall = collection(page).locator(`[data-category="${id}"]`);
+      await expect(wall.getByRole('link', { name })).toHaveAttribute('href', new RegExp(`products/(index\\.html)?#${id}$`));
+      const pictures = wall.locator('img');
+      const count = await pictures.count();
+      expect(count).toBeGreaterThanOrEqual(2);
+      expect(count).toBeLessThanOrEqual(3);
+      const names = await pictures.evaluateAll(all => all.map(img => (img as HTMLImageElement).alt));
+      await expect(wall.locator('.names li')).toContainText(names);
+      for (const shown of names) expect(products.some(product => product.name === shown && product.category === id), shown).toBe(true);
+      await expect(wall.getByText('to confirm', { exact: true })).toHaveCount(count);
+    }
+    await collection(page).getByRole('link', { name: 'Ramen' }).click();
+    await expect(headline(page)).toHaveText('The catalog');
+    await expect(page.locator('[data-group="ramen"]')).toBeVisible();
+    await expect(page.locator('[data-group="high-up"]')).toBeHidden();
+  });
+
+  test('a can chosen in the showcase paints its wall and not the page', async ({ page }) => {
+    await open(page);
+    const cans = showcase(page).getByRole('group').getByRole('button');
+    await expect(cans).toHaveCount(shownCans.designs!);
+    for (const [i, can] of (await cans.all()).entries()) await expect(can).toHaveAccessibleName(`Design ${i + 1}`);
+    await expect(cans.first()).toHaveAttribute('aria-pressed', 'true');
+    const [root, before] = [await rootRoom(page), await wallOf(page)];
+    await cans.nth(2).click();
+    await expect(cans.nth(2)).toHaveAttribute('aria-pressed', 'true');
+    await expect(cans.first()).toHaveAttribute('aria-pressed', 'false');
+    const tint = await cans.nth(2).evaluate(el => el.style.getPropertyValue('--tint'));
+    expect(tint).toMatch(/^#[0-9A-F]{6}$/);
+    await expect.poll(() => wallOf(page)).toBe(rgb(tint));
+    expect(await wallOf(page)).not.toBe(before);
+    expect(await rootRoom(page)).toBe(root);
+    for (const fact of [shownCans.flavor, shownCans.size, shownCans.caseSize]) if (fact) await expect(showcase(page).locator('.placard')).toContainText(fact.value);
+    await expect(showcase(page).getByText('to confirm', { exact: true })).toHaveCount(1);
+    await expect(showcase(page).getByRole('link', { name: 'See this series' })).toHaveAttribute('href', new RegExp(shownCans.id));
+    await showcase(page).getByRole('button', { name: `Add to inquiry list: ${shownCans.name}` }).click();
+    await expect(page.locator('header [data-inquiry-count]')).toHaveText('1');
+  });
+
+  test('brands and the wholesale invitation say what their records say', async ({ page }) => {
+    await open(page);
+    await expect(brandsSection(page).getByRole('listitem')).toHaveCount(brands.length);
+    for (const { name } of brands) await expect(brandsSection(page).getByText(name, { exact: true })).toBeVisible();
+    await expect(brandsSection(page).getByText('to confirm', { exact: true })).toHaveCount(brands.length);
+    const boxed = series.find(item => item.pictures.some(({ kind }) => kind === 'carton'))!;
+    const caption = wholesale(page).locator('figcaption');
+    await expect(caption).toContainText([boxed.brand, boxed.name].join(' '));
+    if (boxed.caseSize) await expect(caption).toContainText(boxed.caseSize.value);
+    const faire = wholesale(page).getByRole('link', { name: 'MITIN on Faire' });
+    await expect(faire).toHaveAttribute('href', 'https://mitin.faire.com');
+    await expect(faire).toHaveAttribute('rel', 'noopener');
+    await wholesale(page).getByRole('button', { name: 'Start an inquiry' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('what starts below the screen rises once as it comes into view', async ({ page }) => {
+    await open(page);
+    const risers = page.locator('[data-rise]');
+    expect(await risers.count()).toBeGreaterThanOrEqual(6);
+    const lowest = risers.last();
+    await expect(lowest).toHaveCSS('opacity', '0');
+    await lowest.scrollIntoViewIfNeeded();
+    await expect(lowest).toHaveCSS('opacity', '1');
+    await expect(lowest).toHaveCSS('translate', /^(none|0px)$/);
+    await scrollTo(page, 0);
+    await expect(lowest).toHaveCSS('opacity', '1');
+  });
+
+  test('controls are 44 px tall, show the keyboard focus, and the page scans clean', async ({ page }) => {
+    await open(page);
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    const low = await page.locator('main :is(a, button):visible').evaluateAll(all => all
+      .map(el => ({ text: el.textContent?.trim(), height: el.getBoundingClientRect().height }))
+      .filter(({ height }) => height < 43.9));
+    expect(low).toEqual([]);
+    const plain = await page.locator('main :is(a, button):visible').evaluateAll(all => all.filter(el => {
+      (el as HTMLElement).focus({ preventScroll: true });
+      return el === document.activeElement && el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'solid';
+    }).length);
+    expect(plain).toBe(0);
+    for (const part of await page.locator('[data-rise]').all()) {
+      await part.evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+      await expect(part).toHaveCSS('opacity', '1');
+    }
+    for (const top of ['0', 'end']) {
+      await scrollTo(page, top === '0' ? 0 : await travel(page));
+      // The link fades in with the scene. A color halfway is no color to judge.
+      if (top === 'end') await expect(skipLink(page)).toHaveCSS('opacity', '1');
+      const { violations } = await new AxeBuilder({ page: page as any }).analyze();
+      expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map(({ target }) => target) }))).toEqual([]);
+    }
+    expect(await sideways(page)).toBe(0);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+    test('nothing waits to rise', async ({ page }) => {
+      await open(page);
+      for (const opacity of await page.locator('[data-rise]').evaluateAll(all => all.map(el => getComputedStyle(el).opacity))) expect(opacity).toBe('1');
+      const { violations } = await new AxeBuilder({ page: page as any }).analyze();
+      expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map(({ target }) => target) }))).toEqual([]);
+    });
+  });
+});
+
+test('the public Home has its words and the invitation, and nothing that waits for the owner', async () => {
+  const html = readFileSync(new URL('../../dist/site/index.html', import.meta.url), 'utf8');
+  expect(html).toMatch(/<h1[^>]*>\s*<span[^>]*>MEETING<\/span>\s*<span[^>]*>HAPPINESS!<\/span>/);
+  expect(html).toContain('Bring the collection to your shelves.');
+  expect(html).not.toContain('to confirm');
+  for (const part of ['data-choose-series', 'data-stage', 'data-exhibit', 'data-skip-scene', 'id="collection"', 'data-showcase', '>Brands<', '<figure']) expect(html, part).not.toContain(part);
+  for (const { name } of [...series, ...products]) expect(html, name).not.toContain(name);
+});
+
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
   test('Home says and shows everything', async ({ page }) => {
@@ -375,6 +542,10 @@ test.describe('without scripts', () => {
     await expect(captions(page)).toContainText(facts(first));
     for (const caption of await captions(page).all()) await expect(caption).toHaveCSS('opacity', '1');
     for (const part of await page.locator('main section').all()) await expect(part).toBeVisible();
+    for (const opacity of await page.locator('[data-rise]').evaluateAll(all => all.map(el => getComputedStyle(el).opacity))) expect(opacity).toBe('1');
+    await expect(showcase(page).getByRole('heading', { level: 2 })).toHaveText(shownCans.name);
+    await expect(showcase(page).locator('.can img')).toHaveCount(shownCans.designs!);
+    await expect(page.locator('button:visible')).toHaveCount(0);
     expect(await sideways(page)).toBe(0);
   });
 });

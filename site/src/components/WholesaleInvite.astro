@@ -1,0 +1,40 @@
+---
+// The invitation at the end of Home. In the public build it stands without a carton until the picture
+// of one is cleared.
+import { Picture } from 'astro:assets';
+import { mode, usable, type Series } from '../lib/catalog.ts';
+import { FAIRE } from '../lib/nav.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+
+const CARTON = { widths: [350, 620, 1100], sizes: '(min-width: 960px) 43vw, 90vw' };
+
+interface Props {
+  /** What this build shows, in order. The first with a picture of its carton brings it. */
+  series: Series[];
+}
+const [boxed] = Astro.props.series.flatMap(series => {
+  const picture = usable(series.pictures, mode()).find(({ kind }) => kind === 'carton');
+  return picture ? [{ series, picture }] : [];
+});
+---
+<section class="wholesale" aria-labelledby="wholesale-title">
+  <div class:list={['wrap', boxed && 'with-carton']}>
+    <div class="invite" data-rise>
+      <h2 id="wholesale-title">Bring the collection to your shelves.</h2>
+      <div class="acts">
+        <button class="btn" type="button" data-open-list>Start an inquiry</button>
+        <a class="tlink" href={FAIRE} rel="noopener">MITIN on Faire</a>
+      </div>
+    </div>
+    {boxed && (
+      <figure data-rise>
+        <Picture src={pictureFile(boxed.picture.file)} alt={`${boxed.series.brand} shipping carton, ${boxed.series.name}`} {...CARTON} loading="lazy" {...listPicture} quality={70} />
+        <figcaption>
+          <strong>{boxed.series.brand} {boxed.series.name}</strong>
+          {boxed.series.caseSize && <span>Case, {boxed.series.caseSize.value}</span>}
+          {boxed.series.status === 'hold' && mode() === 'preview' && <span class="to-confirm">to confirm</span>}
+        </figcaption>
+      </figure>
+    )}
+  </div>
+</section>

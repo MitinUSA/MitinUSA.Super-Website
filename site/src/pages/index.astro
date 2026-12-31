@@ -1,19 +1,40 @@
 ---
+// Home. Each section is left out when the build has nothing for it, so the public Home is the words
+// and the wholesale invitation until records are confirmed.
 import { getCollection } from 'astro:content';
+import BrandsSection from '../components/BrandsSection.astro';
+import CollectionSection from '../components/CollectionSection.astro';
 import ExhibitScene from '../components/ExhibitScene.astro';
 import HeroRoom from '../components/HeroRoom.astro';
+import Showcase from '../components/Showcase.astro';
+import WholesaleInvite from '../components/WholesaleInvite.astro';
 import Base from '../layouts/Base.astro';
-import { heroSeries, mode, type Series } from '../lib/catalog.ts';
+import { categoriesWithContent, heroSeries, mode, showcaseSeries, visible, type Brand, type Product, type Series } from '../lib/catalog.ts';
 
 const SENTENCE = 'MITIN imports snacks and drinks and supplies stores across the United States and Canada.';
+const COLLECTION = 'collection';
+const FEWEST_BRANDS = 2;
 
-const series: Series[] = (await getCollection('series')).map(({ data }) => data);
+const inOrder = <T extends Series | Product>(records: T[]) => visible(records, mode()).toSorted((a, b) => a.order - b.order);
+const series = inOrder<Series>((await getCollection('series')).map(({ data }) => data));
+const products = inOrder<Product>((await getCollection('products')).map(({ data }) => data));
+const brands = visible<Brand>((await getCollection('brands')).map(({ data }) => data), mode());
+
 const heroes = heroSeries(series, mode());
+const categories = categoriesWithContent(series, products, mode());
+const showcase = showcaseSeries(series, mode(), heroes);
 const [{ room, lettering } = {}] = heroes;
 ---
 <Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined}>
   <HeroRoom series={heroes} sentence={SENTENCE}>
-    {heroes.length > 0 && <ExhibitScene series={heroes} next="collection" />}
+    {heroes.length > 0 && <ExhibitScene series={heroes} next={COLLECTION} />}
   </HeroRoom>
-  <section id="collection" class="collection" tabindex="-1" style="min-height:100svh"><h2>The collection</h2></section>
+  {categories.length > 0 && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} except={heroes} />}
+  {showcase && <Showcase series={showcase} />}
+  {brands.length >= FEWEST_BRANDS && <BrandsSection brands={brands} />}
+  <WholesaleInvite series={series} />
 </Base>
+
+<script>
+  import '../scripts/reveal.ts';
+</script>

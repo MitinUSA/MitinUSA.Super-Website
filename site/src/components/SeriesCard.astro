@@ -15,8 +15,10 @@ interface Props {
   series: Series;
   /** On the first screen: the pictures load at once. */
   first: boolean;
+  /** In the row on Home, one heading level lower and without the inquiry button. */
+  inRail?: boolean;
 }
-const { series, first } = Astro.props;
+const { series, first, inRail = false } = Astro.props;
 const { id, brand, name, flavor, size, caseSize, room, status } = series;
 
 const state = seriesState(series, mode());
@@ -26,6 +28,7 @@ const cans = pictures.filter(({ kind }) => kind === 'cutout').sort((a, b) => (a.
 const whole = state !== 'full' && lineup;
 
 const loading = first ? 'eager' : 'lazy';
+const Name = inRail ? 'h4' : 'h3';
 const everyDesign = `${brand} sparkling water cans, ${name}, every design side by side`;
 ---
 <li class:list={['card', state === 'none' && 'plain']}>
@@ -44,11 +47,11 @@ const everyDesign = `${brand} sparkling water cans, ${name}, every design side b
   )}
   <div class="words">
     {state === 'none' && <p>{brand}</p>}
-    <h3>{state === 'none' ? name : <a href={`/products/sparkling-water/${id}/`}>{name}</a>}</h3>
+    <Name>{state === 'none' ? name : <a href={`/products/sparkling-water/${id}/`}>{name}</a>}</Name>
     {flavor && <p class="fact">{flavor.value}</p>}
     {size && <p class="fact">{size.value}</p>}
     {caseSize && <p class="fact">Case, {caseSize.value}</p>}
     {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
   </div>
-  <AddButton id={id} label={name} />
+  {!inRail && <AddButton id={id} label={name} />}
 </li>

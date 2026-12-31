@@ -217,13 +217,123 @@
   }
 }
 
-/* The next section. Its own space on top keeps its heading clear of the bar. */
+/* Home without a series to show: the tagline fills the wall, and the daylight is all there is on it. */
+.bare .hero { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); height: auto; min-height: var(--tall); padding: calc(var(--bar) + 3svh) var(--margin) clamp(40px, 7svh, 72px); }
+.home.bare h1 { padding: 0; --fs-hero: min((100cqi - 2 * var(--margin)) / 4.95, 34svh); }
+.bare .daylight i { background: #fff; opacity: .72; }
+.bare .lead { width: auto; min-height: 0; margin: 0; padding: 0; }
+.bare .hero::after { content: none; }
+@media (min-width: 960px) {
+  .bare .lead { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); }
+  .bare .lead p { width: min(430px, 40cqi); }
+  .bare .lead .acts { margin: 0; }
+}
+@media (max-width: 959px) {
+  .bare .hero { min-height: min(var(--tall), 172cqi); }
+  .bare .lead .acts { margin-top: var(--s-5); }
+}
+
+/* The sections below the room */
+@property --wall { syntax: '<color>'; inherits: true; initial-value: #F4F1EA; }
+
+.wrap { padding-inline: var(--margin); }
+[data-rise] { transition: opacity var(--t-reveal-home) var(--ease-enter), translate var(--t-reveal-home) var(--ease-enter); }
+[data-rise][data-waiting] { opacity: 0; translate: 0 24px; }
+
+/* Its own space on top keeps the heading clear of the bar when "Skip the exhibit" leads here. */
+.collection { padding-block: clamp(112px, 12vw, 192px) clamp(96px, 11vw, 176px); }
 #collection { scroll-margin-top: 0; }
 #collection:focus { outline: none; }
+.collection h2 { font-size: var(--fs-h2); }
+.collection h2 + .wrap { margin-top: clamp(40px, 5vw, 80px); }
+.collection h3 { font-size: var(--fs-h3); letter-spacing: -.03em; line-height: 44px; }
+
+.rail-top { display: flex; justify-content: space-between; align-items: end; border-top: 1px solid var(--line); padding-top: var(--s-4); }
+.rail-turn { display: flex; gap: var(--s-5); }
+.rail-turn[hidden] { display: none; }
+.rail-turn button { min-width: 44px; min-height: 44px; font-size: 16px; font-weight: 500; }
+.rail-turn [aria-disabled='true'] { color: var(--graphite); font-weight: 400; cursor: default; }
+/* The row runs on to the window's edge, and a part of the next tile says that there is more. */
+.rail { display: flex; gap: var(--s-5); margin: var(--s-4) calc(-1 * var(--margin)) var(--s-3); padding: 0 var(--margin) 6px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--margin); }
+.rail .card { flex: none; width: 29vw; }
+.rail .words { margin-bottom: 0; }
+
+.walls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--s-8) var(--s-5); margin-top: clamp(72px, 7vw, 112px); }
+.wall { position: relative; border-top: 1px solid var(--line); padding-top: var(--s-4); }
+.wall h3 a { display: inline-block; text-decoration-thickness: 1px; text-underline-offset: 7px; }
+/* The pictures are part of the link. */
+.wall h3 a::after { content: ''; position: absolute; z-index: 1; inset: 60px 0 0; }
+.wall .field { aspect-ratio: 10 / 5.8; margin-top: var(--s-4); gap: 3.5%; }
+.wall .field .frame { width: 27.5cqi; padding: 1.8cqi; }
+.wall .field .pack { width: 28.5cqi; margin-bottom: 4.5cqi; }
+.wall:has(h3 a:hover) .field > * { translate: 0 -5px; }
+.names { margin: 14px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 26px; }
+.names .to-confirm, .brands .to-confirm { display: inline-block; margin-left: 2px; }
+
+/* The showcase paints its own wall. */
+.show { background: linear-gradient(to top, color-mix(in oklab, var(--wall), var(--ink) 9%) var(--ledge), transparent 0) var(--wall); transition: --wall var(--t-repaint) var(--ease-move); --ledge: clamp(96px, 9vw, 136px); }
+.show-top { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); padding-top: clamp(72px, 7.5vw, 120px); }
+.show h2 { flex: 1; margin-left: -.03em; font-size: min(11.4vw, 60vw / var(--split), 18svh); letter-spacing: -.045em; line-height: .92; }
+.show h2 span { display: block; width: max-content; }
+.show-side { flex: none; width: 300px; }
+.show .placard { position: static; justify-self: stretch; width: auto; margin: 0; }
+.show .placard::before, .show .placard::after { content: none; }
+.show .add { width: 100%; margin-top: var(--s-3); }
+.show-cans { display: flex; justify-content: space-between; gap: clamp(8px, 3vw, 48px); margin-top: clamp(40px, 5vw, 80px); padding-inline: clamp(0px, 3vw, 56px); }
+.show-cans .can { position: relative; text-align: center; flex: 0 1 min(15vw, max(21svh, 130px)); min-width: 0; }
+.show-cans picture { display: block; position: relative; }
+.show-cans picture::before { content: ''; position: absolute; inset: auto 8% 0; height: 5%; background: rgb(27 26 34 / .4); filter: blur(7px); border-radius: 50%; }
+.show-cans img { position: relative; width: 100%; transition: translate var(--t-hover) var(--ease-enter); }
+.show-cans .can > span { position: relative; display: inline-flex; align-items: center; height: calc(var(--ledge) - 2.4vw); min-height: 60px; font-size: 16px; line-height: 20px; }
+.show-cans .can > span::after { content: ''; position: absolute; top: calc(50% + 14px); inset-inline: 0; height: 2px; background: var(--ink); scale: 0 1; transform-origin: 0 0; transition: scale var(--t-in) var(--ease-enter); }
+.show-cans .can:has([aria-pressed='true']) > span { font-weight: 600; }
+.show-cans .can:has([aria-pressed='true']) > span::after { scale: 1; }
+.show-cans button { position: absolute; inset: 0; width: 100%; }
+@media (hover: hover) { .show-cans .can:hover img { translate: 0 -5px; } }
+
+.brands { display: grid; grid-template-columns: 1fr 3fr; gap: var(--s-5); padding-block: clamp(96px, 11vw, 176px); }
+.brands h2 { font: 600 18px/28px var(--text); letter-spacing: 0; }
+.brands ul { display: flex; flex-wrap: wrap; gap: 0 .5em; margin: -.12em 0 0; padding: 0; list-style: none; font: 600 clamp(40px, 6.4vw, 104px)/1.08 var(--display); letter-spacing: -.035em; }
+.brands .to-confirm { font-family: var(--text); font-weight: 400; letter-spacing: 0; vertical-align: middle; }
+
+.wholesale { padding-block: clamp(88px, 10vw, 160px); background: var(--room); }
+.wholesale h2 { max-width: 11em; font-size: var(--fs-h2); }
+/* Without a carton the words take the wall, on a tone of the room so that it stands apart. */
+.wholesale:not(:has(figure)) { background: color-mix(in oklab, var(--room), var(--ink) 6%); }
+.wholesale:not(:has(figure)) h2 { font-size: clamp(46px, 7.4vw, 124px); }
+@media (min-width: 960px) {
+  .wholesale:not(:has(figure)) .invite { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); }
+  .wholesale:not(:has(figure)) .acts { flex: none; margin: 0 0 .4em; }
+}
+.invite .acts { margin-top: clamp(28px, 3vw, 44px); }
+.with-carton { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--s-7) clamp(32px, 5vw, 88px); }
+.wholesale figure { margin: 0; }
+.wholesale figure img { width: 100%; }
+.wholesale figcaption { margin-top: var(--s-4); font-size: var(--fs-small); line-height: 22px; }
+.wholesale figcaption > * { display: block; }
+.wholesale .to-confirm { margin-top: var(--s-2); border-color: currentcolor; color: var(--ink); }
+
+@media (max-width: 959px) {
+  .rail .card { width: 44vw; }
+  .show-top { display: block; }
+  .show h2 { font-size: min(17vw, 84vw / var(--split), 120px); }
+  .show-side { width: auto; max-width: 420px; margin-top: var(--s-6); }
+  .show-cans { padding-inline: 0; }
+  .show-cans .can { flex: 1 1 0; }
+  .brands { grid-template-columns: minmax(0, 1fr); }
+  .brands ul { display: block; margin-top: 0; font-size: clamp(44px, 12.5vw, 80px); }
+  .with-carton { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .rail { gap: 14px; }
+  .rail .card { width: 80vw; }
+}
 
 @media (scripting: none) {
-  .switcher { display: none; }
+  .switcher, .show-cans button { display: none; }
+  .show-cans .can:has([aria-pressed='true']) > span { font-weight: 400; }
+  .show-cans .can > span::after { content: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .switcher button::after, .bar::before { transition: none; }
+  .switcher button::after, .bar::before, .show, .show-cans img, .show-cans .can > span::after { transition: none; }
 }

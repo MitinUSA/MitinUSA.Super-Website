@@ -135,8 +135,12 @@ test('the link to the page being read is marked, also after a page change', asyn
 });
 
 test('the room carries over to the next page with no white or paper frame', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('index.html');
   expect(await room(page)).toBe(HOME_ROOM);
+  // Without a graphics card the 3D can's first frame holds the page for seconds, longer than the browser
+  // lets a page change wait. The fade is what is filmed here, so the can is drawn first.
+  await expect(page.locator('canvas[role="img"]')).toBeVisible({ timeout: 45_000 });
   await page.locator('header').evaluate(el => { el.dataset.testKept = 'yes'; });
 
   const shots: Buffer[] = [];
