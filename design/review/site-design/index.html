@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MITIN website design</title>
+<meta name="claude:search" content="The written design for the new MITIN company website in the Daylight Gallery direction: what the site is for, its pages, colors, type, motion, 3D product viewer, inquiry path and order of work. A reading page with a contents list, tables and color chips on off-white paper with green links. Also called a design document, site specification or design brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Hanken+Grotesk:wght@400..600&display=swap">
+<style>
+/* Layout idea: a gallery wall text. Contents list pinned at the left, one reading column, facts in ruled tables.
+   One light world by choice: this page shows the site's own daylight palette. */
+:root {
+  color-scheme: light;
+  --paper: #F4F1EA;
+  --chalk: #FBFAF6;
+  --ink: #14130F;
+  --graphite: #5B584F;
+  --line: #D8D3C6;
+  --green: #075543;
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased;
+}
+a { color: var(--green); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+header.top { border-bottom: 1px solid var(--line); }
+.top .inner { max-width: 1120px; margin: 0 auto; padding: 40px 24px 32px; display: grid; gap: 20px; }
+.kicker { font: 600 13px/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--graphite); margin: 0; }
+h1 { font: 600 clamp(34px, 6vw, 60px)/1.02 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.status { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.status li { background: var(--chalk); border: 1px solid var(--line); padding: 6px 12px; }
+.status li.wait { background: var(--green); border-color: var(--green); color: var(--chalk); font-weight: 600; }
+.status b { font-weight: 600; }
+.rooms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
+.rooms li { padding: 18px 12px 12px; font: 600 clamp(13px, 2.2vw, 20px)/1.1 var(--display); letter-spacing: -.01em; min-width: 0; overflow-wrap: anywhere; }
+.lede { max-width: 62ch; margin: 0; color: var(--graphite); }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 96px; display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); }
+nav.toc { padding-top: 32px; }
+nav.toc p { font: 600 13px/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--graphite); margin: 0 0 12px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: flex; gap: 10px; padding: 7px 0; color: var(--ink); text-decoration: none; font-size: 15.5px; line-height: 1.3; }
+nav.toc a:hover { color: var(--green); text-decoration: underline; }
+nav.toc a span { color: var(--graphite); font-variant-numeric: tabular-nums; min-width: 1.2em; }
+nav.toc li.builder a { color: var(--graphite); }
+@media (min-width: 980px) {
+  .wrap { grid-template-columns: 230px minmax(0, 1fr); gap: 64px; }
+  nav.toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; padding-bottom: 24px; }
+}
+
+main { min-width: 0; }
+section { padding-top: 40px; margin-top: 8px; border-top: 1px solid var(--line); }
+section:first-child { border-top: 0; margin-top: 0; padding-top: 32px; }
+h2 { font: 600 clamp(26px, 3.6vw, 36px)/1.1 var(--display); letter-spacing: -.015em; margin: 0 0 20px; text-wrap: balance; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+h2 .num { font: 600 15px/1 var(--text); color: var(--graphite); font-variant-numeric: tabular-nums; border: 1px solid var(--line); background: var(--chalk); padding: 6px 9px; align-self: center; }
+h2 .tag { font: 600 12px/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--graphite); border: 1px solid var(--line); padding: 6px 9px; align-self: center; }
+h3 { font: 600 21px/1.2 var(--display); letter-spacing: -.01em; margin: 36px 0 12px; text-wrap: balance; }
+p, ul, ol { max-width: 68ch; margin: 0 0 16px; }
+ul, ol { padding-left: 1.25em; }
+li { margin: 0 0 6px; }
+li > ul, li > ol { margin: 6px 0 0; }
+strong { font-weight: 600; }
+code { font: 500 .88em/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--chalk); border: 1px solid var(--line); padding: 1px 5px; overflow-wrap: anywhere; }
+.chip { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.chip i { width: 18px; height: 18px; border: 1px solid rgba(20, 19, 15, .25); display: inline-block; }
+blockquote { margin: 0 0 16px; padding: 12px 16px; background: var(--chalk); border-left: 3px solid var(--green); max-width: 68ch; }
+blockquote p { margin: 0; }
+
+.table { overflow-x: auto; margin: 0 0 22px; border: 1px solid var(--line); background: var(--chalk); }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); min-width: 7.5em; }
+th { font-weight: 600; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--graphite); background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; }
+
+section.builder > :not(h2) { color: #33312B; }
+.reply { margin-top: 48px; padding: 24px; background: var(--green); color: var(--chalk); }
+.reply h2 { margin-bottom: 10px; }
+.reply p { margin: 0; max-width: 60ch; }
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .top .inner { padding: 28px 16px 24px; }
+  .wrap { padding: 0 16px 64px; }
+  .rooms { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <p class="kicker">Written design</p>
+    <h1>MITIN website design</h1>
+    <ul class="status">
+      <li class="wait">Awaiting your approval</li>
+      <li><b>Date</b> 31 December 2026</li>
+      <li><b>Direction</b> Daylight Gallery</li>
+      <li>Nothing here is built yet</li>
+    </ul>
+    <p class="lede">Sections 1 to 5 and 7 are written for you. Sections 6 and 8 are technical notes for the builder; you can skip them.</p>
+    <ul class="rooms" aria-label="The four room colors chosen so far"><li style="background:#C3D2E3;color:#19367B">Snoopy Pastel</li><li style="background:#F4E291;color:#7A3F26">Line Friends</li><li style="background:#B7DADD;color:#0D5566">Hangyodon</li><li style="background:#D3C5DF;color:#43264A">Kuromi Goth</li></ul>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#1-what-this-is-and-why"><span>1</span>What this is and why</a></li><li><a href="#2-goals-non-goals-and-anti-goals"><span>2</span>Goals, non-goals and anti-goals</a></li><li><a href="#3-approaches-considered"><span>3</span>Approaches considered</a></li><li><a href="#4-the-design"><span>4</span>The design</a></li><li><a href="#5-order-of-work-and-review-points"><span>5</span>Order of work and review points</a></li><li class="builder"><a href="#6-technical-approach"><span>6</span>Technical approach</a></li><li><a href="#7-decisions-and-open-points"><span>7</span>Decisions and open points</a></li><li class="builder"><a href="#8-left-to-the-builder"><span>8</span>Left to the builder</a></li>
+    </ol>
+  </nav>
+  <main>
+    <section id="1-what-this-is-and-why">
+<h2><span class="num">1</span>What this is and why</h2>
+<p>A new public website for MITIN, an importer and wholesale supplier of Asian snacks and drinks. It will replace the company's current site once the owner approves it.</p>
+<ul>
+<li><strong>Who it is for:</strong> store owners, distributors and wholesale buyers first. Shoppers second.</li>
+<li><strong>What it must do:</strong> let a buyer discover the range, see that MITIN is a professional company, and send one inquiry or go to MITIN's wholesale page on Faire. Nothing is sold on the site.</li>
+<li><strong>The standard:</strong> it should look professionally art-directed and feel carefully made, with interactive 3D where that helps show a product. Apple's product pages are the benchmark for craft, not something to copy.</li>
+<li><strong>The budget:</strong> $0.00. No paid tool, service, trial, domain or hosting.</li>
+</ul>
+</section><section id="2-goals-non-goals-and-anti-goals">
+<h2><span class="num">2</span>Goals, non-goals and anti-goals</h2>
+<p><strong>Goals</strong></p>
+<ol type="1">
+<li>A first screen that is memorable and plainly MITIN's own.</li>
+<li>A catalog a buyer can scan quickly, with every fact on it confirmed by the owner.</li>
+<li>Selected products shown in 3D that is accurate to the real product.</li>
+<li>An inquiry path that works, says honestly what happens, and collects as little as possible.</li>
+<li>A phone version designed on purpose, not a shrunken desktop.</li>
+<li>WCAG 2.2 AA accessibility and fast loading on ordinary phones.</li>
+</ol>
+<p><strong>Non-goals</strong></p>
+<ul>
+<li>Cart, checkout, payment, prices, stock levels, customer accounts.</li>
+<li>A content management system. Content lives in files in the repository.</li>
+<li>A blog, a store locator, more than one language, analytics or tracking scripts. Any of these can be added later if the owner asks.</li>
+</ul>
+<p><strong>Anti-goals: these would make the site a failure even if it works</strong></p>
+<ul>
+<li>Showing a product, flavor, claim or badge that MITIN has not confirmed.</li>
+<li>3D that invents any part of a package, such as the back of a can nobody has photographed.</li>
+<li>Motion that gets in a buyer's way, or that cannot be turned off.</li>
+<li>A form that looks as if it sent a message when it did not.</li>
+<li>Anything that costs money or could start charging later.</li>
+<li>A design that repeats the old MITIN sites or imitates Apple's.</li>
+</ul>
+</section><section id="3-approaches-considered">
+<h2><span class="num">3</span>Approaches considered</h2>
+<h3>Design direction</h3>
+<p>Three concept prototypes were built and shown to the owner.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Concept</th>
+<th>What it trades off</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td><strong>Spotlight.</strong> A dark stage, one lit can, a very large headline behind it.</td>
+<td>Most cinematic and kindest to small photos. Dark pages suit long product lists less well, and the can covers part of the headline.</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td><strong>Daylight Gallery.</strong> Light painted rooms. The can stands on a plinth. The room repaints when the series changes.</td>
+<td>Calmest and easiest for buyers to read. Least spectacle; small photos are less hidden on a light wall.</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td><strong>Pop Supply.</strong> Bright color fields, sticker labels, big condensed lettering.</td>
+<td>Most energy and closest to the products' own character. Least elegant, and crowded on small phones.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Chosen: B.</strong> The director recommended A; the owner chose B. A and C are kept as records and are not developed further. B's prototype is the visual reference for everything below: <code>design/concepts/round-1/daylight-gallery/</code>.</p>
+<h3>How it gets built</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Approach</th>
+<th>What it trades off</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Next.js, exported as plain files.</strong></td>
+<td>Named in the owner's brief as a possible tool. Moving between pages does not reload the page, so the room color and the can can carry over. Ships more script than option 2. Its pages expect to live at a fixed web address, which may make private previews awkward.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Astro.</strong></td>
+<td>Lightest pages, and it prepares pictures during the build. Pages are plain files that work at any address. Keeping the room and the can alive between pages uses its page-transition feature. The brief does not name it.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Hand-written files, as the prototype is.</td>
+<td>No tools to install. Does not scale to about 40 pages that share parts and product data. Dropped.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decided by the owner on 31 December 2026: test options 1 and 2, then choose.</strong> The same tiny throwaway test is built in each: the hero room with the can viewer, and one series page. The choice is made on these results, in this order:</p>
+<ol type="1">
+<li>Does the multi-page build open correctly as a private preview page, with working links and a saved inquiry list?</li>
+<li>Does the room color carry cleanly from one page to the next?</li>
+<li>How heavy is a catalog-style page (script and total weight)?</li>
+<li>How much work is the picture preparation?</li>
+</ol>
+<p>If the two are close, Next.js is used, because the brief names it. The result and the choice are reported to the owner before any real page is built. The test code is thrown away.</p>
+</section><section id="4-the-design">
+<h2><span class="num">4</span>The design</h2>
+<h3>4.1 The idea</h3>
+<p>The site is a gallery in daylight. Each product series is an exhibit in a painted room.</p>
+<ul>
+<li><strong>The room.</strong> A flat wall color taken from the series, with a soft patch of window light on it.</li>
+<li><strong>The plinth.</strong> The product stands on a plain block. The block carries the controls for that product: the design thumbnails and the series switcher.</li>
+<li><strong>The placard.</strong> A small card beside the product, joined to it by a thin line, states the facts: brand, series, flavor, size, origin, case size.</li>
+<li><strong>The wall lettering.</strong> The series name appears very large on the wall behind the product.</li>
+<li><strong>The repaint.</strong> Changing the series changes the wall color, the lettering, the can, the placard and the thumbnails together. This is the signature moment. The top bar and the page's other colored areas follow the same room color.</li>
+</ul>
+<p>Everything else is quiet: off-white paper, near-black text, one green for actions.</p>
+<h3>4.2 Visual system</h3>
+<p><strong>Colors</strong></p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Value</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Paper</td>
+<td><span class="chip"><i style="background:#F4F1EA"></i><code>#F4F1EA</code></span></td>
+<td>Page background</td>
+</tr>
+<tr class="even">
+<td>Chalk</td>
+<td><span class="chip"><i style="background:#FBFAF6"></i><code>#FBFAF6</code></span></td>
+<td>Placards, forms, panels</td>
+</tr>
+<tr class="odd">
+<td>Ink</td>
+<td><span class="chip"><i style="background:#14130F"></i><code>#14130F</code></span></td>
+<td>Text</td>
+</tr>
+<tr class="even">
+<td>Graphite</td>
+<td><span class="chip"><i style="background:#5B584F"></i><code>#5B584F</code></span></td>
+<td>Secondary text</td>
+</tr>
+<tr class="odd">
+<td>Line</td>
+<td><span class="chip"><i style="background:#D8D3C6"></i><code>#D8D3C6</code></span></td>
+<td>Hairlines</td>
+</tr>
+<tr class="even">
+<td>MITIN Green</td>
+<td><span class="chip"><i style="background:#075543"></i><code>#075543</code></span></td>
+<td>Buttons, links, focus ring</td>
+</tr>
+</tbody>
+</table></div>
+<p>Room colors so far, each with its lettering color:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>Series</th>
+<th>Room</th>
+<th>Lettering</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Snoopy Pastel</td>
+<td><span class="chip"><i style="background:#C3D2E3"></i><code>#C3D2E3</code></span></td>
+<td><span class="chip"><i style="background:#19367B"></i><code>#19367B</code></span></td>
+</tr>
+<tr class="even">
+<td>Line Friends</td>
+<td><span class="chip"><i style="background:#F4E291"></i><code>#F4E291</code></span></td>
+<td><span class="chip"><i style="background:#7A3F26"></i><code>#7A3F26</code></span></td>
+</tr>
+<tr class="odd">
+<td>Hangyodon</td>
+<td><span class="chip"><i style="background:#B7DADD"></i><code>#B7DADD</code></span></td>
+<td><span class="chip"><i style="background:#0D5566"></i><code>#0D5566</code></span></td>
+</tr>
+<tr class="even">
+<td>Kuromi Goth</td>
+<td><span class="chip"><i style="background:#D3C5DF"></i><code>#D3C5DF</code></span></td>
+<td><span class="chip"><i style="background:#43264A"></i><code>#43264A</code></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Every other series gets a room color and a lettering color in the design-system step. Each is chosen by eye from the can's own colors and must pass these checks: Ink on the room at least 7:1, MITIN Green on the room at least 4.5:1, lettering on the room at least 4.5:1, and no two rooms that sit next to each other in a list look alike.</p>
+<p><strong>Type</strong></p>
+<ul>
+<li>Headlines and series names: Bricolage Grotesque, weight 600, tight spacing.</li>
+<li>Text: Hanken Grotesk, weights 400 to 600. Body text is never smaller than 16 px; placard text never smaller than 15 px.</li>
+<li>Both fonts are free (SIL Open Font License). They are stored with the site, not loaded from Google.</li>
+</ul>
+<p><strong>Shape and space</strong></p>
+<ul>
+<li>Square corners on rooms, plinths and placards. Slightly rounded buttons.</li>
+<li>Buttons and links are at least 44 px tall on every screen size.</li>
+<li>One spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96, 144 px.</li>
+</ul>
+<p><strong>The name and logo</strong></p>
+<ul>
+<li>The site says "MITIN". The top bar shows the logo symbol with "MITIN" set in the headline font.</li>
+<li>The tagline is <strong>MEETING HAPPINESS!</strong>, written exactly so: capitals and exclamation mark. It is the home page's hero headline, and it appears again beside the logo in the footer and on About. (Its place as the hero headline is the director's proposal.)</li>
+<li>The existing full logo artwork reads "MITIN TRADING" and exists only as a small picture. It is not used unless the owner asks (open point 2).</li>
+</ul>
+<p><strong>Pictures</strong></p>
+<ul>
+<li>Cans: cut-out front photos. Bags and packs: cut-out photos standing on the floor line. KitKat pictures: hung in thin frames, because the available pictures are busy advertising squares.</li>
+<li>No stock photography and no generated product pictures.</li>
+</ul>
+<h3>4.3 Motion</h3>
+<p>One gesture, used everywhere, played once.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>What</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Text and cards arriving</td>
+<td>Rise 24 px and fade in. About 600 ms on the home page, 400 ms or less in the catalog. Not replayed when scrolling back up.</td>
+</tr>
+<tr class="even">
+<td>Room repaint</td>
+<td>All colored layers change together over about 800 ms.</td>
+</tr>
+<tr class="odd">
+<td>Hover and press</td>
+<td>120 to 180 ms.</td>
+</tr>
+<tr class="even">
+<td>Drawer and menu</td>
+<td>In 400 ms, out 280 ms.</td>
+</tr>
+<tr class="odd">
+<td>Can</td>
+<td>Turns only when the visitor drags it or picks a design. It never drifts by itself.</td>
+</tr>
+<tr class="even">
+<td>Scrolling</td>
+<td>The browser's own scrolling everywhere. No smoothing layer, no snapping, no hijacking.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>One scroll-locked scene on the whole site,</strong> on the home page (section 4.4). None on catalog, series, form or text pages. It has a visible "Skip" link.</li>
+<li><strong>Moving between pages:</strong> the room color carries over and the content cross-fades in 300 ms or less.</li>
+<li><strong>Reduced motion</strong> is its own designed version: the scroll-locked scene becomes stacked still pictures with the same words, reveals appear at once, and the repaint becomes an instant change.</li>
+<li>The exact curves and timings are tuned in the design-system step, starting from the motion note in the vault.</li>
+</ul>
+<h3>4.4 Pages</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>Page</th>
+<th>Address</th>
+<th>What is on it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Home</td>
+<td><code>/</code></td>
+<td>See below</td>
+</tr>
+<tr class="even">
+<td>Products</td>
+<td><code>/products</code></td>
+<td>The whole catalog</td>
+</tr>
+<tr class="odd">
+<td>Sparkling water</td>
+<td><code>/products/sparkling-water</code></td>
+<td>High Up series, grouped by character family</td>
+</tr>
+<tr class="even">
+<td>One High Up series</td>
+<td><code>/products/sparkling-water/[series]</code></td>
+<td>One exhibit room</td>
+</tr>
+<tr class="odd">
+<td>KitKat Japan</td>
+<td><code>/products/kitkat</code></td>
+<td>Every confirmed edition</td>
+</tr>
+<tr class="even">
+<td>Ramen</td>
+<td><code>/products/ramen</code></td>
+<td>Grouped by brand</td>
+</tr>
+<tr class="odd">
+<td>Brands</td>
+<td><code>/brands</code></td>
+<td>Brands the owner confirms MITIN carries</td>
+</tr>
+<tr class="even">
+<td>About</td>
+<td><code>/about</code></td>
+<td>Confirmed company facts only</td>
+</tr>
+<tr class="odd">
+<td>Wholesale</td>
+<td><code>/wholesale</code></td>
+<td>How to order, Faire link, inquiry list and form</td>
+</tr>
+<tr class="even">
+<td>Contact</td>
+<td><code>/contact</code></td>
+<td>Email address and a general message form</td>
+</tr>
+<tr class="odd">
+<td>Privacy</td>
+<td><code>/privacy</code></td>
+<td>Plain-language notice naming every service that handles form data</td>
+</tr>
+<tr class="even">
+<td>Not found</td>
+<td></td>
+<td>A helpful way back</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>KitKat and ramen items have no page of their own at launch. Too little is known about each one; the category page shows everything known.</li>
+<li>There is no BTS Coffee page until the owner confirms the product (open point 4).</li>
+<li>Old addresses on the current site are redirected at launch. The list is in the vault's site map note.</li>
+</ul>
+<p><strong>Home, top to bottom</strong></p>
+<ol type="1">
+<li><strong>Hero room.</strong> The tagline as the headline, one sentence about what MITIN does, two actions ("Start an inquiry", "Browse the range"). The can on its plinth with design thumbnails and a switcher for four to six hero series. The placard.</li>
+<li><strong>The exhibit.</strong> The one scroll-locked scene. The can moves to the center, the series name rises as wall lettering, and three short captions follow: flavor; size and origin; number of designs.</li>
+<li><strong>The collection.</strong> Three exhibits leading to the three categories: cans on a floor line, KitKat in frames, ramen packs standing.</li>
+<li><strong>Showcase.</strong> One series with four cans side by side. Choosing a can recolors the room.</li>
+<li><strong>Brands.</strong> Confirmed brand names only.</li>
+<li><strong>Wholesale invitation.</strong> A carton picture, the inquiry action and the Faire link.</li>
+<li><strong>Footer.</strong> Navigation, email, Faire, the trademark notice for character names, privacy link.</li>
+</ol>
+<p><strong>Products and the category pages</strong></p>
+<ul>
+<li>A short introduction, then category tabs: All, High Up, KitKat Japan, Ramen.</li>
+<li>Two views of the same list: "Explore" (picture cards) and "Buyer list" (dense rows: name, flavor, size, case size, add button).</li>
+<li>High Up is listed by series, not as about 80 single cans. A series card shows all its designs.</li>
+<li>Every card and row has "Add to inquiry list".</li>
+<li>These pages are deliberately quiet: no video, no 3D, no scroll-locked scenes.</li>
+</ul>
+<p><strong>A High Up series page</strong></p>
+<ul>
+<li>The room in that series' color, the can in 3D on its plinth with its three or four designs, and the placard.</li>
+<li>Below: the lineup photo of all designs, the carton if a picture exists, "Add this series to the inquiry list", and links to the previous and next series.</li>
+</ul>
+<p><em>One page layout, three states (the director's call).</em> Today 10 of the 21 series have a clean cut-out of every design. Adding six cut-outs that were recovered from the live site makes 13.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>The series has</th>
+<th>The room shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A clean cut-out of every design</td>
+<td>The 3D can, with a thumbnail for every design</td>
+</tr>
+<tr class="even">
+<td>Clean cut-outs of some designs</td>
+<td>The 3D can for those designs. Each other design gets a thumbnail too, and choosing it shows a still picture cut from the lineup photo in place of the 3D can</td>
+</tr>
+<tr class="odd">
+<td>No clean cut-out, but a good lineup photo</td>
+<td>The lineup photo on the plinth. No 3D and no design thumbnails</td>
+</tr>
+<tr class="even">
+<td>No usable picture</td>
+<td>No series page. The series appears in lists as a placard without a picture (rule 6 in section 4.9)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>No picture is repaired by repainting. Re-cutting from a larger original, removing a background and cleaning an edge are allowed. Anything that would redraw artwork is not.</li>
+<li>A series moves up this table when the owner sends better photos. No layout change is needed.</li>
+</ul>
+<h3>4.5 Navigation and the inquiry list</h3>
+<ul>
+<li><strong>Top bar:</strong> logo, Products, Brands, About, Wholesale, "Inquiry list" with a count, and a "Start an inquiry" button. It takes the current room color.</li>
+<li><strong>Phone:</strong> logo, "List" with a count, and "Menu". The menu is a full-screen sheet with large links.</li>
+<li><strong>Inquiry list:</strong> a drawer that opens from any page. It holds series and products the visitor has added. It is kept in the visitor's own browser, so it survives moving between pages and coming back later. No account, no cookies, nothing sent anywhere until the visitor sends the form.</li>
+<li><strong>One line on the list is one catalog entry:</strong> a High Up series, or one KitKat or ramen entry as the owner confirms it. An entry that covers several products stays one line until the owner splits it. No quantities. <em>(This is the director's call. Asked how stores order, the owner said to check MITIN's Faire page. Faire's robot check refused it again on 31 December 2026. The only evidence so far is one Faire listing found through a search engine: a High Up series sold as one box of 24. See open point 7.)</em></li>
+</ul>
+<h3>4.6 Products in 3D</h3>
+<p><strong>At launch: the front-photo can.</strong> The can is a 3D shape built from the outline of a real front photo, with that photo as its label. It turns about 30° each way when dragged and no further, because the back has never been photographed. This viewer exists and works in the prototype (<code>design/concepts/round-1/shared/can.js</code>).</p>
+<ul>
+<li>Used in the home hero, the home exhibit, and every High Up series page whose designs have clean cut-out photos.</li>
+<li>A still picture shows first. The 3D loads afterwards, and only when the viewer is on or near the screen. One viewer per page.</li>
+<li>If the browser cannot do 3D, or the visitor prefers reduced motion, the still picture stays and the design thumbnails still work.</li>
+<li>Buttons do everything that dragging does.</li>
+</ul>
+<p><strong>Later: full models made in Blender.</strong> The owner has approved this list: the High Up 330 ml can (one model reused for every series), Paldo multipacks, the High Up 24-can carton, the OTOKI trio and Shin Ramyun Toomba, and one KitKat bag. A full-turn model replaces the front-photo can product by product, without a redesign. This step waits for three things from the owner: Blender on a connected computer, reference material (flat label files and measured sizes, or photos from every side), and written permission to show licensed characters in 3D. Packs and cartons will be rendered pictures or short clips, not live 3D.</p>
+<h3>4.7 Inquiry and contact</h3>
+<ul>
+<li><strong>Recipient:</strong> <a href="mailto:customerservice@mitinusa.com">customerservice@mitinusa.com</a>, as the owner confirmed.</li>
+<li><strong>"Write to us" section.</strong> Contact, Wholesale and the footer each show the address as a link that opens the visitor's email app, with a button to copy the address. The owner asked for this.</li>
+<li><strong>One form, two uses.</strong> On Wholesale it carries the inquiry list. On Contact it is a general message.</li>
+<li><strong>Fields, unless the owner says otherwise:</strong> name, business name, email, message. Nothing else is required.</li>
+<li><strong>Honesty rules:</strong> "sent" appears only after the message really was delivered. If sending fails, or before a form service is connected, the page says so and shows the email address instead. The email address and the Faire link are always visible.</li>
+<li><strong>Spam protection:</strong> a hidden trap field and a time check first. A third-party check only if those prove too weak.</li>
+<li><strong>Two ways to send. The owner chose: way 1 at launch, way 2 later.</strong>
+<ol type="1">
+<li><em>Send by email.</em> A button opens the visitor's own email app with the address, a subject and the inquiry list already filled in. A second button copies the same text. The page says plainly that this opens the visitor's email app; it never says "sent". This way needs no service and no account.</li>
+<li><em>Send from this page.</em> The message goes through a form service and the page confirms delivery. If sending fails, the page offers way 1.</li>
+</ol></li>
+<li><strong>The site launches with way 1.</strong> Way 2 is added later, when the owner has said where the domain and company email are managed and has approved a free form service (open point 5).</li>
+</ul>
+<h3>4.8 The phone version</h3>
+<ul>
+<li>Same sections in the same order, with their own layout.</li>
+<li>In the hero, the can stands left with the placard beside it, and the plinth becomes a full-width shelf holding the thumbnails and switcher.</li>
+<li>In the exhibit, captions change in one fixed place instead of passing over the can.</li>
+<li>Lists of exhibits become sideways rows that the visitor swipes, with visible previous and next buttons.</li>
+</ul>
+<h3>4.9 Content and truth rules</h3>
+<ol type="1">
+<li>Only products the owner has confirmed appear on the public site. Everything else stays in the project files, marked "hold".</li>
+<li>Names, flavors and spellings are shown exactly as the owner confirms them. Where the owner has not decided, the wording printed on the package is used.</li>
+<li>A fact that is not known is left out. The public site never shows a placeholder such as "to confirm".</li>
+<li>No prices, stock levels, reviews, awards, badges, statistics or exclusivity claims unless the owner supplies them in writing.</li>
+<li>Character and franchise names appear only as product names, with a trademark notice in the footer.</li>
+<li>Every picture on the public site is one the owner has confirmed MITIN may publish. Pictures are cleared separately from products. A confirmed product whose picture is not cleared still appears, as a placard without a picture: brand, name and the known facts, set in type. A category never disappears because of its pictures.</li>
+<li>Every headline and sentence is a draft until the owner approves it.</li>
+</ol>
+<h3>4.10 Quality targets</h3>
+<p><strong>Accessibility</strong></p>
+<ul>
+<li>WCAG 2.2 AA.</li>
+<li>Everything works by keyboard, with a visible focus ring.</li>
+<li>Every page works with scripts off for reading and navigation.</li>
+<li>Screen-reader text for every product picture and for the 3D viewer.</li>
+</ul>
+<p><strong>Speed</strong></p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Catalog page, total weight</td>
+<td>2.5 MB on desktop, 1.5 MB on a phone</td>
+</tr>
+<tr class="even">
+<td>Home page, before scrolling</td>
+<td>2.0 MB on desktop, 1.2 MB on a phone</td>
+</tr>
+<tr class="odd">
+<td>Home page, total weight</td>
+<td>8 MB on desktop, 4 MB on a phone</td>
+</tr>
+<tr class="even">
+<td>Largest picture shown</td>
+<td>Within 2.5 seconds on an ordinary phone</td>
+</tr>
+<tr class="odd">
+<td>Layout shift</td>
+<td>Below 0.1</td>
+</tr>
+<tr class="even">
+<td>Response to a tap</td>
+<td>Within 200 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Search</strong></p>
+<ul>
+<li>A proper title and description on every page, a sitemap, structured data for the company and for products (without prices), and redirects from the old addresses.</li>
+</ul>
+<p><strong>Privacy and security</strong></p>
+<ul>
+<li>No analytics, no advertising or social scripts, no outside fonts.</li>
+<li>The form collects only the fields in 4.7.</li>
+<li>No secrets in the repository.</li>
+</ul>
+<h3>4.11 When content is missing</h3>
+<p>Nothing is confirmed today, so every section must cope with less content than the prototype shows. These are the director's calls.</p>
+<ul>
+<li>A category with no confirmed product is left out of the menu, the tabs and the home page.</li>
+<li>The hero switcher works with one to six series. With one series there is no switcher.</li>
+<li>The home showcase is left out unless a series has at least three cleared cut-outs.</li>
+<li>The Brands page is left out if fewer than two brands are confirmed. The brands are then named on About.</li>
+<li><strong>Before launch is proposed to the owner, the site needs at least:</strong> one category with confirmed products, About text and headlines the owner has approved, a privacy notice the owner has read (including the legal name), and a working way to send an inquiry.</li>
+<li>Launch can happen in stages. Categories appear as the owner confirms them.</li>
+</ul>
+</section><section id="5-order-of-work-and-review-points">
+<h2><span class="num">5</span>Order of work and review points</h2>
+<p>The owner sees a private preview at each review point. Previews are private pages that only the owner can open, as the concepts were. Nothing goes on the public web, and no preview address on a hosting service is created, without the owner's explicit approval.</p>
+<ol type="1">
+<li><strong>Tool test.</strong> The smallest possible build, made once in Next.js and once in Astro (section 3): the hero room with the can viewer, and one series page. It must show three things: the tools work together, the room color carries from one page to the next, and the multi-page build opens correctly as a private page with working links and a saved inquiry list. Redirects and server headers cannot be shown in a private page; they are tested on the working machine.</li>
+<li><strong>Design system.</strong> Colors (including a room for every series), type, spacing, components, motion values. Saved in the project and in the vault. <em>Owner review.</em></li>
+<li><strong>First pages.</strong> Home, one High Up series page, Products. <em>Owner review.</em></li>
+<li><strong>Remaining pages</strong> and the inquiry path.</li>
+<li><strong>Motion pass</strong> for the whole site, with the front-photo can.</li>
+<li><strong>Testing</strong> of every page, interaction and screen size.</li>
+<li><strong>Two refinement passes,</strong> each with real improvements. <em>Owner review after each.</em></li>
+<li><strong>Final review</strong> with screenshots, test results, known limits and a deployment plan.</li>
+</ol>
+<p><strong>The Blender models are a second track.</strong> It starts when its three inputs arrive (section 4.6) and does not hold up steps 1 to 8. Each finished model replaces a front-photo can. The owner may approve launch before the models exist. The project as the brief defines it is complete only when the approved models are delivered, or the owner says to stop.</p>
+</section><section id="6-technical-approach" class="builder">
+<h2><span class="num">6</span>Technical approach<span class="tag">For the builder</span></h2>
+<p>This section is for the builder.</p>
+<p><strong>Tools and versions</strong></p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Node.js</td>
+<td>24 LTS for the real build. The working machine has 22.24, which both candidates accept</td>
+</tr>
+<tr class="even">
+<td>Candidate 1: Next.js, App Router, <code>output: 'export'</code>, with React</td>
+<td>Next.js 16.5.3, React 19.3.1</td>
+</tr>
+<tr class="odd">
+<td>Candidate 2: Astro, static output, with React only inside interactive parts</td>
+<td>Astro 7.5.5 (current on 31 December 2026)</td>
+</tr>
+<tr class="even">
+<td>TypeScript</td>
+<td>6.0.3 with Next.js; whatever Astro 7 supports with Astro</td>
+</tr>
+<tr class="odd">
+<td>three</td>
+<td>0.187.0</td>
+</tr>
+<tr class="even">
+<td>GSAP with ScrollTrigger</td>
+<td>3.15.1, used only for the one scroll-locked scene</td>
+</tr>
+<tr class="odd">
+<td>Styling</td>
+<td>Plain CSS scoped to each component, and CSS custom properties</td>
+</tr>
+<tr class="even">
+<td>Tests</td>
+<td>The Playwright already on the machine, axe-core, Lighthouse</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><p>The framework is chosen by the tool test in section 3. Everything else in this section holds for either candidate.</p></li>
+<li><p>React Three Fiber and drei are <strong>not</strong> added at launch. The front-photo viewer is plain three.js and is wrapped in one client component. They are added when the first Blender model needs a full-turn viewer.</p></li>
+<li><p>No smooth-scrolling library.</p></li>
+<li><p>These versions were chosen from published compatibility notes and have not yet been run together; step 1 exists to check that. If a version has to change, record why in the vault's stack note.</p></li>
+<li><p>All packages are free and are installed inside the project folder only. The owner approved this for the tool test on 31 December 2026.</p></li>
+</ul>
+<p><strong>Structure</strong></p>
+<ul>
+<li><code>content/</code>: product, series and brand data as typed files, one record per series or product. Each record has: id, category, brand, family, name, flavor, size, case size, origin, pictures, designs, room color, lettering color, status (<code>confirmed</code> or <code>hold</code>) and the source of each fact. Each picture has its own status (<code>cleared</code> or <code>hold</code>) and a kind (cut-out, lineup, carton, framed).</li>
+<li>The public build includes only <code>confirmed</code> records. A preview build may also show unconfirmed ones, each with a visible "to confirm" tag, for the owner's review only.</li>
+<li><code>public/</code>: pictures prepared by a build script from the cut-out files, in AVIF and WebP at one and two times size.</li>
+<li>Pictures enter the repository only when the owner has confirmed they may be published. Until then, previews are built from the held picture set on the working machine.</li>
+<li>The room color is a pair of CSS custom properties set on the page's root element and animated with <code>@property</code>. It is the only global visual state.</li>
+<li>The inquiry list is kept in <code>localStorage</code> behind one small module, with a version number in the saved data so its shape can change later. The form talks to the delivery service through one function, so the service can be swapped.</li>
+<li>The 3D viewer keeps the prototype's contract: a still picture first, the script loaded on demand, one WebGL context per page, a fallback when WebGL is missing, and scripted turns within 20°.</li>
+<li>Output is a folder of plain files that any static host can serve, with a headers file and a redirects file. The front-runner host is Cloudflare's free plan; no account exists and none is created without the owner's approval.</li>
+</ul>
+<p><strong>Checks that must pass before any review</strong></p>
+<ul>
+<li>No <code>hold</code> record and no placeholder text in a public build.</li>
+<li>Every picture referenced exists; every series has a room color that passes the contrast rules in 4.2.</li>
+<li>Playwright runs at 1440, 1024, 768, 390 and 360 px wide, in a short laptop window (about 600 px tall), with reduced motion, with scripts off, and with WebGL off.</li>
+<li>No sideways scrolling, no console errors, no axe violations at AA.</li>
+<li>Weight and speed targets in 4.10 are measured, not assumed.</li>
+</ul>
+</section><section id="7-decisions-and-open-points">
+<h2><span class="num">7</span>Decisions and open points</h2>
+<p><strong>Decided by the owner</strong></p>
+<ul>
+<li>Direction B, Daylight Gallery.</li>
+<li>The site name is "MITIN". The tagline is "MEETING HAPPINESS!".</li>
+<li>The 3D product list in 4.6.</li>
+<li>Inquiries go to <a href="mailto:customerservice@mitinusa.com">customerservice@mitinusa.com</a>. The site launches with "send by email"; a direct form comes later. Every contact place has a "Write to us" section.</li>
+<li>Next.js and Astro are both tested, then one is chosen.</li>
+<li>No cart, checkout, prices or stock. $0.00 budget. No deployment without approval.</li>
+</ul>
+<p><strong>The director's calls, for the owner to confirm with this document</strong></p>
+<ul>
+<li>No smooth-scrolling library; React Three Fiber added only when the first Blender model arrives.</li>
+<li>The tagline is the hero headline.</li>
+<li>One line on the inquiry list is one series or product, with no quantity.</li>
+<li>One scroll-locked scene on the whole site.</li>
+<li>KitKat and ramen items have no page of their own at launch.</li>
+<li>A series page has one layout with three states, depending on which pictures exist (section 4.4).</li>
+<li>A confirmed product without a cleared picture appears as a placard without a picture (section 4.9).</li>
+<li>Sections with too little confirmed content are left out (section 4.11).</li>
+<li>Two ways to send an inquiry; the email-app way must work before launch (section 4.7).</li>
+<li>The Blender models are a second track that does not hold up the site (section 5).</li>
+<li>Fonts stored with the site; no analytics.</li>
+<li>The repository stays public. Research notes, question logs, the original brief, original image downloads and screenshots stay out of it. Product pictures go in only when confirmed for publication.</li>
+</ul>
+<p><strong>Open, each with what happens if it stays open</strong></p>
+<ol type="1">
+<li><strong>The current product list.</strong> Until the owner sends it, previews use the products named on the current site and nothing is treated as confirmed.</li>
+<li><strong>The logo.</strong> No sharp or vector logo file exists. Until the owner sends one, the logo is the symbol from the existing small picture with "MITIN" in type.</li>
+<li><strong>Permission for licensed characters.</strong> Until confirmed in writing, character cans appear only as faithful product pictures and front-photo 3D, as on the current site, and no Blender model of them is made.</li>
+<li><strong>BTS Coffee.</strong> No page until the owner confirms the product and supplies pictures.</li>
+<li><strong>Where the domain and company email are managed.</strong> Needed only for the direct form (way 2). Until answered, the site uses "send by email".</li>
+<li><strong>The company's legal name, and whether to show an address, phone or hours.</strong> Until answered, the footer shows "MITIN", the email address and the Faire link only.</li>
+<li><strong>How stores order.</strong> By series or by single design, and with or without quantities. Faire could not be opened to check. Until the owner sends screenshots of the Faire page or says otherwise, one line on the inquiry list is one series or product, with no quantity.</li>
+<li><strong>Whether MITIN may publish the KitKat pictures.</strong> They look like the maker's advertising pictures. Until confirmed, KitKat items appear as placards without pictures.</li>
+</ol>
+</section><section id="8-left-to-the-builder" class="builder">
+<h2><span class="num">8</span>Left to the builder<span class="tag">For the builder</span></h2>
+<ul>
+<li>File and component names, and how the content files are validated.</li>
+<li>The exact reveal curves and the scroll-locked scene's length, within section 4.3.</li>
+<li>Whether the can stays alive while moving from a list to its series page, or is recreated.</li>
+<li>Picture sizes and compression settings, within the weight targets.</li>
+<li>The test layout and the choice of small helper libraries, keeping dependencies few.</li>
+</ul>
+</section>
+    <div class="reply">
+      <h2>How to answer</h2>
+      <p>Reply in the chat: say "approve", or tell me what to change. This page cannot send anything.</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>
