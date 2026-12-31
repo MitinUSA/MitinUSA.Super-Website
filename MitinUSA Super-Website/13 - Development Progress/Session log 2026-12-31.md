@@ -223,3 +223,30 @@ The public build of Home shows only the tagline, the sentence, the two actions a
 - The showcase wall takes a light tint of each can's own edge color. The first Transformers Autobots can gives a gray wall.
 - Badtz-Maru has only one cut-out picture, so its tile shows a single can.
 
+### Build progress, task 9 closed (same day)
+
+| Item | State |
+|---|---|
+| Task 9, Home page | Done and reviewed, after two rounds of corrections |
+| Task 10, quality gates, screenshots, README and results notes | Being built |
+
+What the two rounds corrected on Home:
+
+- **Short phone screens.** The scroll scene now fits a phone window of about 390 by 664 (a phone with its browser bars showing). Windows too small for it (for example 360 by 640, or 320 wide) get the stacked stills instead, and there the page simply scrolls.
+- **"Skip the exhibit"** is visible from the first screen on phones.
+- **Narrow desktop windows** (about 960 to 1024 wide and 600 high): the plinth no longer covers "Browse the range".
+- **One rule in one place.** "This series has a page" and its address were written in seven places; now one.
+- **Showcase wall color** is looked up under the right can for every series.
+- **Text size.** The hero sentence stays at 16 px on the narrowest phones (a first correction had shrunk it to 15 px).
+
+### Checked
+
+| Check | Result |
+|---|---|
+| Director's measurement after the corrections, 34 window sizes, six series, 9 scroll positions each | Nothing covers anything. Text sizes: sentence 16 px on phones and 18 px on wide windows, fact card 15 px, exhibit facts 16 px |
+| Automated tests | 661 pass. One older test of the inquiry drawer fails now and then (it mistakes a button's color fade for movement); task 10 corrects that test |
+
+### Still to verify (cannot be done on this machine)
+
+Safari, Firefox, real phones, a computer with a graphics card, screen readers.
+
