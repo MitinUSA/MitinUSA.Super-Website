@@ -5,9 +5,9 @@ import { stageOf } from './can-stage.ts';
 import { SERIES_CHANGE } from './hero.ts';
 import { onPage } from './lifecycle.ts';
 
-// The same conditions as in home.css.
-const SCENE = '(prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 560px), '
-  + '(prefers-reduced-motion: no-preference) and (max-width: 959px) and (orientation: portrait)';
+// The same conditions as in home.css, word for word: a browser that does not know one of them shows the stills.
+const SCENE = '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 560px), '
+  + '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 959px) and (orientation: portrait)';
 const NARROW = '(max-width: 959px)';
 /** The smallest room, in px, in which a phone's first screen and captions fit without touching. */
 const LEAST = { width: 360, height: 632 };
@@ -24,7 +24,7 @@ onPage(() => {
   const skip = home?.querySelector<HTMLAnchorElement>('[data-skip-scene]');
   if (!home || !skip) return;
   const pin = home.querySelector<HTMLElement>('[data-pin]')!;
-  const element = home.querySelector('[data-stage]');
+  const element = home.querySelector<HTMLElement>('[data-stage]');
   const stage = element ? stageOf(element) : undefined;
   const wanted = matchMedia(SCENE);
   const stop = new AbortController();

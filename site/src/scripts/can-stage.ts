@@ -31,8 +31,16 @@ const FOLLOW = 420;       // ms. How long the can takes to catch up with the scr
 export type Stage = ReturnType<typeof newStage>;
 const running = new Map<Element, Stage>();
 
-/** The running stage of an element, for a page script that changes its series or turns its can. */
-export const stageOf = (element: Element): Stage | undefined => running.get(element);
+/**
+ * The stage of an element, for a page script that changes its series or turns its can. It starts one that
+ * has not started: a script may ask before this file has had its turn on the page (see lifecycle.ts). An
+ * element keeps its one stage for as long as the page is there.
+ */
+export function stageOf(element: HTMLElement): Stage {
+  const stage = running.get(element) ?? newStage(element);
+  running.set(element, stage);
+  return stage;
+}
 
 function newStage(stage: HTMLElement) {
   const still = stage.querySelector<HTMLImageElement>('[data-still]')!;
@@ -196,8 +204,7 @@ async function loaded(address: string): Promise<void> {
 }
 
 export function startStages(): () => void {
-  const stages = [...document.querySelectorAll<HTMLElement>('[data-stage]')].map(newStage);
-  for (const stage of stages) running.set(stage.element, stage);
+  const stages = [...document.querySelectorAll<HTMLElement>('[data-stage]')].map(stageOf);
 
   // A page gets one WebGL context, so the first stage near the screen has the viewer for as long as
   // the page is open. Any other stage keeps its still, and its design buttons work all the same.
@@ -218,7 +225,7 @@ export function startStages(): () => void {
   return () => {
     clearTimeout(timer);
     near.disconnect();
-    for (const stage of stages) stage.stop();
+    for (const stage of running.values()) stage.stop();
     running.clear();
   };
 }

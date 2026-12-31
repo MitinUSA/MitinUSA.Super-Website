@@ -22,7 +22,7 @@ onPage(() => {
   const island = home.querySelector('[data-hero-series]');
   const all: HeroSeries[] = island ? JSON.parse(island.textContent!) : [];
   const buttons = [...home.querySelectorAll<HTMLElement>('[data-choose-series]')];
-  const element = home.querySelector('[data-stage]');
+  const element = home.querySelector<HTMLElement>('[data-stage]');
   const stage = element ? stageOf(element) : undefined;
   let shown = all[0]?.id;
 

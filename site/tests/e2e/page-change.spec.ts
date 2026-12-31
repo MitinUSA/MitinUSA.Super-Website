@@ -1,0 +1,219 @@
+// From one page with scripts to another by a link, without a full page load. What is loaded already waits
+// for the new page, and what is new starts at once, so a page can work when it is opened by its address and
+// not when it is reached this way.
+import { readdirSync, readFileSync } from 'node:fs';
+import { test, expect as base, type Page } from '@playwright/test';
+import { heroSeries, type Product, type Series } from '../../src/lib/catalog.ts';
+import { FIRST_FRAME, seriesOf } from './pages.ts';
+
+test.describe.configure({ timeout: 120_000 });
+const expect = base.configure({ timeout: 15_000 });
+
+// The records themselves say what a page must show, so that a corrected fact breaks no test.
+function records<T extends Series | Product>(name: string): T[] {
+  const folder = new URL(`../../src/content/${name}/`, import.meta.url);
+  return readdirSync(folder).map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T).sort((a, b) => a.order - b.order);
+}
+const [, other] = heroSeries(records<Series>('series'), 'preview') as [Series, Series];
+const full = seriesOf('full');
+const kitkat = records<Product>('products').filter(({ category }) => category === 'kitkat');
+/** A series with a stage on the style guide. */
+const staged = records<Series>('series').find(({ id }) => id === 'hangyodon')!;
+
+const title = (page: Page) => page.getByRole('heading', { level: 1 });
+const count = (page: Page) => page.locator('header [data-inquiry-count]');
+const room = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
+const stage = (page: Page) => page.locator('[data-stage]');
+const choose = (page: Page, { name }: Series) => page.getByRole('group', { name: 'Choose a series' }).getByRole('button', { name, exact: true }).click();
+/** "#B7DADD" as the browser writes a computed color. */
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
+const altOf = (series: Series, design: number) => series.pictures.find(picture => picture.kind === 'cutout' && picture.design === design)!.alt;
+
+/** Everything of Home's first screen is the same series', its first design. */
+async function expectSeries(page: Page, series: Series): Promise<void> {
+  await expect.poll(() => room(page)).toBe(rgb(series.room!));
+  await expect(page.locator('.hero .placard:visible')).toContainText(series.name);
+  await expect(stage(page)).toHaveAttribute('data-series', series.id);
+  await expect(stage(page)).toHaveAttribute('data-can', `${series.id}-1`);
+  await expect(stage(page).locator('[data-still]')).toHaveAttribute('alt', altOf(series, 1));
+  await expect(stage(page).locator('[data-still]')).toHaveAttribute('src', new RegExp(series.id));
+  await expect(stage(page).locator('[data-designs-of]:visible')).toHaveAttribute('data-designs-of', series.id);
+  await expect(stage(page).locator('[data-design]:visible')).toHaveCount(series.designs!);
+}
+
+interface Kind {
+  name: string;
+  address: string;
+  /** Its first heading. */
+  heading: string;
+  /** Goes there by the links that lead to it from another page. */
+  go(page: Page, from: Kind): Promise<void>;
+  /** The one thing the page is for, and what it must do. */
+  act(page: Page): Promise<void>;
+  /** Puts something on the inquiry list. Home has nothing to add. */
+  add?(page: Page): Promise<void>;
+}
+const HOME: Kind = {
+  name: 'Home', address: 'index.html', heading: 'MEETING HAPPINESS!',
+  go: page => page.getByRole('link', { name: 'MITIN, home' }).click(),
+  async act(page) {
+    await choose(page, other);
+    await expectSeries(page, other);
+  },
+};
+const PRODUCTS: Kind = {
+  name: 'Products', address: 'products/index.html', heading: 'The catalog',
+  go: (page, from) => (from === HOME ? page.getByRole('link', { name: 'Browse the range' })
+    : page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Products' })).click(),
+  async act(page) {
+    await page.getByRole('button', { name: 'Buyer list', exact: true }).click();
+    await page.getByRole('group', { name: 'Filter products' }).getByRole('button', { name: 'KitKat Japan', exact: true }).click();
+    await expect(page.locator('.buyers tbody tr:visible')).toHaveCount(kitkat.length);
+    await expect(page.locator('.card:visible')).toHaveCount(0);
+  },
+  add: page => page.locator('main [data-add]:visible').first().click(),
+};
+const SERIES: Kind = {
+  name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name,
+  async go(page, from) {
+    if (from === HOME) return page.locator('.hero .placard:visible').getByRole('link', { name: 'See this series' }).click();
+    // The style guide has no link to a series, nor have the bar and the footer. Products has.
+    if (from === GUIDE) {
+      await PRODUCTS.go(page, from);
+      await expect(title(page)).toHaveText(PRODUCTS.heading);
+    }
+    await page.locator('.card').getByRole('link', { name: full.name, exact: true }).click();
+  },
+  async act(page) {
+    await stage(page).getByRole('button', { name: 'Design 2', exact: true }).click();
+    await expect(stage(page)).toHaveAttribute('data-can', `${full.id}-2`);
+    await expect(stage(page).locator('[data-still]')).toHaveAttribute('alt', altOf(full, 2));
+  },
+  add: page => page.locator(`main [data-add="${full.id}"]`).click(),
+};
+const GUIDE: Kind = {
+  name: 'the style guide', address: 'styleguide/index.html', heading: 'Style guide',
+  go: page => page.getByRole('link', { name: 'Style guide' }).click(),
+  async act(page) {
+    const can = page.locator(`[data-stage][data-series="${staged.id}"]`);
+    await can.getByRole('button', { name: 'Design 2', exact: true }).click();
+    await expect(can).toHaveAttribute('data-can', `${staged.id}-2`);
+    await expect(can.locator('[data-still]')).toHaveAttribute('alt', altOf(staged, 2));
+  },
+  add: page => page.locator('main [data-add]').first().click(),
+};
+const KINDS = [HOME, PRODUCTS, SERIES, GUIDE];
+
+let errors: string[];
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', e => errors.push(e.message));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+/** Opens a page by its address and goes on to another by link. */
+async function enterAndGo(page: Page, from: Kind, to: Kind, before?: () => Promise<void>): Promise<void> {
+  await page.goto(from.address);
+  await expect(title(page)).toHaveText(from.heading);
+  await page.evaluate(() => { (window as any).testKept = true; });
+  await before?.();
+  await to.go(page, from);
+  await expect(title(page)).toHaveText(to.heading);
+  // While the pages fade, what is pressed is the picture of the page, and Playwright scrolls to look for the button.
+  await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition');
+  expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
+}
+
+test.describe('from every kind of page to every other', () => {
+  test.beforeEach(async ({ page }, { project }) => {
+    test.skip(!['desktop', 'phone'].includes(project.name), 'a wide window and a phone are enough');
+    // Without WebGL the stills stay, and nothing here waits for a first 3D frame.
+    await page.addInitScript(() => { delete (window as any).WebGL2RenderingContext; });
+  });
+
+  for (const from of KINDS) for (const to of KINDS) {
+    if (from === to) continue;
+    test(`entered on ${from.name}, ${to.name} does what it is for`, async ({ page }) => {
+      if (to.add) {
+        await enterAndGo(page, from, to);
+        await to.act(page);
+        await expect(count(page)).toHaveText('0');
+        await to.add(page);
+        await expect(count(page)).toHaveText('1');
+        return;
+      }
+      // Home has no Add button, so the list is filled before, and the change on Home is taking it off again.
+      await enterAndGo(page, from, to, async () => {
+        await from.add!(page);
+        await expect(count(page)).toHaveText('1');
+      });
+      await to.act(page);
+      await expect(count(page)).toHaveText('1');
+      await page.locator('header [data-open-list]:visible').first().click();
+      await page.getByRole('dialog', { name: 'Inquiry list' }).getByRole('button', { name: /^Remove / }).click();
+      await expect(count(page)).toHaveText('0');
+    });
+  }
+});
+
+test.describe('Home, reached from a page that already showed a can', () => {
+  test.beforeEach(({}, { project }) => test.skip(!['desktop', 'phone'].includes(project.name), 'a wide window and a phone are enough'));
+
+  /** The picture in the 3D can's canvas. It shows the can turned, but not where on the page the canvas is. */
+  const drawn = (page: Page) => page.locator('canvas[role="img"]').evaluate((canvas: HTMLCanvasElement) => {
+    const copy = Object.assign(document.createElement('canvas'), { width: 60, height: 100 });
+    const context = copy.getContext('2d', { willReadFrequently: true })!;
+    context.drawImage(canvas, 0, 0, 60, 100);
+    return [...context.getImageData(0, 0, 60, 100).data];
+  });
+  /** How many of the 6,000 points of two such pictures are clearly different. */
+  const apart = (a: number[], b: number[]) =>
+    Array.from({ length: a.length / 4 }, (_, i) => [0, 1, 2].some(part => Math.abs(a[i * 4 + part]! - b[i * 4 + part]!) > 24)).filter(Boolean).length;
+
+  for (const from of [SERIES, GUIDE]) {
+    test(`entered on ${from.name}: the can follows the series and leans with the scroll`, async ({ page }) => {
+      // Keeps what is drawn, so that it can be read back.
+      await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext as any;
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: object) {
+          return original.call(this, kind, kind === 'webgl2' ? { ...options, preserveDrawingBuffer: true } : options);
+        } as any;
+      });
+      await enterAndGo(page, from, HOME);
+      await choose(page, other);
+      await expectSeries(page, other);
+
+      await expect(stage(page).locator('canvas[role="img"]')).toHaveAccessibleName(altOf(other, 1), { timeout: FIRST_FRAME });
+      await expect(stage(page)).toHaveAttribute('data-3d', { timeout: FIRST_FRAME });
+      await expect.poll(() => page.locator('.hero').getAttribute('style'), { timeout: FIRST_FRAME }).toContain('--t');
+      // At rest: two looks in a row are the same.
+      let rest = await drawn(page);
+      await expect.poll(async () => {
+        const last = rest;
+        rest = await drawn(page);
+        return apart(last, rest);
+      }, { timeout: FIRST_FRAME, intervals: [1000] }).toBe(0);
+      await page.locator('[data-home]').evaluate((home: HTMLElement) =>
+        scrollTo({ top: home.offsetHeight - home.querySelector<HTMLElement>('[data-pin]')!.offsetHeight, behavior: 'instant' }));
+      await expect.poll(async () => apart(rest, await drawn(page)), { timeout: FIRST_FRAME }).toBeGreaterThan(300);
+    });
+  }
+
+  test('a series chosen while the page is still fetching its last script is the one the can shows', async ({ page }) => {
+    let release = () => {};
+    const released = new Promise<void>(resolve => { release = resolve; });
+    await page.route(/Showcase\.astro/, async route => { await released; await route.continue(); });
+    await enterAndGo(page, SERIES, HOME);
+    await page.evaluate(() => { document.addEventListener('astro:page-load', () => { (window as any).testLoaded = true; }); });
+    // The buttons work before the page counts as loaded.
+    await expect(async () => {
+      await choose(page, other);
+      await expect(page.locator('.hero .placard:visible')).toContainText(other.name, { timeout: 500 });
+    }).toPass();
+    expect(await page.evaluate(() => (window as any).testLoaded)).toBeUndefined();
+    release();
+    await expect.poll(() => page.evaluate(() => (window as any).testLoaded)).toBe(true);
+    await expectSeries(page, other);
+  });
+});

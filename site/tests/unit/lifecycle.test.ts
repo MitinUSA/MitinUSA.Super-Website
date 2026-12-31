@@ -9,10 +9,23 @@ test('onPage starts once per page and stops before the next one', () => {
   onPage(() => { calls.push('start'); return () => calls.push('stop'); });
   assert.deepEqual(calls, ['start'], 'starts at once');
   page.dispatchEvent(new Event('astro:page-load'));
-  assert.deepEqual(calls, ['start'], 'the first page-load is the page it already started on');
+  assert.deepEqual(calls, ['start'], 'the first page-load after that is of the page it has started on');
   page.dispatchEvent(new Event('astro:before-swap'));
   page.dispatchEvent(new Event('astro:page-load'));
   assert.deepEqual(calls, ['start', 'stop', 'start']);
+});
+
+test('a script that comes with a page change starts before one that was there already', () => {
+  const page = new EventTarget();
+  Object.assign(globalThis, { document: page });
+  const calls: string[] = [];
+  onPage(() => { calls.push('there before'); });
+  page.dispatchEvent(new Event('astro:before-swap'));
+  calls.length = 0;
+  onPage(() => { calls.push('new'); });
+  assert.deepEqual(calls, ['new'], 'the other waits for page-load, so its state for this page is not there yet');
+  page.dispatchEvent(new Event('astro:page-load'));
+  assert.deepEqual(calls, ['new', 'there before']);
 });
 
 test('onPage accepts a start that returns nothing', () => {
