@@ -52,7 +52,9 @@ Three concept prototypes were built and shown to the owner.
 | B | **Daylight Gallery.** Light painted rooms. The can stands on a plinth. The room repaints when the series changes. | Calmest and easiest for buyers to read. Least spectacle; small photos are less hidden on a light wall. |
 | C | **Pop Supply.** Bright color fields, sticker labels, big condensed lettering. | Most energy and closest to the products' own character. Least elegant, and crowded on small phones. |
 
-**Chosen: B.** The director recommended A; the owner chose B. A and C are kept as records and are not developed further. B's prototype is the visual reference for everything below: `design/concepts/round-1/daylight-gallery/`.
+**Chosen: B.** The director recommended A; the owner chose B. A and C are kept as records and are not developed further. B's prototype was the first visual reference: `design/concepts/round-1/daylight-gallery/`.
+
+**Revised on 31 December 2026: "Full Color".** The owner saw the first private preview built from B and found it "a bit bland and less colorful". They asked for B's bright color together with A's focus on the product. Round 3 answered with a clickable mock-up in two color strengths, and the owner approved its first screen and chose the **Bright** strength. The mock-up is now the visual reference for everything below: `design/concepts/round-3/full-color/`, with its brief in `design/concepts/round-3/BRIEF.md`. What changed from B: vivid walls instead of pale tints, white instead of off-white, a much larger product, no plinth and no placard box, black instead of green for actions.
 
 ### How it gets built
 
@@ -88,15 +90,15 @@ Both were checked by the director in the private page viewer. Known costs of Ast
 
 ### 4.1 The idea
 
-The site is a gallery in daylight. Each product series is an exhibit in a painted room.
+The site is a gallery in daylight, in full color. Every screen is one vivid wall with one large product in front of it, and the wall's color is chosen so that this product stands out against it.
 
-- **The room.** A flat wall color taken from the series, with a soft patch of window light on it.
-- **The plinth.** The product stands on a plain block. The block carries the controls for that product: the design thumbnails and the series switcher.
-- **The placard.** A small card beside the product, joined to it by a thin line, states the facts: brand, series, flavor, size, origin, case size.
-- **The wall lettering.** The series name appears very large on the wall behind the product.
-- **The repaint.** Changing the series changes the wall color, the lettering, the can, the placard and the thumbnails together. This is the signature moment. The top bar and the page's other colored areas follow the same room color.
+- **The room.** A flat, vivid wall color, with a wide soft light behind the product and a soft shadow under it.
+- **The product.** The largest thing on the screen. It stands in front of the wall on its shadow. There is no plinth.
+- **The facts.** Plain text set on the wall: series, flavor, size, origin, case size, number of designs. There is no placard box.
+- **The wall lettering.** The tagline on Home's first screen, and the series name in the exhibit and on a series page, set very large across the top of the wall. The product may cover the lowest fifth of the letters and no more.
+- **The repaint.** Changing the series changes the wall color, the lettering, the can, the facts and the thumbnails together. This is the signature moment. The top bar and the page's other colored areas follow the same room color.
 
-Everything else is quiet: off-white paper, near-black text, one green for actions.
+Everything else is quiet: a white ground, near-black text, black for actions.
 
 ### 4.2 Visual system
 
@@ -104,55 +106,63 @@ Everything else is quiet: off-white paper, near-black text, one green for action
 
 | Name | Value | Use |
 |---|---|---|
-| Paper | `#F4F1EA` | Page background |
-| Chalk | `#FBFAF6` | Placards, forms, panels |
-| Ink | `#14130F` | Text |
-| Graphite | `#5B584F` | Secondary text |
-| Line | `#D8D3C6` | Hairlines |
-| MITIN Green | `#075543` | Buttons, links, focus ring |
+| White | `#FFFFFF` | The ground of every section that is not a wall; forms and panels |
+| Ink | `#14130F` | Text, and the one action color: every main button is Ink with white text, on every surface |
+| Graphite | `#5B584F` | Secondary text on White only, never on a wall |
+| Line | `#E4E1D8` | Hairlines on White only |
+| MITIN Green | `#075543` | The footer's ground, and the logo. Not a button color |
 
-Room colors so far, each with its lettering color:
+**Walls.** Ten color families. A wall is always one of them. Each has four roles:
 
-| Series | Room | Lettering |
-|---|---|---|
-| Snoopy Pastel | `#C3D2E3` | `#19367B` |
-| Line Friends | `#F4E291` | `#7A3F26` |
-| Hangyodon | `#B7DADD` | `#0D5566` |
-| Kuromi Goth | `#D3C5DF` | `#43264A` |
+| Family | Wall (`--room`) | Lettering (`--deep`) | Light behind a product (`--soft`) | Floor (`--floor`) |
+|---|---|---|---|---|
+| coral | `#FFA094` | `#88241F` | `#FED6D0` | `#E5897D` |
+| tangerine | `#FFB877` | `#784401` | `#FEE9D6` | `#E6A05F` |
+| yellow | `#FFE25C` | `#675702` | `#FFF8D6` | `#E6C93E` |
+| lime | `#CDEE58` | `#506000` | `#EFFFC8` | `#B5D53A` |
+| green | `#86E9A6` | `#036A37` | `#DAFFE3` | `#6DD08F` |
+| aqua | `#6FE3EC` | `#02646B` | `#D2FCFF` | `#54CAD3` |
+| sky | `#8FD0FF` | `#015885` | `#DAEFFF` | `#77B8E6` |
+| periwinkle | `#AAB9FF` | `#3B448E` | `#D8E0FE` | `#93A1E6` |
+| violet | `#D2ACFF` | `#5F3289` | `#EBDCFE` | `#BA94E6` |
+| pink | `#FF9CC8` | `#841C55` | `#FED7E6` | `#E585B0` |
 
-Every other series gets a room color and a lettering color in the design-system step. Each is chosen by eye from the can's own colors and must pass these checks: Ink on the room at least 7:1, MITIN Green on the room at least 4.5:1, lettering on the room at least 4.5:1, and no two rooms that sit next to each other in a list look alike.
+- Text on a wall is Ink. Ink on every wall is at least 7:1, and on every floor tone at least 7:1. Lettering on its wall is at least 4.5:1. No gray text on a wall.
+- Every High Up series, and every KitKat and ramen product, has one family: the one its pictures stand out against, not the product's own color. Neighbours in a list never share a family, and for series the last and the first are neighbours too.
+- A wall that belongs to no product (the wholesale invitation, a page's opening wall) takes a family that suits the picture on it.
+- These are the "Bright" values the owner chose. The "Bold" values of round 3 are kept in `design/concepts/round-3/full-color/palette.json` and are not used.
 
 **Type**
 
-- Headlines and series names: Bricolage Grotesque, weight 600, tight spacing.
-- Text: Hanken Grotesk, weights 400 to 600. Body text is never smaller than 16 px; placard text never smaller than 15 px.
+- The tagline and the wall lettering: Bricolage Grotesque, weight 800, letter spacing about -0.045em, line height about 0.9. Other headlines: weight 600 to 700.
+- Text: Hanken Grotesk, weights 400 to 600. Body text is never smaller than 16 px; small print never smaller than 15 px. No all-capital labels above headings, no monospace, no facts joined into one line with dots.
 - Both fonts are free (SIL Open Font License). They are stored with the site, not loaded from Google.
 
 **Shape and space**
 
-- Square corners on rooms, plinths and placards. Slightly rounded buttons.
+- Square corners everywhere, buttons included.
 - Buttons and links are at least 44 px tall on every screen size.
 - One spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96, 144 px.
 
 **The name and logo**
 
-- The site says "MITIN". The top bar shows the logo symbol with "MITIN" set in the headline font.
-- The tagline is **MEETING HAPPINESS!**, written exactly so: capitals and exclamation mark. It is the home page's hero headline, and it appears again beside the logo in the footer and on About. (Its place as the hero headline is the director's proposal.)
+- The site says "MITIN". The top bar shows the logo symbol with "MITIN" set in the headline font. The symbol always sits on a small white square, so that its orange and green read on any wall.
+- The tagline is **MEETING HAPPINESS!**, written exactly so: capitals and exclamation mark. It is the home page's hero headline, in one line across the top of the first screen on wide screens and in two lines on a phone. It appears again, set large, in the footer, and on About. (The owner approved this first screen on 31 December 2026.)
 - The existing full logo artwork reads "MITIN TRADING" and exists only as a small picture. It is not used unless the owner asks (open point 2).
 
 **Pictures**
 
-- Cans: cut-out front photos. Bags and packs: cut-out photos standing on the floor line. KitKat pictures: hung in thin frames, because the available pictures are busy advertising squares.
+- Cans: cut-out front photos, shown large. In a list tile the products fill at least 62% of the tile's height and may overlap each other. Bags and packs: cut-out photos standing on the floor band. KitKat pictures: the available pictures are busy advertising squares; they are shown as they are, on a wall of a family that suits them, until clean cut-outs of the packs exist.
 - No stock photography and no generated product pictures.
 
 ### 4.3 Motion
 
-One gesture, used everywhere, played once.
+One motion moment: the repaint. Everything else is still or answers the visitor's own hand.
 
 | What | How |
 |---|---|
-| Text and cards arriving | Rise 24 px and fade in. About 600 ms on the home page, 400 ms or less in the catalog. Not replayed when scrolling back up. |
-| Room repaint | All colored layers change together over about 800 ms. |
+| Text and cards arriving | They are simply there. Nothing fades or slides in while the page scrolls; the one thing that moves with the scroll is the exhibit scene. |
+| Room repaint | The wall, the lettering, the light and the floor change together over about 800 ms, and the can is replaced. |
 | Hover and press | 120 to 180 ms. |
 | Drawer and menu | In 400 ms, out 280 ms. |
 | Can | Turns only when the visitor drags it or picks a design. It never drifts by itself. |
@@ -160,7 +170,7 @@ One gesture, used everywhere, played once.
 
 - **One scroll-locked scene on the whole site,** on the home page (section 4.4). None on catalog, series, form or text pages. It has a visible "Skip" link.
 - **Moving between pages:** the room color carries over and the content cross-fades in 300 ms or less.
-- **Reduced motion** is its own designed version: the scroll-locked scene becomes stacked still pictures with the same words, reveals appear at once, and the repaint becomes an instant change.
+- **Reduced motion** is its own designed version: the scroll-locked scene becomes stacked still pictures with the same words, and the repaint becomes an instant change.
 - The exact curves and timings are tuned in the design-system step, starting from the motion note in the vault.
 
 ### 4.4 Pages
@@ -186,13 +196,13 @@ One gesture, used everywhere, played once.
 
 **Home, top to bottom**
 
-1. **Hero room.** The tagline as the headline, one sentence about what MITIN does, two actions ("Start an inquiry", "Browse the range"). The can on its plinth with design thumbnails and a switcher for four to six hero series. The placard.
-2. **The exhibit.** The one scroll-locked scene. The can moves to the center, the series name rises as wall lettering, and three short captions follow: flavor; size and origin; number of designs.
-3. **The collection.** Three exhibits leading to the three categories: cans on a floor line, KitKat in frames, ramen packs standing.
-4. **Showcase.** One series with four cans side by side. Choosing a can recolors the room.
+1. **First screen.** One wall. The tagline across the top. The can in the middle, the largest thing on the screen: at least 56% of the screen's height on a desktop or laptop. Under the can, the designs of the series as small cans, with the turn buttons. At the lower left, on the wall: a switcher for one to six hero series, drawn as round dots in each series' wall color, then the chosen series' name, its facts and "See this series". At the lower right: one sentence about what MITIN does and two actions ("Start an inquiry", "Browse the range").
+2. **The exhibit.** The one scroll-locked scene, on the same wall. The series name replaces the tagline as wall lettering, and three short captions follow as plain text on the wall: flavor; size and origin; number of designs.
+3. **The collection.** White ground. Tiles lead to the High Up series and to the categories. Each tile is a wall in its own family with a floor band; the name and a fact sit under the tile on White.
+4. **Showcase.** One series with its cans large and side by side on a full-width wall, the series name as lettering. Choosing a can changes the wall to another family; the designs' walls are clearly different from each other.
 5. **Brands.** Confirmed brand names only.
-6. **Wholesale invitation.** A carton picture, the inquiry action and the Faire link.
-7. **Footer.** Navigation, email, Faire, the trademark notice for character names, privacy link.
+6. **Wholesale invitation.** A full-width wall in a family the carton stands out against, the carton large, the inquiry action and the Faire link.
+7. **Footer.** MITIN Green ground, white text. The tagline set large, the logo on its white square, navigation, email, Faire, the trademark notice for character names, privacy link.
 
 **Products and the category pages**
 
@@ -200,12 +210,12 @@ One gesture, used everywhere, played once.
 - Two views of the same list: "Explore" (picture cards) and "Buyer list" (dense rows: name, flavor, size, case size, add button).
 - High Up is listed by series, not as about 80 single cans. A series card shows all its designs.
 - Every card and row has "Add to inquiry list".
-- These pages are deliberately quiet: no video, no 3D, no scroll-locked scenes.
+- These pages are deliberately quiet: no video, no 3D, no scroll-locked scenes. The ground is White and the controls are plain; the color comes from the tiles alone, each a wall in its product's family.
 
 **A High Up series page**
 
-- The room in that series' color, the can in 3D on its plinth with its three or four designs, and the placard.
-- Below: the lineup photo of all designs, the carton if a picture exists, "Add this series to the inquiry list", and links to the previous and next series.
+- The same composition as Home's first screen, with the series name in place of the tagline: the wall in that series' family, the can large and central in 3D with its three or four designs under it, the flavor and the facts as plain text on the wall, and "Add to inquiry list".
+- Below: every design side by side on the same wall with a floor band, the carton if a picture exists, "Add this series to the inquiry list" on White, and links to the previous and next series, each a wall in its own family.
 
 *One page layout, three states (the director's call).* Today 10 of the 21 series have a clean cut-out of every design. Adding six cut-outs that were recovered from the live site makes 13.
 
@@ -213,16 +223,18 @@ One gesture, used everywhere, played once.
 |---|---|
 | A clean cut-out of every design | The 3D can, with a thumbnail for every design |
 | Clean cut-outs of some designs | The 3D can for those designs. Each other design gets a thumbnail too, and choosing it shows a still picture cut from the lineup photo in place of the 3D can |
-| No clean cut-out, but a good lineup photo | The lineup photo on the plinth. No 3D and no design thumbnails |
-| No usable picture | No series page. The series appears in lists as a placard without a picture (rule 6 in section 4.9) |
+| No clean cut-out, but a good lineup photo | The lineup photo, large and central on the wall under the name. No 3D and no design thumbnails |
+| No usable picture | No series page. The series appears in lists as a tile without a picture: its wall with the brand and name set in type (rule 6 in section 4.9) |
 
 - No picture is repaired by repainting. Re-cutting from a larger original, removing a background and cleaning an edge are allowed. Anything that would redraw artwork is not.
 - A series moves up this table when the owner sends better photos. No layout change is needed.
 
+**Wholesale, About, Contact** (built in the next stage) each open on a wall. Forms and long text sit on White.
+
 ### 4.5 Navigation and the inquiry list
 
-- **Top bar:** logo, Products, Brands, About, Wholesale, "Inquiry list" with a count, and a "Start an inquiry" button. It takes the current room color.
-- **Phone:** logo, "List" with a count, and "Menu". The menu is a full-screen sheet with large links.
+- **Top bar:** logo, Products, Brands, About, Wholesale, "Inquiry list" with a count, and a "Start an inquiry" button in Ink. It takes the current room color; over a White page it is White.
+- **Phone:** logo, "List" with a count, and "Menu". The menu is a full-screen sheet with large links, in the current room color. The inquiry list drawer is White.
 - **Inquiry list:** a drawer that opens from any page. It holds series and products the visitor has added. It is kept in the visitor's own browser, so it survives moving between pages and coming back later. No account, no cookies, nothing sent anywhere until the visitor sends the form.
 - **One line on the list is one catalog entry:** a High Up series, or one KitKat or ramen entry as the owner confirms it. An entry that covers several products stays one line until the owner splits it. No quantities. *(This is the director's call. Asked how stores order, the owner said to check MITIN's Faire page. Faire's robot check refused it again on 31 December 2026. The only evidence so far is one Faire listing found through a search engine: a High Up series sold as one box of 24. See open point 7.)*
 
@@ -253,7 +265,7 @@ One gesture, used everywhere, played once.
 ### 4.8 The phone version
 
 - Same sections in the same order, with their own layout.
-- In the hero, the can stands left with the placard beside it, and the plinth becomes a full-width shelf holding the thumbnails and switcher.
+- On the first screen the tagline takes two lines and stays fully readable; the can stands under it in the middle, at least 42% of the screen's height. Then the thumbnails, the series dots with the chosen series' name, its flavor with "See this series", and the two actions. The other facts and the sentence about MITIN follow in the exhibit.
 - In the exhibit, captions change in one fixed place instead of passing over the can.
 - Lists of exhibits become sideways rows that the visitor swipes, with visible previous and next buttons.
 
@@ -264,7 +276,7 @@ One gesture, used everywhere, played once.
 3. A fact that is not known is left out. The public site never shows a placeholder such as "to confirm".
 4. No prices, stock levels, reviews, awards, badges, statistics or exclusivity claims unless the owner supplies them in writing.
 5. Character and franchise names appear only as product names, with a trademark notice in the footer.
-6. Every picture on the public site is one the owner has confirmed MITIN may publish. Pictures are cleared separately from products. A confirmed product whose picture is not cleared still appears, as a placard without a picture: brand, name and the known facts, set in type. A category never disappears because of its pictures.
+6. Every picture on the public site is one the owner has confirmed MITIN may publish. Pictures are cleared separately from products. A confirmed product whose picture is not cleared still appears, as a tile without a picture: brand, name and the known facts, set in type. A category never disappears because of its pictures.
 7. Every headline and sentence is a draft until the owner approves it.
 
 ### 4.10 Quality targets
@@ -354,7 +366,7 @@ This section is for the builder.
 - The public build includes only `confirmed` records. A preview build may also show unconfirmed ones, each with a visible "to confirm" tag, for the owner's review only.
 - `public/`: pictures prepared by a build script from the cut-out files, in AVIF and WebP at one and two times size.
 - Pictures enter the repository only when the owner has confirmed they may be published. Until then, previews are built from the held picture set on the working machine.
-- The room color is a pair of CSS custom properties set on the page's root element and animated with `@property`. It is the only global visual state.
+- The room is four CSS custom properties (`--room`, `--deep`, `--soft`, `--floor`) set on the page's root element and animated with `@property`. It is the only global visual state. A record names its wall and lettering colors; the other two come from the one table of families in the code.
 - The inquiry list is kept in `localStorage` behind one small module, with a version number in the saved data so its shape can change later. The form talks to the delivery service through one function, so the service can be swapped.
 - The 3D viewer keeps the prototype's contract: a still picture first, the script loaded on demand, one WebGL context per page, a fallback when WebGL is missing, and scripted turns within 20°.
 - Output is a folder of plain files that any static host can serve, with a headers file and a redirects file. The front-runner host is Cloudflare's free plan; no account exists and none is created without the owner's approval.
@@ -362,7 +374,7 @@ This section is for the builder.
 **Checks that must pass before any review**
 
 - No `hold` record and no placeholder text in a public build.
-- Every picture referenced exists; every series has a room color that passes the contrast rules in 4.2.
+- Every picture referenced exists; every series and product has a wall that is one of the ten families in 4.2 and passes its rules.
 - Playwright runs at 1440, 1024, 768, 390 and 360 px wide, in a short laptop window (about 600 px tall), with reduced motion, with scripts off, and with WebGL off.
 - No sideways scrolling, no console errors, no axe violations at AA.
 - Weight and speed targets in 4.10 are measured, not assumed.
@@ -371,7 +383,7 @@ This section is for the builder.
 
 **Decided by the owner**
 
-- Direction B, Daylight Gallery.
+- Direction B, Daylight Gallery, revised on 31 December 2026 to "Full Color" in the Bright strength, with the first screen as shown in the round 3 mock-up.
 - The site name is "MITIN". The tagline is "MEETING HAPPINESS!".
 - The 3D product list in 4.6.
 - Inquiries go to customerservice@mitinusa.com. The site launches with "send by email"; a direct form comes later. Every contact place has a "Write to us" section.
@@ -381,12 +393,13 @@ This section is for the builder.
 **The director's calls, for the owner to confirm with this document**
 
 - No smooth-scrolling library; React Three Fiber added only when the first Blender model arrives.
-- The tagline is the hero headline.
+- The tagline is the hero headline. (Approved by the owner with the round 3 first screen.)
+- In the revised look: black, not green, is the action color; nothing fades in on scroll; KitKat pictures are shown as they are on a colored tile.
 - One line on the inquiry list is one series or product, with no quantity.
 - One scroll-locked scene on the whole site.
 - KitKat and ramen items have no page of their own at launch.
 - A series page has one layout with three states, depending on which pictures exist (section 4.4).
-- A confirmed product without a cleared picture appears as a placard without a picture (section 4.9).
+- A confirmed product without a cleared picture appears as a tile without a picture (section 4.9).
 - Sections with too little confirmed content are left out (section 4.11).
 - Two ways to send an inquiry; the email-app way must work before launch (section 4.7).
 - The Blender models are a second track that does not hold up the site (section 5).
@@ -402,12 +415,12 @@ This section is for the builder.
 5. **Where the domain and company email are managed.** Needed only for the direct form (way 2). Until answered, the site uses "send by email".
 6. **The company's legal name, and whether to show an address, phone or hours.** Until answered, the footer shows "MITIN", the email address and the Faire link only.
 7. **How stores order.** By series or by single design, and with or without quantities. Faire could not be opened to check. Until the owner sends screenshots of the Faire page or says otherwise, one line on the inquiry list is one series or product, with no quantity.
-8. **Whether MITIN may publish the KitKat pictures.** They look like the maker's advertising pictures. Until confirmed, KitKat items appear as placards without pictures.
+8. **Whether MITIN may publish the KitKat pictures.** They look like the maker's advertising pictures. Until confirmed, KitKat items appear as tiles without pictures.
 
 ## 8. Left to the builder
 
 - File and component names, and how the content files are validated.
-- The exact reveal curves and the scroll-locked scene's length, within section 4.3.
+- The repaint's exact curve and the scroll-locked scene's length, within section 4.3.
 - Whether the can stays alive while moving from a list to its series page, or is recreated.
 - Picture sizes and compression settings, within the weight targets.
 - The test layout and the choice of small helper libraries, keeping dependencies few.

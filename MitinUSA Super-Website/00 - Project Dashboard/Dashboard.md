@@ -10,9 +10,9 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 
 **Where we are (2026-12-31):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). The tool test is done: **Astro** was chosen over Next.js (D-019, reasons in [[Stack decision (proposal)]]). The real website is now being built, in the folder `site/`.
 
-**In progress:** the look is being revised (D-020). The owner saw the first private preview and found it "a bit bland and less colorful"; they want Daylight's color with Spotlight's product focus. Round 3, "Full Color", answers that as a clickable mock-up: every screen is one vivid wall with a large product in front of it, in two color strengths to choose from. Brief: `design/concepts/round-3/BRIEF.md`. The first build stage (Home, Products, 24 series pages) is finished and tested; its code is not changed until the owner approves the new look. The plan for the second stage is paused for the same reason.
+**In progress:** the site is being rebuilt in the look the owner approved on 2026-12-31 (D-020, D-021): round 3, "Full Color", in the **Bright** strength, with the first screen as the mock-up shows it. The written design was brought in line with the mock-up (`docs/superpowers/specs/2026-12-31-mitin-site-design.md`, sections 4.1 to 4.5 and 4.8), and the build plan has four tasks: the ten wall colors and the shell; Home's first screen and the exhibit; the series pages; the lists on Home and Products (`docs/superpowers/plans/2026-12-31-mitin-site-full-color.md`). When it is done and tested, the owner gets a second private preview. The plan for the remaining pages (stage 2) follows after that.
 
-**What the owner can do now:** open the Full Color mock-up (the link is in the chat and in [[Round 1 concept links]]), switch between Bright and Bold at the lower left, and say which strength to use and whether the first screen is right (Q-B6, Q-B7). Still wanted as before: the current product list (nothing in the catalog is confirmed yet, Q-C1) and approval of the draft wording (Q-B5).
+**What the owner can do now:** nothing is needed for the rebuild. Still useful at any time: the draft wording (Q-B5), the current product list (Q-C1), screenshots of the Faire page (Q-A14), a sharp logo file (Q-B2), and clean pictures of the KitKat packs and larger can pictures if they exist. Full list: [[Open questions for the owner]].
 
 ## Phase status
 
@@ -20,9 +20,9 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 |---|---|---|
 | 1. Discovery | Done, with gaps | MITIN's live site has now been opened directly: [[Live site first-hand check]]. Its original images were collected: [[Asset Overview]]. Still open: Faire refused to open, and the Windows laptop was not inspected. (Corrected 2026-12-31. This row used to say the live site and the Faire page "were not opened directly". That is now true of Faire only.) |
 | 2. Free tool research | Done, with gaps | Several pricing and legal pages could not be opened; nothing was test-installed; no tutorial video could be watched |
-| 3. Creative direction | Reopened in part. Direction B "Daylight Gallery" (D-010) stays; its look is being made more colorful and more product-first (D-020), shown as the round 3 mock-up and waiting for the owner | Headlines and wording are still drafts until the owner approves them (Q-B5) |
-| 4. Design system | Done for this stage | Tokens, a checked room color and lettering color for all 24 series, shared button styles and a preview-only style guide page are built and reviewed |
-| 5. Implementation | In progress | First stage: Home, series pages, Products. Second stage: Brands, About, Wholesale, Contact, Privacy, sending an inquiry |
+| 3. Creative direction | Done. Direction B "Daylight Gallery" (D-010), revised to "Full Color" in the Bright strength (D-020, D-021) | Headlines and wording are still drafts until the owner approves them (Q-B5) |
+| 4. Design system | Being redone for the new look | The first build's tokens and pale room colors are replaced by White, Ink and ten vivid walls. [[Design system]] is rewritten when the rebuild is tested |
+| 5. Implementation | In progress | First stage (Home, series pages, Products) is built and tested in the old look and is now being rebuilt in the new one. Second stage: Brands, About, Wholesale, Contact, Privacy, sending an inquiry |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
 | 7. Testing | Not started | |
 | 8. Refinement | Not started | At least two passes required |

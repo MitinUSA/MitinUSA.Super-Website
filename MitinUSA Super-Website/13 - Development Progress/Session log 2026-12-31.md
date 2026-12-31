@@ -350,6 +350,17 @@ Known weak spots, told to the owner or kept for the real build:
 - The can pictures are about 690 px high and look a little soft at the new size on sharp screens. Larger originals would fix this.
 - The mock-up still shows wording that the real site leaves out until it is confirmed (the countries MITIN imports from, "Product of Taiwan"). It carries the same "drafts" line as round 2.
 
+### The owner approved the revised look (same day)
+
+Asked whether the first screen is right, with the product this large and the tagline above it, and which color strength to use, the owner answered: "1. Yes  2. Bright". Recorded as D-021.
+
+What follows from it:
+
+- The written design was brought in line with the mock-up: the idea (one vivid wall, one large product, no plinth, no placard box), the colors (White, Ink for every action, ten walls with four roles each and their contrast rules), type (weight 800 for the tagline and the wall lettering, square corners), motion (nothing fades in on scroll; the room change is the one motion moment), Home, the series page, the top bar and the phone layout.
+- The contrasts were measured again for the rules as written: Ink on every wall at least 9.48:1, Ink on every floor tone at least 7.26:1, lettering on its wall at least 4.56:1, white on the footer's green 8.79:1.
+- Every KitKat and ramen record of the real site was given a wall, so that neighbours in a list never share one. The five carton pictures there are were looked at on the wall each would get; all five stand out.
+- The build plan was written: four tasks, each with its tests first. The real site keeps its facts, its wording, its truth rules and its weight limits; only the look changes.
+
 ### Still to verify (cannot be done on this machine)
 
 For the round 3 mock-up: Safari and Firefox, real phones, a computer with a graphics card, a screen reader, the turning 3D can inside the page viewer.
