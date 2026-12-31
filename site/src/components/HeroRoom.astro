@@ -41,10 +41,10 @@ const sizes = series.length > 0
         <div class="who">
           {series.length > 1 && <SeriesSwitcher series={series} />}
           <div class="labels" data-leaves>
-            {/* The name is no heading here: the exhibit has the one of this series. */}
+            {/* The heading for the exhibit too, whose lettering only repeats it. */}
             {series.map((item, i) => (
               <div class="label" data-of={item.id} hidden={i > 0}>
-                <p class="series-name">{item.name}</p>
+                <h2 class="series-name">{item.name}</h2>
                 <p class="maker">{item.brand}</p>
                 <Facts facts={wallFacts(item)} toConfirm={item.status === 'hold'}>
                   <a class="tlink more" href={seriesPage(item, mode())}>See this series</a>

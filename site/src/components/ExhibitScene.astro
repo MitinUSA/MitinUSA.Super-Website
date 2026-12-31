@@ -1,5 +1,6 @@
 ---
-// The exhibit: a series' name as wall lettering and up to three captions. While the page scrolls, the
+// The exhibit: a series' name as wall lettering, which repeats the heading of the first screen for the eye
+// only, and up to three captions. While the page scrolls, the
 // hero's own can stays with them (scripts/exhibit-scene.ts). Where the scene does not run, each caption
 // has a still of its own. Every hero series has its exhibit here, and all but the shown one are hidden.
 // On a phone the first screen has no room for the sentence about MITIN, so it stands here, before them.
@@ -42,7 +43,7 @@ const exhibits = series.map((item, i) => {
 <p class="caption" data-caption="sentence">{sentence}</p>
 {exhibits.map(({ id, lines, sizes, hidden, stops }) => (
   <div class="exhibit" data-of={id} data-exhibit style={sizes} hidden={hidden}>
-    <h2 class="lettering" data-lettering><span>{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</span></h2>
+    <p class="lettering" data-lettering aria-hidden="true"><span>{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</span></p>
     <div class="stops">
       {stops.map(({ kind, place, above, large, below, still }) => (
         <figure class="stop">

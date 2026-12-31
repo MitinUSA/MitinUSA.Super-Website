@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
+import { widest } from '../../src/lib/lettering.ts';
 import { wallOf as wallOfRoom } from '../../src/lib/palette.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
@@ -123,6 +124,9 @@ test.describe('the hero', () => {
     for (const item of heroes) {
       await choice(page, item).click();
       await expect(label(page)).toContainText(item.name);
+      const tagline = await words(headline(page));
+      expect(tagline.left, 'the tagline').toBeGreaterThanOrEqual(0);
+      expect(tagline.right, 'the tagline').toBeLessThanOrEqual(width);
       const parts: Record<string, Box> = {
         headline: await box(headline(page)),
         actions: await box(actions(page)),
@@ -494,6 +498,9 @@ test.describe('in short and narrow windows', () => {
         await choice(page, item).click();
         await expect(label(page)).toContainText(item.name);
         await expect(skipLink(page)).toHaveCSS('opacity', '1');
+        const tagline = await words(headline(page));
+        expect(tagline.left, 'the tagline').toBeGreaterThanOrEqual(0);
+        expect(tagline.right, 'the tagline').toBeLessThanOrEqual(width);
         const [inquiry, range] = [actions(page).locator('> *').first(), actions(page).locator('> *').last()];
         const apart: Record<string, Box> = {
           headline: await box(headline(page)),
@@ -586,6 +593,8 @@ const FIRST_SCREENS = [
   { size: [1280, 720], can: .56, inside: true, covered: .2 },
   { size: [1024, 768], can: .56, covered: .2 },
   { size: [960, 900], can: .56, covered: .2 },
+  { size: [960, 1020], can: .56, covered: .2 },
+  { size: [960, 1060], can: .56, covered: .2 },
   { size: [1024, 1366], can: .56, covered: .2 },
   { size: [1200, 610], can: .48 },
   { size: [1024, 700], can: .48 },
@@ -634,6 +643,54 @@ test.describe('the first screen', () => {
     });
   }
 
+  const longest = series.map(({ name }) => name).sort((a, b) => widest([b]) - widest([a]))[0]!;
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844]] as const) {
+    test(`every name keeps clear of "See this series" at ${width}x${height}, the longest on record as well`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await page.evaluate(() => document.fonts.ready);
+      const apart = async (name: string) => {
+        const [title, link, flavor] = [label(page).locator('.series-name'), label(page).getByRole('link', { name: 'See this series' }), label(page).locator('[data-fact="flavor"] dd')];
+        const [letters, linked] = [await words(title), await words(link)];
+        expect(cross(letters, linked), `${name} and the link`).toBe(false);
+        expect(letters.right, name).toBeLessThanOrEqual(width);
+        for (const below of [flavor, label(page).getByText('to confirm', { exact: true })]) {
+          expect((await box(below)).top, `${name}: the flavor's line is under the link`).toBeGreaterThanOrEqual(linked.bottom - 1);
+        }
+        expect(cross(await box(label(page)), await box(switcher(page))), `${name}: the label and the dots`).toBe(false);
+        expect((await box(label(page))).bottom, `${name}: the label and the actions`).toBeLessThanOrEqual((await box(actions(page))).top);
+      };
+      for (const item of heroes) {
+        await choice(page, item).click();
+        await expect(label(page)).toContainText(item.name);
+        await apart(item.name);
+      }
+      expect(longest).toBe('Hello Kitty 50th Anniversary');
+      // As the build writes it when this series is in the hero.
+      await label(page).locator('.series-name').evaluate((el, name) => { el.textContent = name; }, longest);
+      await page.locator('[data-home]').evaluate((el: HTMLElement, value) => el.style.setProperty('--widest', value), widest([longest]).toFixed(2));
+      await apart(longest);
+      const parts = [await box(still(page)), await box(stage(page).locator('.controls')), await box(switcher(page)), await box(label(page)), await box(actions(page))];
+      for (const [i, part] of parts.entries()) if (i > 0) expect(part.top, `part ${i + 1} is below the one before`).toBeGreaterThanOrEqual(parts[i - 1]!.bottom - 1);
+      expect(parts.at(-1)!.bottom).toBeLessThanOrEqual((await box(page.locator('[data-pin]'))).bottom + .5);
+      if (height === 844) expect(parts.at(-1)!.bottom).toBeLessThanOrEqual(height);
+    });
+  }
+
+  test('the shown series has one heading, on the first screen and all through the exhibit', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    for (const item of [first, second]) {
+      await scrollTo(page, 0);
+      await choice(page, item).click();
+      for (const part of [0, .5, 1]) {
+        await scrollTo(page, await travel(page) * part);
+        await expect(page.locator('[data-home]').getByRole('heading', { level: 2 })).toHaveText([item.name]);
+      }
+      await expect(lettering(page)).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
   for (const [width, height] of [[1200, 610], [1024, 700], [1440, 900], [390, 844]] as const) {
     test(`the exhibit's lettering is not there before the scene at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
@@ -661,8 +718,7 @@ test.describe('the sections below', () => {
   test('have one h1 and a heading each, in order', async ({ page }) => {
     await open(page);
     await expect(headline(page)).toHaveCount(1);
-    // The exhibit's name is hidden until its scene begins.
-    await expect(page.locator('main h2').and(page.locator(':not([hidden] *)'))).toHaveText([first.name, 'The collection', shownCans.name, 'Brands', 'Bring the collection to your shelves.']);
+    await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText([first.name, 'The collection', shownCans.name, 'Brands', 'Bring the collection to your shelves.']);
     await expect(collection(page).getByRole('heading', { level: 3 })).toHaveText(['High Up', 'KitKat Japan', 'Ramen']);
   });
 
@@ -808,6 +864,9 @@ test('the public Home has its words and the invitation, and nothing that waits f
   const html = readFileSync(new URL('../../dist/site/index.html', import.meta.url), 'utf8');
   expect(html).toMatch(/<h1[^>]*>\s*<span[^>]*>MEETING<\/span>\s*<span[^>]*>HAPPINESS!<\/span>/);
   expect(html).toMatch(/<html[^>]*style="--room:#FFFFFF;/);
+  const [hero] = html.match(/<section[^>]*data-home[\s\S]*?<\/section>/)!;
+  expect(hero).toMatch(/<button[^>]*data-open-list[^>]*>Start an inquiry<\/button>/);
+  expect(hero).toMatch(/<a[^>]*href="[^"]*products\/[^"]*"[^>]*>Browse the range<\/a>/);
   expect(html).toContain('Bring the collection to your shelves.');
   expect(html).not.toContain('to confirm');
   for (const part of ['data-choose-series', 'data-stage', 'data-exhibit', 'data-skip-scene', 'id="collection"', 'data-showcase', '>Brands<', '<figure']) expect(html, part).not.toContain(part);
