@@ -1,5 +1,5 @@
 // Checks that the preview build opens in the private page viewer: names it accepts, no symlinks,
-// no AVIF, and only relative addresses that name a real file.
+// no AVIF, and only relative addresses that name a real file, also in the JSON a page hands its scripts.
 // Usage: node tools/check-preview.mjs [folder]   (default: dist/preview)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -53,6 +53,20 @@ function elements(html) {
 const srcsetAddresses = value =>
   [...value.matchAll(/[\s,]*(\S*[^\s,])(?:,|\s[^,]*|$)/g)].map(match => match[1]);
 
+const SITE_FILE = /\.(?:webp|png|jpe?g|svg|json|js|css|woff2)$/i;
+
+/** The texts of every <script type="application/json">. */
+const islands = html =>
+  [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/script\s*>/gi)]
+    .filter(([, attributes]) => /\stype\s*=\s*["']?application\/json\b/i.test(attributes))
+    .map(match => match[2]);
+
+/** Every string in a parsed JSON value that looks like the address of a site file. */
+function fileAddresses(value) {
+  if (typeof value === 'string') return SITE_FILE.test(value) ? [value] : [];
+  return value && typeof value === 'object' ? Object.values(value).flatMap(fileAddresses) : [];
+}
+
 /** Says what is wrong with an address, or returns undefined when it is fine. */
 function fault(address, base) {
   if (address.startsWith('/')) return 'starts with "/"';
@@ -86,6 +100,15 @@ function checkPage(page, html) {
     for (const [name, address] of addresses) {
       const text = fault(address, base);
       if (text) problem(page, `${name} "${address}" ${text}`);
+    }
+  }
+
+  for (const island of islands(html)) {
+    let data;
+    try { data = JSON.parse(island); } catch { problem(page, 'holds JSON that cannot be read'); continue; }
+    for (const address of fileAddresses(data)) {
+      const text = fault(address, base);
+      if (text) problem(page, `JSON address "${address}" ${text}`);
     }
   }
 }

@@ -1,0 +1,318 @@
+import { test, expect, type Locator, type Page } from '@playwright/test';
+
+// The first frame is slow here: these machines draw WebGL without a graphics card.
+const FIRST_FRAME = 45_000;
+test.describe.configure({ timeout: 120_000 });
+
+// One series with every design cut out, one with only the first two.
+const FULL = 'hangyodon';
+const PARTIAL = 'pochacco';
+
+const stage = (page: Page, series = FULL) => page.locator(`[data-stage][data-series="${series}"]`);
+/** The viewer's canvas. For a moment can.js lays a copy without a role over it, to dissolve a sudden change. */
+const canvas = (within: Locator) => within.locator('canvas[role="img"]');
+const still = (within: Locator) => within.locator('img').first();
+const design = (within: Locator, n: number) => within.getByRole('button', { name: `Design ${n}`, exact: true });
+const turn = (within: Locator, way: 'left' | 'right') => within.getByRole('button', { name: `Turn ${way}` });
+const src = (within: Locator) => still(within).evaluate((img: HTMLImageElement) => img.currentSrc);
+const pressed = (within: Locator) =>
+  within.locator('[data-design][aria-pressed="true"]').evaluateAll(all => all.map(el => (el as HTMLElement).dataset.design));
+
+/** Opens the style guide at a stage and waits until its can turns. */
+async function openRunning(page: Page, series = FULL): Promise<Locator> {
+  await page.goto('styleguide/index.html');
+  const found = stage(page, series);
+  await found.scrollIntoViewIfNeeded();
+  await expect(turn(found, 'right')).toBeEnabled({ timeout: FIRST_FRAME });
+  await expect(canvas(found)).toBeVisible();
+  return found;
+}
+
+/** The viewer goes to the first stage near the screen. Without that one, the second gets it. */
+const hideFullStage = (page: Page) => page.addInitScript(id => {
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector<HTMLElement>(`[data-stage][data-series="${id}"]`)!.style.display = 'none';
+  });
+}, FULL);
+
+/** How many different colors a 40x40 sample from the middle of an element's screenshot holds. */
+async function colorsAtCentre(page: Page, target: Locator): Promise<number> {
+  const png = (await target.screenshot()).toString('base64');
+  return page.evaluate(async data => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const copy = Object.assign(document.createElement('canvas'), { width: 40, height: 40 });
+    const context = copy.getContext('2d')!;
+    context.drawImage(image, image.width / 2 - 20, image.height / 2 - 20, 40, 40, 0, 0, 40, 40);
+    return new Set(new Uint32Array(context.getImageData(0, 0, 40, 40).data.buffer)).size;
+  }, png);
+}
+
+// About these machines, not the page: taking a screenshot of WebGL is slow, and drawing without a
+// graphics card lacks an extension that three.js asks for (and does without).
+const MACHINE = /GPU stall due to ReadPixels|KHR_parallel_shader_compile extension not supported/;
+
+let problems: string[];
+test.beforeEach(({ page }) => {
+  problems = [];
+  page.on('console', m => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
+  page.on('pageerror', e => problems.push(e.message));
+});
+test.afterEach(() => expect(problems.filter(text => !MACHINE.test(text))).toEqual([]));
+
+test('the still shows first, then the 3D can takes its place without moving the page', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as any).shift = 0;
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries() as any[]) if (!entry.hadRecentInput) (window as any).shift += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto('styleguide/index.html');
+  const full = stage(page);
+  await full.scrollIntoViewIfNeeded();
+  await expect(still(full)).toHaveAttribute('alt', 'High Up sparkling water can, Hangyodon, design 1');
+  await expect(full).toHaveAttribute('data-can', 'hangyodon-1');
+  await expect(full).toHaveAttribute('data-yaw', '-14');
+  const before = await full.boundingBox();
+
+  await expect(canvas(full)).toBeVisible({ timeout: FIRST_FRAME });
+  await expect(turn(full, 'right')).toBeEnabled();
+  await expect(still(full)).toBeAttached();
+  await expect(still(full)).toBeHidden();
+  await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 1');
+  await expect.poll(() => colorsAtCentre(page, canvas(full)), { timeout: FIRST_FRAME }).toBeGreaterThan(20);
+  expect((await full.boundingBox())!.height).toBe(before!.height);
+  expect(await page.evaluate(() => (window as any).shift)).toBeLessThan(0.1);
+});
+
+test('choosing a design changes the can and the pressed button', async ({ page }) => {
+  const full = await openRunning(page);
+  expect(await pressed(full)).toEqual(['1']);
+  await design(full, 3).click();
+  await expect(full).toHaveAttribute('data-can', 'hangyodon-3');
+  await expect(design(full, 3)).toHaveAttribute('aria-pressed', 'true');
+  expect(await pressed(full)).toEqual(['3']);
+  await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 3', { timeout: FIRST_FRAME });
+  await expect(canvas(full)).toBeVisible();
+});
+
+test('the turn buttons step by 10 degrees and stop at 20', async ({ page }) => {
+  const full = await openRunning(page);
+  await turn(full, 'right').click();
+  await turn(full, 'right').click();
+  await expect(full).toHaveAttribute('data-yaw', '6');
+  for (let i = 0; i < 8; i++) await turn(full, 'right').click();
+  await expect(full).toHaveAttribute('data-yaw', '20');
+  for (let i = 0; i < 6; i++) await turn(full, 'left').click();
+  await expect(full).toHaveAttribute('data-yaw', '-20');
+});
+
+test('without WebGL the still stays, and choosing a design changes it', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto('styleguide/index.html');
+  const full = stage(page);
+  await full.scrollIntoViewIfNeeded();
+  const first = await src(full);
+  await page.waitForLoadState('networkidle');   // whatever would start has started by now
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(still(full)).toBeVisible();
+  await expect(turn(full, 'left')).toBeDisabled();
+  await expect(turn(full, 'right')).toBeDisabled();
+  await design(full, 3).click();
+  await expect(full).toHaveAttribute('data-can', 'hangyodon-3');
+  await expect.poll(() => src(full)).not.toBe(first);
+  await expect(still(full)).toHaveAttribute('alt', 'High Up sparkling water can, Hangyodon, design 3');
+  await expect(still(full)).not.toHaveAttribute('srcset');
+  expect(await still(full).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(still(full)).toBeVisible();
+});
+
+test('with reduced motion the still stays, and no viewer code is requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const files = requested(page);
+  await page.goto('styleguide/index.html');
+  const full = stage(page);
+  await full.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);   // nothing should happen, so there is nothing to wait for
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(still(full)).toBeVisible();
+  await design(full, 2).click();
+  await expect(still(full)).toHaveAttribute('alt', 'High Up sparkling water can, Hangyodon, design 2');
+  expect(viewerFiles(files)).toEqual([]);
+});
+
+test('impatient clicking while the viewer starts leaves one canvas showing the last choice', async ({ page }) => {
+  await page.goto('styleguide/index.html');
+  const full = stage(page);
+  await full.scrollIntoViewIfNeeded();
+  // Clicked from inside the page, so that all five land within 300 ms while the viewer is loading.
+  await expect(canvas(full)).toHaveCount(0);
+  await full.evaluate(async el => {
+    for (const n of [2, 3, 4, 1, 3]) {
+      el.querySelector<HTMLElement>(`[data-design="${n}"]`)!.click();
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+  });
+  await expect(full).toHaveAttribute('data-can', 'hangyodon-3');
+  await expect(turn(full, 'right')).toBeEnabled({ timeout: FIRST_FRAME });
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 3', { timeout: FIRST_FRAME });
+  expect(await pressed(full)).toEqual(['3']);
+});
+
+test('impatient clicking on a running can ends on the last choice', async ({ page }) => {
+  const full = await openRunning(page);
+  await full.evaluate(async el => {
+    for (const n of [2, 3, 1, 4, 2]) {
+      el.querySelector<HTMLElement>(`[data-design="${n}"]`)!.click();
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+  });
+  await expect(full).toHaveAttribute('data-can', 'hangyodon-2');
+  await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 2', { timeout: FIRST_FRAME });
+  await expect(page.locator('canvas')).toHaveCount(1);
+});
+
+test('a design without a cut-out shows its part of the lineup photo, and the 3D can comes back after it', async ({ page }) => {
+  await hideFullStage(page);
+  const partial = await openRunning(page, PARTIAL);
+  await design(partial, 3).click();
+  await expect(partial).toHaveAttribute('data-can', 'pochacco-3');
+  await expect(canvas(partial)).toBeHidden();
+  await expect(still(partial)).toBeVisible();
+  expect(await src(partial)).toContain('pochacco');
+  await expect(turn(partial, 'left')).toBeDisabled();
+  await expect(turn(partial, 'right')).toBeDisabled();
+  // One can wide, not the whole lineup.
+  const box = (await still(partial).boundingBox())!;
+  expect(box.width / box.height).toBeCloseTo(1449 / 4 / 565, 1);
+
+  await design(partial, 2).click();
+  await expect(partial).toHaveAttribute('data-can', 'pochacco-2');
+  await expect(turn(partial, 'right')).toBeEnabled({ timeout: FIRST_FRAME });
+  await expect(canvas(partial)).toBeVisible();
+  await expect(still(partial)).toBeHidden();
+  await expect(page.locator('canvas')).toHaveCount(1);
+});
+
+test('with two stages on a page only the first gets the viewer', async ({ page }) => {
+  await openRunning(page);
+  const partial = stage(page, PARTIAL);
+  await partial.scrollIntoViewIfNeeded();
+  await design(partial, 2).click();
+  await expect(still(partial)).toHaveAttribute('alt', 'High Up sparkling water can, Pochacco, design 2');
+  await page.waitForTimeout(1500);   // longer than the wait before a viewer starts
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(still(partial)).toBeVisible();
+  await expect(turn(partial, 'right')).toBeDisabled();
+});
+
+test('when the browser takes the 3D can away the still shows again', async ({ page }) => {
+  const full = await openRunning(page);
+  await design(full, 2).click();
+  await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 2', { timeout: FIRST_FRAME });
+  await canvas(full).evaluate((el: HTMLCanvasElement) => el.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+  await expect(still(full)).toBeVisible();
+  await expect(still(full)).toHaveAttribute('alt', 'High Up sparkling water can, Hangyodon, design 2');
+  await expect(turn(full, 'right')).toBeDisabled();
+  await design(full, 4).click();
+  await expect(still(full)).toHaveAttribute('alt', 'High Up sparkling water can, Hangyodon, design 4');
+});
+
+test('leaving and returning three times leaves one canvas and no live viewer behind', async ({ page }) => {
+  await recordContexts(page);
+  await openRunning(page);
+  await page.evaluate(() => { (window as any).testKept = true; });
+  for (let i = 0; i < 3; i++) {
+    await leave(page);
+    await comeBack(page);
+    await expect(turn(stage(page), 'right')).toBeEnabled({ timeout: FIRST_FRAME });
+  }
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect.poll(() => liveContexts(page)).toBe(1);
+  expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
+});
+
+test('leaving while the viewer is still starting gives it up', async ({ page }) => {
+  await recordContexts(page);
+  // three.js is held back until the page has been left and opened again.
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/three-parts/, async route => { await held; await route.continue(); });
+  await page.goto('styleguide/index.html');
+  await stage(page).scrollIntoViewIfNeeded();
+  await expect.poll(() => liveContexts(page), { timeout: FIRST_FRAME }).toBe(1);
+  await leave(page);
+  await comeBack(page);
+  await expect.poll(() => liveContexts(page), { timeout: FIRST_FRAME }).toBe(2);
+  release();
+  await expect(turn(stage(page), 'right')).toBeEnabled({ timeout: FIRST_FRAME });
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect.poll(() => liveContexts(page), { timeout: FIRST_FRAME }).toBe(1);
+});
+
+test('every control of the stage is at least 44 px tall and reachable by keyboard', async ({ page }) => {
+  const full = await openRunning(page);
+  for (const button of await full.getByRole('button').all()) {
+    const { width, height } = (await button.boundingBox())!;
+    expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+  }
+  await design(full, 1).focus();
+  await page.keyboard.press('Tab');
+  await expect(design(full, 2)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(full).toHaveAttribute('data-can', 'hangyodon-2');
+  expect(await design(full, 2).evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
+});
+
+test('the stage fits the page without sideways scrolling', async ({ page }) => {
+  await page.goto('styleguide/index.html');
+  for (const series of [FULL, PARTIAL]) {
+    const beyond = await stage(page, series).evaluate(el => {
+      const { right } = el.parentElement!.getBoundingClientRect();
+      return [...el.querySelectorAll('button')].filter(button => button.getBoundingClientRect().right > right).length;
+    });
+    expect(beyond).toBe(0);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('a page without a stage requests no viewer code', async ({ page }) => {
+  const files = requested(page);
+  await page.goto('index.html', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);   // longer than the wait before a viewer starts
+  expect(files.length).toBeGreaterThan(0);
+  expect(viewerFiles(files)).toEqual([]);
+});
+
+async function leave(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'MITIN, home' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'MEETING HAPPINESS!' })).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+}
+async function comeBack(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Style guide' }).click();
+  await stage(page).scrollIntoViewIfNeeded();
+}
+
+/** Notes every WebGL context the page makes, to see that the old ones are given back. */
+const recordContexts = (page: Page) => page.addInitScript(() => {
+  const made = new Set<WebGL2RenderingContext>();
+  (window as any).contexts = made;
+  const original = HTMLCanvasElement.prototype.getContext as any;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: any[]) {
+    const context = original.apply(this, args);
+    if (args[0] === 'webgl2' && context) made.add(context);
+    return context;
+  } as any;
+});
+const liveContexts = (page: Page) => page.evaluate(() =>
+  [...(window as any).contexts as Set<WebGL2RenderingContext>].filter(context => !context.isContextLost()).length);
+
+function requested(page: Page): string[] {
+  const files: string[] = [];
+  page.on('request', request => files.push(new URL(request.url()).pathname.split('/').at(-1)!));
+  return files;
+}
+const viewerFiles = (files: string[]) => files.filter(name => /three|can\./.test(name));

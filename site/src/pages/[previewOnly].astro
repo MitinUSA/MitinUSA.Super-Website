@@ -3,6 +3,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import AddButton from '../components/AddButton.astro';
+import CanStage from '../components/CanStage.astro';
 import Base from '../layouts/Base.astro';
 import { mode, usable, visible } from '../lib/catalog.ts';
 import { checkRoom } from '../lib/contrast.ts';
@@ -38,6 +39,8 @@ const listed = [
   ...['hangyodon', 'kuromi-goth'].flatMap(id => records.find(series => series.id === id) ?? []),
   ...visible((await getCollection('products')).map(({ data }) => data), mode()).filter(({ id }) => id === 'kitkat-01'),
 ];
+// Every design cut out, and only some. The second shows what a design from the lineup photo looks like.
+const staged = ['hangyodon', 'pochacco'].flatMap(id => records.find(series => series.id === id) ?? []);
 // Cut, not rounded, so that a near miss never reads as a pass.
 const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 ---
@@ -116,6 +119,16 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
       </div>
     </section>
 
+    <section>
+      <h2>Can stage</h2>
+      <p>The still turns into a 3D can when it comes near the screen. A page has one 3D can, so here only one of the two turns. Designs 3 and 4 of the second come from its lineup photo.</p>
+      <div class="stages">
+        {staged.map(series => (
+          <div style={`--room: ${series.room ?? 'var(--paper)'}`}><CanStage series={series} label={`High Up ${series.name}`} /></div>
+        ))}
+      </div>
+    </section>
+
     <section id="rooms">
       <h2>Rooms</h2>
       <p>In catalog order, so each room hangs beside its real neighbours. Contrast needed on the wall: Ink 7, MITIN Green 4.5, lettering 4.5.</p>
@@ -168,6 +181,17 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-5); }
   .ringed { outline: 2px solid var(--green); outline-offset: 4px; }
+
+  /* A room and a plinth, drawn plainly: the real ones come with the series pages. */
+  .stages { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); margin-top: var(--s-5); }
+  .stages > div {
+    --shelf: color-mix(in oklab, var(--room), var(--ink) 9%);
+    display: grid;
+    grid-template-columns: minmax(0, 500px);
+    justify-content: center;
+    padding: var(--s-7) var(--s-4) var(--s-5);
+    background: linear-gradient(to top, var(--shelf) 110px, color-mix(in oklab, var(--room), var(--chalk) 58%) 0 142px, var(--room) 0);
+  }
 
   .room { display: flex; flex-direction: column; gap: var(--s-6); min-height: min(720px, 90svh); padding: var(--s-7) var(--margin) 0; background: var(--room); }
   .room h3 { font-size: var(--fs-wall); letter-spacing: -.045em; color: var(--deep); text-align: center; }

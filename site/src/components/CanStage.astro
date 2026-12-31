@@ -1,0 +1,73 @@
+---
+// A series' can, first as a still picture and then, where the browser can, in 3D, with its design
+// buttons and turn buttons. It stands on whatever the page draws behind it (see styles/stage.css).
+// Renders nothing for a series without a design to show. The script is scripts/can-stage.ts.
+import '../styles/stage.css';
+import { Image } from 'astro:assets';
+import cans from '../data/cans.json';
+import { designNumbers, designView, mode, type Series } from '../lib/catalog.ts';
+import { pictureFile, pictureUrl } from '../lib/picture-files.ts';
+import { portable } from '../lib/portable.ts';
+import type { Design } from '../scripts/can-stage.ts';
+import DesignThumbs from './DesignThumbs.astro';
+
+const STILL_HEIGHT = 606;   // the tallest the still is shown (stage.css)
+
+interface Props {
+  series: Series;
+  /** What the stage shows, for a screen reader. */
+  label: string;
+}
+const { series, label } = Astro.props;
+
+const designs = designNumbers(series, mode()).map(design => {
+  const { kind: view, picture } = designView(series, design, mode())!;
+  const id = `${series.id}-${design}`;
+  const columns = series.designs ?? 1;
+  const crop = view === 'lineup-crop'
+    ? `--column:${design - 1};--columns:${columns};--ratio:${picture.width / picture.height}` : undefined;
+
+  const address = pictureUrl(picture.file);
+  const shared = {
+    id, design, alt: picture.alt, width: picture.width, height: picture.height,
+    // The middleware makes addresses in attributes relative, but not these.
+    file: import.meta.env.PORTABLE ? portable(address, '') : address,
+  };
+  let forScript: Design;
+  if (view === 'cutout') {
+    const measured = cans.cans.find(can => can.id === id);
+    if (!measured) throw new Error(`src/data/cans.json has no measurements for "${id}".`);
+    forScript = { ...measured, ...shared, view };
+  } else {
+    forScript = { ...shared, view, column: design - 1, columns };
+  }
+  return { design, view, picture, crop, id, forScript };
+});
+const start = designs.find(({ view }) => view === 'cutout') ?? designs[0];
+// "<" is written as an escape, so that no text in a record can end the script element.
+const island = JSON.stringify(designs.map(({ forScript }) => forScript)).replaceAll('<', '\\u003c');
+---
+{start && (
+  <div class="stage" role="group" aria-label={label} data-stage data-series={series.id} data-can={start.id} data-yaw="-14">
+    <div class="stand">
+      <Image src={pictureFile(start.picture.file)} alt={start.picture.alt} format="webp" loading="eager"
+        height={Math.min(STILL_HEIGHT, start.picture.height)} densities={[1, 2]}
+        data-still data-view={start.view} style={start.crop} />
+      <div class="viewer" data-viewer></div>
+    </div>
+    <div class="controls">
+      <button class="turn turn-left" type="button" data-turn="-1" aria-label="Turn left" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H2M9 5L2 12L9 19"/></svg>
+      </button>
+      <DesignThumbs designs={designs} start={start.design} />
+      <button class="turn turn-right" type="button" data-turn="1" aria-label="Turn right" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H22M15 5L22 12L15 19"/></svg>
+      </button>
+    </div>
+    <script type="application/json" data-designs set:html={island} />
+  </div>
+)}
+
+<script>
+  import '../scripts/can-stage.ts';
+</script>

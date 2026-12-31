@@ -1,0 +1,84 @@
+/* The can stage: a can standing on the plinth the page draws, and the controls on the plinth's front.
+   The bottom edge of .stand is the front edge of the plinth's top; .controls lie below it.
+   A page sizes the can with --can, its height. */
+.stage {
+  --can: clamp(240px, min(56svh, 84vw), 580px);
+  --lip: 17px;              /* from the can's foot to the front edge of the plinth's top */
+  width: min(500px, 100%);
+}
+
+/* A fixed height, so nothing moves when a picture or the canvas arrives. The can is in the middle. */
+.stand { position: relative; height: calc(var(--can) + 2 * var(--lip)); overflow: clip; }
+.stand:has(canvas:focus-visible) { outline: 2px solid var(--green); outline-offset: 4px; }
+.stand canvas { outline: none; }
+
+/* The still's soft shadow on the plinth. The 3D can draws its own. */
+.stand::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--lip) - 11px);
+  width: calc(var(--can) * .62);
+  height: 26px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgb(27 26 34 / .5), rgb(27 26 34 / .22) 55%, transparent);
+}
+
+/* A cut-out fills .957 of its picture's height, a can in a lineup photo about .895 of that photo's. */
+.stand > img { position: absolute; left: 50%; top: 50%; width: auto; max-width: none; height: calc(var(--can) / .957); transform: translate(-50%, -50%); }
+.stand > img[data-view='lineup-crop'] { height: calc(var(--can) / .895); }
+
+/* One can out of a lineup photo: the photo cut into equal columns. The outer cans stand a little
+   towards the photo's edges, so each column is moved to bring its can to the middle. */
+.stage img[data-view='lineup-crop'] {
+  --along: calc(var(--column) / max(1, var(--columns) - 1));   /* 0 for the first can, 1 for the last */
+  aspect-ratio: calc(var(--ratio) / var(--columns));
+  object-fit: cover;
+  object-position: calc(var(--along) * 100%) 50%;
+  translate: calc((.5 - var(--along)) * 9%) 0;
+}
+
+/* Taller than the can, so its shadow and a turned can have room. With "fit" in scripts/can-stage.ts
+   this makes the 3D can as large as the still: change them together. */
+.stage .viewer { position: absolute; left: 0; top: 50%; width: 100%; height: calc(var(--can) * 1.3); transform: translateY(-50%); }
+
+/* Whichever goes out of sight stays until the other covers it, so the plinth is never empty. */
+.stage .viewer { visibility: hidden; opacity: 0; transition: opacity 200ms var(--ease-enter), visibility 200ms; }
+.stage[data-3d] .viewer { visibility: visible; opacity: 1; }
+.stage[data-3d] .stand::before, .stage[data-3d] .stand > img { visibility: hidden; transition: visibility 0s 200ms; }
+
+.stage .controls { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 28px 0; }
+.stage .designs { display: flex; gap: 10px; }
+.stage .designs button { position: relative; display: grid; place-items: center; width: 54px; height: 76px; }
+.stage .designs img { width: auto; max-width: none; height: 64px; transform-origin: 50% 100%; transition: transform var(--t-hover) var(--ease-enter); }
+.stage .designs img[data-view='lineup-crop'] { height: 68px; }   /* the can in it is then as tall as the others */
+.stage .designs button:hover img { transform: translateY(-3px); }
+.stage .designs button::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 0; height: 2px; background: var(--ink); transform: scaleX(0); transition: transform var(--t-in) var(--ease-enter); }
+.stage .designs button[aria-pressed='true']::after { transform: none; }
+
+.stage .turn { display: grid; flex: none; place-items: center; width: 48px; height: 64px; }
+.stage .turn svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 1.4; transition: transform var(--t-hover) var(--ease-enter); }
+.stage .turn-left:enabled:hover svg { transform: translateX(-4px); }
+.stage .turn-right:enabled:hover svg { transform: translateX(4px); }
+.stage .turn:disabled { opacity: .3; cursor: default; }
+
+/* On a phone the designs stand at the left and both turn buttons at the right, under the thumb. */
+@media (max-width: 639px) {
+  .stage .controls { gap: 4px; padding-inline: 0; }
+  .stage .designs { flex: 0 1 auto; min-width: 0; gap: 8px; margin-left: -9px; }
+  .stage .designs button { flex: 0 1 52px; min-width: 44px; height: 64px; }   /* narrower where a phone is */
+  .stage .designs img { height: 54px; }
+  .stage .designs img[data-view='lineup-crop'] { height: 57px; }
+  .stage .turn { width: 44px; height: 60px; }
+  .stage .turn-left { order: 1; margin-left: auto; }
+  .stage .turn-right { order: 2; margin-right: -10px; }
+}
+
+/* Without scripts none of these buttons can do anything. */
+@media (scripting: none) {
+  .stage .controls { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage, .stage *, .stage ::before, .stage ::after { transition: none !important; }
+}
