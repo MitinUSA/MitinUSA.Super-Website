@@ -1,17 +1,10 @@
 import { defineMiddleware } from 'astro:middleware';
+import { portable } from './lib/portable.ts';
 
 // Portable preview only. Pages are written with normal addresses ("/products/", "/assets/x.css").
 // While Astro writes each page to a file, this makes every address relative to the site's top
 // folder and adds a <base> that points there. It does nothing in the normal build.
 const ADDRESS = /(\s(?:href|src|srcset|data-cans)=")([^"]*)"/g;
-
-function portable(address: string, page: string) {
-  if (address.startsWith('#')) return `${page}index.html${address}`;   // <base> would misdirect a bare "#main"
-  if (!address.startsWith('/') || address.startsWith('//')) return address;
-  const [path, rest = ''] = address.slice(1).split(/(?=[?#])/, 2);
-  const isPage = path === '' || path.endsWith('/');
-  return (isPage ? `${path}index.html` : path) + rest;
-}
 
 export const onRequest = defineMiddleware(async ({ url }, next) => {
   const response = await next();
