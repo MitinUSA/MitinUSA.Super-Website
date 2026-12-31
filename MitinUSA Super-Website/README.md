@@ -28,7 +28,7 @@ No community plugin is needed to read anything here.
 | 03 - Product Catalog | Products on the old sites; items on hold | [[Catalog Overview]] |
 | 04 - Brand Assets | Images, logo, permissions | [[Asset Overview]] |
 | 05 - Design References | Reference sites, motion draft | [[Reference Library]] |
-| 06 - Design System | The three round 1 concepts are described here. The design system itself is pending until a direction is chosen | [[Round 1 concepts]] · [[Design System (pending)]] |
+| 06 - Design System | The design system of the chosen direction, Daylight Gallery, as built: colors, type, spacing, a room color for every series. The three round 1 concepts are described here too | [[Design system]] · [[Round 1 concepts]] |
 | 07 - 3D Product Research | Which products to model, what we need | [[3D candidates (proposal)]] |
 | 08 - Plugins and Skills | Tools, installs, custom skills | [[Recommended tool stack (proposal)]] |
 | 09 - MCP Integrations | Proposed connections to outside tools | [[MCP configuration (proposal)]] |
@@ -37,7 +37,7 @@ No community plugin is needed to read anything here.
 | 12 - Agent Assignments | Who does what | [[Agent roster]] |
 | 13 - Development Progress | Dated session logs | [[Session log 2026-12-30]] |
 | 14 - Decisions and Questions | Decisions, open and answered questions | [[Open questions for the owner]] |
-| 15 - Quality Assurance | Test plan | [[QA plan (proposal)]] |
+| 15 - Quality Assurance | Test plan, and what was checked on the first preview | [[QA plan (proposal)]] · [[Preview 1 results]] |
 | 16 - Launch Preparation | Hosting, forms, approvals | [[Hosting and forms (proposal)]] |
 | Templates | Blank notes to copy | [[Decision]], [[Question]], [[Reference site]], [[Agent assignment]], [[Session log]] |
 

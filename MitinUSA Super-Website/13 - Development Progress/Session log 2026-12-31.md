@@ -250,3 +250,33 @@ What the two rounds corrected on Home:
 
 Safari, Firefox, real phones, a computer with a graphics card, screen readers.
 
+### Build progress, task 10 closed (same day)
+
+| Item | State |
+|---|---|
+| Task 10, quality gates, screenshots, README and results notes | Done and reviewed, after three rounds of wording corrections |
+| Review of the whole build | Started |
+| First private preview for the owner | Next |
+
+What task 10 added:
+
+- **A check on the public build.** It fails if anything on hold (a series, product, brand or picture) is found in the build that would go on the web. See [[Preview 1 results]] for exactly what it looks for.
+- **A trial build with a few products marked confirmed**, to prove that a product appears once it is confirmed and only then. It uses a copy of the records; the real records all stay on hold.
+- **Tests across every kind of page in six window sizes**, an automatic accessibility scan, and tests with scripts switched off.
+- **A README** for whoever works on the site next, and two plain-language notes: [[Design system]] and [[Preview 1 results]].
+
+Faults that the new checks found, all fixed:
+
+- Home's first screen on a phone loaded about 90,000 bytes more than its limit. The earlier measurement had stopped before the 3D can loaded.
+- On phones the tagline on the public Home ran 6 px past the margin, and with "less motion" set the name Hangyodon ran up to 11 px past it.
+
+The three review rounds changed no code. They made the README and the results note say exactly what was checked and no more.
+
+### Checked by the director
+
+| Check | Result |
+|---|---|
+| Page weights, measured again | Same figures as reported, all within their limits. Home's first screen on a phone has about 15,000 bytes left |
+| Pictures on a phone with a very dense screen (3 dots to a pixel), rendered and viewed | Pictures in the rows are twice the shown size, the can in the hero 2.3 times. Slightly soft only when magnified |
+| Final screenshots viewed | Home (nine sizes of the top, the whole page in three), the three kinds of series page, Products in both views, the inquiry list, the phone menu, the public Home |
+

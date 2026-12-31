@@ -10,7 +10,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 
 **Where we are (2026-12-31):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). The tool test is done: **Astro** was chosen over Next.js (D-019, reasons in [[Stack decision (proposal)]]). The real website is now being built, in the folder `site/`.
 
-**In progress:** the first build stage, ten tasks: project setup, content records, design tokens and room colors, the shell, the inquiry list, the 3D can stage, the series pages, the Products page, the Home page, then quality checks. Plan: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Each task is built by one agent and checked by a second before the next starts. A clickable mock-up of the main pages is also being finished. **Status 2026-12-31:** tasks 1 to 9 are done and reviewed (setup, records, colors and type, shell, inquiry list, 3D can stage, series pages, Products page, Home page); task 10 (quality gates, screenshots, README, results notes) is being built. After it: a review of the whole build, then the first private preview for the owner.
+**In progress:** the first build stage, ten tasks: project setup, content records, design tokens and room colors, the shell, the inquiry list, the 3D can stage, the series pages, the Products page, the Home page, then quality checks. Plan: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Each task is built by one agent and checked by a second before the next starts. A clickable mock-up of the main pages is also being finished. **Status 2026-12-31:** all ten tasks of the first stage are done and reviewed (setup, records, colors and type, shell, inquiry list, 3D can stage, series pages, Products page, Home page, quality gates). The whole build is now being reviewed once more as one piece; then comes the first private preview for the owner.
 
 **What the owner can do now:** send the current product list (nothing in the catalog is confirmed yet, so the public version of the site would show no products), A private preview of the first real pages will be sent when the first build stage passes its checks.
 
@@ -71,13 +71,13 @@ Full list with reasons: [[Open questions for the owner]].
 - **Company:** [[Company Facts]] · [[Live site first-hand check]]
 - **Products:** [[Catalog Overview]] · [[Products on hold]]
 - **Assets:** [[Asset Overview]] · [[Permissions and red flags]] · [[Logo]]
-- **Design:** [[Round 1 concepts]] · [[Reference Library]] · [[Motion language (draft)]] · [[To screenshot later]] · [[Design System (pending)]]
+- **Design:** [[Round 1 concepts]] · [[Reference Library]] · [[Motion language (draft)]] · [[To screenshot later]] · [[Design system]]
 - **3D:** [[3D candidates (proposal)]] · [[Reference material request]] · [[Blender pipeline (proposal)]]
 - **Tools:** [[Recommended tool stack (proposal)]] · [[Install inventory]] · [[Custom MITIN skills plan]] · [[MCP configuration (proposal)]]
 - **Build:** [[Stack decision (proposal)]] · [[Site map (draft)]]
 - **People and progress:** [[Agent roster]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
 - **Decisions:** [[Decision log]] · [[Open questions for the owner]] · [[Answered questions]] · [[Round 1 concept links]]
-- **Quality and launch:** [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
+- **Quality and launch:** [[Preview 1 results]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
 
 ## Source research
 

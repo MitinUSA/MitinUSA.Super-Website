@@ -207,4 +207,4 @@ Measured contrast (how clearly text stands out from its background; a higher num
 1. The owner looks at the three private pages and answers Q-B1: one concept, a combination, or changes.
 2. The owner approves or changes the draft headlines (Q-B5).
 3. A second pass with the two design plugins follows once they are enabled (D-005).
-4. The design system is written only after the choice: [[Design System (pending)]].
+4. The design system is written only after the choice. It now exists: [[Design system]].
