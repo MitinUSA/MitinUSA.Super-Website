@@ -8,11 +8,11 @@ updated: 2026-12-31
 
 New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full instructions for opening the vault: [[README]].
 
-**Where we are (2026-12-31):** the owner has chosen the direction: **B, Daylight Gallery** (D-010). The owner also approved the 3D product list (D-011) and decided the site uses the name "MITIN" (D-012). The owner approved the written design for the whole site on 2026-12-31 (D-018): `docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository. Three design concepts exist as one-page prototypes; A and C are kept as records. MITIN's live site has been read first-hand, and its original image files have been collected. A first-hand look at Apple's product pages is done: [[Apple first-hand teardown]]. No production website code, finished Blender model or account exists yet. Money spent: $0.00.
+**Where we are (2026-12-31):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). The tool test is done: **Astro** was chosen over Next.js (D-019, reasons in [[Stack decision (proposal)]]). The real website is now being built, in the folder `site/`.
 
-**In progress:** the tool test the owner approved (D-016), Next.js against Astro, as two tiny throwaway builds.
+**In progress:** the first build stage, ten tasks: project setup, content records, design tokens and room colors, the shell, the inquiry list, the 3D can stage, the series pages, the Products page, the Home page, then quality checks. Plan: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Each task is built by one agent and checked by a second before the next starts. A clickable mock-up of the main pages is also being finished.
 
-**What the owner can do now:** look at the clickable mock-up of the main pages when its link arrives, and send the current product list. The tagline (D-014) and the way inquiries are sent (D-015) are now decided. The question that shapes it most is the current product list (Q-C1); screenshots of the Faire page (Q-A14) would settle how stores order. What each concept was: [[Round 1 concepts]].
+**What the owner can do now:** send the current product list (nothing in the catalog is confirmed yet, so the public version of the site would show no products), and fix the GitHub connection. A private preview of the first real pages will be sent when the first build stage passes its checks.
 
 ## Phase status
 
@@ -20,9 +20,9 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 |---|---|---|
 | 1. Discovery | Done, with gaps | MITIN's live site has now been opened directly: [[Live site first-hand check]]. Its original images were collected: [[Asset Overview]]. Still open: Faire refused to open, and the Windows laptop was not inspected. (Corrected 2026-12-31. This row used to say the live site and the Faire page "were not opened directly". That is now true of Faire only.) |
 | 2. Free tool research | Done, with gaps | Several pricing and legal pages could not be opened; nothing was test-installed; no tutorial video could be watched |
-| 3. Creative direction | Direction chosen by the owner on 2026-12-31: B "Daylight Gallery" (D-010) | The written design of the whole site waits for the owner's approval (`docs/superpowers/specs/2026-12-31-mitin-site-design.md`). All headlines are still drafts (Q-B5), and the tagline is open (Q-B3) |
-| 4. Design system | Not started | Starts when the owner approves the written design. A small test build of the tools comes first |
-| 5. Implementation | Not started | |
+| 3. Creative direction | Done. Direction B "Daylight Gallery" (D-010); written design approved (D-018) | Headlines and wording are still drafts until the owner approves them (Q-B5) |
+| 4. Design system | In progress | Tokens, a checked room color for every series and a style guide page are tasks 1 to 3 of the first build stage |
+| 5. Implementation | In progress | First stage: Home, series pages, Products. Second stage: Brands, About, Wholesale, Contact, Privacy, sending an inquiry |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
 | 7. Testing | Not started | |
 | 8. Refinement | Not started | At least two passes required |
@@ -42,9 +42,9 @@ Full list with reasons: [[Open questions for the owner]].
 
 1. Connect the laptop, so Blender and Obsidian can be used there (Q-A1).
 2. Enable the Frontend Design and Impeccable plugins for cloud sessions (Q-A2).
-3. Choose: make the GitHub repository private, or allow the held folders to be published (Q-A3).
+3. Settled 2026-12-31: the repository stays public and the held folders stay out of it for good (Q-A3, D-013). This item is no longer waiting.
 4. Settled 2026-12-30: the owner allowed this project's cloud environment to reach MITIN's own sites (Q-A4, D-006). This item is no longer waiting.
-5. Choose a creative direction. The three concepts are ready: choose one, combine, or ask for changes (Q-B1).
+5. Settled 2026-12-31: direction B, Daylight Gallery (Q-B1, D-010). This item is no longer waiting.
 6. Supply a vector or high-resolution logo and confirm the tagline wording (Q-B2, Q-B3).
 7. Confirm the current product list (Q-C1).
 8. Ask the High Up manufacturer for flat label files and can dimensions (Q-D2): [[Reference material request]].

@@ -67,3 +67,21 @@ After these answers the director wrote the design of the whole site in direction
 2. The owner fixes the GitHub connection (Q-A13), enables the two plugins (Q-A2) and connects the laptop (Q-A1).
 3. Done: the first-hand look at Apple's product pages. Next, try its suggested timing changes in the chosen concept.
 4. Run a second design pass with the two plugins, once they are enabled (D-005).
+
+## Later the same day: tool chosen, build plan written, building started
+
+| Item | What happened |
+|---|---|
+| Tool test | Both tiny test sites were built and checked in the private page viewer. Astro 7.5.5 was chosen (D-019): its preview opens in the viewer as built, its pages are lighter, and it makes modern picture formats itself. The Next.js build only opened after renaming its files by hand, which is not a supported setup. Details: [[Stack decision (proposal)]] |
+| Build plan | Written and saved: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Ten tasks, from project setup to the first private preview. It is the first of four plans; the others cover the remaining pages, the motion and testing passes, and the project skills and instructions |
+| How the build runs | One agent builds each task, a second agent reviews it against the plan before the next task starts, and the whole stage gets one more review at the end. The director checks the result in the private page viewer before the owner sees it |
+| Building | Task 1 (project setup, preview build, test harness) started |
+| Clickable mock-up | Still being finished by its agent |
+
+### Not done or not verified
+
+| Item | State |
+|---|---|
+| Saving to GitHub | Still blocked (Q-A13). All work is in local commits and in the backup files sent to the owner earlier today |
+| Product list | Nothing confirmed yet. Every product record starts as "to confirm", so the public build shows no products until the owner confirms them (Q-C1) |
+| Known package warnings | The Astro packages report 2 high and 3 moderate warnings, all in tools used only while building, not in the finished site. The only offered fix is an older Astro version, so nothing was changed. To be looked at again in the security review |
