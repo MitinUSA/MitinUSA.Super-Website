@@ -19,6 +19,11 @@ First working session. Exact times were not recorded; events are in order as far
 9. **Public repository considered.** The director held back folders 02, 03, 04 and 14 from GitHub until the owner decides (D-003).
 10. **Concept work started.** Three directions are defined: A Spotlight (first drafted as "Night Market", renamed because the old preview site used a night-market theme), B Daylight Gallery, C Pop Supply. Product images and shared 3D code for the prototypes are being prepared.
 11. **This vault built.**
+12. **Shared 3D can viewer and image set finished.** The viewer shows a can from one front photo, with rotation limited so the unseen back is never shown. 60 undamaged can photos, 23 lineups, 10 KitKat, 8 ramen and 5 carton images were selected.
+13. **Three concept prototypes started**, one builder each.
+14. **First commit made** on `claude/sweet-bell-yaddwa` (public-safe files only). **The push to GitHub was refused**: the Claude GitHub App does not have access to the repository. The owner needs to connect it; until then the work exists only on the cloud machine and in files sent to the owner.
+15. **Project cloud environment approved by the owner** ("MitinUSA.Super-Website"). It allows five extra hosts: www.mitinusa.com, mitin.faire.com, www.faire.com, static.wixstatic.com and www.apple.com. The Default environment is unchanged. Nothing was installed.
+16. **First-hand checks started** now that the hosts are reachable: the live MITIN site, the original full-size product images, and Apple's product pages.
 
 ## State at the end of this entry
 
@@ -29,8 +34,8 @@ First working session. Exact times were not recorded; events are in order as far
 | Money spent | $0.00 |
 | Pull requests or GitHub settings changes | None |
 | Old repositories | Untouched |
-| Reference sites viewed in a browser | None |
-| Screenshots | None |
+| Reference sites viewed in a browser | In progress: mitinusa.com and apple.com |
+| Screenshots | In progress |
 | Website code | None, apart from throwaway concept prototypes in progress |
 
 ## Next steps
