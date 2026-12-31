@@ -182,3 +182,44 @@ After these answers the director wrote the design of the whole site in direction
 - 19 of the 24 High Up series have no size on record, so their cards show only a flavor. The current product list (question Q-C1) would fill this in.
 - The OTOKI ramen packs look smaller than the others because their photos have wider empty edges.
 
+### Build progress, task 9 (same day)
+
+| Item | State |
+|---|---|
+| Task 9, Home page | Built. Being corrected after review (see below) |
+
+What Home has now, top to bottom, in the private preview:
+
+1. **Hero room.** "MEETING HAPPINESS!", one sentence, two actions, the 3D can on its plinth, and a switcher over six series. Choosing a series repaints the room and swaps the can, the small pictures, the fact card and the wall lettering together.
+2. **The exhibit.** The one scene on the site that holds the room still while the page scrolls. The series name rises as wall lettering and up to three fact cards arrive in turn (flavor; size and case; number of designs). A "Skip the exhibit" link jumps past it. With reduced motion or scripts off it becomes a stack of stills with the same facts.
+3. **The collection.** A row of High Up series, then KitKat Japan and ramen.
+4. **Showcase.** One series with its four cans side by side. Choosing a can recolors the wall.
+5. **Brands**, then the **wholesale invitation** with the carton picture and the Faire link.
+
+The public build of Home shows only the tagline, the sentence, the two actions and the wholesale invitation, because nothing is confirmed yet.
+
+### Checked
+
+| Check | Result |
+|---|---|
+| Automated tests after this task | 637 pass on six window sizes |
+| Page weight of Home | 0.69 MB on desktop (limit 8 MB), 0.95 MB on a phone (limit 4 MB). Before scrolling: 0.52 MB and 0.68 MB (limits 2.0 and 1.2 MB) |
+| The scroll scene, frame by frame, at the six test sizes | Fine. No fact card covers the lettering or the can |
+| The same at 21 more window sizes (director's own measurement) | **Not fine on short phone windows and on low windows about 960 to 1024 px wide.** A phone's browser bars leave a window of about 390 by 664, shorter than the test sizes. There the fact cards land on the series switcher and, on the smallest phones, the two actions are cut off. Sent back to be fixed |
+| Independent code review | Two faults: a rule written in seven places instead of one, and the showcase wall color looked up under the wrong can for some series. Sent back to be fixed |
+
+### Draft wording added on Home, for the owner to approve
+
+- Page title: "MITIN: imported snacks and drinks for stores"
+- "MITIN imports snacks and drinks and supplies stores across the United States and Canada."
+- "Start an inquiry", "Browse the range", "See this series", "Skip the exhibit"
+- "The collection", "All High Up series", "Brands"
+- "Bring the collection to your shelves.", "MITIN on Faire"
+- In the exhibit: "Flavor", "Four designs", "in the Kuromi Goth series."
+
+### Noticed, for the owner
+
+- No record holds a country of origin, so the exhibit does not say one. The mock-up's "Product of Taiwan" is left out until confirmed.
+- The showcase wall takes a light tint of each can's own edge color. The first Transformers Autobots can gives a gray wall.
+- Badtz-Maru has only one cut-out picture, so its tile shows a single can.
+
