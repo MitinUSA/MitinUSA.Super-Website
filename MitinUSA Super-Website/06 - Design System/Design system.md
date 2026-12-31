@@ -6,6 +6,8 @@ updated: 2026-12-31
 
 # Design system
 
+> **Under revision since 2026-12-31 (D-020).** The owner saw the first private preview built from this system and found it "a bit bland and less colorful". A revised look, round 3 "Full Color", is being shown to the owner as a mock-up: white instead of Paper, ten vivid wall colors in two strengths, larger products, Ink as the one action color. Its brief is `design/concepts/round-3/BRIEF.md` and its colors are in `design/concepts/round-3/full-color/palette.css`. Until the owner approves it, this note still describes the site as it is built.
+
 This is the design system of the website as it is built, in direction B, Daylight Gallery (see [[Round 1 concepts]]). The same values can be seen on the style guide, a page that only the preview has. If this note and the site ever differ, the site is right.
 
 ## Colors

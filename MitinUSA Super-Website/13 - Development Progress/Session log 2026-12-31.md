@@ -322,3 +322,16 @@ The helper that makes the copy is in the repository: `tools/pack_preview_for_vie
 ### Still to verify (cannot be done on this machine)
 
 Safari and Firefox, real phones, a computer with a graphics card, screen readers, the commands on Windows, the email link inside the page viewer, the Faire link.
+
+### The owner's feedback on preview 1, and round 3 of the design (same day)
+
+The owner opened the first private preview and answered: "It looks a bit bland and less colorful. I liked how the Daylight style had a bright and colorful style to it. I also liked how the Spotlight style focused on the product. Are you able to use the colorful style of the Daylight and use the focus of the products like the Spotlight? Use the plugins, skills, and reference sites I mentioned earlier." Recorded as D-020.
+
+What was done about it:
+
+- The plan for the second build stage was paused. The remaining pages should be built on the look the owner likes.
+- Fresh screenshots of preview 1 were compared with the round 1 Daylight and Spotlight first screens. Findings: the walls are dusty pastels (made pale so dark text would pass on them); most of each page sits on beige; in a tile the cans fill about a third of the height; the showcase wall is grey; in several series the wall has the same hue as the cans, so the cans do not stand out.
+- The two design plugins the owner named were checked again. Frontend Design is in the account's plugin list but not switched on; Impeccable is not in the list. Both publish their guidance openly, so their texts were read and followed by hand. What was taken from them is listed in `design/concepts/round-3/BRIEF.md`, together with the entries of the reference library that apply (drink sites where each flavor recolors the page).
+- Colors. The main hues of every series' cans were measured from the can pictures. Each series was then given one of ten vivid color families so that its cans stand out against the wall, and so that neighbours in a list never share a family. Each family has two strengths, Bright and Bold, and five roles (wall, text on the wall, big lettering, the light behind a product, the floor tone). Every pair was checked: text on a Bright wall is at least 7 to 1, on a Bold wall at least 4.5 to 1; big lettering at least 4.5 to 1 in Bright and 3 to 1 in Bold. The values are in `design/concepts/round-3/full-color/palette.css` and `palette.json`.
+- First screen. Four arrangements of the tagline and the can were tried with the real fonts and can pictures. Giant letters behind the can hide two or three letters of "HAPPINESS!", so the chosen arrangement sets the tagline in one line across the top with the can large and central under it (two lines on a phone).
+- The brief for round 3 was written, and the round 2 clickable mock-up was copied to `design/concepts/round-3/full-color/` as the starting point. The real site in `site/` is not touched in this round.

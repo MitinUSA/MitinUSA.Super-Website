@@ -70,6 +70,7 @@ Screenshots: `apple-screenshots/`, named `page_size_position`. Full-page desktop
 - The rest is near-black, two or three greys, white and off-white. [M]
 - Extra colors appear only as signals: green for battery, a trio on environment cards, or a gradient headline on MacBook Air. [S]
 - **For MITIN:** our packaging is already loud, so the interface should be quieter than Apple's. One MITIN action color, neutrals, and a per-series tint on backgrounds only. [I]
+  - **Overruled in part on 2026-12-31 (D-020).** The owner found the pale walls built from this line "a bit bland and less colorful". What still holds: one action color and quiet controls. What no longer holds: "a tint on backgrounds only". Walls are now full, vivid colors chosen so the product stands out against them. See `design/concepts/round-3/BRIEF.md`.
 
 ### 8. Moving pictures are short, silent clips with a still behind them
 

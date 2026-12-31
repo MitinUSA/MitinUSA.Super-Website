@@ -1,0 +1,208 @@
+{
+ "families": {
+  "coral": {
+   "bright": {
+    "room": "#FFA094",
+    "on": "#14130F",
+    "head": "#88241F",
+    "soft": "#FED6D0",
+    "floor": "#E5897D"
+   },
+   "bold": {
+    "room": "#FF5A4D",
+    "on": "#14130F",
+    "head": "#FFFFFF",
+    "soft": "#F7A398",
+    "floor": "#E43F36"
+   }
+  },
+  "tangerine": {
+   "bright": {
+    "room": "#FFB877",
+    "on": "#14130F",
+    "head": "#784401",
+    "soft": "#FEE9D6",
+    "floor": "#E6A05F"
+   },
+   "bold": {
+    "room": "#FF8A1F",
+    "on": "#14130F",
+    "head": "#5F2E01",
+    "soft": "#FEC299",
+    "floor": "#E17501"
+   }
+  },
+  "yellow": {
+   "bright": {
+    "room": "#FFE25C",
+    "on": "#14130F",
+    "head": "#675702",
+    "soft": "#FFF8D6",
+    "floor": "#E6C93E"
+   },
+   "bold": {
+    "room": "#FFD60A",
+    "on": "#14130F",
+    "head": "#695701",
+    "soft": "#FFF7DA",
+    "floor": "#E3BE0D"
+   }
+  },
+  "lime": {
+   "bright": {
+    "room": "#CDEE58",
+    "on": "#14130F",
+    "head": "#506000",
+    "soft": "#EFFFC8",
+    "floor": "#B5D53A"
+   },
+   "bold": {
+    "room": "#B4E01F",
+    "on": "#14130F",
+    "head": "#4C6102",
+    "soft": "#E3FCB0",
+    "floor": "#9EC600"
+   }
+  },
+  "green": {
+   "bright": {
+    "room": "#86E9A6",
+    "on": "#14130F",
+    "head": "#036A37",
+    "soft": "#DAFFE3",
+    "floor": "#6DD08F"
+   },
+   "bold": {
+    "room": "#23CE74",
+    "on": "#14130F",
+    "head": "#025029",
+    "soft": "#A2E3B5",
+    "floor": "#05B462"
+   }
+  },
+  "aqua": {
+   "bright": {
+    "room": "#6FE3EC",
+    "on": "#14130F",
+    "head": "#02646B",
+    "soft": "#D2FCFF",
+    "floor": "#54CAD3"
+   },
+   "bold": {
+    "room": "#12C4D3",
+    "on": "#14130F",
+    "head": "#034C52",
+    "soft": "#A0DDE4",
+    "floor": "#0AAAB7"
+   }
+  },
+  "sky": {
+   "bright": {
+    "room": "#8FD0FF",
+    "on": "#14130F",
+    "head": "#015885",
+    "soft": "#DAEFFF",
+    "floor": "#77B8E6"
+   },
+   "bold": {
+    "room": "#2D9CFF",
+    "on": "#14130F",
+    "head": "#002F57",
+    "soft": "#90BFF1",
+    "floor": "#0184E4"
+   }
+  },
+  "periwinkle": {
+   "bright": {
+    "room": "#AAB9FF",
+    "on": "#14130F",
+    "head": "#3B448E",
+    "soft": "#D8E0FE",
+    "floor": "#93A1E6"
+   },
+   "bold": {
+    "room": "#5060F8",
+    "on": "#FFFFFF",
+    "head": "#FFFFFF",
+    "soft": "#8093DD",
+    "floor": "#3E46DE"
+   }
+  },
+  "violet": {
+   "bright": {
+    "room": "#D2ACFF",
+    "on": "#14130F",
+    "head": "#5F3289",
+    "soft": "#EBDCFE",
+    "floor": "#BA94E6"
+   },
+   "bold": {
+    "room": "#914AF4",
+    "on": "#FFFFFF",
+    "head": "#FFFFFF",
+    "soft": "#A68DDE",
+    "floor": "#7C2DDA"
+   }
+  },
+  "pink": {
+   "bright": {
+    "room": "#FF9CC8",
+    "on": "#14130F",
+    "head": "#841C55",
+    "soft": "#FED7E6",
+    "floor": "#E585B0"
+   },
+   "bold": {
+    "room": "#FF4D9E",
+    "on": "#14130F",
+    "head": "#FFFFFF",
+    "soft": "#F8A0BF",
+    "floor": "#E42F87"
+   }
+  }
+ },
+ "rooms": {
+  "kuromi-goth": "violet",
+  "pochacco": "yellow",
+  "pompompurin": "green",
+  "hangyodon": "tangerine",
+  "badtz-maru": "pink",
+  "sanrio-friends": "sky",
+  "sanrio-cups": "violet",
+  "hello-kitty-50th": "aqua",
+  "snoopy-pastel": "yellow",
+  "snoopy-tokyo-times": "green",
+  "bikini-bottom": "periwinkle",
+  "spongebob-moods": "pink",
+  "deadpool-wolverine": "sky",
+  "marvel-5gs": "yellow",
+  "marvel-low-calories": "coral",
+  "transformers": "periwinkle",
+  "transformers-autobots": "aqua",
+  "transformers-bumblebee": "violet",
+  "transformers-ukiyoe": "tangerine",
+  "line-friends": "green",
+  "yellow-sally": "pink",
+  "line-space": "lime",
+  "line-city": "tangerine",
+  "bunny-konbini": "aqua",
+  "kitkat-duo-matcha": "pink",
+  "kitkat-strawberry": "yellow",
+  "kitkat-caramel": "sky",
+  "kitkat-love": "green",
+  "kitkat-melon": "violet",
+  "kitkat-fall": "tangerine",
+  "kitkat-cookies": "coral",
+  "kitkat-br": "aqua",
+  "kitkat-milo": "yellow",
+  "kitkat-holiday": "periwinkle",
+  "kokomen": "coral",
+  "cheesy": "sky",
+  "bibimmen": "pink",
+  "spicy-cheesy": "lime",
+  "gomtang": "violet",
+  "stir-fry-cheesy": "tangerine",
+  "jjajangmen": "yellow",
+  "toomba": "aqua"
+ }
+}

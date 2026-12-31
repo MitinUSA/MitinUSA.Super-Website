@@ -1,7 +1,7 @@
 ---
 type: inventory
 status: current
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Install inventory
@@ -28,7 +28,7 @@ Sources: [[Claude Code Plugins and Skills (research)]], [[Testing QA SEO Securit
 
 | Item | Status |
 |---|---|
-| Frontend Design (plugin) | Not loaded in the cloud session; the owner can enable it (Q-A2) |
-| Impeccable (plugin) | Not loaded in the cloud session; the owner can enable it (Q-A2) |
+| Frontend Design (plugin) | Checked 2026-12-31: it is in the plugin list of the owner's Claude account, but not switched on, so it does not load in the cloud session. The owner can switch it on (Q-A2). Until then its published text is read and followed by hand; round 3 of the design was made that way |
+| Impeccable (plugin) | Checked 2026-12-31: it is not in the plugin list of the owner's Claude account. It comes from its author's own collection, which the owner would have to add in the plugin settings (Q-A2). Until then its published text is read and followed by hand; round 3 of the design was made that way |
 | Blender | Not installed in the cloud machine; laptop not checked (Q-A1) |
 | Obsidian | Laptop not checked (Q-A1) |
