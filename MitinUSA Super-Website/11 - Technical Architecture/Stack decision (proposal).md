@@ -7,6 +7,8 @@ updated: 2026-12-31
 # Stack decision (proposal)
 
 > **Update 2026-12-31.** The written design (`docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository) narrows this proposal for direction B, Daylight Gallery. It keeps Next.js (static export), React, TypeScript, three and GSAP at the versions below. It **drops Lenis**: the design uses the browser's own scrolling. It **defers React Three Fiber and drei** until the first Blender model needs a full-turn viewer; the front-photo can viewer is plain three.js. GSAP is used only for the one scroll-locked scene. All of this still waits for the owner's approval of the written design.
+>
+> **Later on 2026-12-31 (D-016).** The owner chose to test Next.js and Astro side by side before choosing. The test brief is `spikes/tool-test/SPEC.md` in the project folder. Versions under test: Next.js 16.5.3 with React 19.3.1, and Astro 7.5.5, both with three 0.187.0. The result will be recorded here.
 
 Director's proposal — awaiting owner approval. Source: [[3D Pipeline and Tech Stack (research)]]. Nothing has been installed or built. "Compatible" means the packages' declared requirements agree, not that they were tested together.
 
