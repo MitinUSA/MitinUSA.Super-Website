@@ -1,0 +1,82 @@
+/* The inquiry list: a drawer at the right, a sheet at the bottom on a phone. And the Add button. */
+
+.drawer {
+  --away: 100% 0;
+  --pad: var(--s-6);
+  position: fixed;
+  inset: 0 0 0 auto;
+  flex-direction: column;
+  width: 460px;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0 var(--pad) var(--pad);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: calc(var(--bar) + var(--s-2)) var(--s-2);
+  border: 0;
+  background: var(--chalk);
+  color: var(--ink);
+  translate: var(--away);
+  transition: translate var(--t-out) var(--ease-exit), display var(--t-out) allow-discrete, overlay var(--t-out) allow-discrete;
+}
+.drawer[open] {
+  display: flex;
+  translate: 0 0;
+  transition-duration: var(--t-in);
+  transition-timing-function: var(--ease-enter);
+}
+@starting-style { .drawer[open] { translate: var(--away); } }
+
+.drawer::backdrop {
+  background: rgb(20 19 15 / .32);
+  opacity: 0;
+  transition: opacity var(--t-out) var(--ease-exit), display var(--t-out) allow-discrete, overlay var(--t-out) allow-discrete;
+}
+.drawer[open]::backdrop { opacity: 1; transition-duration: var(--t-in); transition-timing-function: var(--ease-enter); }
+@starting-style { .drawer[open]::backdrop { opacity: 0; } }
+
+/* A page change with the drawer open (the browser's Back button) fades it with the page. */
+.drawer[open] { view-transition-name: drawer; }
+::view-transition-old(drawer) { animation-duration: var(--t-page); }
+
+/* The heading and the Close button stay in reach of a long list. */
+.dr-top { position: sticky; z-index: 1; top: 0; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar); border-bottom: 1px solid var(--ink); background: var(--chalk); }
+.dr-top h2 { font-size: 30px; }
+.dr-top button { min-height: 44px; font-size: 16px; font-weight: 500; }
+
+.dr-items { flex: none; padding: 0; list-style: none; }
+.dr-items li { display: flex; align-items: center; gap: var(--s-4); min-height: 76px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 22px; }
+.dr-picture { flex: none; width: 52px; height: 52px; }
+/* No picture: a plain tile holds its place. */
+.dr-picture:empty { background: var(--line); }
+.dr-picture img { width: 100%; height: 100%; object-fit: contain; }
+.dr-item { flex: 1; min-width: 0; padding-block: var(--s-3); overflow-wrap: anywhere; }
+/* The tag stays whole, and starts its own line after a long name. */
+.dr-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); }
+.dr-kind { color: var(--graphite); font-size: var(--fs-small); }
+.dr-confirm { padding-inline: 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--graphite); font-size: 13px; line-height: 18px; white-space: nowrap; }
+.dr-items button { flex: none; min-height: 44px; color: var(--graphite); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; }
+.dr-items button:hover { color: var(--ink); }
+
+.dr-none { padding-block: var(--s-5); color: var(--graphite); font-size: 16px; line-height: 24px; }
+
+.dr-foot { display: grid; gap: var(--s-4); margin-top: auto; padding-top: var(--s-5); font-size: 16px; line-height: 24px; }
+.dr-notice { padding: var(--s-3) var(--s-4); border: 1px solid var(--ink); }
+/* 44 px to press, without pushing the lines of the sentence apart. */
+.dr-mail { white-space: nowrap; }
+.dr-mail .tlink { margin-block: -10px; font-size: inherit; line-height: inherit; }
+
+/* As wide with either text, so nothing beside it moves. */
+.add { min-width: 176px; transition: background-color var(--t-hover) var(--ease-enter), color var(--t-hover) var(--ease-enter), border-color var(--t-hover) var(--ease-enter); }
+.add[aria-pressed='true'] { border-color: var(--green); background: var(--green); color: var(--chalk); }
+
+@media (max-width: 639px) {
+  .drawer { --away: 0 100%; --pad: var(--margin); inset: auto 0 0; width: 100vw; height: auto; min-height: 56dvh; max-height: 88dvh; }
+  /* Only here: on a wide screen the page would widen as its scroll bar goes. */
+  html:has(.drawer[open]) { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer, .drawer[open], .drawer::backdrop, .drawer[open]::backdrop, .add { transition: none; }
+}

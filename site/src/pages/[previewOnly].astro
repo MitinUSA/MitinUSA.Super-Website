@@ -2,6 +2,7 @@
 // The style guide: a working page for the team, in the preview build only.
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import AddButton from '../components/AddButton.astro';
 import Base from '../layouts/Base.astro';
 import { mode, usable, visible } from '../lib/catalog.ts';
 import { checkRoom } from '../lib/contrast.ts';
@@ -32,6 +33,11 @@ const rooms = records.toSorted((a, b) => a.order - b.order).flatMap(series => {
   const picture = shown.find(({ kind }) => kind === 'lineup') ?? shown.find(({ kind }) => kind === 'cutout');
   return [{ name, room, lettering, picture, check: checkRoom(room, lettering) }];
 });
+// Two series and a product, to try the inquiry list with.
+const listed = [
+  ...['hangyodon', 'kuromi-goth'].flatMap(id => records.find(series => series.id === id) ?? []),
+  ...visible((await getCollection('products')).map(({ data }) => data), mode()).filter(({ id }) => id === 'kitkat-01'),
+];
 // Cut, not rounded, so that a near miss never reads as a pass.
 const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 ---
@@ -99,6 +105,14 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
         <button class="btn-line" type="button">Outline button</button>
         <a class="tlink" href="#rooms">Text link</a>
         <button class="btn ringed" type="button">With focus ring</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Inquiry list</h2>
+      <p>Press a button to put an item on the list, and again to take it off. "Inquiry list" in the top bar shows what is on it.</p>
+      <div class="controls">
+        {listed.map(({ id, name }) => <div><p>{name}</p><AddButton id={id} label={name} /></div>)}
       </div>
     </section>
 

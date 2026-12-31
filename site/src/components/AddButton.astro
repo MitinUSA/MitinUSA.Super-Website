@@ -1,0 +1,14 @@
+---
+// Puts one series or product on the inquiry list, and takes it off again (scripts/inquiry-ui.ts).
+import { addText } from '../lib/inquiry.ts';
+
+interface Props {
+  /** The id of a series or product. */
+  id: string;
+  /** The item's name, so that two buttons on one page are told apart by a screen reader. */
+  label: string;
+}
+const { id, label } = Astro.props;
+const text = addText(false);
+---
+<button class="btn-line add" type="button" data-add={id} data-label={label} aria-pressed="false" aria-label={`${text}: ${label}`}>{text}</button>
