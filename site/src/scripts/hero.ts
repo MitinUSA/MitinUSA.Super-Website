@@ -1,5 +1,5 @@
 // The first screen of Home: choosing a series repaints the room and changes everything in it, and the
-// top bar turns to Paper once the room has left it.
+// top bar turns to White once the room has left it.
 import { stageOf } from './can-stage.ts';
 import { onPage } from './lifecycle.ts';
 

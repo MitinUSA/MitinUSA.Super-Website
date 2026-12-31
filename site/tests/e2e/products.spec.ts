@@ -28,7 +28,7 @@ const count = (page: Page) => page.locator('main').getByRole('status');
 const pressed = (page: Page, group: string) => page.getByRole('group', { name: group }).locator('[aria-pressed="true"]');
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
-/** "#B7DADD" as the browser writes a computed color. */
+/** "#FFB877" as the browser writes a computed color. */
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
 let errors: string[];
@@ -68,7 +68,7 @@ test('a card and a row show the facts of the record and nothing for the ones it 
   await expect(group(page, 'High Up').locator('thead th')).toHaveText(['Series', 'Flavor', 'Size', 'Case size', 'Inquiry list']);
 });
 
-test('a series card shows every design: the cut-outs, else the lineup, and a lineup alone on Chalk', async ({ page }) => {
+test('a series card shows every design: the cut-outs, else the lineup, and a lineup alone on White', async ({ page }) => {
   await open(page);
   for (const item of series) {
     const cutouts = item.pictures.filter(({ kind }) => kind === 'cutout').length;
@@ -76,7 +76,7 @@ test('a series card shows every design: the cut-outs, else the lineup, and a lin
     await expect(card(page, item.name).locator('.field img'), item.name).toHaveCount(wanted);
     if (cutouts === 0) {
       const mount = card(page, item.name).locator('.mount');
-      expect(await mount.evaluate(el => getComputedStyle(el).backgroundColor), item.name).toBe(rgb('#FBFAF6'));
+      expect(await mount.evaluate(el => getComputedStyle(el).backgroundColor), item.name).toBe(rgb('#FFFFFF'));
       await expect(mount.locator('img')).toHaveCount(1);
     }
   }

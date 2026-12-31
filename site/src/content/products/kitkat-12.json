@@ -5,6 +5,8 @@
   "name": "KitKat Love",
   "order": 9,
   "status": "hold",
+  "room": "#86E9A6",
+  "lettering": "#036A37",
   "pictures": [
     {
       "file": "kitkat/kitkat-12.webp",

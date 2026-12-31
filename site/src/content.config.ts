@@ -28,8 +28,12 @@ const shared = {
   size: fact.optional(),
   caseSize: fact.optional(),
   origin: fact.optional(),
+  room: color.optional(),
+  lettering: color.optional(),
   pictures: z.array(picture),
 };
+const roomIsWhole = (record: { room?: string; lettering?: string }) => (record.room === undefined) === (record.lettering === undefined);
+const ROOM_IS_WHOLE = 'room and lettering come together or not at all';
 
 // Another folder only for the build with made-up records (tools/make-fixture.mjs).
 const records = (folder: string) => glob({ pattern: '*.json', base: `${process.env.CONTENT_DIR || './src/content'}/${folder}` });
@@ -42,13 +46,11 @@ export const collections = {
       category: z.literal('high-up'),
       family: z.string().min(1),
       designs: design.optional(),
-      room: color.optional(),
-      lettering: color.optional(),
-    }).refine(s => (s.room === undefined) === (s.lettering === undefined), 'room and lettering come together or not at all'),
+    }).refine(roomIsWhole, ROOM_IS_WHOLE),
   }),
   products: defineCollection({
     loader: records('products'),
-    schema: z.strictObject({ ...shared, category: z.enum(['kitkat', 'ramen']) }),
+    schema: z.strictObject({ ...shared, category: z.enum(['kitkat', 'ramen']) }).refine(roomIsWhole, ROOM_IS_WHOLE),
   }),
   brands: defineCollection({
     loader: records('brands'),

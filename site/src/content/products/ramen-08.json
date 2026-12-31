@@ -13,6 +13,8 @@
     "value": "4 BAGS, 4.83 oz (137 g) X 4",
     "source": "label"
   },
+  "room": "#6FE3EC",
+  "lettering": "#02646B",
   "pictures": [
     {
       "file": "ramen/ramen-08.webp",

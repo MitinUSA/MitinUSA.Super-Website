@@ -13,6 +13,8 @@
     "value": "10枚入",
     "source": "label"
   },
+  "room": "#FF9CC8",
+  "lettering": "#841C55",
   "pictures": [
     {
       "file": "kitkat/kitkat-03.webp",

@@ -9,6 +9,8 @@
     "value": "Strawberry gateau chocolat",
     "source": "label"
   },
+  "room": "#FFE25C",
+  "lettering": "#675702",
   "pictures": [
     {
       "file": "kitkat/kitkat-01.webp",

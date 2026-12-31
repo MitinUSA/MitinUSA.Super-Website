@@ -13,6 +13,8 @@
     "value": "NET WT 22.95 oz (650 g), 4.59 oz (130 g) X 5EA",
     "source": "label"
   },
+  "room": "#FF9CC8",
+  "lettering": "#841C55",
   "pictures": [
     {
       "file": "ramen/ramen-05.webp",

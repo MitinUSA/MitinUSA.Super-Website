@@ -1,6 +1,7 @@
 ---
 // The doors to the rooms on either side, each painted in the color of the room it leads to.
 import { mode, seriesPage, type Series } from '../lib/catalog.ts';
+import { wallStyle } from '../lib/palette.ts';
 
 interface Props { previous: Series; next: Series }
 const { previous, next } = Astro.props;
@@ -8,7 +9,7 @@ const doors = [{ label: 'Previous', series: previous }, { label: 'Next', series:
 ---
 <nav class="pager" aria-label="More series">
   {doors.map(({ label, series }) => (
-    <a href={seriesPage(series, mode())} style={`--room:${series.room ?? 'var(--paper)'};--deep:${series.lettering ?? 'var(--ink)'}`}>
+    <a href={seriesPage(series, mode())} style={wallStyle(series.room)}>
       <span>{label}</span> <b>{series.name}</b>
     </a>
   ))}

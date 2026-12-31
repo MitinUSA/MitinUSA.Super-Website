@@ -13,6 +13,8 @@
     "value": "5 Packs, NET WT 21.15 oz (600 g)",
     "source": "label"
   },
+  "room": "#86E9A6",
+  "lettering": "#036A37",
   "pictures": [
     {
       "file": "ramen/ramen-04.webp",

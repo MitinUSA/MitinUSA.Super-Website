@@ -9,7 +9,7 @@
 
 /* A fixed height, so nothing moves when a picture or the canvas arrives. The can is in the middle. */
 .stand { position: relative; height: calc(var(--can) + 2 * var(--lip)); overflow: clip; }
-.stand:has(canvas:focus-visible) { outline: 2px solid var(--green); outline-offset: 4px; }
+.stand:has(canvas:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
 .stand canvas { outline: none; }
 
 /* The still's soft shadow on the plinth. The 3D can draws its own. */

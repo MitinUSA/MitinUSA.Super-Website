@@ -1,4 +1,8 @@
 /* The Products page: its heading, the filter, the picture cards and the buyer list. */
+
+/* For now: behind a product or a card that is not painted with its own wall yet. */
+:root { --unpainted: #EFEDE6; }
+
 .catalog {
   min-height: calc(100svh - var(--tag));
   max-width: 1776px;
@@ -16,7 +20,7 @@
 .catalog .write .address { margin-top: var(--s-3); }
 
 /* The filter, the count and the views. It stays in reach of a long list. */
-.toolbar { position: sticky; z-index: 20; top: var(--bar); margin-top: clamp(28px, 3.6vw, 56px); background: var(--paper); }
+.toolbar { position: sticky; z-index: 20; top: var(--bar); margin-top: clamp(28px, 3.6vw, 56px); background: var(--white); }
 .tools { display: flex; align-items: center; gap: 28px; border-bottom: 1px solid var(--line); }
 .tabs, .views { display: flex; gap: 30px; }
 .views { gap: 22px; }
@@ -41,7 +45,7 @@
 .words .to-confirm { margin-top: var(--s-2); }
 .card .add { min-width: 0; margin-top: auto; }
 
-.field { --field: var(--paper-tone); container-type: inline-size; position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1.05; background: var(--field); overflow: hidden; }
+.field { --field: var(--unpainted); container-type: inline-size; position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1.05; background: var(--field); overflow: hidden; }
 .wide .field { aspect-ratio: 10 / 6.6; }
 /* The picture is part of the name's link. */
 .words :is(h3, h4) a::after { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 10 / 6.6; }
@@ -59,11 +63,11 @@
 .field .cans img { width: auto; height: 32.4cqi; }
 .field .lineup { margin-bottom: 4.9cqi; }
 .field .lineup img { width: auto; height: 34.6cqi; max-width: none; }
-/* Chalk on all sides, because some of these photos have holes in them. */
-.field .mount { width: 90cqi; height: 38.6cqi; margin-bottom: 6cqi; padding: 2cqi; background: var(--chalk); }
+/* White on all sides, because some of these photos have holes in them. */
+.field .mount { width: 90cqi; height: 38.6cqi; margin-bottom: 6cqi; padding: 2cqi; background: var(--white); }
 .field .mount img { width: 100%; height: 100%; object-fit: contain; }
 
-.field .frame { width: 76%; padding: 4.2cqi; border: 1px solid var(--ink); background: var(--chalk); }
+.field .frame { width: 76%; padding: 4.2cqi; border: 1px solid var(--ink); background: var(--white); }
 .field .frame img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 /* The mat covers the very edge of a print, where some photos have a dark line. */
 .field .fills picture { display: block; overflow: hidden; }
@@ -76,7 +80,7 @@
 .card:has(:is(h3, h4) a:active) .field > * { translate: 0 -2px; }
 
 /* A record without a picture: the card itself is a placard. */
-.plain { padding: var(--s-5); background: var(--chalk); }
+.plain { padding: var(--s-5); background: var(--unpainted); }
 .plain .words { margin-bottom: var(--s-6); }
 .plain h3 { margin-block: var(--s-1) var(--s-4); font: 600 clamp(26px, 2.6vw, 40px)/1 var(--display); letter-spacing: -.035em; }
 
@@ -96,11 +100,11 @@
 .buyers .name > :first-child { margin-right: var(--s-2); }
 .buyers .to-confirm { display: inline-block; font-weight: 400; }
 .buyers tbody tr:hover td { color: var(--ink); }
-.tile > span { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--field, var(--paper-tone)); overflow: hidden; }
+.tile > span { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--field, var(--unpainted)); overflow: hidden; }
 .tile img { width: auto; max-width: 42px; max-height: 42px; }
 .tile .framed img { width: 48px; max-width: none; height: 48px; max-height: none; object-fit: contain; }
 /* The photo's own small mount: never bare on the color. */
-.tile .lineup img { max-width: 44px; margin: 0; padding: 2px; background: var(--chalk); }
+.tile .lineup img { max-width: 44px; margin: 0; padding: 2px; background: var(--white); }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Until the script has set the view, a page with scripts shows the cards. Without scripts both show. */

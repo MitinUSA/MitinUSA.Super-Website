@@ -5,6 +5,8 @@
   "name": "KitKat Holiday",
   "order": 10,
   "status": "hold",
+  "room": "#AAB9FF",
+  "lettering": "#3B448E",
   "pictures": [
     {
       "file": "kitkat/kitkat-13.webp",

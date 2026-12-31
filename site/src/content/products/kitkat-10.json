@@ -13,6 +13,8 @@
     "value": "mini 10",
     "source": "label"
   },
+  "room": "#FFA094",
+  "lettering": "#88241F",
   "pictures": [
     {
       "file": "kitkat/kitkat-10.webp",

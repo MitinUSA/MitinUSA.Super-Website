@@ -38,22 +38,22 @@
 
 /* Daylight: one flat window patch on the wall, a step lighter than the paint. */
 .daylight { position: absolute; z-index: -1; left: 20vw; top: 7svh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 14px; width: 62vw; height: 74svh; transform: skewY(-9deg) skewX(-13deg); filter: blur(1.5px); }
-.daylight i { background: color-mix(in oklab, var(--room), var(--chalk) 34%); }
+.daylight i { background: color-mix(in oklab, var(--room), var(--white) 34%); }
 
 .room h1 { font-size: var(--fs); letter-spacing: -.045em; color: var(--deep); white-space: nowrap; }
 
 /* The plinth: a lit top and a front in shade. The exhibit's foot stands on the top. */
 .plinth { position: relative; isolation: isolate; display: flex; justify-content: center; }
-.plinth::before { content: ''; position: absolute; z-index: -1; inset: auto 0 var(--front); height: 32px; background: color-mix(in oklab, var(--room), var(--chalk) 58%); clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%); }
+.plinth::before { content: ''; position: absolute; z-index: -1; inset: auto 0 var(--front); height: 32px; background: color-mix(in oklab, var(--room), var(--white) 58%); clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%); }
 .plinth::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: var(--front); background: color-mix(in oklab, var(--room), var(--ink) 9%); }
 .plinth .stage { --can: var(--room-can); height: calc(var(--can) + 2 * var(--lip) + var(--front)); }
 
-/* A lineup photo, mounted. Chalk on all sides, because some of these photos have holes in them. */
-.print { position: relative; width: var(--panel); height: var(--exhibit-h); margin-bottom: calc(var(--front) + var(--lip)); padding: 20px; background: var(--chalk); }
+/* A lineup photo, mounted. White on all sides, because some of these photos have holes in them. */
+.print { position: relative; width: var(--panel); height: var(--exhibit-h); margin-bottom: calc(var(--front) + var(--lip)); padding: 20px; background: var(--white); }
 .print::before { content: ''; position: absolute; z-index: -1; inset: auto -6px -9px; height: 18px; background: rgb(27 26 34 / .32); filter: blur(7px); }
 .print img { width: 100%; }
 
-.placard { padding: var(--s-4) 18px 17px; background: var(--chalk); font-size: var(--fs-small); line-height: 22px; }
+.placard { padding: var(--s-4) 18px 17px; background: var(--white); font-size: var(--fs-small); line-height: 22px; }
 .placard dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s-3); }
 .placard dt { color: var(--graphite); }
 .placard dd { margin: 0; font-weight: 500; overflow-wrap: break-word; }

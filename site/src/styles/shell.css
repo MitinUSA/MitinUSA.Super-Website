@@ -3,7 +3,8 @@
 /* The room lives on the root element, which stays when the page changes, so the color can move. */
 :root {
   --tag: 0px;
-  transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move);
+  transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move),
+    --soft var(--t-repaint) var(--ease-move), --floor var(--t-repaint) var(--ease-move);
   scroll-padding-bottom: calc(var(--tag) + var(--s-4));
 }
 /* Keeps a link's target, or the control with the focus, clear of the bar. Not scroll-padding-top on
@@ -46,27 +47,29 @@ body { padding-bottom: var(--tag); }
 }
 @keyframes bar-line { to { border-bottom-color: rgb(20 19 15 / .14); } }
 
-.brand { display: inline-flex; align-items: center; justify-self: start; gap: var(--s-3); min-height: 44px; font: 600 19px/1 var(--display); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
-.brand img { width: auto; height: 36px; }
+.brand { display: inline-flex; align-items: center; justify-self: start; gap: var(--s-3); min-height: 44px; font: 700 20px/1 var(--display); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+/* The logo's symbol always sits on a white square, so that its orange and green read on any wall. */
+.chip { display: grid; flex: none; place-items: center; width: 44px; height: 44px; background: var(--white); }
+.chip img { width: auto; height: 32px; }
 .links { display: flex; gap: 36px; }
-.links a { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; }
+.links a { display: flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 500; }
 :is(.links, .foot-nav, .sheet nav) a { text-decoration: none; }
 .links a[aria-current] { background: linear-gradient(currentColor 0 0) 0 calc(50% + 13px) / 100% 2px no-repeat; }
 :is(.foot-nav, .sheet nav) a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 :is(.links, .foot-nav) a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 26px; }
-.listbtn, .menubtn { min-height: 44px; font-size: 16px; font-weight: 500; white-space: nowrap; }
+.listbtn, .menubtn { min-height: 44px; font-size: 17px; font-weight: 500; white-space: nowrap; }
 .lb-short, .bar .menubtn { display: none; }
-.count { display: inline-block; min-width: calc(2ch + .8em + 3px); margin-left: 5px; padding: 0 .4em; border: 1px solid currentColor; border-radius: 3px; font-size: var(--fs-small); line-height: 22px; text-align: center; }
+.count { display: inline-block; min-width: calc(2ch + .8em + 3px); margin-left: 5px; padding: 0 .4em; border: 1px solid currentColor; font-size: var(--fs-small); line-height: 22px; text-align: center; }
 
 /* "Write to us", and the Faire block beside it */
-:is(.foot, .sheet) h2 { font: 600 16px/28px var(--text); letter-spacing: 0; }
+:is(.foot, .sheet) h2 { font: 600 17px/28px var(--text); letter-spacing: 0; }
 :is(.foot, .sheet) h2 + .tlink { margin-top: calc(var(--s-2) * -1); }
 .address { overflow-wrap: anywhere; }
 .write-acts { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
 .write-note { max-width: 24em; font-size: var(--fs-small); line-height: 22px; }
 
-/* Phone menu */
+/* Phone menu: the wall of the page, its links in the lettering's color */
 .sheet {
   position: fixed;
   inset: 0;
@@ -93,26 +96,28 @@ body { padding-bottom: var(--tag); }
 html:has(.sheet[open]) { overflow: hidden; }
 .sheet-top { display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar); }
 .sheet nav { display: grid; margin-block: auto; }
-.sheet nav a { padding: 5px 0; font: 600 clamp(44px, min(14vw, 9svh), 80px)/1.02 var(--display); letter-spacing: -.045em; }
+.sheet nav a { padding: 5px 0; color: var(--deep); font: 800 clamp(44px, min(15vw, 9svh), 84px)/1.02 var(--display); letter-spacing: -.045em; }
 .sheet-foot { display: grid; gap: var(--s-5); margin-top: auto; padding-top: var(--s-5); }
 
-/* Footer */
-.foot { max-width: 1776px; margin-inline: auto; padding: clamp(56px, 6vw, 96px) var(--margin) 40px; }
+/* Footer. Its ground runs from edge to edge, its words no wider than a page's. */
+.foot { padding: clamp(48px, 5vw, 88px) max(var(--margin), 50% - 888px + var(--margin)) 40px; background: var(--green); color: var(--white); }
+.foot-tag { margin-bottom: clamp(40px, 5vw, 80px); font: 800 min(10.2vw, 184px)/.9 var(--display); letter-spacing: -.045em; text-align: center; white-space: nowrap; }
 .foot-top { display: grid; grid-template-columns: 1.5fr 1.3fr .9fr; gap: 40px var(--s-5); }
 .foot-top:has(.foot-nav) { grid-template-columns: 1.5fr 1fr 1.3fr .9fr; }
-.foot-mark { display: flex; align-items: center; align-self: start; gap: 22px; }
-.foot-mark img { width: auto; height: 84px; }
-.foot-mark strong, .foot-mark span { display: block; font-family: var(--display); font-weight: 600; }
-.foot-mark strong { font-size: 30px; line-height: 1; letter-spacing: -.03em; }
-.foot-mark span { margin-top: var(--s-2); font-size: 17px; line-height: 1.2; letter-spacing: -.005em; }
+.foot-mark { display: flex; align-items: center; align-self: start; gap: var(--s-4); font: 700 28px/1 var(--display); letter-spacing: -.01em; }
+.foot-mark .chip { width: 76px; height: 76px; }
+.foot-mark img { height: 56px; }
 .foot-nav { display: grid; align-content: start; justify-items: start; margin-top: calc(var(--s-2) * -1); }
 .foot-nav a { display: flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 500; }
-.foot-small { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--graphite); font-size: var(--fs-small); line-height: 22px; }
+.foot-small { margin-top: 48px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .35); font-size: var(--fs-small); line-height: 22px; }
+
+/* Ink would hardly show on the footer's green, and not at all on the preview strip. */
+:is(.foot, .tag) :focus-visible { outline-color: var(--white); }
 
 /* Preview strip */
-.tag { position: fixed; z-index: 45; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; height: var(--tag); padding-inline: var(--margin); border-top: 1px solid var(--line); background: var(--chalk); font-size: 13px; line-height: 1; white-space: nowrap; }
+.tag { position: fixed; z-index: 45; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; height: var(--tag); padding-inline: var(--margin); background: var(--ink); color: var(--white); font-size: var(--fs-small); line-height: 18px; }
 /* 44 px to press in a thinner strip: the link reaches up above it. */
-.tag a { align-self: end; flex: none; display: flex; align-items: end; height: 44px; padding-bottom: 7px; outline-offset: -2px; text-underline-offset: 3px; }
+.tag a { align-self: end; flex: none; display: flex; align-items: end; height: 44px; padding-bottom: 5px; outline-offset: -3px; text-underline-offset: 3px; }
 
 @media (max-width: 959px) {
   :root:has(.tag) { --tag: 24px; }
@@ -121,14 +126,16 @@ html:has(.sheet[open]) { overflow: hidden; }
   .links, .lb-long, .bar-end .btn { display: none; }
   .lb-short { display: inline; }
   .bar .menubtn { display: block; }
-  .brand { gap: 10px; font-size: 18px; }
-  .brand img { height: 32px; }
+  .brand { gap: 10px; }
+  .foot-tag { font-size: min(17.2vw, 150px); line-height: .88; text-align: left; }
+  .foot-tag span { display: block; }
   .foot { padding-bottom: var(--s-6); }
   .foot-top, .foot-top:has(.foot-nav) { grid-template-columns: 1fr; gap: var(--s-6); }
   .foot-nav { grid-template-columns: 1fr 1fr; }
   .foot-small { margin-top: 40px; }
-  .tag { font-size: 12px; }
-  .tag a { padding-bottom: 5px; }
+  /* For now: Home's first screen has no room to spare for a strip of two lines, which 15px letters need. */
+  .tag { font-size: 12px; white-space: nowrap; }
+  .tag a { padding-bottom: 3px; }
 }
 @media (min-width: 640px) and (max-width: 959px) {
   .foot-top, .foot-top:has(.foot-nav) { grid-template-columns: 1fr 1fr; }

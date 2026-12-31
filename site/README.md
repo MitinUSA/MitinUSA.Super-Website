@@ -59,6 +59,8 @@ Two more tools, after a build:
 
 Each series, product and brand is one file in `src/content/series/`, `products/` or `brands/`. They are edited by hand. A fact that is not known is left out, and the pages then leave it out too.
 
+Every series and product also names its wall: `room` and `lettering` are the two colors of one of the ten walls in `src/lib/palette.ts`. Two that follow each other in a list may not have the same wall. `npm run build` stops and names the record if one of these rules is broken.
+
 To make something public:
 
 1. Set `status` in its file from `hold` to `confirmed`.

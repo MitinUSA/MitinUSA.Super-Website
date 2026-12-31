@@ -12,17 +12,18 @@ import PhoneMenu from '../components/PhoneMenu.astro';
 import PreviewTag from '../components/PreviewTag.astro';
 import TopBar from '../components/TopBar.astro';
 import { mode } from '../lib/catalog.ts';
+import { wallStyle } from '../lib/palette.ts';
 
 interface Props {
   title: string;
   description: string;
-  /** The wall color and its lettering. Left out: Paper and Ink. */
+  /** The wall color and its lettering. Left out: the White page. */
   room?: { room: string; lettering: string };
 }
 const { title, description, room } = Astro.props;
 ---
 <!doctype html>
-<html lang="en" style={`--room:${room?.room ?? 'var(--paper)'};--deep:${room?.lettering ?? 'var(--ink)'}`}>
+<html lang="en" style={wallStyle(room?.room)}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,7 +43,7 @@ const { title, description, room } = Astro.props;
   <PreviewTag />
   <script>
     // The new page starts at its top. Without this, a page left while scrolled down would jump to
-    // its own top as it fades, and bare paper would show instead.
+    // its own top as it fades, and the bare page would show instead.
     let top = 0;
     const mainTop = () => document.querySelector('main')?.getBoundingClientRect().top ?? 0;
     document.addEventListener('astro:before-swap', () => { top = mainTop(); });

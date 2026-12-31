@@ -13,6 +13,8 @@
     "value": "4 PACKS, 4-3.88 oz (110 g)",
     "source": "label"
   },
+  "room": "#FFB877",
+  "lettering": "#784401",
   "pictures": [
     {
       "file": "ramen/ramen-03.webp",

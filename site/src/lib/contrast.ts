@@ -1,13 +1,13 @@
-// The rules a room color must meet: readable text on it, and not the same as the room next door.
+// The rules a room color must meet: one of the walls in palette.ts, with text that can be read on it.
 // Colors are written as "#RRGGBB".
+import { wallOf } from './palette.ts';
 
 const INK = '#14130F';
 const GREEN = '#075543';
-const CHALK = '#FBFAF6';
+const WHITE = '#FFFFFF';
 const MIN_INK = 7;
 const MIN_GREEN = 4.5;
 const MIN_LETTERING = 4.5;
-const MIN_DISTANCE = 0.035;
 
 type Triple = [number, number, number];
 
@@ -61,30 +61,24 @@ export function contrastRatio(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** The contrast of Ink, MITIN Green and the lettering on a room, and whether all three are enough. */
-export function checkRoom(room: string, lettering: string): { ink: number; green: number; lettering: number; pass: boolean } {
-  const ratios = {
-    ink: contrastRatio(INK, room),
-    green: contrastRatio(GREEN, room),
-    lettering: contrastRatio(lettering, room),
-  };
-  return { ...ratios, pass: ratios.ink >= MIN_INK && ratios.green >= MIN_GREEN && ratios.lettering >= MIN_LETTERING };
+/**
+ * The contrast of Ink and of the lettering on a room. `known`: the room is a wall of the table, and the
+ * lettering is that wall's own. `pass`: it is known, and both contrasts are enough.
+ */
+export function checkRoom(room: string, lettering: string): { ink: number; lettering: number; known: boolean; pass: boolean } {
+  const ratios = { ink: contrastRatio(INK, room), lettering: contrastRatio(lettering, room) };
+  const known = wallOf(room)?.deep === lettering.toUpperCase();
+  return { ...ratios, known, pass: known && ratios.ink >= MIN_INK && ratios.lettering >= MIN_LETTERING };
 }
 
-/** Whether two rooms are too close in color to hang side by side. */
-export function alike(a: string, b: string): boolean {
-  const [from, to] = [oklab(a), oklab(b)];
-  return Math.hypot(...from.map((value, i) => value - to[i])) < MIN_DISTANCE;
-}
-
-/** The color as a wall: mixed with only as much Chalk as Ink and MITIN Green need to be readable on it. */
+/** The color as a wall: mixed with only as much White as Ink and MITIN Green need to be readable on it. */
 export function lightTint(hex: string): string {
   const STEPS = 200;
-  const [from, to] = [oklab(hex), oklab(CHALK)];
+  const [from, to] = [oklab(hex), oklab(WHITE)];
   for (let step = 0; step < STEPS; step++) {
     const tint = step === 0 ? hex.toUpperCase()
       : fromOklab(from.map((value, i) => value + (to[i]! - value) * step / STEPS) as Triple);
     if (contrastRatio(INK, tint) >= MIN_INK && contrastRatio(GREEN, tint) >= MIN_GREEN) return tint;
   }
-  return CHALK;
+  return WHITE;
 }

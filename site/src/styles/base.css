@@ -1,9 +1,9 @@
 * { box-sizing: border-box; margin: 0; }
 
-html { color-scheme: light; background: var(--paper); -webkit-text-size-adjust: 100%; }
+html { color-scheme: light; background: var(--white); -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--paper);
+  background: var(--white);
   color: var(--ink);
   font: 400 var(--fs-body)/28px var(--text);
   font-variant-numeric: tabular-nums;
@@ -26,18 +26,19 @@ a { color: inherit; }
 img { display: block; max-width: 100%; height: auto; }
 button { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 
+/* Ink is the one action color, on every surface. */
 .btn, .btn-line, .tlink { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; font-size: 17px; font-weight: 500; line-height: 1; }
-.btn { padding: 0 26px; background: var(--green); color: var(--chalk); border-radius: 3px; text-decoration: none; transition: background-color var(--t-hover) var(--ease-enter), transform var(--t-hover) var(--ease-enter); }
-.btn:hover { background: var(--green-lit); }
+.btn { padding: 0 26px; background: var(--ink); color: var(--white); text-decoration: none; transition: background-color var(--t-hover) var(--ease-enter), transform var(--t-hover) var(--ease-enter); }
+.btn:hover { background: #3A3831; }
 .btn:active { transform: scale(.985); }
 .btn-s { min-height: 44px; padding: 0 18px; font-size: 16px; }
-.btn-line { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--ink); border-radius: 3px; font-size: 16px; }
+.btn-line { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--ink); font-size: 16px; }
 .tlink { min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
 /* The preview's mark on a record that waits for the owner. */
-.to-confirm { width: max-content; padding-inline: 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--graphite); font-size: 13px; line-height: 18px; white-space: nowrap; }
+.to-confirm { width: max-content; padding-inline: 6px; border: 1px solid var(--line); color: var(--graphite); font-size: var(--fs-small); line-height: 20px; white-space: nowrap; }
 
-:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 /* Off screen until it has the keyboard focus. */
 .skip {
@@ -47,6 +48,6 @@ button { padding: 0; border: 0; border-radius: 0; background: none; color: inher
   top: -80px;
   padding: var(--s-3) var(--s-4);
   background: var(--ink);
-  color: var(--chalk);
+  color: var(--white);
 }
 .skip:focus { top: var(--s-3); }

@@ -8,11 +8,12 @@ import WriteToUs from './WriteToUs.astro';
 const items = navItems(mode());
 ---
 <footer class="foot">
+  <p class="foot-tag"><span>MEETING</span> <span>HAPPINESS!</span></p>
   <div class="foot-top">
-    <div class="foot-mark">
-      <Image src={pictureFile('brand/logo-mark.png')} alt="" height={84} densities={[1, 2, 3]} />
-      <p><strong>MITIN</strong><span>MEETING HAPPINESS!</span></p>
-    </div>
+    <p class="foot-mark">
+      <span class="chip"><Image src={pictureFile('brand/logo-mark.png')} alt="" height={56} densities={[1, 2, 3]} /></span>
+      <span>MITIN</span>
+    </p>
     {items.length > 0 && (
       <nav class="foot-nav" aria-label="Footer">{items.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</nav>
     )}

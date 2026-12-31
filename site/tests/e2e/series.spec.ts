@@ -49,7 +49,7 @@ async function expectNameInside(page: Page, id: string): Promise<void> {
 const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/** "#B7DADD" as the browser writes a computed color. */
+/** "#FFB877" as the browser writes a computed color. */
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
 let errors: string[];
@@ -64,7 +64,7 @@ test('a series with every design cut out: its wall, four designs and the facts o
   await open(page, 'hangyodon');
   await expect(page).toHaveTitle('Hangyodon, High Up sparkling water | MITIN');
   await expect(lettering(page)).toHaveText('Hangyodon');
-  expect(await roomColor(page)).toBe(rgb('#B7DADD'));
+  expect(await roomColor(page)).toBe(rgb('#FFB877'));
   await expect(thumbs(page)).toHaveCount(4);
   expect(await labels(page)).toEqual(['Brand', 'Series', 'Flavor', 'Designs']);
   await expect(fact(page, 'Brand')).toHaveText('High Up');
@@ -94,13 +94,13 @@ test('a design without a cut-out shows a still in place of the 3D can', async ({
   await expect.poll(() => page.locator('canvas:visible').count()).toBe(0);
 });
 
-test('a series with a lineup photo only: the photo on Chalk on the plinth, no stage', async ({ page }) => {
+test('a series with a lineup photo only: the photo on White on the plinth, no stage', async ({ page }) => {
   for (const id of ['marvel-5gs', 'marvel-low-calories', 'hello-kitty-50th']) {
     await open(page, id);
     const print = page.locator('.plinth .print');
     await expect(print.locator('img')).toBeVisible();
     await expect.poll(() => print.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    expect(await print.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(rgb('#FBFAF6'));
+    expect(await print.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(rgb('#FFFFFF'));
     await expect(stage(page)).toHaveCount(0);
     await expect(page.locator('[data-design]')).toHaveCount(0);
     await expect(page.locator('.lineup'), 'the photo is not shown twice').toHaveCount(0);

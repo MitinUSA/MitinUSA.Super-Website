@@ -5,6 +5,8 @@
   "name": "KitKat Fall Edition",
   "order": 5,
   "status": "hold",
+  "room": "#FFB877",
+  "lettering": "#784401",
   "pictures": [
     {
       "file": "kitkat/kitkat-07.webp",

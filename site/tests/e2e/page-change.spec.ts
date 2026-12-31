@@ -25,7 +25,7 @@ const count = (page: Page) => page.locator('header [data-inquiry-count]');
 const room = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const stage = (page: Page) => page.locator('[data-stage]');
 const choose = (page: Page, { name }: Series) => page.getByRole('group', { name: 'Choose a series' }).getByRole('button', { name, exact: true }).click();
-/** "#B7DADD" as the browser writes a computed color. */
+/** "#FFB877" as the browser writes a computed color. */
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 const altOf = (series: Series, design: number) => series.pictures.find(picture => picture.kind === 'cutout' && picture.design === design)!.alt;
 

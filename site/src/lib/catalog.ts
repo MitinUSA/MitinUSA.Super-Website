@@ -50,6 +50,8 @@ export interface Product {
   size?: Fact;
   caseSize?: Fact;
   origin?: Fact;
+  room?: string;
+  lettering?: string;
   pictures: Picture[];
 }
 

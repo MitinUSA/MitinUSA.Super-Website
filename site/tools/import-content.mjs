@@ -6,6 +6,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { WALLS } from '../src/lib/palette.ts';
 
 const design = fileURLToPath(new URL('../../design/', import.meta.url));
 const content = fileURLToPath(new URL('../src/content/', import.meta.url));
@@ -21,11 +22,19 @@ const FAMILIES = {
   'Line Friends': ['line-friends', 'yellow-sally', 'line-space', 'line-city'],
   Other: ['bunny-konbini'],
 };
-const ROOMS = {
-  'snoopy-pastel': { room: '#C3D2E3', lettering: '#19367B' },
-  'line-friends': { room: '#F4E291', lettering: '#7A3F26' },
-  hangyodon: { room: '#B7DADD', lettering: '#0D5566' },
-  'kuromi-goth': { room: '#D3C5DF', lettering: '#43264A' },
+// The wall of each series and product, by its family in src/lib/palette.ts.
+const FAMILY_OF_WALL = {
+  'kuromi-goth': 'violet', pochacco: 'yellow', pompompurin: 'green', hangyodon: 'tangerine',
+  'badtz-maru': 'pink', 'sanrio-friends': 'sky', 'sanrio-cups': 'violet', 'hello-kitty-50th': 'aqua',
+  'snoopy-pastel': 'yellow', 'snoopy-tokyo-times': 'green', 'bikini-bottom': 'periwinkle', 'spongebob-moods': 'pink',
+  'deadpool-wolverine': 'sky', 'marvel-5gs': 'yellow', 'marvel-low-calories': 'coral', transformers: 'periwinkle',
+  'transformers-autobots': 'aqua', 'transformers-bumblebee': 'violet', 'transformers-ukiyoe': 'tangerine', 'line-friends': 'green',
+  'yellow-sally': 'pink', 'line-space': 'lime', 'line-city': 'tangerine', 'bunny-konbini': 'aqua',
+  'kitkat-01': 'yellow', 'kitkat-02': 'sky', 'kitkat-03': 'pink', 'kitkat-04': 'violet',
+  'kitkat-07': 'tangerine', 'kitkat-09': 'aqua', 'kitkat-10': 'coral', 'kitkat-11': 'yellow',
+  'kitkat-12': 'green', 'kitkat-13': 'periwinkle', 'ramen-01': 'sky', 'ramen-02': 'lime',
+  'ramen-03': 'tangerine', 'ramen-04': 'green', 'ramen-05': 'pink', 'ramen-06': 'violet',
+  'ramen-07': 'yellow', 'ramen-08': 'aqua',
 };
 // A design's number is its place in the lineup photo, from the left. The number in a cut-out's file name
 // is the same, except for these files. Found by eye, comparing every cut-out with its lineup photo.
@@ -56,6 +65,11 @@ const recoveredFiles = (await readdir(recovered)).filter(name => name.endsWith('
 const canAlt = (name, number) => `High Up sparkling water can, ${name}, design ${number}`;
 const picture = (item, alt = item.title) =>
   ({ file: item.file, kind: KINDS[item.kind], status: 'hold', width: item.width, height: item.height, alt });
+
+function wall(id) {
+  const { room, deep } = WALLS.find(({ family }) => family === FAMILY_OF_WALL[id]) ?? {};
+  return room && { room, lettering: deep };
+}
 
 function flavor(items) {
   const source = SOURCES.find(source => items.some(item => item.flavor && item.flavor_source === source));
@@ -93,7 +107,7 @@ async function seriesRecord(id, family, order) {
     flavor: flavor(items),
     size: size && { value: size, source: 'carton' },
     caseSize: caseSize && { value: caseSize, source: 'carton' },
-    ...ROOMS[id],
+    ...wall(id),
     pictures: [...await cutouts(id, name, items), ...[lineup, carton].filter(Boolean).map(item => picture(item))],
   };
 }
@@ -106,6 +120,7 @@ function productRecord(item, order) {
     name: item.title, order, status: 'hold',
     flavor: flavor([item]),
     size: amounts.length ? { value: amounts.join(', '), source: 'label' } : undefined,
+    ...wall(item.id),
     pictures: [picture(item)],
   };
 }

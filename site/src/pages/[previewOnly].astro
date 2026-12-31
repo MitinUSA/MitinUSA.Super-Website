@@ -1,13 +1,12 @@
 ---
 // The style guide: a working page for the team, in the preview build only.
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import AddButton from '../components/AddButton.astro';
 import CanStage from '../components/CanStage.astro';
 import Base from '../layouts/Base.astro';
-import { mode, usable, visible } from '../lib/catalog.ts';
-import { checkRoom } from '../lib/contrast.ts';
-import { pictureFile } from '../lib/picture-files.ts';
+import { mode, visible } from '../lib/catalog.ts';
+import { checkRoom, contrastRatio } from '../lib/contrast.ts';
+import { WALLS, wallStyle } from '../lib/palette.ts';
 import tokensCss from '../styles/tokens.css?raw';
 
 export function getStaticPaths() {
@@ -26,13 +25,26 @@ const curves = starting('--ease-').map(token => {
 });
 
 const records = visible((await getCollection('series')).map(({ data }) => data), mode());
-const rooms = records.toSorted((a, b) => a.order - b.order).flatMap(series => {
-  const { name, room, lettering, pictures } = series;
-  if (!room || !lettering) return [];
-  const shown = usable(pictures, mode());
-  // The lineup shows every design, so the room is judged against the whole series.
-  const picture = shown.find(({ kind }) => kind === 'lineup') ?? shown.find(({ kind }) => kind === 'cutout');
-  return [{ name, room, lettering, picture, check: checkRoom(room, lettering) }];
+const ink = colors.find(({ name }) => name === '--ink')!.value;
+// Cut, not rounded, so that a near miss never reads as a pass.
+const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
+const walls = WALLS.map(({ family, room, deep, soft, floor }) => {
+  const check = checkRoom(room, deep);
+  return {
+    family,
+    style: wallStyle(room),
+    roles: [
+      { role: '--room', use: 'Wall', value: room },
+      { role: '--deep', use: 'Lettering', value: deep },
+      { role: '--soft', use: 'Light behind a product', value: soft },
+      { role: '--floor', use: 'Floor', value: floor },
+    ],
+    contrasts: [
+      { what: 'Ink on the wall', value: ratio(check.ink) },
+      { what: 'Ink on the floor', value: ratio(contrastRatio(ink, floor)) },
+      { what: 'Lettering on the wall', value: ratio(check.lettering) },
+    ],
+  };
 });
 // Two series and a product, to try the inquiry list with.
 const listed = [
@@ -41,11 +53,10 @@ const listed = [
 ];
 // Every design cut out, then two with only some: the first two, and all but the first.
 const staged = ['hangyodon', 'pochacco', 'sanrio-friends'].flatMap(id => records.find(series => series.id === id) ?? []);
-// Cut, not rounded, so that a near miss never reads as a pass.
-const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
+const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
 ---
-<Base title="Style guide | MITIN" description="Colors, type, spacing, motion and rooms used on the MITIN site."
-  room={{ room: '#B7DADD', lettering: '#0D5566' }}>
+<Base title="Style guide | MITIN" description="Colors, type, spacing, motion and walls used on the MITIN site."
+  room={{ room: tangerine.room, lettering: tangerine.deep }}>
   <div class="guide">
     <h1>Style guide</h1>
     <p class="lead">For the team. This page is in the preview only. The values come from the site's own style sheet and records.</p>
@@ -56,8 +67,6 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
         {colors.map(({ name, value }) => (
           <li><i style={`background: var(${name})`}></i><b>{name}</b><span>{value}</span></li>
         ))}
-        <li><i style="background: var(--room)"></i><b>--room</b><span>The wall. Paper until a series sets it.</span></li>
-        <li><i style="background: var(--deep)"></i><b>--deep</b><span>The wall lettering. Ink until a series sets it.</span></li>
       </ul>
     </section>
 
@@ -67,13 +76,13 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
         {starting('--fs-').map(({ name, value }) => (
           <div>
             <dt><b>{name}</b><span>{value}</span></dt>
-            <dd class:list={{ display: !['--fs-body', '--fs-small'].includes(name) }} style={`font-size: var(${name})`}>
+            <dd class:list={{ display: !['--fs-body', '--fs-small'].includes(name), lettering: name === '--fs-wall' }} style={`font-size: var(${name})`}>
               {name === '--fs-body' || name === '--fs-small' ? 'MITIN imports snacks and drinks and supplies stores.' : 'Hangyodon'}
             </dd>
           </div>
         ))}
         {fonts.map(({ name, value }) => (
-          <div><dt><b>{name}</b><span>{value}</span></dt><dd style={`font: 600 var(--fs-h3)/1.1 var(${name})`}>MEETING HAPPINESS!</dd></div>
+          <div><dt><b>{name}</b><span>{value}</span></dt><dd style={`font: ${name === '--display' ? 800 : 600} var(--fs-h3)/1.1 var(${name})`}>MEETING HAPPINESS!</dd></div>
         ))}
       </dl>
     </section>
@@ -101,12 +110,12 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 
     <section>
       <h2>Buttons and focus ring</h2>
-      <p>Every control is at least 44 px tall. Press Tab to see the ring move. The last button shows it all the time.</p>
+      <p>Ink is the one action color. Every control is at least 44 px tall. Press Tab to see the ring move. The last button shows it all the time.</p>
       <div class="controls">
         <button class="btn" type="button">Main button</button>
         <button class="btn btn-s" type="button">Small button</button>
         <button class="btn-line" type="button">Outline button</button>
-        <a class="tlink" href="#rooms">Text link</a>
+        <a class="tlink" href="#walls">Text link</a>
         <button class="btn ringed" type="button">With focus ring</button>
       </div>
     </section>
@@ -124,35 +133,29 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
       <p>The still turns into a 3D can when it comes near the screen. A page has one 3D can, so here only one of the three turns. Designs 3 and 4 of the second and design 1 of the third come from a lineup photo.</p>
       <div class="stages">
         {staged.map(series => (
-          <div style={`--room: ${series.room ?? 'var(--paper)'}`}><CanStage series={series} /></div>
+          <div style={wallStyle(series.room)}><CanStage series={series} /></div>
         ))}
       </div>
     </section>
 
-    <section id="rooms">
-      <h2>Rooms</h2>
-      <p>In catalog order, so each room hangs beside its real neighbours. Contrast needed on the wall: Ink 7, MITIN Green 4.5, lettering 4.5.</p>
+    <section id="walls">
+      <h2>Walls</h2>
+      <p>The ten families of the design. A wall is always one of them, and brings its four colors with it. Contrast needed: Ink 7 on the wall and on the floor, lettering 4.5 on the wall.</p>
+      <div class="walls">
+        {walls.map(({ family, style, roles, contrasts }) => (
+          <article style={style} data-wall-sample>
+            <h3>{family}</h3>
+            <ul class="roles">
+              {roles.map(({ role, use, value }) => <li><i style={`background: var(${role})`}></i><b>{use}</b><span>{role}</span><span>{value}</span></li>)}
+            </ul>
+            <dl class="contrasts">
+              {contrasts.map(({ what, value }) => <div><dt>{what}</dt><dd>{value}</dd></div>)}
+            </dl>
+          </article>
+        ))}
+      </div>
     </section>
   </div>
-
-  {rooms.map(({ name, room, lettering, picture, check }) => (
-    <article class="room" style={`--room: ${room}; --deep: ${lettering}`}>
-      <h3>{name}</h3>
-      <div class="floor">
-        <dl class="placard">
-          <div><dt>Room</dt><dd>{room}</dd></div>
-          <div><dt>Lettering</dt><dd>{lettering}</dd></div>
-          <div><dt>Ink on room</dt><dd>{ratio(check.ink)}</dd></div>
-          <div><dt>Green on room</dt><dd>{ratio(check.green)}</dd></div>
-          <div><dt>Lettering on room</dt><dd>{ratio(check.lettering)}</dd></div>
-        </dl>
-        {picture && (
-          <Image src={pictureFile(picture.file)} alt={picture.alt} format="webp" height={Math.min(picture.height, 480)}
-            style={`width: ${Math.round(Math.min(picture.height, 340) * picture.width / picture.height)}px`} />
-        )}
-      </div>
-    </article>
-  ))}
 </Base>
 
 <style>
@@ -171,35 +174,38 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
   .types > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--s-2) var(--s-6); align-items: baseline; padding: var(--s-5) 0; border-top: 1px solid var(--line); }
   dd { margin: 0; }
   .display { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; line-height: .95; }
+  .lettering { font-weight: 800; letter-spacing: -.045em; }
 
   .spaces li { display: grid; grid-template-columns: 64px 64px 1fr; align-items: center; padding: var(--s-1) 0; }
-  .spaces i { height: 16px; background: var(--green); }
+  .spaces i { height: 16px; background: var(--ink); }
 
   .curves, .times { display: flex; flex-wrap: wrap; gap: var(--s-5) var(--s-7); }
   .times { margin-top: var(--s-6); }
-  svg { display: block; width: 96px; margin-bottom: var(--s-3); fill: none; stroke: var(--green); stroke-width: 3; overflow: visible; }
+  svg { display: block; width: 96px; margin-bottom: var(--s-3); fill: none; stroke: var(--ink); stroke-width: 3; overflow: visible; }
 
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-5); }
-  .ringed { outline: 2px solid var(--green); outline-offset: 4px; }
+  .ringed { outline: 3px solid var(--ink); outline-offset: 4px; }
 
-  /* A room and a plinth, drawn plainly: the real ones come with the series pages. */
+  /* A wall and its floor, drawn plainly: the real ones are on Home and the series pages. */
   .stages { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); margin-top: var(--s-5); }
   .stages > div {
-    --shelf: color-mix(in oklab, var(--room), var(--ink) 9%);
     display: grid;
     grid-template-columns: minmax(0, 500px);
     justify-content: center;
     padding: var(--s-7) var(--s-4) var(--s-5);
-    background: linear-gradient(to top, var(--shelf) 110px, color-mix(in oklab, var(--room), var(--chalk) 58%) 0 142px, var(--room) 0);
+    background: linear-gradient(to top, var(--floor) 126px, var(--room) 0);
   }
 
-  .room { display: flex; flex-direction: column; gap: var(--s-6); min-height: min(720px, 90svh); padding: var(--s-7) var(--margin) 0; background: var(--room); }
-  .room h3 { font-size: var(--fs-wall); letter-spacing: -.045em; color: var(--deep); text-align: center; }
-  .floor { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-5); margin-top: auto; }
-  .floor img { margin-inline: auto; }
-  .placard { width: 250px; margin-bottom: var(--s-6); padding: var(--s-4) 18px; background: var(--chalk); font-size: var(--fs-small); line-height: 22px; }
-  .placard div { display: flex; justify-content: space-between; }
-  .placard dt { color: var(--graphite); }
+  .walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: var(--s-5); margin-top: var(--s-5); }
+  .walls article { padding: var(--s-5); background: var(--room); }
+  .walls h3 { color: var(--deep); font-size: clamp(46px, 5vw, 76px); font-weight: 800; letter-spacing: -.045em; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--s-4); margin-top: var(--s-5); }
+  .roles i { display: block; height: 72px; margin-bottom: var(--s-2); border: 1px solid var(--ink); }
+  /* On a wall every word is Ink. */
+  .roles li span { color: inherit; }
+  .contrasts { margin-top: var(--s-5); font-size: 16px; line-height: 24px; }
+  .contrasts div { display: flex; justify-content: space-between; max-width: 260px; }
+  .contrasts dd { font-weight: 600; }
 
   @media (max-width: 639px) {
     .types > div { grid-template-columns: minmax(0, 1fr); }

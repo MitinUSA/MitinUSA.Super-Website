@@ -13,6 +13,8 @@
     "value": "4 PACKS",
     "source": "label"
   },
+  "room": "#8FD0FF",
+  "lettering": "#015885",
   "pictures": [
     {
       "file": "ramen/ramen-01.webp",

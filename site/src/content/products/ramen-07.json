@@ -13,6 +13,8 @@
     "value": "4 ea, 200 g X4",
     "source": "label"
   },
+  "room": "#FFE25C",
+  "lettering": "#675702",
   "pictures": [
     {
       "file": "ramen/ramen-07.webp",

@@ -13,6 +13,8 @@
     "value": "4 PACKS, NET WT 16.9 oz (480 g)",
     "source": "label"
   },
+  "room": "#CDEE58",
+  "lettering": "#506000",
   "pictures": [
     {
       "file": "ramen/ramen-02.webp",

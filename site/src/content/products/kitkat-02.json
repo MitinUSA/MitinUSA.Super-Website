@@ -9,6 +9,8 @@
     "value": "Caramel Pudding",
     "source": "label"
   },
+  "room": "#8FD0FF",
+  "lettering": "#015885",
   "pictures": [
     {
       "file": "kitkat/kitkat-02.webp",

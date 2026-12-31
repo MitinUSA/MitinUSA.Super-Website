@@ -8,7 +8,7 @@ const items = navItems(mode());
 ---
 <header class="bar" transition:persist="bar">
   <a class="brand" href="/" aria-label="MITIN, home">
-    <Image src={pictureFile('brand/logo-mark.png')} alt="" height={36} densities={[1, 2, 3]} loading="eager" />
+    <span class="chip"><Image src={pictureFile('brand/logo-mark.png')} alt="" height={32} densities={[1, 2, 3]} loading="eager" /></span>
     <span>MITIN</span>
   </a>
   {items.length > 0 && (

@@ -32,7 +32,7 @@ const placard = (page: Page) => page.locator('.hero .placard:visible');
 const thumbs = (page: Page) => stage(page).locator('[data-design]:visible');
 const rootRoom = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-/** "#B7DADD" as the browser writes a computed color. */
+/** "#FFB877" as the browser writes a computed color. */
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 const box = async (target: Locator) => {
   const { x, y, width, height } = (await target.boundingBox())!;
@@ -301,14 +301,14 @@ test.describe('the exhibit', () => {
     await expect(next.getByRole('heading', { level: 2 })).toBeInViewport();
   });
 
-  test('the bar is Paper below the room and shows the room at the top', async ({ page }) => {
+  test('the bar is White below the room and shows the room at the top', async ({ page }) => {
     await open(page);
     await sceneReady(page);
     await expect.poll(() => barColor(page)).toBe(rgb(first.room!));
     await scrollTo(page, await travel(page));
     await expect.poll(() => barColor(page)).toBe(rgb(first.room!));
     await page.locator('#collection').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
-    await expect.poll(() => barColor(page)).toBe(rgb('#F4F1EA'));
+    await expect.poll(() => barColor(page)).toBe(rgb('#FFFFFF'));
     await scrollTo(page, 0);
     await expect.poll(() => barColor(page)).toBe(rgb(first.room!));
   });

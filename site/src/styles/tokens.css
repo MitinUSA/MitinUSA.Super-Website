@@ -1,16 +1,16 @@
-/* The room: the wall color and its lettering color. Registered, so a change can animate. */
-@property --room { syntax: '<color>'; inherits: true; initial-value: #F4F1EA; }
+/* The room: the wall, its lettering, the light behind a product and the floor (lib/palette.ts). Registered,
+   so a change can animate. These first values are the White page. */
+@property --room { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
 @property --deep { syntax: '<color>'; inherits: true; initial-value: #14130F; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+@property --floor { syntax: '<color>'; inherits: true; initial-value: #EFEDE6; }
 
 :root {
-  --paper: #F4F1EA;
-  --chalk: #FBFAF6;
+  --white: #FFFFFF;
   --ink: #14130F;
   --graphite: #5B584F;
-  --line: #D8D3C6;
-  --paper-tone: color-mix(in oklab, var(--paper), var(--ink) 7%);   /* behind a product without a room color */
+  --line: #E4E1D8;
   --green: #075543;
-  --green-lit: #0A6B55;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -41,8 +41,6 @@
   --ease-exit: cubic-bezier(0.32,0,0.67,0);
 
   --t-hover: 150ms;
-  --t-reveal: 400ms;
-  --t-reveal-home: 600ms;
   --t-repaint: 800ms;
   --t-in: 400ms;
   --t-out: 280ms;

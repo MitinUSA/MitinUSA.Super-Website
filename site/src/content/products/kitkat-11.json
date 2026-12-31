@@ -9,6 +9,8 @@
     "value": "MINI 12枚",
     "source": "label"
   },
+  "room": "#FFE25C",
+  "lettering": "#675702",
   "pictures": [
     {
       "file": "kitkat/kitkat-11.webp",

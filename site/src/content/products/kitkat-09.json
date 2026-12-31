@@ -5,6 +5,8 @@
   "name": "KitKat x BR Ice Cream",
   "order": 6,
   "status": "hold",
+  "room": "#6FE3EC",
+  "lettering": "#02646B",
   "pictures": [
     {
       "file": "kitkat/kitkat-09.webp",

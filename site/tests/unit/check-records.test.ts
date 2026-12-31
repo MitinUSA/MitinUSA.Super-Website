@@ -8,12 +8,18 @@ import { fileURLToPath } from 'node:url';
 
 const site = fileURLToPath(new URL('../../', import.meta.url));
 
+type Change = (text: string) => string;
+
 /** Runs a check on a copy of the real records in which one file has been changed. */
-function check(tool: string, file: string, change: (text: string) => string) {
+const check = (tool: string, file: string, change: Change) => checkAll(tool, { [file]: change });
+/** The same with a change for each file named. */
+function checkAll(tool: string, changes: Record<string, Change>) {
   const folder = mkdtempSync(path.join(tmpdir(), 'mitin-records-'));
   try {
     cpSync(path.join(site, 'src/content'), folder, { recursive: true });
-    writeFileSync(path.join(folder, file), change(readFileSync(path.join(folder, file), 'utf8')));
+    for (const [file, change] of Object.entries(changes)) {
+      writeFileSync(path.join(folder, file), change(readFileSync(path.join(folder, file), 'utf8')));
+    }
     const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(site, 'tools', tool)], { encoding: 'utf8', env: { ...process.env, CONTENT_DIR: folder } });
     return { status, stdout, errors: stderr.trim().split('\n') };
   } finally {
@@ -33,13 +39,62 @@ test('the records as they are pass both checks', () => {
   assert.equal(check('check-rooms.mjs', HANGYODON, text => text).stdout.trim(), 'rooms ok');
 });
 
-test('check-rooms.mjs: the last room and the first hang side by side in the series pager, so they may not look alike', () => {
-  const all = readdirSync(path.join(site, 'src/content/series')).map(name => ({ file: `series/${name}`, record: JSON.parse(readFileSync(path.join(site, 'src/content/series', name), 'utf8')) }))
-    .sort((a, b) => a.record.order - b.record.order);
-  const first = all[0]!.record, last = all.at(-1)!;
-  const { status, errors } = check('check-rooms.mjs', last.file, edit(record => Object.assign(record, { room: first.room, lettering: first.lettering })));
+/** The records of one kind in the order the site lists them, with their files. */
+const listed = (kind: string) => readdirSync(path.join(site, 'src/content', kind))
+  .map(name => ({ file: `${kind}/${name}`, record: JSON.parse(readFileSync(path.join(site, 'src/content', kind, name), 'utf8')) }))
+  .sort((a, b) => a.record.order - b.record.order);
+const paint = (room: string, lettering: string) => edit(record => Object.assign(record, { room, lettering }));
+
+test('check-rooms.mjs: a room that is not one of the ten walls is refused by the name of its record', () => {
+  for (const file of [HANGYODON, 'products/ramen-04.json']) {
+    const { status, errors } = check('check-rooms.mjs', file, paint('#D3C5DF', '#43264A'));
+    assert.equal(status, 1);
+    assert.equal(errors.length, 1, errors.join('\n'));
+    assert.match(errors[0]!, new RegExp(`^${path.parse(file).name}: room #D3C5DF is not one of the ten walls`));
+  }
+});
+
+test("check-rooms.mjs: lettering that is another wall's is refused by the name of its record", () => {
+  const { status, errors } = check('check-rooms.mjs', HANGYODON, edit(record => { record.lettering = '#675702'; }));
   assert.equal(status, 1);
-  assert.deepEqual(errors, [`${last.record.id} and ${first.id}: neighbouring rooms ${first.room} and ${first.room} look alike`]);
+  assert.deepEqual(errors, ['hangyodon: lettering #675702 does not belong to the tangerine wall, whose lettering is #784401']);
+});
+
+test('check-rooms.mjs: a series or a product without a room is refused', () => {
+  for (const file of [HANGYODON, 'products/kitkat-04.json']) {
+    const { status, errors } = check('check-rooms.mjs', file, edit(record => { delete record.room; delete record.lettering; }));
+    assert.equal(status, 1);
+    assert.deepEqual(errors, [`${path.parse(file).name}: has no room`]);
+  }
+});
+
+test('check-rooms.mjs: two series side by side may not have the same wall', () => {
+  const [, { record: one }, { file, record: two }] = listed('series') as [any, any, any];
+  const { status, errors } = check('check-rooms.mjs', file, paint(one.room, one.lettering));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [`${one.id} and ${two.id}: neighbours on the same wall, yellow`]);
+});
+
+test('check-rooms.mjs: the last series and the first are neighbours in the series pager', () => {
+  const all = listed('series');
+  const first = all[0]!.record, last = all.at(-1)!;
+  const { status, errors } = check('check-rooms.mjs', last.file, paint(first.room, first.lettering));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [`${last.record.id} and ${first.id}: neighbours on the same wall, violet`]);
+});
+
+test('check-rooms.mjs: two products of one category side by side may not have the same wall', () => {
+  const { status, errors } = check('check-rooms.mjs', 'products/ramen-02.json', paint('#8FD0FF', '#015885'));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, ['ramen-01 and ramen-02: neighbours on the same wall, sky']);
+});
+
+test('check-rooms.mjs: products of two categories are no neighbours, nor are the last and the first of one', () => {
+  const { status, errors } = checkAll('check-rooms.mjs', {
+    'products/kitkat-13.json': paint('#8FD0FF', '#015885'),   // before ramen-01, which is sky too
+    'products/ramen-08.json': paint('#8FD0FF', '#015885'),
+  });
+  assert.equal(status, 0, errors.join('\n'));
 });
 
 const cases: { name: string; tools: string[]; file?: string; change: (text: string) => string; says: RegExp }[] = [
@@ -47,7 +102,7 @@ const cases: { name: string; tools: string[]; file?: string; change: (text: stri
   { name: 'a cut-out without "design"', tools: ['check-content.mjs'], change: edit(({ pictures }) => { delete pictures[1].design; }), says: /picture 2: a cut-out needs its "design"/ },
   { name: 'a series without "pictures"', tools: ['check-content.mjs'], file: 'series/marvel-5gs.json', change: edit(record => { delete record.pictures; }), says: /"pictures" is missing/ },
   { name: 'a series without "order"', tools: ['check-rooms.mjs'], change: edit(record => { delete record.order; }), says: /"order" is missing/ },
-  { name: 'a room that is no color', tools: ['check-rooms.mjs', 'check-content.mjs'], change: edit(record => { record.room = '#B7DAD'; }), says: /"room" is "#B7DAD", not a color/ },
+  { name: 'a room that is no color', tools: ['check-rooms.mjs', 'check-content.mjs'], change: edit(record => { record.room = '#FFB87'; }), says: /"room" is "#FFB87", not a color/ },
   { name: 'lettering that is a number', tools: ['check-rooms.mjs'], change: edit(record => { record.lettering = 75543; }), says: /"lettering" is 75543, not a color/ },
   { name: 'a file that is not JSON', tools: ['check-rooms.mjs', 'check-content.mjs'], change: text => text.slice(0, -10), says: /cannot be read/ },
   { name: 'a list in place of a record', tools: ['check-rooms.mjs', 'check-content.mjs'], change: () => '[]', says: /is not a record/ },

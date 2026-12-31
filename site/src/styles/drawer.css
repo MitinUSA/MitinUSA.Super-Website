@@ -15,7 +15,7 @@
   overscroll-behavior: contain;
   scroll-padding-block: calc(var(--bar) + var(--s-2)) var(--s-2);
   border: 0;
-  background: var(--chalk);
+  background: var(--white);
   color: var(--ink);
   translate: var(--away);
   transition: translate var(--t-out) var(--ease-exit), display var(--t-out) allow-discrete, overlay var(--t-out) allow-discrete;
@@ -29,7 +29,7 @@
 @starting-style { .drawer[open] { translate: var(--away); } }
 
 .drawer::backdrop {
-  background: rgb(20 19 15 / .32);
+  background: rgb(20 19 15 / .4);
   opacity: 0;
   transition: opacity var(--t-out) var(--ease-exit), display var(--t-out) allow-discrete, overlay var(--t-out) allow-discrete;
 }
@@ -41,9 +41,9 @@
 ::view-transition-old(drawer) { animation-duration: var(--t-page); }
 
 /* The heading and the Close button stay in reach of a long list. */
-.dr-top { position: sticky; z-index: 1; top: 0; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar); border-bottom: 1px solid var(--ink); background: var(--chalk); }
-.dr-top h2 { font-size: 30px; }
-.dr-top button { min-height: 44px; font-size: 16px; font-weight: 500; }
+.dr-top { position: sticky; z-index: 1; top: 0; display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar); border-bottom: 1px solid var(--ink); background: var(--white); }
+.dr-top h2 { font-size: 32px; }
+.dr-top button { min-height: 44px; font-size: 17px; font-weight: 500; }
 
 .dr-items { flex: none; padding: 0; list-style: none; }
 .dr-items li { display: flex; align-items: center; gap: var(--s-4); min-height: 76px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 22px; }
@@ -55,7 +55,7 @@
 /* The tag stays whole, and starts its own line after a long name. */
 .dr-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); }
 .dr-kind { color: var(--graphite); font-size: var(--fs-small); }
-.dr-confirm { padding-inline: 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--graphite); font-size: 13px; line-height: 18px; white-space: nowrap; }
+.dr-confirm { padding-inline: 6px; border: 1px solid var(--line); color: var(--graphite); font-size: var(--fs-small); line-height: 20px; white-space: nowrap; }
 .dr-items button { flex: none; min-height: 44px; color: var(--graphite); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; }
 .dr-items button:hover { color: var(--ink); }
 
@@ -69,7 +69,7 @@
 
 /* As wide with either text, so nothing beside it moves. */
 .add { min-width: 176px; transition: background-color var(--t-hover) var(--ease-enter), color var(--t-hover) var(--ease-enter), border-color var(--t-hover) var(--ease-enter); }
-.add[aria-pressed='true'] { border-color: var(--green); background: var(--green); color: var(--chalk); }
+.add[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--white); }
 
 @media (max-width: 639px) {
   .drawer { --away: 0 100%; --pad: var(--margin); inset: auto 0 0; width: 100vw; height: auto; min-height: 56dvh; max-height: 88dvh; }

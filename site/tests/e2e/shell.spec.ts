@@ -1,14 +1,23 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { WALLS } from '../../src/lib/palette.ts';
 
 // Home starts in the first hero series' room, Kuromi Goth. The style guide is Hangyodon.
-const HOME_ROOM = 'rgb(211, 197, 223)';
-const GUIDE_ROOM = 'rgb(183, 218, 221)';
-const PAPER = 'rgb(244, 241, 234)';
+const HOME_ROOM = 'rgb(210, 172, 255)';
+const HOME_LETTERING = 'rgb(95, 50, 137)';
+const GUIDE_ROOM = 'rgb(255, 184, 119)';
 const WHITE = 'rgb(255, 255, 255)';
+const INK = 'rgb(20, 19, 15)';
+const GREEN = 'rgb(7, 85, 67)';
+// The grounds of the look before this one. Nothing may bring them back.
+const PAPER = 'rgb(244, 241, 234)';
+const CHALK = 'rgb(251, 250, 246)';
+const SERIES = 'products/sparkling-water/hangyodon/index.html';
 const EMAIL = 'customerservice@mitinusa.com';
 
+/** "#D2ACFF" as the browser writes a computed color. */
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 const room = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const guideLink = (page: Page) => page.getByRole('link', { name: 'Style guide' });
 const guideTitle = (page: Page) => page.getByRole('heading', { level: 1, name: 'Style guide' });
@@ -42,7 +51,7 @@ test('Tab reaches every control of the top bar, footer and preview strip, each w
     });
     if (focus.stop === undefined) continue;
     reached.add(focus.stop);
-    expect(focus, focus.text).toMatchObject({ outlineStyle: 'solid', outlineWidth: '2px' });
+    expect(focus, focus.text).toMatchObject({ outlineStyle: 'solid', outlineWidth: '3px' });
     expect(focus.height, focus.text).toBeGreaterThanOrEqual(44);
   }
   expect(expected.filter(({ stop }) => !reached.has(stop))).toEqual([]);
@@ -56,6 +65,130 @@ test('the footer names the address, Faire and the trademark notice', async ({ pa
   await expect(footer.locator('a[href="https://mitin.faire.com"]')).toBeVisible();
   await expect(footer.getByText('MEETING HAPPINESS!', { exact: true })).toBeVisible();
   await expect(footer.getByText('Character and franchise names belong to their owners and appear here only as product names.', { exact: true })).toBeVisible();
+});
+
+test('the bar has the color of the room, and is White on a White page', async ({ page }) => {
+  for (const [address, color] of [['index.html', HOME_ROOM], ['products/index.html', WHITE], [SERIES, GUIDE_ROOM]] as const) {
+    await page.goto(address);
+    await expect(page.locator('.bar'), address).toHaveCSS('background-color', color);
+    // The logo's symbol reads on any wall, because it always sits on White.
+    const chip = page.locator('.bar .brand img').locator('..');
+    await expect(chip, address).toHaveCSS('background-color', WHITE);
+    const { width, height } = (await chip.boundingBox())!;
+    expect(width, address).toBeCloseTo(height, 1);
+  }
+});
+
+test('"Start an inquiry" in the bar is Ink with white words and square corners', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 960, 'the narrow bar has it in the menu');
+  await page.goto('index.html');
+  const button = page.locator('header').getByRole('button', { name: 'Start an inquiry' });
+  await expect(button).toHaveCSS('background-color', INK);
+  await expect(button).toHaveCSS('color', WHITE);
+  await expect(button).toHaveCSS('border-radius', '0px');
+});
+
+test('the footer is MITIN Green with white words, and the tagline large', async ({ page }) => {
+  await page.goto('index.html');
+  const footer = page.locator('footer');
+  await expect(footer).toHaveCSS('background-color', GREEN);
+  await expect(footer).toHaveCSS('color', WHITE);
+  // From one edge of the window to the other.
+  expect((await footer.boundingBox())!.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+  const colors = await footer.locator('a, button, p, h2').evaluateAll(all => all.map(el => getComputedStyle(el).color));
+  // "MITIN" stands on the green too; only the symbol is on White.
+  expect([...new Set(colors)]).toEqual([WHITE]);
+
+  await page.evaluate(() => document.fonts.ready);
+  const tagline = footer.getByText('MEETING HAPPINESS!', { exact: true });
+  await expect(tagline).toBeVisible();
+  const { size, left, right } = await tagline.evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const { left, right } = range.getBoundingClientRect();
+    return { size: parseFloat(getComputedStyle(el).fontSize), left, right };
+  });
+  const { width } = page.viewportSize()!;
+  expect(size).toBeGreaterThanOrEqual(56);
+  if (width === 1440) expect(size).toBeGreaterThan(120);
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(right).toBeLessThanOrEqual(width);
+});
+
+test('the root carries the whole wall: all four properties, on Home and on a series page', async ({ page }) => {
+  const walls = [
+    ['index.html', '--room:#D2ACFF;--deep:#5F3289;--soft:#EBDCFE;--floor:#BA94E6'],
+    [SERIES, '--room:#FFB877;--deep:#784401;--soft:#FEE9D6;--floor:#E6A05F'],
+  ] as const;
+  for (const [address, style] of walls) {
+    await page.goto(address);
+    expect((await page.locator('html').getAttribute('style'))!.replaceAll(' ', '').replace(/;$/, ''), address).toBe(style);
+    // Registered, so the browser reads them as colors and can move them. The change takes --t-repaint.
+    const moving = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return { properties: root.transitionProperty.split(', '), times: new Set(root.transitionDuration.split(', ')).size, soft: root.getPropertyValue('--soft') };
+    });
+    expect(moving.properties.sort()).toEqual(['--deep', '--floor', '--room', '--soft']);
+    expect(moving.times).toBe(1);
+    expect(moving.soft).toMatch(/^rgb/);
+  }
+});
+
+test('the first stops of the bar have an Ink focus ring', async ({ page }) => {
+  await page.goto('index.html');
+  let stops = 0;
+  for (let i = 0; i < 6 && stops < 3; i += 1) {
+    await page.keyboard.press('Tab');
+    const ring = await page.evaluate(() => {
+      const el = document.activeElement!;
+      const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(el);
+      return { inBar: Boolean(el.closest('header')), outlineStyle, outlineWidth: parseFloat(outlineWidth), outlineColor };
+    });
+    if (!ring.inBar) continue;   // the skip link comes first
+    stops += 1;
+    expect(ring).toMatchObject({ outlineStyle: 'solid', outlineColor: INK });
+    expect(ring.outlineWidth).toBeGreaterThanOrEqual(2);
+  }
+  expect(stops).toBe(3);
+});
+
+test('leaving a series page for Products turns the room White', async ({ page }) => {
+  await page.goto(SERIES);
+  expect(await room(page)).toBe(GUIDE_ROOM);
+  await page.locator('footer').getByRole('link', { name: 'Products' }).click();
+  await expect(page).toHaveTitle('The catalog | MITIN');
+  await expect.poll(() => room(page)).toBe(WHITE);
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--room'))).toBe('#FFFFFF');
+});
+
+test('the open phone menu is the wall, its links the lettering', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 960, 'the wide bar has no menu');
+  await page.goto('index.html');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await expect(menu).toHaveCSS('background-color', HOME_ROOM);
+  const links = menu.getByRole('navigation').getByRole('link');
+  expect(await links.count()).toBeGreaterThan(0);
+  for (const link of await links.all()) await expect(link).toHaveCSS('color', HOME_LETTERING);
+  await expect(menu.locator('.brand img').locator('..')).toHaveCSS('background-color', WHITE);
+});
+
+test('the inquiry drawer is White on any wall', async ({ page }) => {
+  await page.goto('index.html');
+  await page.locator('header [data-open-list]:visible').first().click();
+  await expect(page.getByRole('dialog', { name: 'Inquiry list' })).toHaveCSS('background-color', WHITE);
+});
+
+test('nothing is Paper or Chalk any more', async ({ page }) => {
+  for (const address of ['index.html', 'products/index.html', SERIES]) {
+    await page.goto(address);
+    const old = await page.evaluate(colors => [...document.querySelectorAll('*')].flatMap(el =>
+      [undefined, '::before', '::after'].flatMap(part => {
+        const { backgroundColor, color } = getComputedStyle(el, part);
+        return colors.includes(backgroundColor) || colors.includes(color) ? `${el.tagName}.${el.className}${part ?? ''}` : [];
+      })), [PAPER, CHALK]);
+    expect(old, address).toEqual([]);
+  }
 });
 
 test('the address in the footer stays on one line', async ({ page }) => {
@@ -134,7 +267,7 @@ test('the link to the page being read is marked, also after a page change', asyn
   await expect(marked).toHaveCount(0);
 });
 
-test('the room carries over to the next page with no white or paper frame', async ({ page }) => {
+test('the room carries over to the next page with no white frame', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('index.html');
   expect(await room(page)).toBe(HOME_ROOM);
@@ -157,7 +290,6 @@ test('the room carries over to the next page with no white or paper frame', asyn
   await Promise.all([film(), guideLink(page).click()]);
 
   expect(frames).not.toContain(WHITE);
-  expect(frames).not.toContain(PAPER);
   expect(frames[0]).toBe(HOME_ROOM);
   expect(frames.at(-1)).toBe(GUIDE_ROOM);
   expect(frames.filter(color => color !== HOME_ROOM && color !== GUIDE_ROOM).length, 'frames between the two rooms').toBeGreaterThan(0);
@@ -222,6 +354,20 @@ test('when copying is refused, the address is selected for copying by hand', asy
   await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe(EMAIL);
   await expect(copy).toHaveText('Copy address');
   await expect(page.locator('footer').getByRole('status')).toContainText('selected');
+});
+
+test('the style guide shows the five colors and the ten walls with their four roles', async ({ page }) => {
+  await page.goto('styleguide/index.html');
+  await expect(page.locator('.colors li')).toHaveText([/--white\s*#FFFFFF/, /--ink\s*#14130F/, /--graphite\s*#5B584F/, /--line\s*#E4E1D8/, /--green\s*#075543/]);
+  const walls = page.locator('[data-wall-sample]');
+  await expect(walls).toHaveCount(WALLS.length);
+  for (const [i, { family, room, deep, soft, floor }] of WALLS.entries()) {
+    const wall = walls.nth(i);
+    await expect(wall.getByRole('heading')).toHaveText(family);
+    for (const value of [room, deep, soft, floor]) await expect(wall).toContainText(value);
+    await expect(wall).toHaveCSS('background-color', rgb(room));
+    await expect(wall.getByRole('heading')).toHaveCSS('color', rgb(deep));
+  }
 });
 
 test('the preview strip is in the preview only', async ({ page }) => {
