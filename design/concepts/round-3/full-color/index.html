@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MITIN website: Full Color mock-up</title>
+<meta name="claude:search" content="Clickable mock-up of the MITIN wholesale website in its revised look, Full Color: every screen is one vivid wall with a large product in front of it. It has a home page, a catalog, High Up series pages, wholesale, about and contact pages, and a switch at the lower left between two color strengths, Bright and Bold. Also called the round 3 design concept.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/brand/logo-mark.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="style.css">
+<script>if (new URLSearchParams(location.search).get('strength') === 'bold') document.documentElement.dataset.strength = 'bold';</script>
+<script type="module" src="main.js"></script>
+</head>
+<body data-room="kuromi-goth">
+<a class="skip" href="#main" data-skip>Skip to content</a>
+
+<header class="bar" id="bar">
+  <a class="brand" href="#home" aria-label="MITIN, home"><span class="chip"><img src="assets/brand/logo-mark.png" alt="" width="288" height="382"></span><span>MITIN</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="#products">Products</a><a href="#brands">Brands</a><a href="#about">About</a><a href="#wholesale">Wholesale</a>
+  </nav>
+  <div class="bar-end">
+    <button class="listbtn" type="button" data-open-list aria-haspopup="dialog"><span class="lb-long">Inquiry list</span><span class="lb-short" aria-hidden="true">List</span> <span class="count" data-count>0</span></button>
+    <a class="btn btn-s" href="#wholesale">Start an inquiry</a>
+    <button class="menubtn" type="button" aria-haspopup="dialog">Menu</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- ====================================================== Home -->
+<div class="view" data-view="home">
+<section class="room scene" aria-label="High Up on exhibit">
+  <div class="stage">
+    <div class="glow" aria-hidden="true"></div>
+    <h1 class="tagline"><span class="tagline-t">MEETING <span>HAPPINESS!</span></span></h1>
+    <p class="wall" aria-hidden="true"><span class="wall-t">Kuromi Goth</span></p>
+    <div class="can"><img class="poster" src="assets/cans/kuromi-goth-1.webp" width="379" height="690" alt="High Up sparkling water can, Kuromi Goth series, design 1"></div>
+    <div class="controls"><button class="turn turn-l" type="button" data-turn="-1" aria-label="Turn the can to the left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H2M9 5L2 12L9 19"/></svg></button><div class="designs" role="group" aria-label="Designs in this series"><button type="button" data-n="1" aria-pressed="true"><img src="assets/cans/kuromi-goth-1.webp" width="379" height="690" alt="Design 1"></button><button type="button" data-n="2" aria-pressed="false"><img src="assets/cans/kuromi-goth-2.webp" width="379" height="690" alt="Design 2"></button><button type="button" data-n="3" aria-pressed="false"><img src="assets/cans/kuromi-goth-3.webp" width="379" height="690" alt="Design 3"></button><button type="button" data-n="4" aria-pressed="false"><img src="assets/cans/kuromi-goth-4.webp" width="379" height="690" alt="Design 4"></button></div><button class="turn turn-r" type="button" data-turn="1" aria-label="Turn the can to the right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H22M15 5L22 12L15 19"/></svg></button></div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+    <a class="tlink skipscene" href="#collection" data-scroll>Skip this scene</a>
+  </div>
+
+  <div class="hero">
+    <div class="foot-row">
+      <div class="foot-l">
+        <div class="switch">
+          <div class="series" role="group" aria-label="Choose a series"><button type="button" data-series="kuromi-goth" aria-pressed="true" aria-label="Kuromi Goth"><i data-room="kuromi-goth"></i></button><button type="button" data-series="hangyodon" aria-pressed="false" aria-label="Hangyodon"><i data-room="hangyodon"></i></button><button type="button" data-series="snoopy-pastel" aria-pressed="false" aria-label="Snoopy Pastel"><i data-room="snoopy-pastel"></i></button><button type="button" data-series="line-friends" aria-pressed="false" aria-label="Line Friends"><i data-room="line-friends"></i></button></div>
+          <p class="s-name" aria-live="polite"><span data-f="name">Kuromi Goth</span></p>
+        </div>
+        <p class="s-line">High Up ramune-style sparkling water</p>
+        <p class="s-short" data-f="flavor">Grape Wagashi</p>
+        <dl class="facts">
+          <div><dt>Flavor</dt><dd data-f="flavor">Grape Wagashi</dd></div>
+          <div><dt>Size</dt><dd>330 ml can</dd></div>
+          <div data-caserow><dt>Case</dt><dd data-f="case">24 cans</dd></div>
+          <div><dt>Origin</dt><dd>Product of Taiwan</dd></div>
+          <div><dt>Design</dt><dd><span data-f="n">1</span> of 4</dd></div>
+        </dl>
+        <a class="tlink" data-serieslink href="#series-kuromi-goth">See this series</a>
+      </div>
+      <div class="foot-r">
+        <p>MITIN imports snacks and drinks from Taiwan, Japan, South Korea, Thailand and other countries, and supplies stores across the United States and Canada.</p>
+        <div class="acts"><a class="btn" href="#wholesale">Start an inquiry</a><a class="tlink" href="#products">Browse the range</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exhibit">
+    <h2 class="exhibit-h">Kuromi Goth</h2>
+    <img class="still" src="assets/cans/kuromi-goth-1.webp" width="379" height="690" alt="">
+    <div class="notes">
+      <p class="note note-0">MITIN imports snacks and drinks from Taiwan, Japan, South Korea, Thailand and other countries, and supplies stores across the United States and Canada.</p>
+      <div class="note note-1 note-r"><b data-f="flavor">Grape Wagashi</b><span data-f="flavorNote">Flavor as printed on the can</span></div>
+      <div class="note note-2 note-l"><b>330 ml can</b><span>Product of Taiwan</span><span data-f="caseNote">Case of 24</span></div>
+      <div class="note note-3 note-r"><b>Four designs</b><span>in the <span data-f="name">Kuromi Goth</span> series.<span class="choose"> Choose one below the can.</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="range" id="collection" tabindex="-1" data-room="white">
+  <div class="wrap head">
+    <h2>The collection</h2>
+    <p>High Up sparkling water, KitKat Japan and ramen.</p>
+  </div>
+  <div class="wrap">
+    <div class="sub"><h3>High Up</h3><p>A Japanese-ramune-style sparkling water in 330 ml cans.</p>
+      <div class="railnav" data-for="tiles"><button type="button" data-dir="-1" aria-label="Previous series">Previous</button><button type="button" data-dir="1" aria-label="Next series">Next</button></div></div>
+    <ul class="tiles rail" id="tiles" aria-label="High Up series">
+      <li><a class="tile" href="#series-pochacco"><span class="field cans n4" data-room="pochacco" role="img" aria-label="The four High Up Pochacco cans"><i style="aspect-ratio:269/509;background:url(assets/lineups/pochacco.webp) 2.542% 50.000% / 538.66% 111.00%"></i><i style="aspect-ratio:269/509;background:url(assets/lineups/pochacco.webp) 34.153% 50.000% / 538.66% 111.00%"></i><i style="aspect-ratio:276/509;background:url(assets/lineups/pochacco.webp) 66.070% 50.000% / 525.00% 111.00%"></i><i style="aspect-ratio:270/509;background:url(assets/lineups/pochacco.webp) 97.371% 50.000% / 536.67% 111.00%"></i></span><span class="cap"><strong>Pochacco</strong><span>Original</span></span></a></li>
+      <li><a class="tile" href="#products" data-item="snoopy-tokyo-times"><span class="field cans n4" data-room="snoopy-tokyo-times" role="img" aria-label="The four High Up Snoopy Tokyo Times cans"><i style="aspect-ratio:298/560;background:url(assets/lineups/snoopy-tokyo-times.webp) 2.535% 51.562% / 536.91% 111.43%"></i><i style="aspect-ratio:307/560;background:url(assets/lineups/snoopy-tokyo-times.webp) 34.184% 51.562% / 521.17% 111.43%"></i><i style="aspect-ratio:296/560;background:url(assets/lineups/snoopy-tokyo-times.webp) 65.567% 51.562% / 540.54% 111.43%"></i><i style="aspect-ratio:297/560;background:url(assets/lineups/snoopy-tokyo-times.webp) 97.084% 51.562% / 538.72% 111.43%"></i></span><span class="cap"><strong>Snoopy Tokyo Times</strong><span>Honey Lemon</span></span></a></li>
+      <li><a class="tile" href="#products" data-item="yellow-sally"><span class="field cans n4" data-room="yellow-sally" role="img" aria-label="The four High Up Yellow Sally cans"><i style="aspect-ratio:298/559;background:url(assets/lineups/yellow-sally.webp) 2.383% 49.231% / 536.58% 111.63%"></i><i style="aspect-ratio:300/559;background:url(assets/lineups/yellow-sally.webp) 34.103% 49.231% / 533.00% 111.63%"></i><i style="aspect-ratio:298/559;background:url(assets/lineups/yellow-sally.webp) 65.796% 49.231% / 536.58% 111.63%"></i><i style="aspect-ratio:298/559;background:url(assets/lineups/yellow-sally.webp) 97.463% 49.231% / 536.58% 111.63%"></i></span><span class="cap"><strong>Yellow Sally</strong><span>Lemon Warabi Mochi</span></span></a></li>
+      <li><a class="tile" href="#products" data-item="transformers-autobots"><span class="field cans n4" data-room="transformers-autobots" role="img" aria-label="The four High Up Transformers Autobots cans"><i style="aspect-ratio:298/563;background:url(assets/lineups/transformers-autobots.webp) 2.458% 49.206% / 536.91% 111.19%"></i><i style="aspect-ratio:298/563;background:url(assets/lineups/transformers-autobots.webp) 34.178% 49.206% / 536.91% 111.19%"></i><i style="aspect-ratio:299/563;background:url(assets/lineups/transformers-autobots.webp) 65.872% 49.206% / 535.12% 111.19%"></i><i style="aspect-ratio:298/563;background:url(assets/lineups/transformers-autobots.webp) 97.542% 49.206% / 536.91% 111.19%"></i></span><span class="cap"><strong>Transformers Autobots</strong><span>Original</span></span></a></li>
+      <li><a class="tile" href="#products" data-item="line-space"><span class="field cans n4" data-room="line-space" role="img" aria-label="The four High Up Line Space cans"><i style="aspect-ratio:297/563;background:url(assets/lineups/line-space.webp) 2.533% 50.000% / 538.72% 111.72%"></i><i style="aspect-ratio:300/563;background:url(assets/lineups/line-space.webp) 34.154% 50.000% / 533.33% 111.72%"></i><i style="aspect-ratio:298/563;background:url(assets/lineups/line-space.webp) 65.745% 50.000% / 536.91% 111.72%"></i><i style="aspect-ratio:299/563;background:url(assets/lineups/line-space.webp) 97.387% 50.000% / 535.12% 111.72%"></i></span><span class="cap"><strong>Line Space</strong><span>Grape Wagashi</span></span></a></li>
+      <li><a class="tile" href="#products" data-item="bikini-bottom"><span class="field cans n4" data-room="bikini-bottom" role="img" aria-label="The four High Up Bikini Bottom cans"><i style="aspect-ratio:299/563;background:url(assets/lineups/bikini-bottom.webp) 2.537% 49.206% / 535.12% 111.19%"></i><i style="aspect-ratio:297/563;background:url(assets/lineups/bikini-bottom.webp) 34.305% 49.206% / 538.72% 111.19%"></i><i style="aspect-ratio:298/563;background:url(assets/lineups/bikini-bottom.webp) 65.975% 49.206% / 536.91% 111.19%"></i><i style="aspect-ratio:298/563;background:url(assets/lineups/bikini-bottom.webp) 97.696% 49.206% / 536.91% 111.19%"></i></span><span class="cap"><strong>Bikini Bottom</strong><span>Strawberry Daifuku</span></span></a></li>
+    </ul>
+  </div>
+  <div class="wrap rooms">
+    <a class="roomcard kk" href="#products" data-goto="kitkat">
+      <span class="field c-yellow">
+        <img src="assets/kitkat/kitkat-03.webp" width="950" height="941" loading="lazy" alt="KitKat Duo Matcha">
+        <img src="assets/kitkat/kitkat-01.webp" width="948" height="950" loading="lazy" alt="KitKat Strawberry Gateau">
+        <img src="assets/kitkat/kitkat-12.webp" width="950" height="939" loading="lazy" alt="KitKat Love">
+      </span>
+      <span class="cap"><strong>KitKat Japan</strong><span>Duo Matcha, Strawberry Gateau, Love</span></span>
+    </a>
+    <a class="roomcard rm" href="#products" data-goto="ramen">
+      <span class="field c-violet">
+        <img src="assets/ramen/ramen-05.webp" width="840" height="715" loading="lazy" alt="Paldo Bibimmen">
+        <img src="assets/ramen/ramen-08.webp" width="905" height="939" loading="lazy" alt="Nongshim Shin Ramyun Toomba Stir Fry">
+      </span>
+      <span class="cap"><strong>Ramen</strong><span>Paldo Bibimmen, Nongshim Shin Ramyun Toomba Stir Fry</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="show c-tangerine" data-city="2" aria-labelledby="show-h">
+  <div class="wrap show-head">
+    <h2 id="show-h">Line City</h2>
+    <div class="show-side">
+      <p>High Up ramune-style sparkling water</p>
+      <dl class="facts"><div><dt>Flavor</dt><dd>Strawberry Daifuku</dd></div><div><dt>Size</dt><dd>330 ml can</dd></div><div><dt>Origin</dt><dd>Product of Taiwan</dd></div></dl>
+      <button class="add" type="button" data-add="line-city" aria-pressed="false">Add to inquiry list</button>
+    </div>
+  </div>
+  <div class="railnav wrap" data-for="cities"><button type="button" data-dir="-1" aria-label="Previous design">Previous</button><button type="button" data-dir="1" aria-label="Next design">Next</button></div>
+  <div class="shelf"><ul class="cities rail" id="cities" aria-label="Line City designs">
+      <li><button type="button" data-city="1" aria-pressed="false"><img src="assets/cans/line-city-1.webp" width="379" height="689" loading="lazy" alt="Line City can with Tokyo artwork"><span>Tokyo</span></button></li>
+      <li><button type="button" data-city="2" aria-pressed="true"><img src="assets/cans/line-city-2.webp" width="379" height="689" loading="lazy" alt="Line City can with London artwork"><span>London</span></button></li>
+      <li><button type="button" data-city="3" aria-pressed="false"><img src="assets/cans/line-city-3.webp" width="386" height="689" loading="lazy" alt="Line City can with Hawaii artwork"><span>Hawaii</span></button></li>
+      <li><button type="button" data-city="4" aria-pressed="false"><img src="assets/cans/line-city-4.webp" width="381" height="689" loading="lazy" alt="Line City can with New York artwork"><span>New York</span></button></li>
+    </ul></div>
+</section>
+
+<section class="invite c-green">
+  <div class="wrap invite-in">
+    <h2>The catalog</h2>
+    <div><p>Collect what interests you, then send one inquiry.</p><a class="btn" href="#products">Browse the range</a></div>
+  </div>
+  <div class="ledge" aria-hidden="true"><img class="c" src="assets/cans/kuromi-goth-4.webp" width="383" height="690" loading="lazy" alt=""><img class="p" src="assets/ramen/ramen-02.webp" width="684" height="666" loading="lazy" alt=""><img class="c" src="assets/cans/bikini-bottom-1.webp" width="379" height="688" loading="lazy" alt=""><img class="c" src="assets/cans/transformers-bumblebee-2.webp" width="380" height="690" loading="lazy" alt=""><img class="p" src="assets/ramen/ramen-04.webp" width="887" height="770" loading="lazy" alt=""><img class="c" src="assets/cans/hangyodon-2.webp" width="380" height="690" loading="lazy" alt=""><img class="c" src="assets/cans/pochacco-1.webp" width="382" height="690" loading="lazy" alt=""><img class="p" src="assets/ramen/ramen-03.webp" width="708" height="670" loading="lazy" alt=""><img class="c" src="assets/cans/line-space-2.webp" width="386" height="690" loading="lazy" alt=""><img class="c" src="assets/cans/yellow-sally-2.webp" width="380" height="690" loading="lazy" alt=""></div>
+</section>
+
+<section class="brands" id="brands" data-room="white"><div class="wrap">
+  <h2 id="brands-h">Brands</h2>
+  <ul><li>High Up</li><li>Carry Carry</li><li>KitKat Japan</li><li>Heart</li><li>Vita Jalkton</li><li>Lay’s Thai</li></ul>
+</div></section>
+
+<section class="wholesale c-yellow">
+  <div class="wrap w-invite">
+    <div>
+      <h2>Bring the collection to your shelves.</h2>
+      <div class="acts"><a class="btn" href="#wholesale">Start an inquiry</a><a class="tlink" href="https://mitin.faire.com" rel="noopener">MITIN on Faire</a></div>
+    </div>
+    <figure class="carton"><img src="assets/cartons/kuromi-goth.webp" width="1101" height="560" loading="lazy" alt="Purple shipping carton of High Up Kuromi Goth, 24 cans of 330 ml"><figcaption><strong>High Up Kuromi Goth</strong><span>Case of 24 × 330 ml</span></figcaption></figure>
+  </div>
+</section>
+<noscript><p class="wrap noscript">The other pages of this preview need JavaScript.</p></noscript>
+</div>
+
+<!-- ====================================================== Products -->
+<div class="view catalog" data-view="products" data-room="white" hidden>
+  <div class="wrap">
+    <div class="head"><h1>The catalog</h1><p>High Up sparkling water, KitKat Japan and ramen. Collect what interests you, then send one inquiry.</p></div>
+  </div>
+  <div class="toolbar"><div class="wrap"><div class="tools">
+    <div class="tabs" role="group" aria-label="Filter products">
+      <button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="highup" aria-pressed="false">High Up</button><button type="button" data-filter="kitkat" aria-pressed="false">KitKat Japan</button><button type="button" data-filter="ramen" aria-pressed="false">Ramen</button><i class="ink" aria-hidden="true"></i>
+    </div>
+    <p class="shown" role="status" data-shown></p>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" data-mode="list" aria-pressed="false">Buyer list</button>
+    </div>
+  </div></div></div>
+  <div class="wrap" id="catalog-body"></div>
+</div>
+
+<!-- ====================================================== One series -->
+<div class="view" data-view="series" hidden>
+  <section class="room solo" aria-labelledby="series-h">
+    <div class="stage">
+      <div class="glow" aria-hidden="true"></div>
+      <h1 class="wall" id="series-h"><span class="wall-t"></span></h1>
+      <div class="controls"><button class="turn turn-l" type="button" data-turn="-1" aria-label="Turn the can to the left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H2M9 5L2 12L9 19"/></svg></button><div class="designs" role="group" aria-label="Designs in this series"></div><button class="turn turn-r" type="button" data-turn="1" aria-label="Turn the can to the right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H22M15 5L22 12L15 19"/></svg></button></div>
+      <div class="foot-row">
+        <div class="foot-l">
+          <p class="s-flavor" data-s="flavor"></p>
+          <p class="s-line" data-s="flavorNote"></p>
+          <p class="s-line">High Up ramune-style sparkling water</p>
+        </div>
+        <div class="foot-r" aria-live="polite">
+          <dl class="facts">
+            <div><dt>Size</dt><dd>330 ml can</dd></div>
+            <div data-caserow><dt>Case</dt><dd data-s="case"></dd></div>
+            <div><dt>Origin</dt><dd>Product of Taiwan</dd></div>
+            <div><dt>Design</dt><dd><span data-s="n">1</span> of 4</dd></div>
+          </dl>
+          <button class="btn" type="button" data-add="" aria-pressed="false"><span></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="lineup">
+    <h2 class="wrap">All four designs</h2>
+    <div class="lineup-row" role="img"></div>
+  </section>
+  <section class="s-case" data-room="white"><div class="wrap">
+    <figure class="carton"><span class="carton-wall"><img width="1101" height="560" alt=""></span><figcaption><strong></strong><span>Case of 24 × 330 ml</span></figcaption></figure>
+    <div class="s-add">
+      <h2>Put <span data-s="name"></span> on your shelves.</h2>
+      <p>The series joins your inquiry list as one line. Send the list when you are ready.</p>
+      <div class="acts"><button class="btn" type="button" data-add="" data-long aria-pressed="false"><span></span></button><a class="tlink" href="#products" data-goto="highup">All High Up series</a></div>
+    </div>
+  </div></section>
+  <nav class="neighbors" aria-label="More series"><a data-prev></a><a data-next></a></nav>
+</div>
+
+<!-- ====================================================== Wholesale -->
+<div class="view" data-view="wholesale" hidden>
+  <section class="colored"><div class="wrap w-grid">
+    <div class="w-left">
+      <h1>Bring the collection to your shelves.</h1>
+      <figure class="carton"><img src="assets/cartons/kuromi-goth.webp" width="1101" height="560" alt="Purple shipping carton of High Up Kuromi Goth, 24 cans of 330 ml"><figcaption><strong>High Up Kuromi Goth</strong><span>Case of 24 × 330 ml</span></figcaption></figure>
+    </div>
+    <form class="paper" data-room="white" id="inquiry" novalidate data-form="wholesale">
+      <div class="f wide"><p class="lab" id="inquiry-list-h">Your inquiry list</p><ul class="picked" data-picked aria-labelledby="inquiry-list-h"></ul><p class="none" data-none>Nothing collected yet. <a href="#products">Add products from the catalog</a></p></div>
+      <div class="f"><label for="inquiry-name">Name</label><input id="inquiry-name" name="name" autocomplete="name" required aria-describedby="inquiry-name-e"><p class="err" id="inquiry-name-e"></p></div>
+      <div class="f"><label for="inquiry-business">Business name</label><input id="inquiry-business" name="business" autocomplete="organization" required aria-describedby="inquiry-business-e"><p class="err" id="inquiry-business-e"></p></div>
+      <div class="f wide"><label for="inquiry-email">Email</label><input id="inquiry-email" name="email" type="email" autocomplete="email" required aria-describedby="inquiry-email-e"><p class="err" id="inquiry-email-e"></p></div>
+      <div class="f wide"><label for="inquiry-message">Message</label><textarea id="inquiry-message" name="message" rows="3"></textarea></div>
+      <p class="formnote wide"><strong>“Send by email” opens your own email app</strong> with this inquiry filled in. You press send there.</p>
+      <div class="formacts wide"><a class="btn" data-send href="mailto:customerservice@mitinusa.com">Send by email</a><button class="add" type="button" data-copyform>Copy the inquiry</button></div>
+      <p class="result wide" role="status" tabindex="-1"></p>
+    </form>
+  </div></section>
+  <section class="ways" data-room="white"><div class="wrap">
+    <div><h2>Order on Faire</h2><p>MITIN’s wholesale page is <a href="https://mitin.faire.com" rel="noopener">mitin.faire.com</a></p></div>
+    <div><h2>Send an inquiry</h2><p>Collect series and products in your inquiry list, add your details, and send it all in one email.</p></div>
+    <div><h2>Write to us</h2><p><a href="mailto:customerservice@mitinusa.com">customerservice@mitinusa.com</a></p><button class="copybtn" type="button" data-copy>Copy address</button></div>
+  </div></section>
+</div>
+
+<!-- ====================================================== About -->
+<div class="view about" data-view="about" hidden>
+  <p class="tagline"><span class="tagline-t">MEETING <span>HAPPINESS!</span></span></p>
+  <div class="wrap about-in">
+    <h1>MITIN imports snacks and drinks from Taiwan, Japan, South Korea, Thailand and other countries.</h1>
+    <dl class="about-side"><div><dt>Based in</dt><dd>Portland, Oregon</dd></div><div><dt>Distributes across</dt><dd>The United States and Canada</dd></div></dl>
+  </div>
+  <div class="ledge" aria-hidden="true"><img class="c" src="assets/cans/line-friends-1.webp" width="380" height="690" loading="lazy" alt=""><img class="c" src="assets/cans/snoopy-pastel-2.webp" width="387" height="692" loading="lazy" alt=""><img class="p" src="assets/ramen/ramen-06.webp" width="880" height="777" loading="lazy" alt=""><img class="c" src="assets/cans/kuromi-goth-2.webp" width="383" height="690" loading="lazy" alt=""><img class="k" src="assets/kitkat/kitkat-01.webp" width="948" height="950" loading="lazy" alt=""><img class="p" src="assets/ramen/ramen-05.webp" width="840" height="715" loading="lazy" alt=""><img class="c" src="assets/cans/hangyodon-1.webp" width="380" height="690" loading="lazy" alt=""><img class="c" src="assets/cans/pochacco-1.webp" width="382" height="690" loading="lazy" alt=""></div>
+</div>
+
+<!-- ====================================================== Contact -->
+<div class="view" data-view="contact" hidden>
+  <section class="colored"><div class="wrap w-grid">
+    <div class="w-left">
+      <h1>Write to us</h1>
+      <p class="address">customerservice<wbr>@mitinusa.com</p>
+      <div class="acts"><a class="btn" href="mailto:customerservice@mitinusa.com">Write an email</a><button class="add" type="button" data-copy>Copy address</button></div>
+      <p class="faire">Wholesale ordering on Faire: <a href="https://mitin.faire.com" rel="noopener">mitin.faire.com</a></p>
+      <div class="mini" aria-hidden="true"><img src="assets/cans/hangyodon-4.webp" width="380" height="690" alt=""><img src="assets/cans/hangyodon-2.webp" width="380" height="690" alt=""><img src="assets/cans/hangyodon-1.webp" width="380" height="690" alt=""><img src="assets/cans/hangyodon-3.webp" width="380" height="690" alt=""></div>
+    </div>
+    <form class="paper" data-room="white" id="note" novalidate data-form="contact">
+      <div class="f"><label for="note-name">Name</label><input id="note-name" name="name" autocomplete="name" required aria-describedby="note-name-e"><p class="err" id="note-name-e"></p></div>
+      <div class="f"><label for="note-business">Business name</label><input id="note-business" name="business" autocomplete="organization" required aria-describedby="note-business-e"><p class="err" id="note-business-e"></p></div>
+      <div class="f wide"><label for="note-email">Email</label><input id="note-email" name="email" type="email" autocomplete="email" required aria-describedby="note-email-e"><p class="err" id="note-email-e"></p></div>
+      <div class="f wide"><label for="note-message">Message</label><textarea id="note-message" name="message" rows="5"></textarea></div>
+      <p class="formnote wide"><strong>“Send by email” opens your own email app</strong> with this message filled in. You press send there.</p>
+      <div class="formacts wide"><a class="btn" data-send href="mailto:customerservice@mitinusa.com">Send by email</a><button class="add" type="button" data-copyform>Copy the message</button></div>
+      <p class="result wide" role="status" tabindex="-1"></p>
+    </form>
+  </div></section>
+</div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p class="f-tag">MEETING <span>HAPPINESS!</span></p>
+  <div class="f-top">
+    <a class="brand" href="#home" aria-label="MITIN, home"><span class="chip"><img src="assets/brand/logo-mark.png" alt="" width="288" height="382"></span><span>MITIN</span></a>
+    <nav class="f-nav" aria-label="Footer"><a href="#products">Products</a><a href="#brands">Brands</a><a href="#about">About</a><a href="#wholesale">Wholesale</a><a href="#contact">Contact</a></nav>
+    <div class="f-write"><h2>Write to us</h2><p><a href="mailto:customerservice@mitinusa.com">customerservice@mitinusa.com</a></p><p><button class="copybtn" type="button" data-copy>Copy address</button></p></div>
+    <div class="f-faire"><h2>Wholesale ordering</h2><p><a href="https://mitin.faire.com" rel="noopener">mitin.faire.com</a></p></div>
+  </div>
+  <div class="small"><p>Character and franchise names belong to their owners and appear here only as product names.</p><p>Privacy notice: not part of this preview</p><p>Preview. Wording and product facts are drafts.</p></div>
+</div></footer>
+
+<div class="tag" role="group" aria-label="Preview controls">
+  <p id="strength-h">Preview only. Color strength:</p>
+  <button type="button" data-strength-set="bright" aria-pressed="true">Bright</button><button type="button" data-strength-set="bold" aria-pressed="false">Bold</button>
+  <p class="tag-note">Wording and product facts are drafts.</p>
+</div>
+<div class="tray" id="tray" role="status" hidden><p></p><button type="button" data-open-list>View list (<span data-count>0</span>)</button></div>
+
+<dialog class="drawer" id="drawer" aria-labelledby="dr-h" data-room="white">
+  <div class="dr-top"><h2 id="dr-h">Inquiry list</h2><button type="button" data-close>Close</button></div>
+  <ul class="dr-items" data-drawer></ul>
+  <p class="none" data-none>Nothing collected yet. Add products from the catalog and they will wait here until you send one inquiry.</p>
+  <div class="dr-foot"><a class="tlink" href="#products" data-close>Browse the range</a><a class="btn" href="#wholesale" data-close>Continue to the inquiry</a></div>
+</dialog>
+
+<dialog class="sheetnav" id="menu" aria-label="Menu">
+  <div class="mn-top"><a class="brand" href="#home" data-close aria-label="MITIN, home"><span class="chip"><img src="assets/brand/logo-mark.png" alt="" width="288" height="382"></span><span>MITIN</span></a><button type="button" data-close>Close</button></div>
+  <nav aria-label="Phone menu"><a href="#products" data-close>Products</a><a href="#brands" data-close>Brands</a><a href="#about" data-close>About</a><a href="#wholesale" data-close>Wholesale</a><a href="#contact" data-close>Contact</a></nav>
+  <div class="mn-foot"><a class="btn" href="#wholesale" data-close>Start an inquiry</a><p>customerservice@mitinusa.com</p></div>
+</dialog>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -335,3 +335,21 @@ What was done about it:
 - Colors. The main hues of every series' cans were measured from the can pictures. Each series was then given one of ten vivid color families so that its cans stand out against the wall, and so that neighbours in a list never share a family. Each family has two strengths, Bright and Bold, and five roles (wall, text on the wall, big lettering, the light behind a product, the floor tone). Every pair was checked: text on a Bright wall is at least 7 to 1, on a Bold wall at least 4.5 to 1; big lettering at least 4.5 to 1 in Bright and 3 to 1 in Bold. The values are in `design/concepts/round-3/full-color/palette.css` and `palette.json`.
 - First screen. Four arrangements of the tagline and the can were tried with the real fonts and can pictures. Giant letters behind the can hide two or three letters of "HAPPINESS!", so the chosen arrangement sets the tagline in one line across the top with the can large and central under it (two lines on a phone).
 - The brief for round 3 was written, and the round 2 clickable mock-up was copied to `design/concepts/round-3/full-color/` as the starting point. The real site in `site/` is not touched in this round.
+
+### Round 3 mock-up built and checked (same day)
+
+- The implementer reworked the copy of the round 2 mock-up in `design/concepts/round-3/full-color/` to the brief: white ground, every wall from the checked color sheet, the new first screen, larger products in every tile, vivid showcase and wholesale walls, the footer on MITIN Green, and a preview-only switch between Bright and Bold. Its own notes, with the measurements and the choices it made, are in `NOTES.md` in that folder.
+- The director looked at its screenshots in both strengths at 1440x900 and 390x844 (first screen for four series, the scroll scene, a series page, Products, Wholesale, About, Contact, the inquiry list, the phone menu) and found the look finished and consistent.
+- Two things the director changed afterwards: the page description and the script that keeps typed form fields, both needed by the private page viewer, were put back; and small marks under the tagline, the tops of the hidden series name showing through at some window sizes, were removed by moving the hidden name further down. Checked again at 1200x610, 1440x900, 1024x700 and 390x844: no marks, no errors, the scroll scene still shows the name.
+- The mock-up was packed (124 files, 10.1 MB) and checked in the private page viewer in both strengths, then created as a private page for the owner. Link: [[Round 1 concept links]].
+
+Known weak spots, told to the owner or kept for the real build:
+
+- In windows between 960 and 1130 px wide the can is 47 to 56% of the screen's height, under the brief's 56%; on a 320x568 phone it is 37%.
+- The KitKat pictures are advertising squares with their own backgrounds, so those tiles look busier than the can tiles. Clean cut-outs of the packs would fix this.
+- The can pictures are about 690 px high and look a little soft at the new size on sharp screens. Larger originals would fix this.
+- The mock-up still shows wording that the real site leaves out until it is confirmed (the countries MITIN imports from, "Product of Taiwan"). It carries the same "drafts" line as round 2.
+
+### Still to verify (cannot be done on this machine)
+
+For the round 3 mock-up: Safari and Firefox, real phones, a computer with a graphics card, a screen reader, the turning 3D can inside the page viewer.

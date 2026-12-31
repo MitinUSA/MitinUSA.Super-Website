@@ -10,9 +10,9 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 
 **Where we are (2026-12-31):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). The tool test is done: **Astro** was chosen over Next.js (D-019, reasons in [[Stack decision (proposal)]]). The real website is now being built, in the folder `site/`.
 
-**In progress:** the first build stage, ten tasks: project setup, content records, design tokens and room colors, the shell, the inquiry list, the 3D can stage, the series pages, the Products page, the Home page, then quality checks. Plan: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Each task is built by one agent and checked by a second before the next starts. A clickable mock-up of the main pages is also being finished. **Status 2026-12-31:** all ten tasks of the first stage are done and reviewed (setup, records, colors and type, shell, inquiry list, 3D can stage, series pages, Products page, Home page, quality gates). The whole build was then reviewed once more as one piece. That review found one real fault (Home could show the wrong can after arriving from a series page) and a short list of small items; all were fixed in one round and checked again. **The first private preview is ready for the owner.** What was decided on the way and what is still open: [[Build 1 decisions and open items]].
+**In progress:** the look is being revised (D-020). The owner saw the first private preview and found it "a bit bland and less colorful"; they want Daylight's color with Spotlight's product focus. Round 3, "Full Color", answers that as a clickable mock-up: every screen is one vivid wall with a large product in front of it, in two color strengths to choose from. Brief: `design/concepts/round-3/BRIEF.md`. The first build stage (Home, Products, 24 series pages) is finished and tested; its code is not changed until the owner approves the new look. The plan for the second stage is paused for the same reason.
 
-**What the owner can do now:** look at the first private preview (Home, Products and the 24 High Up series pages; the link is in the chat and in [[Round 1 concept links]]) and say what should change; send the current product list (nothing in the catalog is confirmed yet, so the public version of the site would show no products).
+**What the owner can do now:** open the Full Color mock-up (the link is in the chat and in [[Round 1 concept links]]), switch between Bright and Bold at the lower left, and say which strength to use and whether the first screen is right (Q-B6, Q-B7). Still wanted as before: the current product list (nothing in the catalog is confirmed yet, Q-C1) and approval of the draft wording (Q-B5).
 
 ## Phase status
 
@@ -20,7 +20,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 |---|---|---|
 | 1. Discovery | Done, with gaps | MITIN's live site has now been opened directly: [[Live site first-hand check]]. Its original images were collected: [[Asset Overview]]. Still open: Faire refused to open, and the Windows laptop was not inspected. (Corrected 2026-12-31. This row used to say the live site and the Faire page "were not opened directly". That is now true of Faire only.) |
 | 2. Free tool research | Done, with gaps | Several pricing and legal pages could not be opened; nothing was test-installed; no tutorial video could be watched |
-| 3. Creative direction | Done. Direction B "Daylight Gallery" (D-010); written design approved (D-018) | Headlines and wording are still drafts until the owner approves them (Q-B5) |
+| 3. Creative direction | Reopened in part. Direction B "Daylight Gallery" (D-010) stays; its look is being made more colorful and more product-first (D-020), shown as the round 3 mock-up and waiting for the owner | Headlines and wording are still drafts until the owner approves them (Q-B5) |
 | 4. Design system | Done for this stage | Tokens, a checked room color and lettering color for all 24 series, shared button styles and a preview-only style guide page are built and reviewed |
 | 5. Implementation | In progress | First stage: Home, series pages, Products. Second stage: Brands, About, Wholesale, Contact, Privacy, sending an inquiry |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
@@ -33,7 +33,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 | Blocker | What it stops | Who can lift it |
 |---|---|---|
 | Saving to GitHub works since 2026-12-31. The owner fixed the connection | All committed work is on the branch `claude/sweet-bell-yaddwa`. Pictures and the held folders are kept out on purpose (D-003, D-013) | The director saves after each reviewed build task |
-| The two design plugins the owner asked for, Frontend Design and Impeccable, are still not enabled on the account | This concept round was art-directed without them. A second pass waits for them (D-005) | The owner (Q-A2) |
+| The two design plugins the owner asked for, Frontend Design and Impeccable, are still not switched on for the cloud session (checked 2026-12-31: the first is in the account's plugin list but off, the second is not in the list) | Round 3 followed their published guidance by hand instead (D-020). With the plugins switched on, the same guidance would load by itself | The owner (Q-A2) |
 | No laptop is connected | Blender and the Obsidian app themselves have not been used yet. The vault is plain Markdown that Obsidian can open | The owner (Q-A1) |
 
 ## Waiting on the owner
