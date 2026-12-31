@@ -1,0 +1,21 @@
+---
+// What a record holds, as plain rows of text on the wall: no box and no ground (styles/room.css). The slot
+// is for what belongs under them, a link or a button.
+import { mode } from '../lib/catalog.ts';
+
+interface Props {
+  facts: { label: string; value: string }[];
+  /** Whether the record still waits for the owner. The public build never says so. */
+  toConfirm?: boolean;
+}
+const { facts, toConfirm = false } = Astro.props;
+---
+<div class="facts">
+  {facts.length > 0 && (
+    <dl>
+      {facts.map(({ label, value }) => <div data-fact={label.toLowerCase()}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  )}
+  <slot />
+  {toConfirm && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+</div>

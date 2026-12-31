@@ -53,7 +53,7 @@ test('axe finds nothing wrong in the middle of the exhibit', async ({ page }) =>
     scrollTo({ top: .511 * (room.offsetHeight - room.querySelector<HTMLElement>('[data-pin]')!.offsetHeight), behavior: 'instant' }));
   await expect(page.locator('[data-lettering]:visible > span')).toHaveCSS('opacity', '1');
   await expect(page.locator('h1')).toHaveCSS('opacity', '0');
-  const arrived = () => page.locator('[data-caption]:visible').evaluateAll(all => all.map(el => Math.round(Number(getComputedStyle(el).opacity) * 10) / 10));
+  const arrived = () => page.locator('[data-exhibit] [data-caption]:visible').evaluateAll(all => all.map(el => Math.round(Number(getComputedStyle(el).opacity) * 10) / 10));
   await expect.poll(async () => (await arrived())[0]).toBe(1);
   expect((await arrived()).slice(1).every(opacity => opacity === 0)).toBe(true);
   await scan(page);

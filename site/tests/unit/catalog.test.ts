@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   seriesPage,
-  cardFacts, categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesFacts, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible,
+  cardFacts, categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesFacts, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -111,6 +111,12 @@ test('the placard has the facts of the record, in a fixed order, and nothing for
     { label: 'Flavor', value: 'Grape' }, { label: 'Size', value: '330 ml' },
     { label: 'Case', value: '24 x 330 ml' }, { label: 'Designs', value: '4' },
   ]);
+});
+
+test('on a wall the brand and the series are no rows, for they stand above the facts', () => {
+  assert.deepEqual(wallFacts(series({})), []);
+  const facts = { flavor: fact('Grape'), size: fact('330 ml'), origin: fact('Moon'), caseSize: fact('24 x 330 ml'), designs: 4 };
+  assert.deepEqual(wallFacts(series(facts)).map(({ label }) => label), ['Flavor', 'Size', 'Origin', 'Case', 'Designs']);
 });
 
 test('an origin on record is on the placard and the cards, between the size and the case', () => {

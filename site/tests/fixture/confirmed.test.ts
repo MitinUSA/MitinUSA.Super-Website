@@ -89,7 +89,7 @@ test('a series page exists for each confirmed series with a picture, and for no 
 });
 
 test('Home has the hero with the two full series, the showcase, the collection and the brands', () => {
-  assert.deepEqual(pieces(home, /<button type="button" data-choose-series=/g, '</button>').map(text), FULL);
+  assert.deepEqual([...home.matchAll(/<button type="button" data-choose-series=[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name), FULL);
   assert.deepEqual(headings(home, 2), [...FULL, 'The collection', FULL[0], 'Brands', 'Bring the collection to your shelves.']);
   const [showcase] = pieces(home, /<section class="show"/g, '</section>');
   assert.equal(showcase!.match(/data-wall/g)?.length, 4);
@@ -103,6 +103,23 @@ test('Home has the hero with the two full series, the showcase, the collection a
   const [brands] = pieces(home, /<section class="brands/g, '</section>');
   assert.deepEqual(pieces(brands!, /<li\b/g, '</li>').map(text).sort(), confirmed<Brand>('brands').map(({ name }) => name).sort());
   assert.deepEqual(confirmed<Brand>('brands').map(({ name }) => name).sort(), ['High Up', 'KitKat Japan', 'Paldo']);
+});
+
+test('with one series to show Home has its hero and no switcher', () => {
+  const [folder, out] = [path.join(site, '.fixture/one-series'), path.join(site, 'dist/fixture-one')];
+  try {
+    cpSync(records, folder, { recursive: true });
+    const file = path.join(folder, 'series/bunny-konbini.json');
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), status: 'hold' }));
+    const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', out], { CONTENT_DIR: path.relative(site, folder) });
+    assert.equal(status, 0, output);
+    const one = main(readFileSync(path.join(out, 'index.html'), 'utf8'));
+    assert.match(one, /data-stage data-series="hangyodon"/);
+    assert.deepEqual(headings(one, 2).slice(0, 2), ['Hangyodon', 'The collection']);
+    assert.doesNotMatch(one, /data-choose-series|class="switcher"/);
+  } finally {
+    for (const made of [folder, out]) rmSync(made, { recursive: true, force: true });
+  }
 });
 
 test('nothing in it waits for the owner, and with the real records the gate says that it does', () => {

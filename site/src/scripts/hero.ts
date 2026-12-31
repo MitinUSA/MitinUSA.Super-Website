@@ -3,8 +3,8 @@
 import { stageOf } from './can-stage.ts';
 import { onPage } from './lifecycle.ts';
 
-/** One entry of the JSON that HeroRoom.astro writes into the page. */
-interface HeroSeries { id: string; room: string; lettering: string }
+/** One entry of the JSON that HeroRoom.astro writes into the page: a series and its wall. */
+interface HeroSeries { id: string; room: string; deep: string; soft: string; floor: string }
 
 /** Sent on the room when another series is in it, for the exhibit's scene. */
 export const SERIES_CHANGE = 'series-change';
@@ -31,8 +31,7 @@ onPage(() => {
     if (!next || id === shown) return;
     shown = id;
     // Registered colors with a transition, so every painted surface moves together (shell.css).
-    root.style.setProperty('--room', next.room);
-    root.style.setProperty('--deep', next.lettering);
+    for (const role of ['room', 'deep', 'soft', 'floor'] as const) root.style.setProperty(`--${role}`, next[role]);
     stage?.showSeries(id);
     for (const button of buttons) button.ariaPressed = String(button.dataset.chooseSeries === id);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,24 +44,18 @@ onPage(() => {
 
   for (const button of buttons) {
     const id = button.dataset.chooseSeries!;
-    button.addEventListener('click', () => {
-      change(id);
-      // Where the names are a row that scrolls sideways, the chosen one comes fully into it.
-      const row = button.parentElement!;
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      row.scrollTo({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' });
-    }, { signal });
+    button.addEventListener('click', () => change(id), { signal });
     // The picture is on its way before the button is pressed.
     for (const sign of ['pointerenter', 'focus']) button.addEventListener(sign, () => stage?.prepare(id), { signal, once: true });
   }
 
-  const paintBar = () => bar.toggleAttribute('data-paper', home.getBoundingClientRect().bottom <= bar.offsetHeight / 2);
+  const paintBar = () => bar.toggleAttribute('data-white', home.getBoundingClientRect().bottom <= bar.offsetHeight / 2);
   addEventListener('scroll', paintBar, { signal, passive: true });
   addEventListener('resize', paintBar, { signal });
   paintBar();
 
   return () => {
     stop.abort();
-    bar.removeAttribute('data-paper');
+    bar.removeAttribute('data-white');
   };
 });

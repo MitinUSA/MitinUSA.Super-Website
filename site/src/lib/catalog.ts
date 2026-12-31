@@ -137,6 +137,9 @@ export function seriesFacts({ brand, name, flavor, size, origin, caseSize, desig
   ].flatMap(({ label, value }) => value === undefined ? [] : [{ label, value }]);
 }
 
+/** The facts as rows on the wall. The series' name and brand are no rows: they stand above. */
+export const wallFacts = (series: Series) => seriesFacts(series).filter(({ label }) => label !== 'Brand' && label !== 'Series');
+
 /** The lines under the name on a card: the facts the record holds, and nothing for the ones it lacks. */
 export function cardFacts({ flavor, size, origin, caseSize }: Series | Product): string[] {
   return [flavor?.value, size?.value, origin && `Origin, ${origin.value}`, caseSize && `Case, ${caseSize.value}`]

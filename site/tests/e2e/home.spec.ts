@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { heroSeries, seriesState, showcaseSeries, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
+import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
+import { wallOf as wallOfRoom } from '../../src/lib/palette.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -28,7 +29,8 @@ const stage = (page: Page) => page.locator('[data-stage]');
 const still = (page: Page) => page.locator('[data-still]');
 const switcher = (page: Page) => page.getByRole('group', { name: 'Choose a series' });
 const choice = (page: Page, { name }: Series) => switcher(page).getByRole('button', { name, exact: true });
-const placard = (page: Page) => page.locator('.hero .placard:visible');
+/** The shown series' name, brand, facts and link, on the wall. */
+const label = (page: Page) => page.locator('.hero .label:visible');
 const thumbs = (page: Page) => stage(page).locator('[data-design]:visible');
 const rootRoom = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -52,18 +54,65 @@ test.beforeEach(({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
+const actions = (page: Page) => page.locator('.lead .acts');
+const SENTENCE = 'MITIN imports snacks and drinks and supplies stores across the United States and Canada.';
+
 test.describe('the hero', () => {
-  test('says what MITIN does and stands the first series on the plinth', async ({ page }) => {
+  test('says what MITIN does and shows the first series', async ({ page }) => {
     await open(page);
     await expect(page).toHaveTitle('MITIN: imported snacks and drinks for stores');
     await expect(headline(page)).toHaveText('MEETING HAPPINESS!');
-    await expect(page.locator('main').getByText('MITIN imports snacks and drinks and supplies stores across the United States and Canada.')).toBeVisible();
+    // On a phone the sentence follows in the exhibit.
+    await expect(page.locator('main').getByText(SENTENCE).filter({ visible: true })).toHaveCount(1);
+    await expect(page.locator('.lead p')).toBeVisible({ visible: page.viewportSize()!.width >= 960 });
     expect(await rootRoom(page)).toBe(rgb(first.room!));
     await expect(stage(page)).toHaveAttribute('data-series', first.id);
     await expect(still(page)).toHaveAttribute('fetchpriority', 'high');
     await expect(thumbs(page)).toHaveCount(first.designs!);
-    await expect(placard(page)).toContainText(first.flavor!.value);
-    await expect(placard(page).getByText('to confirm', { exact: true })).toHaveCount(1);
+    await expect(label(page)).toContainText(first.flavor!.value);
+    await expect(label(page).getByText('to confirm', { exact: true })).toBeVisible();
+  });
+
+  test('the facts are the ones on record, without the brand and the series, which stand above them', async ({ page }) => {
+    await open(page);
+    await expect(label(page).locator('.series-name')).toHaveText(first.name);
+    await expect(label(page).locator('.maker')).toHaveText(first.brand);
+    const facts = wallFacts(first);
+    await expect(label(page).locator('dt')).toHaveText(facts.map(({ label }) => label));
+    await expect(label(page).locator('dd')).toHaveText(facts.map(({ value }) => value));
+    const wide = page.viewportSize()!.width >= 960;
+    for (const [i, { label: name }] of facts.entries()) {
+      await expect(label(page).locator('dd').nth(i)).toBeVisible({ visible: wide || name === 'Flavor' });
+    }
+  });
+
+  test('is one flat wall: no plinth, no placard, no daylight, no box behind the words', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('[data-pin] :is(.daylight, .plinth, .placard)')).toHaveCount(0);
+    const grounds = await page.locator('.hero :is(.label, .facts, .facts dl, .lead), [data-caption]').evaluateAll(all => all.map(el => {
+      const { backgroundColor, backgroundImage, borderStyle } = getComputedStyle(el);
+      return `${backgroundColor} ${backgroundImage} ${borderStyle}`;
+    }));
+    expect(grounds.length).toBeGreaterThan(5);
+    expect([...new Set(grounds)]).toEqual(['rgba(0, 0, 0, 0) none none']);
+  });
+
+  test('the switcher has a dot of at least 44 px for every series, in the color of its wall', async ({ page }) => {
+    await open(page);
+    const dots = switcher(page).getByRole('button');
+    await expect(dots).toHaveCount(heroes.length);
+    for (const [i, item] of heroes.entries()) {
+      await expect(dots.nth(i)).toHaveAccessibleName(item.name);
+      await expect(dots.nth(i)).toHaveAttribute('aria-pressed', String(i === 0));
+      const { width, height } = (await dots.nth(i).boundingBox())!;
+      expect(Math.min(width, height), item.name).toBeGreaterThanOrEqual(44);
+      await dots.nth(i).click();
+      await expect(switcher(page).locator('[aria-pressed="true"]')).toHaveCount(1);
+      await expect(switcher(page).locator('[aria-pressed="true"] i')).toHaveCSS('background-color', rgb(item.room!));
+      // The ring of the chosen one.
+      expect(await dots.nth(i).evaluate(el => getComputedStyle(el, '::before').borderTopColor)).toBe(rgb('#14130F'));
+      expect(await dots.nth((i + 1) % heroes.length).evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
+    }
   });
 
   test('the first screen fits the window, and nothing on it covers another thing', async ({ page }) => {
@@ -73,26 +122,28 @@ test.describe('the hero', () => {
     const { width, height } = page.viewportSize()!;
     for (const item of heroes) {
       await choice(page, item).click();
-      await expect(placard(page)).toContainText(item.name);
-      const parts = {
-        headline: await words(headline(page)),
-        sentence: await words(page.locator('.lead p')),
-        actions: await words(page.locator('.lead .acts')),
+      await expect(label(page)).toContainText(item.name);
+      const parts: Record<string, Box> = {
+        headline: await box(headline(page)),
+        actions: await box(actions(page)),
         can: await box(still(page)),
-        placard: await box(placard(page)),
+        label: await box(label(page)),
         controls: await box(stage(page).locator('.controls')),
         switcher: await box(switcher(page)),
       };
-      const names = Object.keys(parts) as (keyof typeof parts)[];
+      if (width >= 960) parts.sentence = await box(page.locator('.lead p'));
+      const names = Object.keys(parts);
       const bar = await box(page.locator('header'));
       for (const name of names) {
-        const { left, top, right, bottom } = parts[name];
+        const { left, top, right, bottom } = parts[name]!;
         expect(top, `${item.id}: ${name}`).toBeGreaterThanOrEqual(bar.bottom);
         expect(left, `${item.id}: ${name}`).toBeGreaterThanOrEqual(0);
         expect(right, `${item.id}: ${name}`).toBeLessThanOrEqual(width);
         expect(bottom, `${item.id}: ${name}`).toBeLessThanOrEqual(height);
         for (const other of names) {
-          if (other !== name) expect(cross(parts[name], parts[other]), `${item.id}: ${name} and ${other}`).toBe(false);
+          // On a wide wall the can stands in front of the letters.
+          if (width >= 960 && [name, other].sort().join() === 'can,headline') continue;
+          if (other !== name) expect(cross(parts[name]!, parts[other]!), `${item.id}: ${name} and ${other}`).toBe(false);
         }
       }
     }
@@ -107,10 +158,15 @@ test.describe('the hero', () => {
     await expect(page).toHaveTitle('The catalog | MITIN');
   });
 
-  test('choosing the second series changes the wall, the can, the designs, the placard, the link and the lettering', async ({ page }) => {
+  test('choosing the second series changes the wall, the can, the designs, the name, the facts and the link', async ({ page }) => {
     await open(page);
     await choice(page, second).click();
-    await expect.poll(() => rootRoom(page), { timeout: 1200 }).toBe(rgb(second.room!));
+    const wall = wallOfRoom(second.room!)!;
+    expect(await page.evaluate(() => ['--room', '--deep', '--soft', '--floor'].map(name => document.documentElement.style.getPropertyValue(name))))
+      .toEqual([wall.room, wall.deep, wall.soft, wall.floor]);
+    await page.waitForTimeout(900);   // the repaint is over by then
+    await expect(page.locator('[data-home]')).toHaveCSS('background-color', rgb(wall.room), { timeout: 1 });
+    await expect(headline(page)).toHaveCSS('color', rgb(wall.deep), { timeout: 1 });
     await expect(choice(page, second)).toHaveAttribute('aria-pressed', 'true');
     await expect(switcher(page).locator('[aria-pressed="true"]')).toHaveCount(1);
     await expect(stage(page)).toHaveAttribute('data-can', `${second.id}-1`);
@@ -118,9 +174,9 @@ test.describe('the hero', () => {
     await expect(still(page)).toHaveAttribute('alt', second.pictures.find(({ design }) => design === 1)!.alt);
     await expect(thumbs(page)).toHaveCount(second.designs!);
     await expect(stage(page).locator('[data-design][aria-pressed="true"]')).toHaveCount(1);
-    await expect(placard(page)).toContainText(second.name);
-    await expect(placard(page)).toContainText(second.flavor!.value);
-    await expect(placard(page).getByRole('link', { name: 'See this series' })).toHaveAttribute('href', new RegExp(`products/sparkling-water/${second.id}/index\\.html$`));
+    await expect(label(page).locator('.series-name')).toHaveText(second.name);
+    await expect(label(page).locator('dd')).toHaveText(wallFacts(second).map(({ value }) => value));
+    await expect(label(page).getByRole('link', { name: 'See this series' })).toHaveAttribute('href', new RegExp(`products/sparkling-water/${second.id}/index\\.html$`));
     await thumbs(page).nth(1).click();
     await expect(stage(page)).toHaveAttribute('data-can', `${second.id}-2`);
   });
@@ -161,7 +217,7 @@ test.describe('the hero', () => {
         await new Promise(resolve => setTimeout(resolve, 50));
       }
     }, [heroes[1]!.id, heroes[2]!.id, heroes[3]!.id, heroes[1]!.id, last.id]);
-    await expect(placard(page)).toContainText(last.name);
+    await expect(label(page)).toContainText(last.name);
     await expect.poll(() => rootRoom(page)).toBe(rgb(last.room!));
     await expect(stage(page)).toHaveAttribute('data-can', `${last.id}-1`);
     const canvas = page.locator('canvas');
@@ -187,8 +243,12 @@ test.describe('the hero', () => {
 });
 
 const skipLink = (page: Page) => page.getByRole('link', { name: 'Skip the exhibit' });
-const lettering = (page: Page) => page.locator('[data-lettering]:visible');
-const captions = (page: Page) => page.locator('[data-caption]:visible');
+/** The shown series' name, also before the scene, when it is hidden. */
+const lettering = (page: Page) => page.locator('[data-exhibit]:not([hidden]) [data-lettering]');
+/** What the exhibit says about the series. */
+const captions = (page: Page) => page.locator('[data-exhibit] [data-caption]:visible');
+/** Those, and on a phone the sentence about MITIN before them. */
+const allCaptions = (page: Page) => page.locator('[data-caption]:visible');
 /** What the exhibit says about a series, in order, straight from its record. */
 const facts = (item: Series) => [
   ...(item.flavor ? [item.flavor.value] : []),
@@ -214,14 +274,16 @@ test.describe('the exhibit', () => {
     expect(length / height).toBeGreaterThanOrEqual(2);
     expect(length / height).toBeLessThanOrEqual(2.5);
     await expect(headline(page)).toBeVisible();
-    await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '0');
+    await expect(lettering(page)).toBeHidden();
 
     await scrollTo(page, length * 0.4);
     await expect(headline(page)).toHaveCSS('opacity', '0');
     await expect(page.locator('.lead')).toBeHidden();
+    await expect(lettering(page)).toBeVisible();
     await expect(lettering(page)).toHaveText(first.name);
     await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '1');
     await expect(lettering(page)).toHaveCSS('color', rgb(first.lettering!));
+    await expect(lettering(page)).toHaveCSS('font-weight', '800');
     await expect(captions(page).last()).toHaveCSS('opacity', '0');
 
     await scrollTo(page, length);
@@ -247,15 +309,15 @@ test.describe('the exhibit', () => {
       for (let i = 0; i < 10; i++) {
         await scrollTo(page, length * i / 9);
         const where = `${item.name}, position ${i + 1} of 10`;
-        const [name, can, controls, skip] = await Promise.all([box(lettering(page)), box(still(page)), box(page.locator('.exhibit-stand .designs:visible')), box(skipLink(page))]);
-        const all = await Promise.all((await captions(page).all()).map(box));
-        const arrived = await captions(page).evaluateAll(all => all.map(caption => Number(getComputedStyle(caption).opacity) > 0));
+        const [name, can, controls, skip] = await Promise.all([box(lettering(page)), box(still(page)), box(stage(page).locator('.designs:visible')), box(skipLink(page))]);
+        const all = await Promise.all((await allCaptions(page).all()).map(box));
+        const arrived = await allCaptions(page).evaluateAll(all => all.map(caption => Number(getComputedStyle(caption).opacity) > 0));
         for (const [n, caption] of all.entries()) {
           // One that has not arrived cannot be seen. It waits in its place, and never on the lettering's.
           expect(cross(caption, name), `${where}: caption ${n + 1} and the lettering`).toBe(false);
           expect(arrived[n] && cross(caption, can), `${where}: caption ${n + 1} and the can`).toBe(false);
           expect(arrived[n] && cross(caption, controls), `${where}: caption ${n + 1} and the designs`).toBe(false);
-          expect(cross(await words(captions(page).nth(n)), skip), `${where}: caption ${n + 1} and the link`).toBe(false);
+          expect(cross(await words(allCaptions(page).nth(n)), skip), `${where}: caption ${n + 1} and the link`).toBe(false);
           expect(caption.left).toBeGreaterThanOrEqual(0);
           expect(caption.right).toBeLessThanOrEqual(page.viewportSize()!.width);
         }
@@ -263,6 +325,9 @@ test.describe('the exhibit', () => {
         if (page.viewportSize()!.width >= 960) {
           for (const [n, a] of all.entries()) for (const b of all.slice(n + 1)) expect(cross(a, b), `${where}: two captions`).toBe(false);
         }
+        // On a wide wall the can covers the lowest fifth of the letters at most, and on a phone none.
+        const cover = name.bottom - can.top;
+        if (i === 9) expect(cover, `${where}: the can over the lettering`).toBeLessThanOrEqual(page.viewportSize()!.width >= 960 ? .2 * (name.bottom - name.top) : 1);
         const letters = await words(lettering(page));
         expect(letters.right, `${where}: the lettering fits`).toBeLessThanOrEqual(page.viewportSize()!.width);
         expect(name.top, `${where}: the lettering is under the bar`).toBeGreaterThanOrEqual((await box(page.locator('.bar'))).bottom - 1);
@@ -283,6 +348,21 @@ test.describe('the exhibit', () => {
     expect(await travel(page)).toBe(length);
     await expect(headline(page)).toHaveCSS('opacity', '0');
     await expect(page.locator('.lead')).toBeHidden();
+  });
+
+  test('on a phone the sentence about MITIN comes before the captions, and makes way for them', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    const sentence = page.locator('[data-caption="sentence"]');
+    if (page.viewportSize()!.width >= 960) return expect(sentence).toBeHidden();
+    const length = await travel(page);
+    await expect(sentence).toHaveText(SENTENCE);
+    await expect(sentence).toHaveCSS('opacity', '0');
+    await scrollTo(page, length * .31);
+    await expect(sentence).toHaveCSS('opacity', '1');
+    await expect(actions(page)).toBeHidden();
+    await scrollTo(page, length * .45);
+    await expect(sentence).toHaveCSS('opacity', '0');
   });
 
   test('"Skip the exhibit" is reached by keyboard and leads to the next section', async ({ page }) => {
@@ -324,7 +404,7 @@ test.describe('the exhibit', () => {
     await expect.poll(() => rootRoom(page)).toBe(rgb(first.room!));
     await expect(page.locator('.pin-spacer')).toHaveCount(0);
     const bar = page.locator('.bar');
-    await expect(bar).not.toHaveAttribute('data-paper');
+    await expect(bar).not.toHaveAttribute('data-white');
     await expect(bar).not.toHaveAttribute('style');
     const own = await page.evaluate(() => document.documentElement.getAttribute('style'));
     expect(own).not.toContain(second.room!);
@@ -392,7 +472,7 @@ test.describe('the exhibit', () => {
 const WINDOWS = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [393, 660], [412, 740], [960, 540], [960, 600], [1000, 600], [1024, 600], [1100, 620], [1280, 600],
   // And three that a wider search found.
   [320, 720], [640, 660], [960, 900],
-  // Where the sentence takes three lines.
+  // Phones a little narrower or higher than the usual ones.
   [344, 700], [360, 680], [360, 740], [374, 680]] as const;
 /** The short ones the scene must fit all the same, and the ones it cannot, which show the stills. */
 const SCENE_IN = ['375x667', '390x664', '393x660', '412x740', '960x600', '1000x600', '1024x600', '1100x620', '1280x600', '640x660', '960x900', '360x680', '360x740', '374x680'];
@@ -412,52 +492,49 @@ test.describe('in short and narrow windows', () => {
       for (const item of [first, last]) {
         await scrollTo(page, 0);
         await choice(page, item).click();
-        await expect(placard(page)).toContainText(item.name);
+        await expect(label(page)).toContainText(item.name);
         await expect(skipLink(page)).toHaveCSS('opacity', '1');
-        const actions = page.locator('.lead .acts > *');
+        const [inquiry, range] = [actions(page).locator('> *').first(), actions(page).locator('> *').last()];
         const apart: Record<string, Box> = {
-          headline: await words(headline(page)),
-          sentence: await words(page.locator('.lead p')),
-          inquiry: await box(actions.first()),
-          range: await box(actions.last()),
-          placard: await box(placard(page)),
-          // The can, and the plinth's front under it: beside the can the stage is only wall.
+          headline: await box(headline(page)),
+          inquiry: await box(inquiry),
+          range: await box(range),
+          label: await box(label(page)),
+          // Beside the can the stage is only wall.
           can: await box(still(page)),
           controls: await box(stage(page).locator('.controls')),
           switcher: await box(switcher(page)),
           skip: await box(skipLink(page)),
         };
         if (width >= 960) {
-          // The plinth as it is drawn: its top, 32 px high, and its front.
-          apart.plinth = await page.locator('.home .plinth').evaluate(el => {
-            const { left, right, bottom } = el.getBoundingClientRect();
-            return { left, right, bottom, top: bottom - parseFloat(getComputedStyle(el, '::after').height) - 32 };
-          });
+          apart.sentence = await box(page.locator('.lead p'));
+          expect(apart.headline!.bottom - apart.can!.top, `${item.name}: the can over the headline`).toBeLessThanOrEqual(.2 * (apart.headline!.bottom - apart.headline!.top));
+          // In front of the letters, as measured. For the rest of them the can starts below.
+          apart.headline!.bottom = Math.min(apart.headline!.bottom, apart.can!.top);
         }
-        const onTheStage = (...pair: string[]) => pair.includes('plinth') && pair.some(name => ['can', 'controls', 'switcher'].includes(name));
         const names = Object.keys(apart);
         for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
-          if (!onTheStage(a, b)) expect(cross(apart[a]!, apart[b]!), `${item.name}: ${a} and ${b}`).toBe(false);
+          expect(cross(apart[a]!, apart[b]!), `${item.name}: ${a} and ${b}`).toBe(false);
         }
         // What the held room cuts off, no scrolling brings back.
         const room = await box(page.locator('[data-pin]'));
-        for (const name of ['sentence', 'inquiry', 'range', 'skip']) {
+        for (const name of ['label', 'inquiry', 'range', 'skip']) {
           expect(apart[name]!.bottom, `${item.name}: ${name} ends inside the room`).toBeLessThanOrEqual(room.bottom + 0.5);
           if (scene) expect(apart[name]!.bottom, `${item.name}: ${name} ends inside the window`).toBeLessThanOrEqual(height + 0.5);
         }
-        for (const target of [actions.first(), actions.last(), skipLink(page)]) await target.click({ trial: true });
+        for (const target of [inquiry, range, skipLink(page)]) await target.click({ trial: true });
 
         if (!scene) continue;
         const length = await travel(page);
         for (let i = 0; i < 10; i++) {
           await scrollTo(page, length * i / 9);
           const others = {
-            lettering: await words(lettering(page)), can: await box(still(page)), designs: await box(page.locator('.exhibit-stand .designs:visible')),
+            lettering: await words(lettering(page)), can: await box(still(page)), designs: await box(stage(page).locator('.designs:visible')),
             left: await box(stage(page).locator('.turn-left')), right: await box(stage(page).locator('.turn-right')),
             switcher: await box(switcher(page)), skip: await box(skipLink(page)),
           };
           await expect(skipLink(page)).toBeInViewport({ ratio: 1 });
-          for (const caption of await captions(page).all()) {
+          for (const caption of await allCaptions(page).all()) {
             if (await caption.evaluate(el => Number(getComputedStyle(el).opacity) === 0)) continue;
             const place = await box(caption);
             for (const [name, other] of Object.entries(others)) expect(cross(place, other), `${item.name}, position ${i + 1} of 10: a caption and ${name}`).toBe(false);
@@ -482,7 +559,7 @@ test.describe('in short and narrow windows', () => {
         return Math.min(...sizes);
       };
       expect(await smallest(page.locator('.lead p')), 'sentence').toBeGreaterThanOrEqual(16);
-      expect(await smallest(page.locator('.hero .placard dl')), 'placard').toBeGreaterThanOrEqual(15);
+      expect(await smallest(page.locator('.hero .facts dl')), 'facts').toBeGreaterThanOrEqual(16);
       expect(await smallest(page.locator('[data-caption]')), 'captions').toBeGreaterThanOrEqual(16);
     });
   }
@@ -503,6 +580,76 @@ test.describe('in short and narrow windows', () => {
   });
 });
 
+/** Window sizes, with the least share of the window's height the can takes, and what else must hold there. */
+const FIRST_SCREENS = [
+  { size: [1440, 900], can: .56, inside: true, covered: .2 },
+  { size: [1280, 720], can: .56, inside: true, covered: .2 },
+  { size: [1024, 768], can: .56, covered: .2 },
+  { size: [960, 900], can: .56, covered: .2 },
+  { size: [1024, 1366], can: .56, covered: .2 },
+  { size: [1200, 610], can: .48 },
+  { size: [1024, 700], can: .48 },
+  { size: [390, 844], can: .42, inside: true, covered: 0 },
+  { size: [360, 640], can: .36, covered: 0 },
+] as const;
+
+test.describe('the first screen', () => {
+  test.beforeEach(({}, { project }) => test.skip(project.name !== 'desktop', 'it sets the window itself'));
+
+  for (const { size: [width, height], can: share, ...more } of FIRST_SCREENS) {
+    test(`shows the can large, with nothing in its way, at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(headline(page)).toHaveCSS('font-weight', '800');
+      await expect(headline(page)).toHaveCSS('color', rgb(first.lettering!));
+      const [meeting, happiness] = await headline(page).locator('span').evaluateAll(all => all.map(el => el.getBoundingClientRect().top)) as [number, number];
+      if (width >= 960) expect(happiness).toBeCloseTo(meeting, 0);
+      else expect(happiness).toBeGreaterThan(meeting + 20);
+
+      const dots = await box(switcher(page));
+      for (const item of heroes) {
+        await choice(page, item).click();
+        await expect(label(page)).toContainText(item.name);
+        const [can, letters] = [await box(still(page)), await box(headline(page))];
+        expect((can.bottom - can.top) / height, `${item.name}: the can's height`).toBeGreaterThanOrEqual(share);
+        if ('covered' in more) expect(letters.bottom - can.top, `${item.name}: the can over the tagline`).toBeLessThanOrEqual(more.covered * (letters.bottom - letters.top) + .5);
+        const parts = {
+          facts: await box(label(page)), thumbnails: await box(stage(page).locator('.controls')),
+          actions: await box(actions(page)), switcher: await box(switcher(page)),
+        };
+        expect(parts.switcher.top, `${item.name}: the dots stay where they are`).toBeCloseTo(dots.top, 0);
+        const all = Object.entries(parts);
+        for (const [i, [name, part]] of all.entries()) {
+          for (const [other, place] of all.slice(i + 1)) expect(cross(part, place), `${item.name}: ${name} and ${other}`).toBe(false);
+          const over = Math.min(Math.min(part.right, can.right) - Math.max(part.left, can.left), Math.min(part.bottom, can.bottom) - Math.max(part.top, can.top));
+          expect(over, `${item.name}: ${name} over the can`).toBeLessThanOrEqual(4);
+          if ('inside' in more) {
+            expect(Math.min(part.left, part.top), `${item.name}: ${name}`).toBeGreaterThanOrEqual(0);
+            expect(part.right, `${item.name}: ${name}`).toBeLessThanOrEqual(width);
+            expect(part.bottom, `${item.name}: ${name}`).toBeLessThanOrEqual(height);
+          }
+        }
+      }
+    });
+  }
+
+  for (const [width, height] of [[1200, 610], [1024, 700], [1440, 900], [390, 844]] as const) {
+    test(`the exhibit's lettering is not there before the scene at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await expect(lettering(page)).toBeHidden();
+      await sceneReady(page);
+      await expect(lettering(page)).toBeHidden();
+      await scrollTo(page, await travel(page) / 2);
+      await expect(lettering(page)).toBeVisible();
+      await expect(lettering(page)).toHaveText(first.name);
+      await scrollTo(page, 0);
+      await expect(lettering(page)).toBeHidden();
+    });
+  }
+});
+
 const collection = (page: Page) => page.locator('#collection');
 const rail = (page: Page) => collection(page).locator('[data-rail]');
 const showcase = (page: Page) => page.locator('[data-showcase]');
@@ -514,7 +661,8 @@ test.describe('the sections below', () => {
   test('have one h1 and a heading each, in order', async ({ page }) => {
     await open(page);
     await expect(headline(page)).toHaveCount(1);
-    await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText([first.name, 'The collection', shownCans.name, 'Brands', 'Bring the collection to your shelves.']);
+    // The exhibit's name is hidden until its scene begins.
+    await expect(page.locator('main h2').and(page.locator(':not([hidden] *)'))).toHaveText([first.name, 'The collection', shownCans.name, 'Brands', 'Bring the collection to your shelves.']);
     await expect(collection(page).getByRole('heading', { level: 3 })).toHaveText(['High Up', 'KitKat Japan', 'Ramen']);
   });
 
@@ -659,6 +807,7 @@ test.describe('the sections below', () => {
 test('the public Home has its words and the invitation, and nothing that waits for the owner', async () => {
   const html = readFileSync(new URL('../../dist/site/index.html', import.meta.url), 'utf8');
   expect(html).toMatch(/<h1[^>]*>\s*<span[^>]*>MEETING<\/span>\s*<span[^>]*>HAPPINESS!<\/span>/);
+  expect(html).toMatch(/<html[^>]*style="--room:#FFFFFF;/);
   expect(html).toContain('Bring the collection to your shelves.');
   expect(html).not.toContain('to confirm');
   for (const part of ['data-choose-series', 'data-stage', 'data-exhibit', 'data-skip-scene', 'id="collection"', 'data-showcase', '>Brands<', '<figure']) expect(html, part).not.toContain(part);
@@ -670,7 +819,7 @@ test.describe('without scripts', () => {
   test('Home says and shows everything', async ({ page }) => {
     await open(page);
     await expect(headline(page)).toHaveText('MEETING HAPPINESS!');
-    await expect(page.locator('main').getByText('MITIN imports snacks and drinks', { exact: false })).toBeVisible();
+    await expect(page.locator('main').getByText(SENTENCE).filter({ visible: true })).toHaveCount(1);
     await expect(still(page)).toBeVisible();
     await expect(lettering(page)).toHaveText(first.name);
     await expect(captions(page)).toContainText(facts(first));

@@ -1,12 +1,12 @@
 ---
-// One button per hero series, on the front of the plinth. scripts/hero.ts makes them work.
+// One round dot per hero series, in the color of that series' wall. scripts/hero.ts makes them work.
 import type { Series } from '../lib/catalog.ts';
 
 interface Props { series: Series[] }
 const { series } = Astro.props;
 ---
 <div class="switcher" role="group" aria-label="Choose a series">
-  {series.map(({ id, name }, i) => (
-    <button type="button" data-choose-series={id} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+  {series.map(({ id, name, room }, i) => (
+    <button type="button" data-choose-series={id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={name}><i style={`background:${room}`}></i></button>
   ))}
 </div>

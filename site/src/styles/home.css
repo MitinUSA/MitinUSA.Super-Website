@@ -1,151 +1,141 @@
-/* Home. First the room: the hero, and the exhibit it turns into while the page scrolls.
-   --rows and --columns say how the switcher's names stand on the plinth (HeroRoom.astro). --t goes from 0, the hero, to 1,
-   the can in the middle of the room (scripts/exhibit-scene.ts). .daylight, .plinth and .placard are
-   drawn in room.css, from the sizes given here. */
+/* Home. First the wall: the first screen, and the exhibit it turns into while the page scrolls.
+   HeroRoom.astro gives --rows, the most facts a series has, and --widest, its longest name in em. --t goes
+   from 0, the first screen, to 1, the exhibit (scripts/exhibit-scene.ts). The can, its light and its shadow
+   are drawn in stage.css, the facts in room.css, from the sizes given here. */
 .home {
   position: relative;
   background: var(--room);
 
-  --tall: max(100svh - var(--tag), 532px);
-  --lip: 17px;                                  /* as in stage.css */
-  --front: calc(98px + var(--rows) * 44px);     /* the plinth's front: the designs and the series */
-  --plinth-w: 500px;
-  /* In a narrow, high window it leaves 356px for the words, which take one line of actions, and 236px for the placard. */
-  --room-can: clamp(200px, min(60svh, var(--tall) - var(--bar) - var(--front) - 2 * var(--lip) - 20px, (100vw - 2 * var(--margin) - var(--gap) - 236px - 356px) / .575), 620px);
-  --exhibit-w: calc(.575 * var(--room-can));    /* a can's width */
-  --exhibit-h: var(--room-can);
-  --gap: clamp(34px, 4.3vw, 62px);              /* from the can to the placard */
-  /* The middle of the plinth, or as far left of it as the placard needs to be 236px wide. */
-  --at: 63.5cqi;
-  --cx: min(var(--at), 100cqi - var(--margin) - 236px - var(--exhibit-w) / 2 - var(--gap));
-  /* The headline ends before the can. "HAPPINESS!" is 4.9 times as wide as its size. */
-  --fs-hero: clamp(56px, min(8.9cqi, 20svh, (var(--cx) - var(--exhibit-w) / 2 - var(--margin) - 28px) / 4.9), 172px);
-  --shelf: color-mix(in oklab, var(--room), var(--ink) 9%);
+  --raw: calc(100svh - var(--tag));
+  --tall: max(var(--raw), 532px);
+  --lip: 12px;                                  /* from the can's foot to the designs */
+  --thumbs: 76px;
+  /* Letters are .66 of their size high, and their line is .7, so that the heading's box is the letters.
+     The can begins where they are covered by a sixth. */
+  --fs-hero: min(10.2vw, 17.2svh, 190px);
+  --over: calc(.67 * var(--fs-hero));
+  --below: 4px;                                 /* under the designs */
+  --free: calc(var(--tall) - var(--below) - var(--thumbs) - var(--lip) - var(--over) - var(--bar) - 8px);
+  --sides: 552px;                               /* what the can leaves for the words: six dots on each side */
+  --can: min(var(--free), (100cqi - 2 * var(--margin) - var(--sides)) / .575, 900px);
+  --spare: calc((var(--free) - var(--can)) / 2);   /* above and below, in a high and narrow window */
+  --top: calc(var(--bar) + 8px + var(--spare));
+  --half: calc(.2875 * var(--can));             /* half of the can's width */
+  --stage-w: max(350px, .8 * var(--can));
+  /* The words at the sides, clear of the can and of the designs under it. */
+  --col: min(370px, 50cqi - var(--margin) - var(--half) - 20px, 50cqi - var(--margin) - 190px);
+  --fs-name: min(clamp(30px, 2.7cqi, 42px), var(--col) / var(--widest, 1));
+  --row: 24px;
+  --facts-h: calc(var(--fs-name) + 38px + var(--rows, 0) * var(--row) + 44px);
 }
 .pin { container-type: inline-size; position: relative; isolation: isolate; overflow: clip; }
 .hero { position: relative; }
 
-.home h1 { font-size: var(--fs-hero); line-height: .92; margin-left: -.045em; }
-.home h1 span { display: block; width: max-content; }
-.lead .acts, .invite .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.home h1 { color: var(--deep); font-size: var(--fs-hero); font-weight: 800; letter-spacing: -.045em; white-space: nowrap; }
+/* Not isolated, so that the light lies on the wall behind the letters. */
+.home .stage { --light: calc(1.7 * var(--can)); --can: inherit; --lip: inherit; isolation: auto; }
+.home .stage .controls { height: var(--thumbs); padding-top: 0; }
+.lead .acts, .invite .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
 
-.plinth { z-index: 1; }
-.exhibit-stand { width: 100%; height: calc(var(--room-can) + 2 * var(--lip) + var(--front)); }
-.home .stage { width: 100%; height: auto; }
+.switcher { display: flex; margin-left: -8px; }
+.switcher button { display: grid; place-items: center; width: 46px; height: 46px; outline-offset: -1px; }
+.switcher i, .switcher [aria-pressed='true']::before { grid-area: 1 / 1; border: 2px solid var(--ink); border-radius: 50%; }
+.switcher i { width: 28px; height: 28px; transition: scale var(--t-hover) var(--ease-enter); }
+.switcher [aria-pressed='true']::before { content: ''; width: 40px; height: 40px; }
+@media (hover: hover) { .switcher button:hover i { scale: 1.12; } }
 
-.switcher { display: flex; }
-.switcher button { position: relative; flex: none; min-height: 44px; font-size: 15.5px; line-height: 20px; white-space: nowrap; }
-.switcher button::after { content: ''; position: absolute; inset: auto 0 8px; height: 2px; background: var(--ink); scale: 0 1; transform-origin: 0 0; transition: scale var(--t-in) var(--ease-enter); }
-@media (hover: hover) { .switcher button:hover::after { scale: 1 .5; } }
-.switcher [aria-pressed='true']::after, .switcher [aria-pressed='true']:hover::after { scale: 1; }
-.switcher [aria-pressed='true'] { font-weight: 600; }
-
-.labels { z-index: 2; }
-.home .placard { position: relative; inset: auto; justify-self: stretch; width: auto; margin: 0; }
+.series-name { font: 700 var(--fs-name)/1 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+.maker { margin-top: 6px; font-size: 16px; line-height: 22px; }
+.label .facts { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; margin-top: 10px; line-height: var(--row); }
+.label .facts dl { flex: 0 0 100%; }
+.label .more { font-size: 16px; }
 .placard .more { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -12px; font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 
 /* The top bar is White once the room has left it (scripts/hero.ts). */
 .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -1px; background: var(--white); opacity: 0; transition: opacity 300ms var(--ease-enter); }
-.bar[data-paper]::before { opacity: 1; }
-.bar[data-paper] { border-bottom-color: rgb(20 19 15 / .14); }
+.bar[data-white]::before { opacity: 1; }
+.bar[data-white] { border-bottom-color: rgb(20 19 15 / .14); }
 
 @media (min-width: 960px) {
-  .home h1 { width: max-content; }
-  .hero { height: var(--tall); padding: calc(var(--bar) + 7.5svh) var(--margin) 0; }
-  /* Above the plinth, whose box is wider than the can and would take the clicks. */
-  .lead { position: relative; z-index: 2; width: min(430px, 35cqi, var(--cx) - var(--exhibit-w) / 2 - var(--margin) - 16px); margin-top: 4.6svh; }
-  .lead .acts { margin-top: 30px; }
-  .home .plinth { translate: calc(var(--t, 0) * (50cqi - var(--cx))) 0; }
-  .switcher { display: grid; grid-template-columns: repeat(var(--columns), auto); justify-content: center; justify-items: center; gap: 0 28px; padding-top: 4px; }
-  .labels {
-    --left: calc(var(--cx) + var(--exhibit-w) / 2 + var(--gap));
-    position: absolute;
-    left: var(--left);
-    bottom: calc(var(--front) + .19 * var(--room-can));
-    width: min(300px, 100cqi - var(--left) - var(--margin));
-  }
+  .hero { height: var(--tall); }
+  .home h1 { position: absolute; inset: calc(var(--top) + .1 * var(--fs-hero)) 0 auto; line-height: .7; text-align: center; }
+  .home .stage { position: absolute; top: calc(var(--top) + var(--over) - var(--lip)); left: calc(50cqi - var(--stage-w) / 2); width: var(--stage-w); }
+  .who, .lead { position: absolute; z-index: 2; bottom: 52px; width: var(--col); }
+  .who { left: var(--margin); }
+  .lead { right: var(--margin); }
+  .home .stage .controls { width: max-content; margin-inline: auto; }
+  /* In the exhibit the dots stand at the foot of the wall, where the facts were. */
+  .switcher { translate: 0 calc(var(--t, 0) * (var(--facts-h) + 40px)); }
+  .labels { min-height: var(--facts-h); margin: 6px 0 -10px; }
+  .lead .acts { margin-top: 20px; }
 }
-
-/* In a low window the plinth's front is tighter, so that the can keeps its height. */
+/* In a high and narrow one the words stand below the can, beside the designs, so that it stays large. */
+@media (min-width: 960px) and (max-width: 1100px) and (min-height: 1040px) {
+  .home { --below: 230px; --sides: 0px; --col: calc(50cqi - var(--margin) - 184px); }
+  .home .stage .controls { gap: 8px; }
+  .home .stage .turn { width: 44px; }
+}
+/* In a low window everything but the can gives up a little. */
+@media (min-width: 960px) and (max-height: 760px) {
+  .home { --row: 22px; }
+}
 @media (min-width: 960px) and (max-height: 700px) {
-  .home { --plinth-w: clamp(430px, 40cqi, 500px); --front: calc(78px + var(--rows) * 44px); --room-can: clamp(200px, var(--tall) - var(--bar) - var(--front) - 2 * var(--lip) - 10px, 420px); }
-  .hero { padding-top: calc(var(--bar) + 5svh); }
-  .lead .acts { margin-top: 22px; }
-  .home .stage .controls { padding-top: 6px; }
+  .home { --thumbs: 64px; }
   .home .stage .designs button { height: 64px; }
   .home .stage .designs img { height: 54px; }
-  .switcher { padding-top: 0; }
+  .lead p { font-size: 17px; line-height: 25px; }
 }
 
-/* Where the window is low the words reach down beside the plinth. Where it is narrow too, they end before it. */
-@media (min-width: 960px) and (max-width: 1180px) and (max-height: 760px) {
-  .lead { width: min(430px, 35cqi, var(--cx) - var(--plinth-w) / 2 - var(--margin) - 14px); }
-  .switcher { column-gap: 14px; }
-}
-
-/* On a phone the plinth is a shelf across the room, which also holds the words. */
+/* On a phone all stands in one column, and the can takes the height the rest leaves. These follow svh, so
+   nothing moves when a phone's browser hides its bars. */
 @media (max-width: 959px) {
   .home {
-    /* In a short window everything gives up a little. These follow svh, so nothing moves when a phone's
-       browser hides its bars. Where the sentence takes a third line, the rest is as in a window that much lower. */
-    --third-line: 0px;
-    --h: calc(100svh - var(--third-line));
-    --front: calc(clamp(var(--least-front, 72px), .17 * var(--h) - 44px, 82px) + min(1, var(--rows)) * 44px);
-    --skip: 44px;                               /* the lowest line of the shelf: the way past the exhibit */
-    --words: calc(116px + var(--third-line) + var(--skip));
-    --gap: 22px;
-    --fs-hero: clamp(42px, min(17.6vw, .083 * var(--h), .21 * var(--h) - 93.5px), 104px);
-    --tall: max(100svh - var(--tag), 592px + var(--third-line));
-    --least-can: 146px;                         /* beside anything smaller the placard would reach the headline */
-    --room-can: clamp(var(--least-can), min(84cqi, var(--tall) - var(--bar) - 28px - 1.84 * var(--fs-hero) - var(--front) - 2 * var(--lip) - var(--words)), 520px);
-    --cx: max(var(--margin) + var(--exhibit-w) / 2, 30cqi);
+    --tall: max(var(--raw), 540px);
+    --lip: 6px;
+    --air: 6px;                                 /* from the tagline to the can */
+    --thumbs: clamp(50px, 7.4svh, 62px);
+    --fs-hero: clamp(42px, min(17.2vw, 8.3svh), 104px);
+    --over: calc(1.76 * var(--fs-hero));
+    --words: 150px;                             /* the dots, the name with the flavor, the actions */
+    /* The last line is the way past the exhibit. A window that is too low for the scene (LEAST in
+       scripts/exhibit-scene.ts) has it below the first screen. */
+    --skip: clamp(8px, (var(--raw) - 635px) * 999, 44px);
+    --gap: clamp(4px, 1.4svh, 14px);            /* from the can's foot to the designs */
+    --can: min(var(--tall) - var(--bar) - 2px - var(--over) - var(--air) - var(--lip) - var(--gap) - var(--thumbs) - var(--words) - var(--skip), 760px, 150cqi);
+    --fs-name: clamp(20px, 5.4cqi, 30px);
   }
-  .home .daylight { left: 18cqi; width: 96cqi; height: 58svh; }
-  .hero { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-height: var(--tall); }
-  .home h1 { padding: calc(var(--bar) + 14px) var(--margin) 0; }
-  .home .plinth { grid-area: 2 / 1; align-self: end; padding: 14px 0 0; }
-  .home .stand { translate: calc((1 - var(--t, 0)) * (var(--cx) - 50cqi)) 0; }
-  .home .stage .controls { justify-content: flex-start; padding-inline: var(--margin); }
-  .switcher { gap: 20px; margin-top: 4px; padding-inline: var(--margin); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .switcher button { font-size: 15px; outline-offset: -2px; }
-  .labels { grid-area: 2 / 1; align-self: end; width: min(230px, 100cqi - var(--margin) - var(--cx) - var(--exhibit-w) / 2 - var(--gap)); margin: 0 0 calc(var(--front) + clamp(4px, .22 * var(--h) - 142px, 21px)) calc(var(--cx) + var(--exhibit-w) / 2 + var(--gap)); }
-  .home .placard { padding: clamp(8px, .05 * var(--h) - 25px, 12px) 12px; line-height: clamp(19px, .027 * var(--h), 20px); }
-  /* So narrow that a value needs the whole line. Only a number cannot stand without its label. */
-  .home .placard dl > div { display: flex; gap: .35em; }
-  .home .placard :is([data-fact='brand'], [data-fact='series'], [data-fact='flavor'], [data-fact='size']) dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .home .placard .to-confirm { margin-top: 6px; }
-  .home .placard .more { margin-bottom: -10px; }
-  /* The line to the can, with a dot where it ends. room.css draws it on a wide window only. */
-  .home .placard::before { content: ''; position: absolute; top: 62px; right: 100%; width: calc(var(--gap) + 10px); height: 1px; background: var(--ink); }
-  .home .placard::after { content: ''; position: absolute; top: 60px; right: calc(100% + var(--gap) + 8px); width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
-  .lead { grid-area: 3 / 1; min-height: calc(var(--words) - var(--skip)); padding: 8px var(--margin) 6px; }
-  .hero::after { content: ''; z-index: -1; grid-area: 3 / 1; background: var(--shelf); }
-  .lead p { max-width: 34em; font-size: 16px; line-height: 22px; }
-  .lead .acts { margin-top: 10px; gap: 8px 22px; }
-  .lead .btn { min-height: 48px; padding-inline: 22px; }
+  .hero { display: flex; flex-direction: column; justify-content: space-between; min-height: var(--tall); padding: calc(var(--bar) + 2px) var(--margin) var(--skip); }
+  .home h1 { margin-left: -.045em; line-height: .88; }
+  .home h1 span { display: block; width: max-content; }
+  .home .stage { width: 100%; margin-top: calc(var(--air) - var(--lip)); }
+  .home .stage .controls { margin-top: var(--gap); }
+  .home .stage .designs button, .home .stage .turn { height: var(--thumbs); }
+  .home .stage .designs img { height: calc(var(--thumbs) - 10px); }
+  .switcher button { width: 44px; height: 44px; }
+  .label { position: relative; min-height: 46px; margin-top: 4px; padding-right: 114px; }
+  .label .facts { margin-top: 2px; column-gap: 8px; line-height: 22px; }
+  .label .facts dl { flex: none; }
+  /* The other facts, the brand and the sentence follow in the exhibit. */
+  .maker, .label .facts dl > :not([data-fact='flavor']), .home:not(.bare) .lead p { display: none; }
+  .label [data-fact='flavor'] { display: block; }
+  .label [data-fact='flavor'] dd { font-weight: 400; }
+  .label dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .label .more { position: absolute; right: 0; top: 0; }
+  .lead { padding-top: 6px; }
+  .lead .acts { gap: 8px 20px; min-height: 48px; }
+  .lead .btn { min-height: 48px; padding-inline: 20px; }
 }
 
-/* The buttons of the designs are higher here (stage.css). */
-@media (min-width: 640px) and (max-width: 959px) {
-  .home { --least-front: 82px; }
-}
-/* Low and wide: the facts stand in two columns, so that the placard ends under the headline. */
-@media (min-width: 640px) and (max-width: 959px) and (max-height: 720px) {
-  .labels { width: 320px; }
-  .home .placard dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
-}
-@media (max-width: 374px) {
-  .home { --third-line: 22px; }
-}
-/* Here a fact takes two lines, so the headline is smaller, and the can leaves the placard 131px or more. */
-@media (max-width: 359px) {
-  .home { --room-can: calc(100vw - 142px); --fs-hero: clamp(42px, min(13.2vw, .21 * var(--h) - 93.5px), 50px); }
+@media (max-width: 959px) and (max-height: 700px) {
+  .home { --air: 0px; --gap: 5px; --words: 146px; }
+  .label { margin-top: 2px; }
+  .lead { padding-top: 4px; }
 }
 
 /* The exhibit without the scene: the name on the wall, then a still for each caption. */
-.exhibit { padding: clamp(64px, 8vw, 120px) var(--margin); background: color-mix(in oklab, var(--room), var(--white) 34%); }
+.exhibit { padding: clamp(48px, 6vw, 96px) var(--margin) clamp(64px, 8vw, 120px); }
 .exhibit[hidden] { display: none; }
-.lettering { color: var(--deep); letter-spacing: -.045em; }
+.lettering { color: var(--deep); font-weight: 800; letter-spacing: -.045em; }
 /* On one line where it fits, and no word wider than the wall: small letters come out wider than --one says. */
 .exhibit .lettering { font-size: min((100cqi - 2 * var(--margin)) / max(.94 * var(--one), var(--split)), 200px); }
 .lettering > span, .stops { display: block; }
@@ -156,22 +146,22 @@
 .caption { margin-top: var(--s-5); font-size: 16px; line-height: 23px; }
 .caption > * { display: block; }
 .caption small { font-size: inherit; }
-.caption strong { font: 600 36px/1 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+.caption strong { font: 700 clamp(34px, 4cqi, 58px)/.96 var(--display); letter-spacing: -.04em; text-wrap: balance; }
 .caption small + strong, .caption strong + span { margin-top: 10px; }
 
 .skip-scene { font-size: 16px; }
 
 @media (min-width: 960px) {
-  .skip-scene { position: absolute; z-index: 3; top: calc(var(--tall) - 60px); right: var(--margin); }
+  .skip-scene { position: absolute; z-index: 3; top: calc(var(--tall) - 48px); right: var(--margin); }
+  [data-caption='sentence'] { display: none; }
 }
 @media (max-width: 959px) {
   .skip-scene { margin: 0 var(--margin) var(--s-2); }
-  .pin:has(.skip-scene) { background: var(--shelf); }
-  .pin:has(.skip-scene) .hero { isolation: isolate; background: var(--room); }
+  [data-caption='sentence'] { padding: 0 var(--margin); font-size: 18px; line-height: 27px; }
   .stops { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The scene: the room is held still while the page scrolls 2.25 window heights further. Whether it runs
+/* The scene: the wall is held still while the page scrolls 2.25 window heights further. Whether it runs
    is asked again, in the same words, in scripts/exhibit-scene.ts. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 560px),
   (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 959px) and (orientation: portrait) {
@@ -179,89 +169,65 @@
     height: calc(var(--tall) + 225svh);
 
     .pin { position: sticky; top: 0; height: var(--tall); }
-    .exhibit { position: absolute; inset: 0; padding: 0; background: none; pointer-events: none; }
+    .exhibit { position: absolute; inset: 0; padding: 0; pointer-events: none; }
     .exhibit[hidden] { display: none; }
     .stops, .stop { display: contents; }
     .stop img { display: none; }
 
-    .lettering { position: absolute; left: var(--margin); font-size: var(--fs); }
+    /* In the tagline's place, behind the can, and not there at all until the scene brings it. */
+    .lettering { visibility: hidden; position: absolute; z-index: -1; left: var(--margin); width: calc(100cqi - 2 * var(--margin)); font-size: var(--fs); }
     /* --here goes from 0 to 1 as the name or a caption arrives. */
     .lettering > span { opacity: var(--here, 0); translate: 0 calc((1 - var(--here, 0)) * .3em); }
-    .caption { position: absolute; z-index: 2; margin: 0; opacity: var(--here, 0); translate: 0 calc((1 - var(--here, 0)) * 24px); }
+    .caption { position: absolute; z-index: 2; margin: 0; opacity: var(--here, 0); translate: 0 calc((1 - var(--here, 0)) * 24px); pointer-events: none; }
   }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 560px) {
   .home:not(.bare, [data-stills]) {
-    --shrink: .14;                              /* the can makes room for the lettering */
-    --beside: calc(var(--plinth-w) / 2 + 20px); /* from the middle of the room to a caption */
+    --shrink: .14;                              /* the can makes room for larger letters */
     .stand { scale: calc(1 - var(--t, 0) * var(--shrink)); transform-origin: 50% calc(100% - var(--lip)); }
-    .daylight { translate: calc(var(--t, 0) * -9cqi) 0; }
 
-    .lettering { --fs: min((100cqi - 2 * var(--margin)) / (.94 * var(--one)), 32svh); top: calc(var(--bar) + 1.6svh); width: calc(100cqi - 2 * var(--margin)); text-align: center; white-space: nowrap; }
-    .exhibit { --under: calc(var(--bar) + 1.6svh + 1.1 * min((100cqi - 2 * var(--margin)) / (.94 * var(--one)), 32svh) + 18px); }
-
-    .caption { --reach: calc(var(--beside) - .27 * (1 - var(--shrink)) * var(--room-can) + 12px); width: min(290px, 50cqi - var(--beside) - var(--margin)); padding: 20px 22px 22px; background: var(--white); }
-    .caption strong { font-size: clamp(26px, 2.6cqi, 36px); }
-    .caption[data-place='right'] { left: calc(50cqi + var(--beside)); top: var(--under); }
-    .caption[data-place='left'] { right: calc(50cqi + var(--beside)); top: calc(var(--under) + 9svh); }
-    .caption[data-place='low'] { --reach: 30px; left: calc(50cqi + var(--beside)); bottom: 84px; }
-    /* The thin line to the can, or to the designs on the plinth, with a dot where it ends. */
-    .caption::before { content: ''; position: absolute; top: 40px; right: 100%; width: var(--reach); height: 1px; background: var(--ink); }
-    .caption::after { content: ''; position: absolute; top: 38px; right: calc(100% + var(--reach) - 2px); width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
-    .caption[data-place='left']::before { right: auto; left: 100%; }
-    .caption[data-place='left']::after { right: auto; left: calc(100% + var(--reach) - 2px); }
-  }
-}
-/* In a low window the name stands to the left of the can, and the can keeps its size. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 560px) and (max-height: 700px) {
-  .home:not(.bare, [data-stills]) {
-    --shrink: 0;
     .exhibit {
-      --wall-w: calc(50cqi - var(--exhibit-w) / 2 - 24px - var(--margin));
-      --fs: max(min(var(--wall-w) / var(--one), 29svh), min(var(--wall-w) / var(--split), 19svh));
-      --under: calc(var(--bar) + 20px);
+      /* As wide as the wall, or as high as the can leaves. */
+      --fs: min((100cqi - 2 * var(--margin)) / (.94 * var(--one)), 32svh, var(--fs-hero) + var(--shrink) * var(--can) / .67);
+      --under: calc(var(--top) + 1.06 * var(--fs));
+      --gap: clamp(24px, 5cqi, 72px);
+      --beside: calc(50cqi + (1 - var(--shrink)) * var(--half) + var(--gap));
     }
-    .lettering { --fs: inherit; width: var(--wall-w); text-align: left; white-space: normal; }
-    .caption[data-place='left'] {
-      --wide: min(290px, 50cqi - var(--beside) - var(--margin));
-      --reach: calc(50cqi - var(--margin) - var(--wide) - .27 * var(--room-can) + 12px);
-      right: auto; left: var(--margin); top: calc(var(--bar) + 1.6svh + .95 * var(--lines) * var(--fs) + 24px);
-    }
+    .lettering { top: calc(var(--top) + .1 * var(--fs)); line-height: .7; text-align: center; white-space: nowrap; }
+
+    .caption { width: min(400px, 100cqi - var(--beside) - var(--margin)); font-size: 18px; line-height: 26px; }
+    .caption strong { font-size: clamp(30px, min(4cqi, 7svh), 58px); }
+    .caption[data-place='right'] { left: var(--beside); top: calc(var(--under) + 2svh); }
+    .caption[data-place='left'] { max-width: 340px; right: var(--beside); top: calc(var(--under) + 8svh); }
+    .caption[data-place='low'] { left: var(--beside); bottom: calc(var(--below) + var(--thumbs) + 16px + max(0px, .3 * (100svh - 700px))); }
   }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 959px) and (orientation: portrait) {
   .home:not(.bare, [data-stills]) {
-    .exhibit {
-      --wall-w: calc(100cqi - 2 * var(--margin));
-      --title: calc(1.84 * var(--fs-hero));
-      --fs: min(var(--wall-w) / var(--split), var(--title) / 1.9);
-    }
-    /* In the headline's place, a name of one line in the middle of it. */
-    .lettering { display: grid; align-content: center; top: calc(var(--bar) + 14px); width: var(--wall-w); height: var(--title); }
+    /* As large as the tagline, or larger where it takes one line only. */
+    .exhibit { --fs: min((100cqi - 2 * var(--margin)) / var(--split), (2 - .5 * var(--lines)) * var(--fs-hero)); }
+    .lettering { display: grid; align-content: end; top: calc(var(--bar) + 2px); height: var(--over); margin-left: -.045em; line-height: .88; }
     .lettering span span { display: block; width: max-content; }
-    /* One fixed place on the shelf, where the hero's words were. */
-    .caption { top: calc(var(--tall) - var(--words) + 8px); left: var(--margin); right: var(--margin); font-size: 16px; line-height: 22px; }
+    /* One fixed place, where the first screen's words were. */
+    .caption { inset: calc(var(--tall) - var(--skip) - var(--words) + 50px) var(--margin) auto; padding: 0; font-size: 16px; line-height: 22px; }
     .caption strong { font-size: 34px; }
     .caption small + strong, .caption strong + span { margin-top: 4px; }
     .skip-scene { position: absolute; z-index: 3; right: var(--margin); top: calc(var(--tall) - var(--skip)); margin: 0; }
-    /* The last line of the shelf is the link's. */
-    .hero { padding-bottom: var(--skip); background: linear-gradient(to top, var(--shelf) calc(var(--skip) + 1px), var(--room) 0); }
   }
 }
 
-/* Home without a series to show: the tagline fills the wall, and the daylight is all there is on it. */
-.bare .hero { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); height: auto; min-height: var(--tall); padding: calc(var(--bar) + 3svh) var(--margin) clamp(40px, 7svh, 72px); }
-.home.bare h1 { padding: 0; --fs-hero: min((100cqi - 2 * var(--margin)) / 5.1, 34svh); }
-.bare .daylight i { background: #fff; opacity: .72; }
-.bare .lead { width: auto; min-height: 0; margin: 0; padding: 0; }
-.bare .hero::after { content: none; }
+/* Home without a series to show: White, the tagline as wide as the page, and the words under it. */
+.bare .hero { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-8); height: auto; min-height: min(var(--tall), 48cqi); padding: calc(var(--bar) + clamp(24px, 6svh, 72px)) var(--margin) clamp(40px, 7svh, 72px); }
+.home.bare h1 { position: static; font-size: 10.2vw; }
+.bare .lead { position: static; width: auto; padding: 0; }
 @media (min-width: 960px) {
   .bare .lead { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); }
   .bare .lead p { width: min(430px, 40cqi); }
   .bare .lead .acts { margin: 0; }
 }
 @media (max-width: 959px) {
-  .bare .hero { min-height: min(var(--tall), 172cqi); }
+  .bare .hero { min-height: min(var(--tall), 150cqi); }
+  .home.bare h1 { font-size: 17.2vw; }
   .bare .lead .acts { margin-top: var(--s-5); }
 }
 
@@ -367,5 +333,5 @@
   .show-cans .can > span::after { content: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .switcher button::after, .bar::before, .show, .show-cans img, .show-cans .can > span::after { transition: none; }
+  .switcher i, .bar::before, .show, .show-cans img, .show-cans .can > span::after { transition: none; }
 }

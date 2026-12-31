@@ -1,4 +1,4 @@
-// The can on its plinth: the design buttons, the turn buttons, and the 3D viewer that takes the
+// The can on its wall: the design buttons, the turn buttons, and the 3D viewer that takes the
 // still picture's place. The only file that connects can.js to a page.
 import { onPage } from './lifecycle.ts';
 
@@ -75,10 +75,10 @@ function newStage(stage: HTMLElement) {
     still.src = design.file;
     still.alt = design.alt;
     still.dataset.view = design.view;
+    still.style.setProperty('--ratio', String(design.width / design.height));
     if (design.view === 'cutout') return;
     still.style.setProperty('--column', String(design.column));
     still.style.setProperty('--columns', String(design.columns));
-    still.style.setProperty('--ratio', String(design.width / design.height));
   }
 
   /** Puts the chosen design on show as soon as its picture is here. A later choice wins. */
@@ -169,12 +169,11 @@ function newStage(stage: HTMLElement) {
         cansUrl: cutOuts,
         imageBase: '',
         can: (chosen.view === 'cutout' ? chosen : cutOuts[0])!.id,
-        lighting: 'light',
+        lighting: 'pop',              // made for strong wall colors
         idle: false,
         restYaw: pose().yaw,
         fit: 0.77,                    // the can comes out as large as in the still (.viewer in stage.css)
-        shadowColor: '#1B1A22',
-        shadowOpacity: 0.42,
+        shadow: false,                // the stage has one, for the still as well (stage.css)
         label: (_: string, { alt }: CutOut) => alt,
       });
       // The page was left while the viewer was starting.

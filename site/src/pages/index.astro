@@ -27,7 +27,7 @@ const [{ room, lettering } = {}] = heroes;
 ---
 <Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined}>
   <HeroRoom series={heroes} sentence={SENTENCE}>
-    {heroes.length > 0 && <ExhibitScene series={heroes} next={COLLECTION} />}
+    {heroes.length > 0 && <ExhibitScene series={heroes} sentence={SENTENCE} next={COLLECTION} />}
   </HeroRoom>
   {categories.length > 0 && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} except={heroes} />}
   {showcase && <Showcase series={showcase} />}

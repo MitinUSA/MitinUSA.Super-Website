@@ -1,6 +1,6 @@
 ---
 // A series' can, or those of several series the page can switch between, first as a still picture and then, where the browser can, in 3D, with its design
-// buttons and turn buttons. It stands on whatever the page draws behind it (see styles/stage.css).
+// buttons and turn buttons. It brings its light and its shadow, and stands on the page's wall (see styles/stage.css).
 // Renders nothing for a series without a design to show. The script is scripts/can-stage.ts.
 import '../styles/stage.css';
 import { measuredCan } from '../lib/cans.ts';
@@ -22,8 +22,8 @@ const designsOf = (series: Series) => designNumbers(series, mode()).map(design =
   const { kind: view, picture } = designView(series, design, mode())!;
   const id = `${series.id}-${design}`;
   const columns = series.designs ?? 1;
-  const crop = view === 'lineup-crop'
-    ? `--column:${design - 1};--columns:${columns};--ratio:${picture.width / picture.height}` : undefined;
+  const ratio = `--ratio:${picture.width / picture.height}`;
+  const crop = view === 'lineup-crop' ? `--column:${design - 1};--columns:${columns};${ratio}` : undefined;
 
   // A lineup photo's own alt names the series only.
   const alt = view === 'cutout' ? picture.alt
@@ -44,7 +44,7 @@ const designsOf = (series: Series) => designNumbers(series, mode()).map(design =
   } else {
     forScript = { ...shared, view, column: design - 1, columns };
   }
-  return { design, view, picture, crop, id, alt, forScript };
+  return { design, view, picture, ratio, crop, id, alt, forScript };
 });
 const stands = [series].flat().map(series => {
   const designs = designsOf(series);
@@ -62,7 +62,7 @@ const island = JSON.stringify(stands.flatMap(({ designs }) => designs).map(({ fo
       {/* The picture as it is, which the 3D can asks for too: so it comes once. */}
       <img src={pictureUrl(start.picture.file)} alt={start.alt} width={start.picture.width} height={start.picture.height}
         loading="eager" decoding="async" fetchpriority={main ? 'high' : undefined}
-        data-still data-view={start.view} style={start.crop} />
+        data-still data-view={start.view} style={start.crop ?? start.ratio} />
       <div class="viewer" data-viewer></div>
     </div>
     <div class="controls">

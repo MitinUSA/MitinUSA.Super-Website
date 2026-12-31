@@ -42,6 +42,9 @@
 
 .room h1 { font-size: var(--fs); letter-spacing: -.045em; color: var(--deep); white-space: nowrap; }
 
+/* The daylight is this wall's light. The stage's own would lie over the lettering. */
+.room .stage::before { display: none; }
+
 /* The plinth: a lit top and a front in shade. The exhibit's foot stands on the top. */
 .plinth { position: relative; isolation: isolate; display: flex; justify-content: center; }
 .plinth::before { content: ''; position: absolute; z-index: -1; inset: auto 0 var(--front); height: 32px; background: color-mix(in oklab, var(--room), var(--white) 58%); clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%); }
@@ -58,6 +61,12 @@
 .placard dt { color: var(--graphite); }
 .placard dd { margin: 0; font-weight: 500; overflow-wrap: break-word; }
 .placard .to-confirm { margin-top: var(--s-3); }
+
+/* Facts as plain text on a wall, without a box (Facts.astro). */
+.facts { font-size: 16px; line-height: 24px; }
+.facts dl > div { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); }
+.facts dd { font-weight: 600; overflow-wrap: break-word; }
+.facts .to-confirm { border-color: currentcolor; color: var(--ink); }
 
 @media (min-width: 960px) {
   .room { height: var(--tall); }

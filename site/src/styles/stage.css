@@ -1,32 +1,51 @@
-/* The can stage: a can standing on the plinth the page draws, and the controls on the plinth's front.
-   The bottom edge of .stand is the front edge of the plinth's top; .controls lie below it.
+/* The can stage: a can in front of the wall in a wide soft light, its shadow under it, and the controls
+   below. .stand ends --lip under the can's foot; .controls follow.
    A page sizes the can with --can, its height. */
 .stage {
   --can: clamp(240px, min(56svh, 84vw), 580px);
-  --lip: 17px;              /* from the can's foot to the front edge of the plinth's top */
+  --lip: 17px;
+  --light: min(1.7 * var(--can), 100vw);        /* how wide the light is. A page that cuts it off can give it more. */
+  position: relative;
+  isolation: isolate;
   width: min(500px, 100%);
 }
 
+/* The light. Above the can it fades out. Where lettering stands that close, the page puts it behind the letters or leaves it out. */
+.stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: calc(var(--lip) + .54 * var(--can));
+  width: var(--light);
+  height: calc(1.12 * var(--can));
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--soft) 30%, color-mix(in oklab, var(--soft) 62%, transparent) 55%, color-mix(in oklab, var(--soft) 18%, transparent) 80%, transparent);
+  pointer-events: none;
+}
+
 /* A fixed height, so nothing moves when a picture or the canvas arrives. The can is in the middle. */
-.stand { position: relative; height: calc(var(--can) + 2 * var(--lip)); overflow: clip; }
+.stand { position: relative; height: calc(var(--can) + 2 * var(--lip)); }
 .stand:has(canvas:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
 .stand canvas { outline: none; }
 
-/* The still's soft shadow on the plinth. The 3D can draws its own. */
+/* The shadow under the can's foot, for the still and the 3D can alike. */
 .stand::before {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: calc(var(--lip) - 11px);
-  width: calc(var(--can) * .62);
-  height: 26px;
+  bottom: calc(var(--lip) - .045 * var(--can));
+  width: calc(.72 * var(--can));
+  height: calc(.09 * var(--can));
   transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgb(27 26 34 / .5), rgb(27 26 34 / .22) 55%, transparent);
+  --shade: color-mix(in oklab, var(--floor), var(--ink) 62%);
+  background: radial-gradient(closest-side, var(--shade), color-mix(in oklab, var(--shade) 55%, transparent) 45%, transparent);
 }
 
-/* A cut-out fills .957 of its picture's height, a can in a lineup photo about .895 of that photo's. */
-.stand > img { position: absolute; left: 50%; top: 50%; width: auto; max-width: none; height: calc(var(--can) / .957); transform: translate(-50%, -50%); }
-.stand > img[data-view='lineup-crop'] { height: calc(var(--can) / .895); }
+/* A cut-out fills .957 of its picture's height, and the empty rest is cut off, so that the picture is as
+   high as the can. A can in a lineup photo fills about .895 of that photo's. */
+.stand > img { position: absolute; left: 50%; top: 50%; width: calc(var(--ratio) * var(--can) / .957); max-width: none; height: var(--can); object-fit: cover; transform: translate(-50%, -50%); }
+.stand > img[data-view='lineup-crop'] { width: auto; height: calc(var(--can) / .895); }
 
 /* One can out of a lineup photo: the photo cut into equal columns. The outer cans stand a little
    towards the photo's edges, so each column is moved to bring its can to the middle. */
@@ -40,39 +59,38 @@
 
 /* Taller than the can, so its shadow and a turned can have room. With "fit" in scripts/can-stage.ts
    this makes the 3D can as large as the still: change them together. */
-.stage .viewer { position: absolute; left: 0; top: 50%; width: 100%; height: calc(var(--can) * 1.3); transform: translateY(-50%); }
+.stage .viewer { position: absolute; left: 0; top: 50%; width: 100%; height: calc(var(--can) * 1.3); transform: translateY(-50%); clip-path: inset(calc(.15 * var(--can) - var(--lip)) 0); }
 
-/* Whichever goes out of sight stays until the other covers it, so the plinth is never empty. */
+/* Whichever goes out of sight stays until the other covers it, so the wall is never empty. */
 .stage .viewer { visibility: hidden; opacity: 0; transition: opacity 200ms var(--ease-enter), visibility 200ms; }
 .stage[data-3d] .viewer { visibility: visible; opacity: 1; }
-.stage[data-3d] .stand::before, .stage[data-3d] .stand > img { visibility: hidden; transition: visibility 0s 200ms; }
+.stage[data-3d] .stand > img { visibility: hidden; transition: visibility 0s 200ms; }
 
-.stage .controls { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 28px 0; }
-.stage .designs { display: flex; gap: 10px; }
+.stage .controls { position: relative; display: flex; justify-content: center; align-items: center; gap: 10px; padding: 10px 0 0; }
+.stage .designs { display: flex; gap: 8px; }
 .stage .designs[hidden] { display: none; }
-.stage .designs button { position: relative; display: grid; place-items: center; width: 54px; height: 76px; }
-.stage .designs img { width: auto; max-width: none; height: 64px; transform-origin: 50% 100%; transition: transform var(--t-hover) var(--ease-enter); }
-.stage .designs img[data-view='lineup-crop'] { height: 68px; }   /* the can in it is then as tall as the others */
+.stage .designs button { display: grid; place-items: center; width: 52px; height: 76px; border: 2px solid transparent; }
+.stage .designs button[aria-pressed='true'] { border-color: var(--ink); }
+.stage .designs img { width: auto; max-width: none; height: 62px; transition: transform var(--t-hover) var(--ease-enter); }
+.stage .designs img[data-view='lineup-crop'] { height: 66px; }   /* the can in it is then as tall as the others */
 .stage .designs button:hover img { transform: translateY(-3px); }
-.stage .designs button::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 0; height: 2px; background: var(--ink); transform: scaleX(0); transition: transform var(--t-in) var(--ease-enter); }
-.stage .designs button[aria-pressed='true']::after { transform: none; }
 
 .stage .turn { display: grid; flex: none; place-items: center; width: 48px; height: 64px; }
-.stage .turn svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 1.4; transition: transform var(--t-hover) var(--ease-enter); }
+.stage .turn svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 1.8; transition: transform var(--t-hover) var(--ease-enter); }
 .stage .turn-left:enabled:hover svg { transform: translateX(-4px); }
 .stage .turn-right:enabled:hover svg { transform: translateX(4px); }
-.stage .turn:disabled { opacity: .3; cursor: default; }
+.stage .turn:disabled { opacity: .35; cursor: default; }
 
-/* On a phone the designs stand at the left and both turn buttons at the right, under the thumb. */
 @media (max-width: 639px) {
-  .stage .controls { gap: 4px; padding-inline: 0; }
-  .stage .designs { flex: 0 1 auto; min-width: 0; gap: 8px; margin-left: -9px; }
-  .stage .designs button { flex: 0 1 52px; min-width: 44px; height: 64px; }   /* narrower where a phone is */
-  .stage .designs img { height: 54px; }
-  .stage .designs img[data-view='lineup-crop'] { height: 57px; }
+  .stage .controls { gap: 0; }
+  .stage .designs { gap: 4px; }
+  .stage .designs button { width: 46px; height: 62px; }
+  .stage .designs img { height: 52px; }
+  .stage .designs img[data-view='lineup-crop'] { height: 55px; }
   .stage .turn { width: 44px; height: 60px; }
-  .stage .turn-left { order: 1; margin-left: auto; }
-  .stage .turn-right { order: 2; margin-right: -10px; }
+}
+@media (max-width: 359px) {
+  .stage .designs { gap: 0; }
 }
 
 /* Without scripts none of these buttons can do anything. */

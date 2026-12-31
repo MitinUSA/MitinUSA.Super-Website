@@ -32,7 +32,7 @@ const altOf = (series: Series, design: number) => series.pictures.find(picture =
 /** Everything of Home's first screen is the same series', its first design. */
 async function expectSeries(page: Page, series: Series): Promise<void> {
   await expect.poll(() => room(page)).toBe(rgb(series.room!));
-  await expect(page.locator('.hero .placard:visible')).toContainText(series.name);
+  await expect(page.locator('.hero .label:visible')).toContainText(series.name);
   await expect(stage(page)).toHaveAttribute('data-series', series.id);
   await expect(stage(page)).toHaveAttribute('data-can', `${series.id}-1`);
   await expect(stage(page).locator('[data-still]')).toHaveAttribute('alt', altOf(series, 1));
@@ -76,7 +76,7 @@ const PRODUCTS: Kind = {
 const SERIES: Kind = {
   name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name,
   async go(page, from) {
-    if (from === HOME) return page.locator('.hero .placard:visible').getByRole('link', { name: 'See this series' }).click();
+    if (from === HOME) return page.locator('.hero .label:visible').getByRole('link', { name: 'See this series' }).click();
     // The style guide has no link to a series, nor have the bar and the footer. Products has.
     if (from === GUIDE) {
       await PRODUCTS.go(page, from);
@@ -209,7 +209,7 @@ test.describe('Home, reached from a page that already showed a can', () => {
     // The buttons work before the page counts as loaded.
     await expect(async () => {
       await choose(page, other);
-      await expect(page.locator('.hero .placard:visible')).toContainText(other.name, { timeout: 500 });
+      await expect(page.locator('.hero .label:visible')).toContainText(other.name, { timeout: 500 });
     }).toPass();
     expect(await page.evaluate(() => (window as any).testLoaded)).toBeUndefined();
     release();
