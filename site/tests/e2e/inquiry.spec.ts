@@ -239,11 +239,24 @@ test('the top bar does not move when the count changes', async ({ page }) => {
 });
 
 test('with reduced motion the drawer is there at once', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('index.html');
-  await opener(page).click();
-  expect(await page.evaluate(() => document.getAnimations().filter(a => a.timeline === document.timeline).length)).toBe(0);
-  await expect(drawer(page)).toBeVisible();
+  /** Opens the drawer and says how many movements of it and of the shade behind it begin. A button's color is neither. */
+  const movements = () => page.evaluate(() => {
+    const dialog = document.querySelector<HTMLDialogElement>('#inquiry-list')!;
+    document.querySelector<HTMLElement>('header [data-open-list]')!.click();
+    return dialog.getAnimations({ subtree: true }).filter(({ effect }) => (effect as KeyframeEffect).target === dialog).length;
+  });
+  expect(await movements(), 'without the setting it moves').toBeGreaterThanOrEqual(2);
+  await page.keyboard.press('Escape');
+  await expect(drawer(page)).toBeHidden();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await movements()).toBe(0);
+  await expect(drawer(page)).toHaveJSProperty('open', true);
+  const { x, y, width, height } = await box(page);
+  const at = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: innerHeight }));
+  expect(x + width).toBeCloseTo(at.width, 0);
+  expect(y + height).toBeCloseTo(at.height, 0);
 });
 
 test('the public build lists nothing that is on hold', async () => {

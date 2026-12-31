@@ -28,6 +28,24 @@ const box = async (target: Locator) => {
   const { x, y, width, height } = (await target.boundingBox())!;
   return { left: x, top: y, right: x + width, bottom: y + height };
 };
+/** Every line of the name lies inside the room. Its box says nothing about words that run out of it. */
+async function expectNameInside(page: Page, id: string): Promise<void> {
+  const wall = await box(room(page));
+  const lines = await lettering(page).locator('span').all();
+  expect(lines.length, id).toBeGreaterThan(0);
+  for (const line of lines) {
+    const words = await line.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const { left, top, right, bottom } = range.getBoundingClientRect();
+      return { left, top, right, bottom };
+    });
+    expect(words.left, id).toBeGreaterThanOrEqual(wall.left);
+    expect(words.right, id).toBeLessThanOrEqual(wall.right);
+    expect(words.top, id).toBeGreaterThanOrEqual(wall.top);
+    expect(words.bottom, id).toBeLessThanOrEqual(wall.bottom);
+  }
+}
 const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -53,7 +71,8 @@ test('a series with every design cut out: its wall, four designs and the facts o
   await expect(fact(page, 'Series')).toHaveText('Hangyodon');
   await expect(fact(page, 'Flavor')).toHaveText(record('hangyodon').flavor!.value);
   await expect(fact(page, 'Designs')).toHaveText('4');
-  await expect(placard(page).getByText('to confirm', { exact: true })).toHaveCount(1);
+  // Once on the whole page, and that is on the placard.
+  await expect(page.locator('main').getByText('to confirm', { exact: true })).toHaveCount(1);
   await expect(placard(page).getByText('to confirm', { exact: true })).toBeVisible();
 });
 
@@ -110,20 +129,7 @@ test('long names stay inside the room', async ({ page }) => {
     await open(page, id);
     await page.evaluate(() => document.fonts.ready);
     expect(await sideways(page), id).toBeLessThanOrEqual(0);
-    const wall = await box(room(page));
-    // Each line on its own: the heading's box says nothing about words that run out of it.
-    for (const line of await lettering(page).locator('span').all()) {
-      const words = await line.evaluate(el => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const { left, top, right, bottom } = range.getBoundingClientRect();
-        return { left, top, right, bottom };
-      });
-      expect(words.left, id).toBeGreaterThanOrEqual(wall.left);
-      expect(words.right, id).toBeLessThanOrEqual(wall.right);
-      expect(words.top, id).toBeGreaterThanOrEqual(wall.top);
-      expect(words.bottom, id).toBeLessThanOrEqual(wall.bottom);
-    }
+    await expectNameInside(page, id);
   }
 });
 
@@ -236,6 +242,9 @@ test('every series has a page that opens clean and fits a small phone', async ({
     await expect(stage(page)).toHaveCount(pictured(series, 'cutout') ? 1 : 0);
     await page.evaluate(() => document.fonts.ready);
     expect(await sideways(page), series.id).toBeLessThanOrEqual(0);
+    // The room cuts off what runs out of it, so a name that is too long would not make the page wider.
+    await expectNameInside(page, series.id);
+    await expect(page.locator('main').getByText('to confirm', { exact: true }), series.id).toHaveCount(series.status === 'hold' ? 1 : 0);
     expect(errors, series.id).toEqual([]);
   }
 });

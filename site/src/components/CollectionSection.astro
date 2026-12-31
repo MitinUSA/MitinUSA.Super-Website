@@ -13,7 +13,8 @@ const SHOWN = 3;
 /** Prints this near to square hang together best. */
 const NEAR_SQUARE = .05;
 // One and two times the size shown in a 1440 px window (home.css): a third of a wall is a wall's 25%.
-const PRINT = { widths: [150, 300, 450], sizes: '(min-width: 960px) 10.5vw, 22vw' };
+// A phone with three dots to a pixel takes twice the size here too (see SeriesCard.astro).
+const PRINT = { widths: [150, 200, 300, 450], sizes: '(min-width: 960px) 10.5vw, (max-width: 639px) and (min-resolution: 2.5dppx) 15vw, 22vw' };
 const PACK = { widths: [190, 380, 570], sizes: '(min-width: 960px) 13vw, 27vw' };
 
 interface Props {

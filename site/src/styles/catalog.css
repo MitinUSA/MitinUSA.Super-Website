@@ -82,7 +82,7 @@
 /* The buyer list */
 .buyers { width: 100%; margin-top: var(--s-3); border-collapse: collapse; table-layout: fixed; font-size: 16px; line-height: 22px; }
 .buyers tr { border-bottom: 1px solid var(--line); }
-.buyers :is(td, th) { padding: 7px var(--s-5) 7px 0; color: var(--graphite); font-weight: 400; text-align: left; vertical-align: middle; overflow-wrap: break-word; }
+.buyers :is(td, th) { padding: 7px var(--s-5) 7px 0; color: var(--graphite); font-weight: 400; text-align: left; vertical-align: middle; overflow-wrap: break-word; text-wrap: pretty; }
 .buyers thead :is(td, th) { width: 17%; padding-block: 6px 8px; font-size: 14px; line-height: 20px; }
 .buyers thead .tile { width: 72px; }
 .buyers thead .name { width: 29%; }

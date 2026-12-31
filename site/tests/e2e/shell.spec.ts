@@ -143,18 +143,19 @@ test('the room carries over to the next page with no white or paper frame', asyn
   await expect(page.locator('canvas[role="img"]')).toBeVisible({ timeout: 45_000 });
   await page.locator('header').evaluate(el => { el.dataset.testKept = 'yes'; });
 
-  const shots: Buffer[] = [];
+  // The window's top-left pixel. The top bar covers it on both pages, and the bar is painted in the room color.
+  // Each color once for as long as it lasts.
+  const frames: string[] = [];
   const film = async () => {
-    while (shots.length < 40) shots.push(await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } }));
+    const latest = Date.now() + 30_000;
+    while (frames.at(-1) !== GUIDE_ROOM && Date.now() < latest) {
+      const [r, g, b] = await sharp(await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } })).removeAlpha().raw().toBuffer();
+      const color = `rgb(${r}, ${g}, ${b})`;
+      if (color !== frames.at(-1)) frames.push(color);
+    }
   };
   await Promise.all([film(), guideLink(page).click()]);
 
-  // The window's top-left pixel. The top bar covers it on both pages, and the bar is painted in the room color.
-  const frames = await Promise.all(shots.map(async shot => {
-    const [r, g, b] = await sharp(shot).removeAlpha().raw().toBuffer();
-    return `rgb(${r}, ${g}, ${b})`;
-  }));
-  expect(frames).toHaveLength(40);
   expect(frames).not.toContain(WHITE);
   expect(frames).not.toContain(PAPER);
   expect(frames[0]).toBe(HOME_ROOM);

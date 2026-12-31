@@ -146,7 +146,8 @@
 .exhibit { padding: clamp(64px, 8vw, 120px) var(--margin); background: color-mix(in oklab, var(--room), var(--chalk) 34%); }
 .exhibit[hidden] { display: none; }
 .lettering { color: var(--deep); letter-spacing: -.045em; }
-.exhibit .lettering { font-size: min((100cqi - 2 * var(--margin)) / (.94 * var(--one)), 200px); }
+/* On one line where it fits, and no word wider than the wall: small letters come out wider than --one says. */
+.exhibit .lettering { font-size: min((100cqi - 2 * var(--margin)) / max(.94 * var(--one), var(--split)), 200px); }
 .lettering > span, .stops { display: block; }
 .lettering span span { white-space: nowrap; }
 .stops { display: grid; grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); gap: var(--s-7) var(--s-5); margin-top: var(--s-7); }
@@ -250,7 +251,7 @@
 
 /* Home without a series to show: the tagline fills the wall, and the daylight is all there is on it. */
 .bare .hero { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); height: auto; min-height: var(--tall); padding: calc(var(--bar) + 3svh) var(--margin) clamp(40px, 7svh, 72px); }
-.home.bare h1 { padding: 0; --fs-hero: min((100cqi - 2 * var(--margin)) / 4.95, 34svh); }
+.home.bare h1 { padding: 0; --fs-hero: min((100cqi - 2 * var(--margin)) / 5.1, 34svh); }
 .bare .daylight i { background: #fff; opacity: .72; }
 .bare .lead { width: auto; min-height: 0; margin: 0; padding: 0; }
 .bare .hero::after { content: none; }

@@ -3,15 +3,12 @@
 // buttons and turn buttons. It stands on whatever the page draws behind it (see styles/stage.css).
 // Renders nothing for a series without a design to show. The script is scripts/can-stage.ts.
 import '../styles/stage.css';
-import { Image } from 'astro:assets';
 import { measuredCan } from '../lib/cans.ts';
 import { designNumbers, designView, mode, type Series } from '../lib/catalog.ts';
-import { pictureFile, pictureUrl } from '../lib/picture-files.ts';
+import { pictureUrl } from '../lib/picture-files.ts';
 import { portable } from '../lib/portable.ts';
 import type { Design } from '../scripts/can-stage.ts';
 import DesignThumbs from './DesignThumbs.astro';
-
-const STILL_HEIGHT = 606;   // the tallest the still is shown (stage.css)
 
 interface Props {
   /** One series, or several of which the first shows first. */
@@ -62,8 +59,9 @@ const island = JSON.stringify(stands.flatMap(({ designs }) => designs).map(({ fo
 {start && (
   <div class="stage" role="group" aria-label={first!.label} data-stage data-series={first!.series.id} data-can={start.id} data-yaw="-14">
     <div class="stand">
-      <Image src={pictureFile(start.picture.file)} alt={start.alt} format="webp" loading="eager" fetchpriority={main ? 'high' : undefined}
-        height={Math.min(STILL_HEIGHT, start.picture.height)} densities={[1, 2]}
+      {/* The picture as it is, which the 3D can asks for too: so it comes once. */}
+      <img src={pictureUrl(start.picture.file)} alt={start.alt} width={start.picture.width} height={start.picture.height}
+        loading="eager" decoding="async" fetchpriority={main ? 'high' : undefined}
         data-still data-view={start.view} style={start.crop} />
       <div class="viewer" data-viewer></div>
     </div>

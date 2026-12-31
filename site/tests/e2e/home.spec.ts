@@ -359,6 +359,24 @@ test.describe('the exhibit', () => {
       await expect(captions(page)).toContainText(facts(second));
       expect(await sideways(page)).toBe(0);
     });
+
+    test('every name keeps the margin on the right', async ({ page }) => {
+      await open(page);
+      await page.evaluate(() => document.fonts.ready);
+      for (const item of heroes) {
+        await choice(page, item).click();
+        await expect(lettering(page)).toHaveText(item.name);
+        const [words, wall] = await lettering(page).evaluate(el => {
+          const ends = [...el.querySelectorAll('span span')].map(line => {
+            const range = document.createRange();
+            range.selectNodeContents(line);
+            return range.getBoundingClientRect().right;
+          });
+          return [Math.max(...ends), el.getBoundingClientRect().right];
+        });
+        expect(words, item.name).toBeLessThanOrEqual(wall!);
+      }
+    });
   });
 
   test('when the scroll library does not arrive, the stills show', async ({ page }) => {
@@ -456,9 +474,13 @@ test.describe('in short and narrow windows', () => {
       await page.setViewportSize({ width, height });
       await open(page);
       // Every element that holds words of its own.
-      const smallest = (target: Locator) => target.evaluateAll(all => Math.min(...all.flatMap(el => [el, ...el.querySelectorAll('*')])
-        .filter(el => [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()))
-        .map(el => parseFloat(getComputedStyle(el).fontSize))));
+      const smallest = async (target: Locator) => {
+        const sizes = await target.evaluateAll(all => all.flatMap(el => [el, ...el.querySelectorAll('*')])
+          .filter(el => [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()))
+          .map(el => parseFloat(getComputedStyle(el).fontSize)));
+        expect(sizes.length, 'elements with words').toBeGreaterThan(0);
+        return Math.min(...sizes);
+      };
       expect(await smallest(page.locator('.lead p')), 'sentence').toBeGreaterThanOrEqual(16);
       expect(await smallest(page.locator('.hero .placard dl')), 'placard').toBeGreaterThanOrEqual(15);
       expect(await smallest(page.locator('[data-caption]')), 'captions').toBeGreaterThanOrEqual(16);

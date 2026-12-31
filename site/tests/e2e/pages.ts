@@ -1,0 +1,72 @@
+// The page types the matrix and accessibility tests go through, and how a test looks at a whole page.
+import { readdirSync, readFileSync } from 'node:fs';
+import type { Locator, Page } from '@playwright/test';
+import { seriesState, type SeriesState, type Series } from '../../src/lib/catalog.ts';
+
+// The first 3D frame is slow here: these machines draw WebGL without a graphics card.
+export const FIRST_FRAME = 45_000;
+
+const folder = new URL('../../src/content/series/', import.meta.url);
+const series: Series[] = readdirSync(folder)
+  .map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as Series).sort((a, b) => a.order - b.order);
+/** The first series of a state: every design cut out, only some, or a lineup photo alone. */
+export const seriesOf = (state: SeriesState) => series.find(item => seriesState(item, 'preview') === state)!;
+
+export interface PageType {
+  name: string;
+  address: string;
+  /** Its first screen has a can that turns 3D. */
+  can?: boolean;
+  /** Opens the catalog as someone who chose the buyer list before. */
+  buyers?: boolean;
+}
+const seriesPage = (state: SeriesState, can: boolean): PageType =>
+  ({ name: `a series page, ${state}`, address: `products/sparkling-water/${seriesOf(state).id}/index.html`, can });
+
+export const PAGES: PageType[] = [
+  { name: 'Home', address: 'index.html', can: true },
+  { name: 'Products, Explore', address: 'products/index.html' },
+  { name: 'Products, Buyer list', address: 'products/index.html', buyers: true },
+  seriesPage('full', true),
+  seriesPage('partial', true),
+  seriesPage('lineup', false),
+  { name: 'the style guide', address: 'styleguide/index.html' },
+];
+/** The public build has these two as long as no series is confirmed. */
+export const PUBLIC_PAGES: PageType[] = [{ name: 'Home', address: 'index.html' }, { name: 'Products', address: 'products/index.html' }];
+
+export async function open(page: Page, { address, buyers }: PageType, base = ''): Promise<void> {
+  if (buyers) await page.addInitScript(() => sessionStorage.setItem('mitin.catalog-view', 'rows'));
+  await page.goto(base + address);
+}
+
+/** Scrolls to the end in steps, as a person would, and waits there for every picture that came near. Then back to the top. */
+export async function scrollThrough(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    let before = -1;
+    while (scrollY > before) {
+      before = scrollY;
+      scrollBy({ top: innerHeight / 2, behavior: 'instant' });
+      await frame();
+      await frame();
+    }
+    // A picture in a hidden part never loads.
+    await Promise.all([...document.images].filter(img => img.checkVisibility()).map(img => img.decode().catch(() => {})));
+    await Promise.all(document.getAnimations().filter(({ timeline }) => timeline === document.timeline).map(({ finished }) => finished.catch(() => {})));
+    scrollTo({ top: 0, behavior: 'instant' });
+    await frame();
+    await frame();
+  });
+}
+
+/**
+ * The links and buttons that are lower than 44 px. Nothing is left out: today there is no exception. One
+ * that is needed must be named here with its reason.
+ */
+export const tooLow = (within: Locator) => within.locator('a, button').evaluateAll(all => all
+  // Not opacity: what still waits to rise into view can be reached already.
+  .filter(el => el.checkVisibility({ visibilityProperty: true }))
+  .map(el => ({ words: el.ariaLabel ?? el.textContent!.trim(), height: el.getBoundingClientRect().height }))
+  // Heights of 44 px come out a hair under when the page is drawn at a fraction of a pixel.
+  .filter(({ height }) => height < 43.99));

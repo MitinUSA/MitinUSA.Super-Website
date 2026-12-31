@@ -10,6 +10,10 @@ import AddButton from './AddButton.astro';
 // of the field in catalog.css: a can is 17.8% of its field wide, a lineup photo 88%.
 const CAN = { widths: [76, 152], sizes: '(min-width: 960px) 5.2vw, (min-width: 640px) 8.1vw, 16.2vw' };
 const LINEUP = { widths: [370, 740], sizes: '(min-width: 960px) 25.6vw, (min-width: 640px) 40vw, 80vw' };
+// In the row on Home (home.css) a card is 80vw wide on a phone, its photo 71vw. A screen with three dots to
+// a pixel would take the largest picture; told 42vw it takes the one of twice the size shown, which is
+// enough there. The browser fetches these before the page scrolls, so they weigh on the first screen.
+const RAIL_LINEUP = { widths: [370, 555, 740], sizes: '(min-width: 960px) 25.6vw, (min-width: 640px) 39vw, (min-resolution: 2.5dppx) 42vw, 71vw' };
 
 interface Props {
   series: Series;
@@ -37,7 +41,7 @@ const everyDesign = `${brand} sparkling water cans, ${name}, every design side b
     <div class="field floor" style={room && `--field: ${room}`}>
       {whole ? (
         <div class:list={state === 'lineup' ? 'mount' : 'lineup'}>
-          <Picture src={pictureFile(whole.file)} alt={everyDesign} {...LINEUP} loading={loading} {...listPicture} />
+          <Picture src={pictureFile(whole.file)} alt={everyDesign} {...(inRail ? RAIL_LINEUP : LINEUP)} loading={loading} {...listPicture} />
         </div>
       ) : (
         <div class="cans">
