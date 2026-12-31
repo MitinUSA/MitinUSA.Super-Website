@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import ExhibitScene from '../components/ExhibitScene.astro';
 import HeroRoom from '../components/HeroRoom.astro';
 import Base from '../layouts/Base.astro';
 import { heroSeries, mode, type Series } from '../lib/catalog.ts';
@@ -11,5 +12,8 @@ const heroes = heroSeries(series, mode());
 const [{ room, lettering } = {}] = heroes;
 ---
 <Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined}>
-  <HeroRoom series={heroes} sentence={SENTENCE} />
+  <HeroRoom series={heroes} sentence={SENTENCE}>
+    {heroes.length > 0 && <ExhibitScene series={heroes} next="collection" />}
+  </HeroRoom>
+  <section id="collection" class="collection" tabindex="-1" style="min-height:100svh"><h2>The collection</h2></section>
 </Base>

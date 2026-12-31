@@ -1,0 +1,59 @@
+---
+// The exhibit: a series' name as wall lettering and up to three captions. While the page scrolls, the
+// hero's own can goes with them (scripts/exhibit-scene.ts). Where the scene does not run, each caption
+// has a still of its own. Every hero series has its exhibit here, and all but the shown one are hidden.
+import { Image } from 'astro:assets';
+import { designNumbers, designView, exhibitCaptions, mode, type Series } from '../lib/catalog.ts';
+import { ems, evenLines, widest } from '../lib/lettering.ts';
+import { pictureFile } from '../lib/picture-files.ts';
+
+const STILL_HEIGHT = 420;   // the tallest a still is shown (home.css)
+
+interface Props {
+  series: Series[];
+  /** The id of the section after the exhibit. */
+  next: string;
+}
+const { series, next } = Astro.props;
+
+const exhibits = series.map((item, i) => {
+  const lines = evenLines(item.name);
+  const captions = exhibitCaptions(item);
+  const stills = designNumbers(item, mode()).map(design => designView(item, design, mode())!.picture);
+  const hasSize = captions.some(({ kind }) => kind === 'size');
+  return {
+    id: item.id,
+    lines,
+    sizes: `--one:${ems(item.name).toFixed(2)};--split:${widest(lines).toFixed(2)};--lines:${lines.length};--stops:${captions.length}`,
+    hidden: i > 0,
+    // Where each hangs in a wide room: the flavor at the upper right, and the others so that both sides have one.
+    stops: captions.map((caption, at) => ({
+      ...caption,
+      place: at === 0 ? 'right' : caption.kind === 'designs' && hasSize ? 'low' : 'left',
+      still: stills[at % stills.length]!,
+    })),
+  };
+});
+---
+<a class="tlink skip-scene" href={`#${next}`} data-skip-scene>Skip the exhibit</a>
+{exhibits.map(({ id, lines, sizes, hidden, stops }) => (
+  <div class="exhibit" data-of={id} data-exhibit style={sizes} hidden={hidden}>
+    <h2 class="lettering" data-lettering><span>{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</span></h2>
+    <div class="stops">
+      {stops.map(({ kind, place, above, large, below, still }) => (
+        <figure class="stop">
+          <Image src={pictureFile(still.file)} alt={still.alt} format="webp" height={Math.min(STILL_HEIGHT, still.height)} densities={[1, 2]} />
+          <figcaption class="caption" data-caption={kind} data-place={place}>
+            {above && <small>{above}</small>}
+            <strong>{large}</strong>
+            {below && <span>{below}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+))}
+
+<script>
+  import '../scripts/exhibit-scene.ts';
+</script>

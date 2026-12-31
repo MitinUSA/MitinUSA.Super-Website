@@ -182,6 +182,203 @@ test.describe('the hero', () => {
   });
 });
 
+const skipLink = (page: Page) => page.getByRole('link', { name: 'Skip the exhibit' });
+const lettering = (page: Page) => page.locator('[data-lettering]:visible');
+const captions = (page: Page) => page.locator('[data-caption]:visible');
+/** What the exhibit says about a series, in order, straight from its record. */
+const facts = (item: Series) => [
+  ...(item.flavor ? [item.flavor.value] : []),
+  ...(item.size ? [item.size.value] : []),
+  ...(item.designs ? [/ designs?/] : []),
+];
+/** How far the page scrolls while the room is held still. */
+const travel = (page: Page) => page.locator('[data-home]').evaluate((room: HTMLElement) => room.offsetHeight - room.querySelector<HTMLElement>('[data-pin]')!.offsetHeight);
+/** Scrolls there at once, and waits until the scene has followed. */
+const scrollTo = (page: Page, top: number) => page.evaluate(async top => {
+  window.scrollTo({ top, behavior: 'instant' });
+  for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+}, top);
+/** The scene is there once it has written its first number. */
+const sceneReady = (page: Page) => expect.poll(() => page.locator('.hero').getAttribute('style'), { timeout: FIRST_FRAME }).toContain('--t');
+
+test.describe('the exhibit', () => {
+  test('holds the room for two to two and a half screens, and the name and captions arrive in turn', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    const length = await travel(page);
+    const { height, width } = page.viewportSize()!;
+    expect(length / height).toBeGreaterThanOrEqual(2);
+    expect(length / height).toBeLessThanOrEqual(2.5);
+    await expect(headline(page)).toBeVisible();
+    await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '0');
+
+    await scrollTo(page, length * 0.4);
+    await expect(headline(page)).toBeHidden();
+    await expect(lettering(page)).toHaveText(first.name);
+    await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '1');
+    await expect(lettering(page)).toHaveCSS('color', rgb(first.lettering!));
+    await expect(captions(page).last()).toHaveCSS('opacity', '0');
+
+    await scrollTo(page, length);
+    await expect(captions(page).last()).toHaveCSS('opacity', '1');
+    await expect(captions(page)).toContainText(facts(first));
+    // The can stands in the middle of the room.
+    const can = await box(still(page));
+    expect(Math.abs((can.left + can.right) / 2 - width / 2)).toBeLessThan(3);
+    // The room has not moved.
+    expect((await box(page.locator('[data-pin]'))).top).toBeCloseTo(0, 0);
+    expect(await sideways(page)).toBe(0);
+  });
+
+  test('no caption covers the lettering, the can or a control, at any point and for any series', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    for (const item of heroes) {
+      await scrollTo(page, 0);
+      await choice(page, item).click();
+      await expect(lettering(page)).toHaveText(item.name);
+      await expect(captions(page)).toHaveCount(facts(item).length);
+      const length = await travel(page);
+      for (let i = 0; i < 10; i++) {
+        await scrollTo(page, length * i / 9);
+        const where = `${item.name}, position ${i + 1} of 10`;
+        const [name, can, controls, skip] = await Promise.all([box(lettering(page)), box(still(page)), box(page.locator('.exhibit-stand .designs:visible')), box(skipLink(page))]);
+        const all = await Promise.all((await captions(page).all()).map(box));
+        const arrived = await captions(page).evaluateAll(all => all.map(caption => Number(getComputedStyle(caption).opacity) > 0));
+        for (const [n, caption] of all.entries()) {
+          // One that has not arrived cannot be seen. It waits in its place, and never on the lettering's.
+          expect(cross(caption, name), `${where}: caption ${n + 1} and the lettering`).toBe(false);
+          expect(arrived[n] && cross(caption, can), `${where}: caption ${n + 1} and the can`).toBe(false);
+          expect(arrived[n] && cross(caption, controls), `${where}: caption ${n + 1} and the designs`).toBe(false);
+          expect(cross(await words(captions(page).nth(n)), skip), `${where}: caption ${n + 1} and the link`).toBe(false);
+          expect(caption.left).toBeGreaterThanOrEqual(0);
+          expect(caption.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+        }
+        // Where captions stand side by side, none covers another.
+        if (page.viewportSize()!.width >= 960) {
+          for (const [n, a] of all.entries()) for (const b of all.slice(n + 1)) expect(cross(a, b), `${where}: two captions`).toBe(false);
+        }
+        const letters = await words(lettering(page));
+        expect(letters.right, `${where}: the lettering fits`).toBeLessThanOrEqual(page.viewportSize()!.width);
+        expect(name.top, `${where}: the lettering is under the bar`).toBeGreaterThanOrEqual((await box(page.locator('.bar'))).bottom - 1);
+      }
+    }
+  });
+
+  test('another series chosen in the middle of the scene brings its own name and captions', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    const length = await travel(page);
+    await scrollTo(page, length);
+    await choice(page, second).click();
+    await expect(lettering(page)).toHaveText(second.name);
+    await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '1');
+    await expect(captions(page)).toContainText(facts(second));
+    await expect(captions(page).last()).toHaveCSS('opacity', '1');
+    expect(await travel(page)).toBe(length);
+    await expect(headline(page)).toBeHidden();
+  });
+
+  test('"Skip the exhibit" is reached by keyboard and leads to the next section', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    for (let i = 0; i < 40 && !await skipLink(page).evaluate(el => el === document.activeElement); i++) await page.keyboard.press('Tab');
+    await expect(skipLink(page)).toBeFocused();
+    await expect(skipLink(page)).toBeInViewport({ ratio: 1 });
+    await expect(skipLink(page)).toHaveCSS('opacity', '1');
+    await expect(skipLink(page)).toHaveCSS('outline-style', 'solid');
+    expect((await box(skipLink(page))).bottom - (await box(skipLink(page))).top).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Enter');
+    const next = page.locator('#collection');
+    await expect(next).toBeFocused();
+    await expect.poll(async () => Math.abs((await box(next)).top)).toBeLessThan(2);
+    await expect(next.getByRole('heading', { level: 2 })).toBeInViewport();
+  });
+
+  test('the bar is Paper below the room and shows the room at the top', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    await expect.poll(() => barColor(page)).toBe(rgb(first.room!));
+    await scrollTo(page, await travel(page));
+    await expect.poll(() => barColor(page)).toBe(rgb(first.room!));
+    await page.locator('#collection').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+    await expect.poll(() => barColor(page)).toBe(rgb('#F4F1EA'));
+    await scrollTo(page, 0);
+    await expect.poll(() => barColor(page)).toBe(rgb(first.room!));
+  });
+
+  test('leaving in the middle of the scene and coming back leaves nothing behind', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    await choice(page, second).click();
+    await scrollTo(page, await travel(page) * 0.6);
+    // The link is on the page but out of sight in the middle of the scene, so it is followed by script.
+    await page.locator('.hero .more').first().evaluate((link: HTMLElement) => link.click());
+    await expect(headline(page)).toHaveText(first.name);
+    await expect.poll(() => rootRoom(page)).toBe(rgb(first.room!));
+    await expect(page.locator('.pin-spacer')).toHaveCount(0);
+    const bar = page.locator('.bar');
+    await expect(bar).not.toHaveAttribute('data-paper');
+    await expect(bar).not.toHaveAttribute('style');
+    const own = await page.evaluate(() => document.documentElement.getAttribute('style'));
+    expect(own).not.toContain(second.room!);
+    expect(await page.evaluate(() => document.body.getAttribute('style'))).toBeNull();
+
+    await page.goBack();
+    await expect(headline(page)).toHaveText('MEETING HAPPINESS!', { timeout: FIRST_FRAME });
+    await sceneReady(page);
+    await scrollTo(page, 0);
+    await expect(headline(page)).toBeVisible();
+    await expect(headline(page)).toHaveCSS('opacity', '1');
+    await expect.poll(() => rootRoom(page)).toBe(rgb(first.room!));
+    await expect(page.locator('.pin-spacer')).toHaveCount(0);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+    test('stands as stills with the same words, and loads no scroll library', async ({ page }) => {
+      const loaded: string[] = [];
+      page.on('request', request => loaded.push(request.url()));
+      await open(page);
+      await expect(lettering(page)).toHaveText(first.name);
+      await expect(captions(page)).toContainText(facts(first));
+      for (const caption of await captions(page).all()) await expect(caption).toHaveCSS('opacity', '1');
+      await expect(page.locator('.stop img:visible')).toHaveCount(facts(first).length);
+      await expect(page.locator('.pin-spacer')).toHaveCount(0);
+      expect(await page.locator('.hero').getAttribute('style')).toBeNull();
+      expect(loaded.filter(url => /gsap|ScrollTrigger/i.test(url))).toEqual([]);
+      // Another series changes the stills with it.
+      await choice(page, second).click();
+      await expect(lettering(page)).toHaveText(second.name);
+      await expect(captions(page)).toContainText(facts(second));
+      expect(await sideways(page)).toBe(0);
+    });
+  });
+
+  test('when the scroll library does not arrive, the stills show', async ({ page }) => {
+    await page.route(/ScrollTrigger|gsap/i, route => route.abort());
+    await open(page);
+    await expect(page.locator('.stop img:visible')).toHaveCount(facts(first).length);
+    await expect(captions(page).last()).toHaveCSS('opacity', '1');
+    errors = errors.filter(text => !/ERR_FAILED/.test(text));
+  });
+});
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+  test('Home says and shows everything', async ({ page }) => {
+    await open(page);
+    await expect(headline(page)).toHaveText('MEETING HAPPINESS!');
+    await expect(page.locator('main').getByText('MITIN imports snacks and drinks', { exact: false })).toBeVisible();
+    await expect(still(page)).toBeVisible();
+    await expect(lettering(page)).toHaveText(first.name);
+    await expect(captions(page)).toContainText(facts(first));
+    for (const caption of await captions(page).all()) await expect(caption).toHaveCSS('opacity', '1');
+    for (const part of await page.locator('main section').all()) await expect(part).toBeVisible();
+    expect(await sideways(page)).toBe(0);
+  });
+});
+
 /** Where the words of an element really are: a heading's own box is as wide as its column. */
 const words = (target: Locator) => target.evaluate(el => {
   const range = document.createRange();
