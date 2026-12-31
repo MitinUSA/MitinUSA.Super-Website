@@ -58,7 +58,7 @@ site/
   src/
     content.config.ts
     content/    series/*.json  products/*.json  brands/*.json
-    data/       cans.json                      (built by tools/build-cans.py, git-ignored)
+    data/       cans.json                      (measurements of the can pictures for the 3D viewer; committed)
     pictures/   cans/ lineups/ cartons/ kitkat/ ramen/ brand/   (git-ignored)
     lib/        catalog.ts  contrast.ts  inquiry.ts  nav.ts     (pure, no DOM)
     scripts/    lifecycle.ts  menu.ts  inquiry-ui.ts  can.js  three-parts.js  can-stage.ts
@@ -118,7 +118,8 @@ test('home opens from an unknown folder with nothing leaving the site', async ({
 ### Task 2: Content records, picture sync and catalog rules
 
 **Files:**
-- Create: `site/src/content.config.ts`, `site/src/lib/catalog.ts`, `site/src/lib/picture-files.ts`, `site/tools/import-content.mjs`, `site/tools/sync-pictures.mjs`, `site/tools/check-content.mjs`, `site/src/content/series/*.json`, `site/src/content/products/*.json`, `site/src/content/brands/*.json`
+- Modify: `site/.gitignore`, `site/package.json`
+- Create: `site/src/data/cans.json`, `site/src/content.config.ts`, `site/src/lib/catalog.ts`, `site/src/lib/picture-files.ts`, `site/tools/import-content.mjs`, `site/tools/sync-pictures.mjs`, `site/tools/check-content.mjs`, `site/src/content/series/*.json`, `site/src/content/products/*.json`, `site/src/content/brands/*.json`
 - Test: `site/tests/unit/catalog.test.ts`
 
 **Interfaces:**
@@ -132,7 +133,7 @@ export type BuildMode = 'public' | 'preview';
 export type SeriesState = 'full' | 'partial' | 'lineup' | 'none';
 export interface Fact { value: string; source: string }
 export interface Picture { file: string; kind: PictureKind; status: PictureStatus; width: number; height: number; alt: string; design?: number }
-export interface Series { id: string; category: 'high-up'; brand: string; family: string; name: string; designs: number; order: number; status: Status;
+export interface Series { id: string; category: 'high-up'; brand: string; family: string; name: string; designs?: number; order: number; status: Status;
   flavor?: Fact; size?: Fact; caseSize?: Fact; origin?: Fact; room?: string; lettering?: string; pictures: Picture[] }
 export interface Product { id: string; category: 'kitkat' | 'ramen'; brand: string; name: string; order: number; status: Status;
   flavor?: Fact; size?: Fact; caseSize?: Fact; origin?: Fact; pictures: Picture[] }
@@ -140,6 +141,7 @@ export function visible<T extends { status: Status }>(items: T[], mode: BuildMod
 export function usable(pictures: Picture[], mode: BuildMode): Picture[];
 export function seriesState(s: Series, mode: BuildMode): SeriesState;
 export function designView(s: Series, design: number, mode: BuildMode): { kind: 'cutout' | 'lineup-crop'; picture: Picture } | null;
+export function designNumbers(s: Series, mode: BuildMode): number[];   // the designs that have a view, ascending
 export function heroSeries(all: Series[], mode: BuildMode): Series[];   // state 'full' and room set, by order, at most 6
 export function showcaseSeries(all: Series[], mode: BuildMode): Series | null;  // first with at least 3 usable cut-outs
 export function categoriesWithContent(series: Series[], products: Product[], mode: BuildMode): Array<'high-up' | 'kitkat' | 'ramen'>;
@@ -147,6 +149,7 @@ export function mode(): BuildMode;  // 'preview' when import.meta.env.PORTABLE, 
 ```
 
 - `seriesState`: `full` = a usable cut-out for every design 1..designs; `partial` = some; `lineup` = none but a usable lineup; `none` = neither (spec 4.4 table).
+- `designs` is the number of cans the series' lineup photo shows. It is left out when that is unknown (a series with no lineup photo). Such a series is `partial` when it has a usable cut-out, and `designNumbers` lists the designs of its usable cut-outs. Nothing may display a design count for it.
 - Picture `file` is relative to `site/src/pictures/`, for example `cans/hangyodon-1.webp`.
 - Produces, in `site/src/lib/picture-files.ts` (the one module in `lib/` that is not pure; it uses `import.meta.glob` over `/src/pictures/**`): `pictureFile(file: string): ImageMetadata` for Astro's `<Picture>` and `<Image>`, and `pictureUrl(file: string): string` for scripts. Both throw, naming the file, when it is missing.
 - Tasks 2 and 3 add their checks to the `build` and `build:preview` scripts in `site/package.json`.
@@ -172,6 +175,13 @@ test('a design without a cut-out falls back to the lineup', () => {
   assert.equal(designView(s, 1, 'preview')?.kind, 'cutout');
   assert.equal(designView(s, 2, 'preview')?.kind, 'lineup-crop');
 });
+test('an unknown number of designs is never treated as complete', () => {
+  const s = series({ cutouts: [2] });                              // no designs, no lineup
+  assert.equal(seriesState(s, 'preview'), 'partial');
+  assert.deepEqual(designNumbers(s, 'preview'), [2]);
+  assert.deepEqual(designNumbers(series({ designs: 4, cutouts: [1], lineup: true }), 'preview'), [1, 2, 3, 4]);
+  assert.deepEqual(heroSeries([{ ...s, room: '#C3D2E3', lettering: '#19367B' }], 'preview'), []);
+});
 test('the hero takes at most six full series with a room', () => {
   const eight = Array.from({ length: 8 }, (_, i) => series({ id: `s${i}`, order: i, designs: 4, cutouts: [1, 2, 3, 4], room: '#C3D2E3', lettering: '#19367B' }));
   assert.deepEqual(heroSeries(eight, 'preview').map(s => s.id), ['s0', 's1', 's2', 's3', 's4', 's5']);
@@ -181,9 +191,9 @@ test('the hero takes at most six full series with a room', () => {
 
 - [ ] **Step 2: Run** `npm run test:unit`. Expected: FAIL, `catalog.ts` not found.
 - [ ] **Step 3: Implement `catalog.ts`.**
-- [ ] **Step 4: Write `tools/sync-pictures.mjs`.** Copies (never links) `design/concepts/round-1/assets/{cans,lineups,cartons,kitkat,ramen,brand}` and the six files in `design/source-originals/cans-recovered/` (into `cans/`) to `site/src/pictures/`, then runs `python3 tools/build-cans.py site/src/pictures/cans site/src/data/cans.json` from the repository root. Prints the count per folder. Expected: 66 cans, 23 lineups, 5 cartons, 10 kitkat, 8 ramen.
-- [ ] **Step 5: Write `tools/import-content.mjs` and run it once.** It reads `design/concepts/round-1/assets/manifest.json` and writes one record per High Up series (every series that has a `can` or `lineup` item), per `kitkat` item and per `ramen` item. Every record `status: "hold"`, every picture `status: "hold"`. `name` from the manifest `title`; `brand`: "High Up" for every series, "KitKat Japan" for `kitkat` items, and the first word of the title for `ramen` items (OTOKI, Paldo, Nongshim); `flavor` from `flavor` with `source` from `flavor_source`, left out when the manifest has none; `alt` text "High Up sparkling water can, <name>, design <n>" for cans and the manifest title for the rest. No `size`, `caseSize` or `origin` unless the manifest states it. `designs`: 3 for Sanrio Friends, Sanrio Cups, Transformers and Transformers Bumblebee, otherwise 4. Expect 24 series (21 with cut-outs, and Marvel 5GS, Marvel Low Calories and Hello Kitty 50th with a lineup only), 10 KitKat records and 8 ramen records. Carton pictures attach to their series. `family`: Sanrio (Kuromi Goth, Pochacco, Pompompurin, Hangyodon, Badtz-Maru, Sanrio Friends, Sanrio Cups, Hello Kitty 50th), Peanuts (both Snoopy series), SpongeBob (Bikini Bottom, SpongeBob Moods), Marvel (Deadpool & Wolverine, Marvel 5GS, Marvel Low Calories), Transformers (four), Line Friends (Line Friends, Yellow Sally, Line Space, Line City), Other (Bunny Konbini). `room` and `lettering` only for the four series in Global Constraints. `order`: the order above. Brands: one record per distinct `brand` found. After this step the JSON files are edited by hand; the script is not run again.
-- [ ] **Step 6: Write `content.config.ts` and `tools/check-content.mjs`.** Schemas mirror the types; colors match `^#[0-9A-F]{6}$`; `room` and `lettering` come together or not at all; `designs` 1 to 4. `check-content.mjs` exits 1 if a picture file is missing from `src/pictures/` or a picture's width and height differ from the file's. `build` and `build:preview` run `check-content` first.
+- [ ] **Step 4: Write `tools/sync-pictures.mjs`.** Copies (never links) `design/concepts/round-1/assets/{cans,lineups,cartons,kitkat,ramen,brand}` and the six files in `design/source-originals/cans-recovered/` (into `cans/`) to `site/src/pictures/`. Node only, no other tool, so it also runs on Windows. Prints the count per folder. Expected: 66 cans, 23 lineups, 5 cartons, 10 kitkat, 8 ramen. Then create `site/src/data/cans.json` once with the existing script, from the repository root: `python3 design/concepts/round-1/tools/build-cans.py site/src/pictures/cans site/src/data/cans.json` (expected: `66 cans, 0 rejected`). This file holds measurements only, no picture, and is committed: remove its line from `site/.gitignore`.
+- [ ] **Step 5: Write `tools/import-content.mjs` and run it once.** It reads `design/concepts/round-1/assets/manifest.json` and writes one record per High Up series (every series that has a `can` or `lineup` item), per `kitkat` item and per `ramen` item. Every record `status: "hold"`, every picture `status: "hold"`. `name` from the manifest `title`; `brand`: "High Up" for every series, "KitKat Japan" for `kitkat` items, and the first word of the title for `ramen` items (OTOKI, Paldo, Nongshim); `flavor` from `flavor` with `source` from `flavor_source`, left out when the manifest has none; `alt` text "High Up sparkling water can, <name>, design <n>" for cans and the manifest title for the rest. No `size`, `caseSize` or `origin` unless the manifest states it. `designs`: the number in the series' lineup note ("Lineup of N cans": 3 for Sanrio Friends, Sanrio Cups, Transformers and Transformers Bumblebee, 4 for the others); left out for Badtz-Maru, which has no lineup photo. Expect 24 series (21 with cut-outs, and Marvel 5GS, Marvel Low Calories and Hello Kitty 50th with a lineup only), 10 KitKat records and 8 ramen records. Carton pictures attach to their series. `family`: Sanrio (Kuromi Goth, Pochacco, Pompompurin, Hangyodon, Badtz-Maru, Sanrio Friends, Sanrio Cups, Hello Kitty 50th), Peanuts (both Snoopy series), SpongeBob (Bikini Bottom, SpongeBob Moods), Marvel (Deadpool & Wolverine, Marvel 5GS, Marvel Low Calories), Transformers (four), Line Friends (Line Friends, Yellow Sally, Line Space, Line City), Other (Bunny Konbini). `room` and `lettering` only for the four series in Global Constraints. `order`: the order above. Brands: one record per distinct `brand` found. After this step the JSON files are edited by hand; the script is not run again.
+- [ ] **Step 6: Write `content.config.ts` and `tools/check-content.mjs`.** Schemas mirror the types; colors match `^#[0-9A-F]{6}$`; `room` and `lettering` come together or not at all; `designs`, when present, 1 to 4. `check-content.mjs` exits 1 if a picture file is missing from `src/pictures/`, a picture's width and height differ from the file's, a cut-out picture has no entry in `src/data/cans.json`, or an entry there has no picture. `build` and `build:preview` run `check-content` first.
 - [ ] **Step 7: Run** `npm run test:unit` PASS; `node tools/check-content.mjs` prints `content ok`; `npm run build` and `npm run build:preview` succeed.
 - [ ] **Step 8: Commit** the paths above (content JSON included, pictures and `cans.json` not): "Add content records and catalog rules".
 
@@ -276,8 +286,8 @@ export function save(store: Store | null, items: readonly string[]): boolean;   
 - Test: `site/tests/e2e/can-stage.spec.ts` (exercised on the style guide page until Task 7)
 
 **Interfaces:**
-- Consumes: `designView`, `seriesState` (Task 2); `onPage` (Task 4); `mountCan(container, options)` from `can.js` with its controller `{ supported, ready, setCan, setPose, dispose, view }`.
-- Produces: `<CanStage series={Series} label={string} />`. Markup: `<div data-stage data-series="<id>">` holding the still `<img>` first, then `<DesignThumbs>`: one `<button data-design="<n>" aria-pressed>` per design, and two buttons `data-turn="-1"` ("Turn left") and `data-turn="1"` ("Turn right"). The stage element carries `data-can="<current can id>"` and `data-yaw="<degrees>"`, updated on every change, for tests and assistive text.
+- Consumes: `designView`, `designNumbers`, `seriesState` (Task 2); `onPage` (Task 4); `mountCan(container, options)` from `can.js` with its controller `{ supported, ready, setCan, setPose, dispose, view }`.
+- Produces: `<CanStage series={Series} label={string} />`. Markup: `<div data-stage data-series="<id>">` holding the still `<img>` first, then `<DesignThumbs>`: one `<button data-design="<n>" aria-pressed>` per entry of `designNumbers`, and two buttons `data-turn="-1"` ("Turn left") and `data-turn="1"` ("Turn right"). The stage element carries `data-can="<current can id>"` and `data-yaw="<degrees>"`, updated on every change, for tests and assistive text.
 - Produces: `startStages(): () => void` in `can-stage.ts`, registered with `onPage`. It mounts the viewer (`lighting: 'light'`, `idle: false`, `restYaw: -14`) when the stage is within 200 px of the screen, 850 ms after a page change, only if WebGL 2 exists and reduced motion is off. A newer start or the cleanup cancels an older one still loading. Turn buttons step 10° and clamp to ±20°. A design whose `designView` is `lineup-crop` hides the canvas and shows that still (the lineup cut into equal columns, as the prototype does).
 
 - [ ] **Step 1: Write the failing tests:** the canvas appears and a 40x40 pixel sample at its centre is not uniform; clicking design 3 sets `data-can` to `<series>-3` and `aria-pressed`; "Turn right" twice gives `data-yaw` of 6 (from -14) and never more than 20 after ten clicks; with `HTMLCanvasElement.prototype.getContext` stubbed to return `null` no canvas appears, the still stays and clicking design 3 changes the still's `src`; with reduced motion no canvas appears; five design clicks within 300 ms leave exactly one `canvas`, no page error, and `data-can` of the last; leaving and returning three times leaves exactly one `canvas`; a page without a stage (Home, at this point) requests no file whose name contains `three` or `can.`.
@@ -332,7 +342,7 @@ export function save(store: Store | null, items: readonly string[]): boolean;   
 
 **Interfaces:**
 - Consumes: everything above.
-- Produces, top to bottom (spec 4.4): **Hero room** with `<h1>MEETING HAPPINESS!</h1>`, the draft sentence "MITIN imports snacks and drinks and supplies stores across the United States and Canada.", the actions "Start an inquiry" (opens the drawer until Plan 2) and "Browse the range" (to Products), the stage on its plinth, and a switcher over `heroSeries` (no switcher for one series; no stage for none). Choosing a series sets `--room` and `--deep` on the root, swaps the can, thumbnails, placard and wall lettering together. **The exhibit:** the one scroll-locked scene, 2.0 to 2.5 screen heights long, the can centred with three captions in turn (flavor; size and origin; number of designs), each caption only if its facts exist; a "Skip the exhibit" link before it that moves focus to the next section. **The collection:** one exhibit per category in `categoriesWithContent`. **Showcase:** `showcaseSeries`, its cans side by side, choosing one recolors the room; left out when null. **Brands:** confirmed brands; left out with fewer than two. **Wholesale invitation:** a carton picture if usable, the inquiry action, the Faire link. Then the footer.
+- Produces, top to bottom (spec 4.4): **Hero room** with `<h1>MEETING HAPPINESS!</h1>`, the draft sentence "MITIN imports snacks and drinks and supplies stores across the United States and Canada.", the actions "Start an inquiry" (opens the drawer until Plan 2) and "Browse the range" (to Products), the stage on its plinth, and a switcher over `heroSeries` (no switcher for one series; no stage for none). Choosing a series sets `--room` and `--deep` on the root, swaps the can, thumbnails, placard and wall lettering together. **The exhibit:** the one scroll-locked scene, 2.0 to 2.5 screen heights long, the can centred with three captions in turn (flavor; size and origin; number of designs), each caption only if its facts exist (the last only when `designs` is known); a "Skip the exhibit" link before it that moves focus to the next section. **The collection:** one exhibit per category in `categoriesWithContent`. **Showcase:** `showcaseSeries`, its cans side by side, choosing one recolors the room; left out when null. **Brands:** confirmed brands; left out with fewer than two. **Wholesale invitation:** a carton picture if usable, the inquiry action, the Faire link. Then the footer.
 - `exhibit-scene.ts` imports GSAP and ScrollTrigger on demand, on Home only, and not under reduced motion; its cleanup kills the trigger. Under reduced motion the scene is three stacked stills with the same captions.
 - `reveal.ts`: adds a class to elements as they enter the screen; hidden state applies only under `html.js`, so everything is visible with scripts off.
 
