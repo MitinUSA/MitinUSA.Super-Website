@@ -37,7 +37,7 @@ No community plugin is needed to read anything here.
 | 12 - Agent Assignments | Who does what | [[Agent roster]] |
 | 13 - Development Progress | Dated session logs | [[Session log 2026-12-30]] |
 | 14 - Decisions and Questions | Decisions, open and answered questions | [[Open questions for the owner]] |
-| 15 - Quality Assurance | Test plan, and what was checked on the first preview | [[QA plan (proposal)]] · [[Preview 1 results]] |
+| 15 - Quality Assurance | Test plan, what was checked on the first preview, and the decisions and open items of the first build stage | [[QA plan (proposal)]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] |
 | 16 - Launch Preparation | Hosting, forms, approvals | [[Hosting and forms (proposal)]] |
 | Templates | Blank notes to copy | [[Decision]], [[Question]], [[Reference site]], [[Agent assignment]], [[Session log]] |
 

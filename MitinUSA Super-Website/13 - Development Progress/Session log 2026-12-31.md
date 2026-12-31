@@ -280,3 +280,37 @@ The three review rounds changed no code. They made the README and the results no
 | Pictures on a phone with a very dense screen (3 dots to a pixel), rendered and viewed | Pictures in the rows are twice the shown size, the can in the hero 2.3 times. Slightly soft only when magnified |
 | Final screenshots viewed | Home (nine sizes of the top, the whole page in three), the three kinds of series page, Products in both views, the inquiry list, the phone menu, the public Home |
 
+### Build progress, the whole build reviewed (same day)
+
+| Item | State |
+|---|---|
+| Review of the whole build as one piece | Done. Verdict: sound, with one fault to fix before the owner sees it |
+| One round of fixes | Done, four commits, then checked once by a second reviewer |
+| First private preview for the owner | Ready |
+
+What the review found, and what was done:
+
+- **Home could show the wrong can.** If a visit began on a series page (or the style guide) and the visitor then went to Home by the logo, pressing another series on Home changed the wall, the name and the facts, but the can stayed on the first series. Fixed, with a new test that walks from every kind of page to every other kind.
+- **A product's origin could not be shown** on the fact card, the cards or the buyer list. It can now, wherever a record holds one (none does today).
+- **The preview now asks search engines to stay out**, and the checks require that.
+- **The page weight limits are now part of the full test run.** Home's first screen on a phone has about 14,000 bytes left under its limit.
+- **Text sizes got a written rule:** running text 16 px or larger, small print 15 px, nothing smaller in the public build. The buyer list's column heads and the count in the top bar went from 14 to 15 px.
+- Smaller repairs: the inquiry list notices again when another tab changes or clears it; links from Home to "KitKat Japan" and "Ramen" also work with scripts switched off; four sentences in the notes were corrected.
+
+The review also looked at every small finding that earlier reviews had set aside. Where each stands is in [[Build 1 decisions and open items]], together with every decision the director took during the build.
+
+### Checked by the director
+
+| Check | Result |
+|---|---|
+| The full test run, run again by the director after the fixes | Passed: 118 unit tests, 7 on the trial build, 830 in the browser, none failed; the six weight limits, the preview check (857 files) and the public check (39 files) all passed |
+| The repaired path, with the real 3D can | Entered on a series page (wide and phone) and on the style guide, went to Home by the logo, chose Hangyodon: can, small pictures, wall and fact card all changed to Hangyodon. Screenshots viewed |
+| The preview inside the real page viewer | Home, a series page, back to Home, another series; Products in both views; a series page from the buyer list. All opened without an error. The viewer's test tool has no 3D, so the still pictures showed there |
+
+### How the preview is packaged for the private page
+
+The private page viewer takes files in batches, so each of the 799 pictures gets a short name (`p001.webp` and so on) in the copy that goes to the viewer, and every mention of the old name in the pages is replaced. Nothing else differs from the preview build. The copy passed the same preview check (857 files).
+
+### Still to verify (cannot be done on this machine)
+
+Safari and Firefox, real phones, a computer with a graphics card, screen readers, the commands on Windows, the email link inside the page viewer, the Faire link.
