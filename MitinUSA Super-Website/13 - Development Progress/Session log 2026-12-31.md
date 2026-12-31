@@ -85,3 +85,11 @@ After these answers the director wrote the design of the whole site in direction
 | Saving to GitHub | Still blocked (Q-A13). All work is in local commits and in the backup files sent to the owner earlier today |
 | Product list | Nothing confirmed yet. Every product record starts as "to confirm", so the public build shows no products until the owner confirms them (Q-C1) |
 | Known package warnings | The Astro packages report 2 high and 3 moderate warnings, all in tools used only while building, not in the finished site. The only offered fix is an older Astro version, so nothing was changed. To be looked at again in the security review |
+
+### Build progress (same day)
+
+| Item | State |
+|---|---|
+| Task 1, project setup | Done and reviewed. One review finding fixed (preview links with a query were cut short). The build commands were also changed so they run on Windows; this was not run on a Windows machine |
+| Task 2, product records | Built: 24 High Up series, 10 KitKat and 8 ramen records, all marked "to confirm". Under review |
+| Clickable mock-up | Finished, reviewed by the director and created as a private page: [[Round 1 concept links]] |
