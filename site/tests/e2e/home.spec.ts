@@ -373,9 +373,11 @@ test.describe('the exhibit', () => {
 /** Windows as phones with their browser's bars showing and small laptops give them, beside the six projects'. */
 const WINDOWS = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [393, 660], [412, 740], [960, 540], [960, 600], [1000, 600], [1024, 600], [1100, 620], [1280, 600],
   // And three that a wider search found.
-  [320, 720], [640, 660], [960, 900]] as const;
+  [320, 720], [640, 660], [960, 900],
+  // Where the sentence takes three lines.
+  [344, 700], [360, 680], [360, 740], [374, 680]] as const;
 /** The short ones the scene must fit all the same, and the ones it cannot, which show the stills. */
-const SCENE_IN = ['375x667', '390x664', '393x660', '412x740', '960x600', '1000x600', '1024x600', '1100x620', '1280x600', '640x660', '960x900'];
+const SCENE_IN = ['375x667', '390x664', '393x660', '412x740', '960x600', '1000x600', '1024x600', '1100x620', '1280x600', '640x660', '960x900', '360x680', '360x740', '374x680'];
 
 test.describe('in short and narrow windows', () => {
   // The test sets the size itself, so one project is enough.
@@ -446,6 +448,20 @@ test.describe('in short and narrow windows', () => {
         }
       }
       expect(await sideways(page)).toBe(0);
+    });
+  }
+
+  for (const [width, height] of [[320, 568], [344, 700], [360, 740], [374, 740], [390, 844], [1024, 768]] as const) {
+    test(`text keeps its size at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      // Every element that holds words of its own.
+      const smallest = (target: Locator) => target.evaluateAll(all => Math.min(...all.flatMap(el => [el, ...el.querySelectorAll('*')])
+        .filter(el => [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()))
+        .map(el => parseFloat(getComputedStyle(el).fontSize))));
+      expect(await smallest(page.locator('.lead p')), 'sentence').toBeGreaterThanOrEqual(16);
+      expect(await smallest(page.locator('.hero .placard dl')), 'placard').toBeGreaterThanOrEqual(15);
+      expect(await smallest(page.locator('[data-caption]')), 'captions').toBeGreaterThanOrEqual(16);
     });
   }
 

@@ -11,6 +11,8 @@ const SCENE = '(prefers-reduced-motion: no-preference) and (min-width: 960px) an
 const NARROW = '(max-width: 959px)';
 /** The smallest room, in px, in which a phone's first screen and captions fit without touching. */
 const LEAST = { width: 360, height: 632 };
+/** Up to this width the sentence takes a third line, this much higher (--third-line in home.css). */
+const THIRD_LINE = { upTo: 374, height: 22 };
 
 // The scene's own clock, in window heights of scrolling. The length is set in home.css.
 const LENGTH = 2.25;
@@ -51,7 +53,8 @@ onPage(() => {
     judged = innerWidth;
     const before = 'stills' in home!.dataset;
     delete home!.dataset.stills;
-    const small = matchMedia(NARROW).matches && (innerWidth < LEAST.width || pin.offsetHeight < LEAST.height);
+    const least = LEAST.height + (innerWidth <= THIRD_LINE.upTo ? THIRD_LINE.height : 0);
+    const small = matchMedia(NARROW).matches && (innerWidth < LEAST.width || pin.offsetHeight < least);
     if (failed || small) home!.dataset.stills = '';
     if (before !== ('stills' in home!.dataset)) restart?.();
     start();

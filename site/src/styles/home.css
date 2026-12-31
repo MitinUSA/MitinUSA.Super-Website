@@ -87,13 +87,15 @@
 @media (max-width: 959px) {
   .home {
     /* In a short window everything gives up a little. These follow svh, so nothing moves when a phone's
-       browser hides its bars. */
-    --front: calc(clamp(var(--least-front, 72px), 17svh - 44px, 82px) + min(1, var(--rows)) * 44px);
+       browser hides its bars. Where the sentence takes a third line, the rest is as in a window that much lower. */
+    --third-line: 0px;
+    --h: calc(100svh - var(--third-line));
+    --front: calc(clamp(var(--least-front, 72px), .17 * var(--h) - 44px, 82px) + min(1, var(--rows)) * 44px);
     --skip: 44px;                               /* the lowest line of the shelf: the way past the exhibit */
-    --words: calc(116px + var(--skip));
+    --words: calc(116px + var(--third-line) + var(--skip));
     --gap: 22px;
-    --fs-hero: clamp(42px, min(17.6vw, 8.3svh, 21svh - 93.5px), 104px);
-    --tall: max(100svh - var(--tag), 592px);
+    --fs-hero: clamp(42px, min(17.6vw, .083 * var(--h), .21 * var(--h) - 93.5px), 104px);
+    --tall: max(100svh - var(--tag), 592px + var(--third-line));
     --least-can: 146px;                         /* beside anything smaller the placard would reach the headline */
     --room-can: clamp(var(--least-can), min(84cqi, var(--tall) - var(--bar) - 28px - 1.84 * var(--fs-hero) - var(--front) - 2 * var(--lip) - var(--words)), 520px);
     --cx: max(var(--margin) + var(--exhibit-w) / 2, 30cqi);
@@ -106,8 +108,8 @@
   .home .stage .controls { justify-content: flex-start; padding-inline: var(--margin); }
   .switcher { gap: 20px; margin-top: 4px; padding-inline: var(--margin); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .switcher button { font-size: 15px; outline-offset: -2px; }
-  .labels { grid-area: 2 / 1; align-self: end; width: min(230px, 100cqi - var(--margin) - var(--cx) - var(--exhibit-w) / 2 - var(--gap)); margin: 0 0 calc(var(--front) + clamp(4px, 22svh - 142px, 21px)) calc(var(--cx) + var(--exhibit-w) / 2 + var(--gap)); }
-  .home .placard { padding: clamp(8px, 5svh - 25px, 12px) 12px; line-height: clamp(19px, 2.7svh, 20px); }
+  .labels { grid-area: 2 / 1; align-self: end; width: min(230px, 100cqi - var(--margin) - var(--cx) - var(--exhibit-w) / 2 - var(--gap)); margin: 0 0 calc(var(--front) + clamp(4px, .22 * var(--h) - 142px, 21px)) calc(var(--cx) + var(--exhibit-w) / 2 + var(--gap)); }
+  .home .placard { padding: clamp(8px, .05 * var(--h) - 25px, 12px) 12px; line-height: clamp(19px, .027 * var(--h), 20px); }
   /* So narrow that a value needs the whole line. Only a number cannot stand without its label. */
   .home .placard dl > div { display: flex; gap: .35em; }
   .home .placard :is([data-fact='brand'], [data-fact='series'], [data-fact='flavor'], [data-fact='size']) dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -132,13 +134,12 @@
   .labels { width: 320px; }
   .home .placard dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
 }
-/* So that the sentence stays on two lines. */
 @media (max-width: 374px) {
-  .lead p { font-size: 15px; line-height: 20px; }
+  .home { --third-line: 22px; }
 }
-/* Here some facts take two lines, so the placard is higher and the headline smaller. */
+/* Here a fact takes two lines, so the headline is smaller, and the can leaves the placard 131px or more. */
 @media (max-width: 359px) {
-  .home { --least-can: 178px; --fs-hero: clamp(42px, min(13.2vw, 21svh - 93.5px), 50px); }
+  .home { --room-can: calc(100vw - 142px); --fs-hero: clamp(42px, min(13.2vw, .21 * var(--h) - 93.5px), 50px); }
 }
 
 /* The exhibit without the scene: the name on the wall, then a still for each caption. */
