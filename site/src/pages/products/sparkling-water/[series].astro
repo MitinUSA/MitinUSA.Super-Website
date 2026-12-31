@@ -1,0 +1,87 @@
+---
+// One High Up series: its room, then every design, the carton, the inquiry list and the rooms next door.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import AddButton from '../../../components/AddButton.astro';
+import Room from '../../../components/Room.astro';
+import SeriesPager from '../../../components/SeriesPager.astro';
+import Base from '../../../layouts/Base.astro';
+import { mode, seriesState, usable, visible, type Series } from '../../../lib/catalog.ts';
+import { pictureFile } from '../../../lib/picture-files.ts';
+
+interface Props { series: Series; previous: Series; next: Series }
+
+export async function getStaticPaths() {
+  const shown: Series[] = visible((await getCollection('series')).map(({ data }) => data), mode())
+    .filter(series => seriesState(series, mode()) !== 'none')
+    .sort((a, b) => a.order - b.order);
+  return shown.map((series, i) => ({
+    params: { series: series.id },
+    props: { series, previous: shown.at(i - 1)!, next: shown[(i + 1) % shown.length]! },
+  }));
+}
+
+const { series, previous, next } = Astro.props;
+const { id, name, designs, flavor, size, caseSize, room, lettering } = series;
+
+const pictures = usable(series.pictures, mode());
+// Without a stage the lineup photo is already on the plinth.
+const lineup = seriesState(series, mode()) === 'lineup' ? undefined : pictures.find(({ kind }) => kind === 'lineup');
+const carton = pictures.find(({ kind }) => kind === 'carton');
+
+const count = designs && ['', 'one', 'two', 'three', 'four'][designs];
+const description = [`High Up sparkling water, ${name} series`, flavor && `${flavor.value} flavor`, size?.value]
+  .filter(Boolean).join(', ');
+---
+<Base title={`${name}, High Up sparkling water | MITIN`} description={`${description}.`} room={room && lettering ? { room, lettering } : undefined}>
+  <div class="wall">
+    <Room series={series} />
+
+    {lineup && (
+      <section class="lineup">
+        <h2>{count ? `All ${count} designs` : 'All designs'}</h2>
+        <div class="ledge">
+          <Image src={pictureFile(lineup.file)} alt={`High Up sparkling water cans, ${name}, every design side by side`} format="webp"
+            widths={[480, 800, 1200, lineup.width]} sizes="(min-width: 1250px) 1100px, 88vw" />
+        </div>
+      </section>
+    )}
+
+    <div class:list={['order', carton && 'with-carton']}>
+      {carton && (
+        <figure class="carton">
+          <Image src={pictureFile(carton.file)} alt={`Shipping carton of High Up sparkling water, ${name}`} format="webp"
+            widths={[480, 760, carton.width]} sizes="(min-width: 960px) 50vw, 90vw" />
+          {caseSize && <figcaption>Case, {caseSize.value}</figcaption>}
+        </figure>
+      )}
+      <section class="add-series">
+        <h2>Put {name} on your shelves.</h2>
+        <AddButton id={id} label={name} />
+      </section>
+    </div>
+
+    {next.id !== id && <SeriesPager previous={previous} next={next} />}
+  </div>
+</Base>
+
+<style>
+  .wall { background: var(--room); }
+  h2 { font-size: clamp(40px, 4.4vw, 70px); }
+
+  .lineup { padding-top: clamp(64px, 7vw, 112px); }
+  .lineup h2 { padding-inline: var(--margin); }
+  /* The cans stand on a floor that runs the full width of the wall. */
+  .ledge { margin-top: var(--s-6); padding-inline: var(--margin); background: linear-gradient(to top, color-mix(in oklab, var(--room), var(--ink) 9%) clamp(40px, 7vw, 96px), transparent 0); }
+  .ledge img { width: 100%; max-width: 1100px; margin-inline: auto; padding-bottom: clamp(8px, 2vw, 28px); }
+
+  .order { display: grid; gap: var(--s-7) 7vw; align-items: center; padding: clamp(64px, 7vw, 112px) var(--margin); }
+  .carton { margin: 0; }
+  .carton img { width: 100%; max-width: 760px; }
+  figcaption { margin-top: var(--s-3); font-size: 16px; line-height: 24px; }
+  .add-series :global(.add) { margin-top: var(--s-5); }
+
+  @media (min-width: 960px) {
+    .with-carton { grid-template-columns: 7fr 5fr; }
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+// The first screen of a series page: the name on the wall, the can (or the lineup photo, as a print)
+// on its plinth, and the placard. The page paints the wall through its layout.
+import '../styles/room.css';
+import { Image } from 'astro:assets';
+import { mode, seriesState, usable, type Series } from '../lib/catalog.ts';
+import { pictureFile } from '../lib/picture-files.ts';
+import CanStage from './CanStage.astro';
+import Placard from './Placard.astro';
+import Plinth from './Plinth.astro';
+
+const PRINT_WIDTH = 600;   // the widest the print is shown (room.css)
+
+interface Props { series: Series }
+const { series } = Astro.props;
+const { brand, name, flavor, size, caseSize, designs, status } = series;
+
+const print = seriesState(series, mode()) === 'lineup'
+  ? usable(series.pictures, mode()).find(({ kind }) => kind === 'lineup') : undefined;
+
+const facts = [
+  { label: 'Brand', value: brand },
+  { label: 'Series', value: name },
+  { label: 'Flavor', value: flavor?.value },
+  { label: 'Size', value: size?.value },
+  { label: 'Case', value: caseSize?.value },
+  { label: 'Designs', value: designs?.toString() },
+].flatMap(({ label, value }) => value === undefined ? [] : [{ label, value }]);
+
+/** About how wide a text is in the wall lettering, in em. A little too wide rather than too narrow. */
+const ems = (text: string) => [...text].reduce((sum, letter) => sum
+  + (/[ijlI ]/.test(letter) ? .2 : /[frt]/.test(letter) ? .37 : /[mwMW]/.test(letter) ? .87 : /[A-Z\d&]/.test(letter) ? .63 : .54), 0);
+
+// Where the wall is narrow a name of several words takes two lines, split where they come out most even.
+const words = name.split(' ');
+const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+const widest = (lines: string[]) => Math.max(...lines.map(ems));
+const lines = splits.sort((a, b) => widest(a) - widest(b))[0] ?? [name];
+const sizes = `--one:${ems(name).toFixed(2)};--split:${widest(lines).toFixed(2)};--lines:${lines.length};--facts:${facts.length}`
+  + (print ? `;--ratio:${(print.width / print.height).toFixed(3)}` : '');
+---
+<section class:list={['room', print && 'with-print']} aria-labelledby="series-name" style={sizes}>
+  <div class="daylight" aria-hidden="true">{Array.from({ length: 6 }, () => <i></i>)}</div>
+  <h1 id="series-name">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h1>
+  <Plinth>
+    {print ? (
+      <div class="print">
+        <Image src={pictureFile(print.file)} alt={`High Up sparkling water cans, ${name}, the lineup photo`} format="webp"
+          loading="eager" width={Math.min(PRINT_WIDTH, print.width)} densities={[1, 2]} />
+      </div>
+    ) : <CanStage series={series} label={`High Up ${name}`} />}
+  </Plinth>
+  <Placard facts={facts} toConfirm={status === 'hold'} />
+</section>

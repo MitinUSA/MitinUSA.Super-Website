@@ -1,0 +1,15 @@
+---
+// The doors to the rooms on either side, each painted in the color of the room it leads to.
+import type { Series } from '../lib/catalog.ts';
+
+interface Props { previous: Series; next: Series }
+const { previous, next } = Astro.props;
+const doors = [{ label: 'Previous', series: previous }, { label: 'Next', series: next }];
+---
+<nav class="pager" aria-label="More series">
+  {doors.map(({ label, series: { id, name, room, lettering } }) => (
+    <a href={`/products/sparkling-water/${id}/`} style={`--room:${room ?? 'var(--paper)'};--deep:${lettering ?? 'var(--ink)'}`}>
+      <span>{label}</span> <b>{name}</b>
+    </a>
+  ))}
+</nav>
