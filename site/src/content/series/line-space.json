@@ -11,6 +11,8 @@
     "value": "Grape Wagashi",
     "source": "can front reading"
   },
+  "room": "#BDC5E0",
+  "lettering": "#182160",
   "pictures": [
     {
       "file": "cans/line-space-1.webp",

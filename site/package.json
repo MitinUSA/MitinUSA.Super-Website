@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "node tools/run-astro.mjs dev",
-    "build": "node tools/check-content.mjs && node tools/run-astro.mjs build",
-    "build:preview": "node tools/check-content.mjs && node tools/run-astro.mjs --portable build",
+    "build": "node tools/check-content.mjs && node tools/check-rooms.mjs && node tools/run-astro.mjs build",
+    "build:preview": "node tools/check-content.mjs && node tools/check-rooms.mjs && node tools/run-astro.mjs --portable build",
     "check": "node tools/run-astro.mjs check",
     "check:preview": "node tools/check-preview.mjs",
     "test": "npm run test:unit && npm run check && npm run test:e2e",

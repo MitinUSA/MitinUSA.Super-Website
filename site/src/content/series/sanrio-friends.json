@@ -11,6 +11,8 @@
     "value": "Grape",
     "source": "can front reading"
   },
+  "room": "#E6CCDD",
+  "lettering": "#5E4488",
   "pictures": [
     {
       "file": "cans/sanrio-friends-1.webp",

@@ -23,4 +23,27 @@
 
   --display: 'Bricolage Grotesque Variable', 'Arial Nova', 'Helvetica Neue', Arial, sans-serif;
   --text: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+
+  --fs-wall: min(12vw, 32svh);
+  --fs-h1: clamp(56px, min(7.1vw, 13.4svh), 128px);
+  --fs-h2: clamp(46px, 5.8vw, 92px);
+  --fs-h3: 34px;
+  --fs-body: 18px;
+  --fs-small: 15px;
+
+  --ease-enter: cubic-bezier(0.22,1,0.36,1);
+  --ease-move: cubic-bezier(0.65,0,0.35,1);
+  --ease-exit: cubic-bezier(0.32,0,0.67,0);
+
+  --t-hover: 150ms;
+  --t-reveal: 400ms;
+  --t-reveal-home: 600ms;
+  --t-repaint: 800ms;
+  --t-in: 400ms;
+  --t-out: 280ms;
+  --t-page: 280ms;
+}
+
+@media (max-width: 959px) {
+  :root { --fs-h1: clamp(42px, min(14.4vw, 6.7svh), 84px); }
 }

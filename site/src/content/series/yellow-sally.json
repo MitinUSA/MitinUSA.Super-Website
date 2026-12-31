@@ -11,6 +11,8 @@
     "value": "Lemon Warabi",
     "source": "can front reading"
   },
+  "room": "#F7CF82",
+  "lettering": "#8A4310",
   "pictures": [
     {
       "file": "cans/yellow-sally-1.webp",

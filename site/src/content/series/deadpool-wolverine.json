@@ -11,6 +11,8 @@
     "value": "Lemon Warabi Mochi",
     "source": "can front reading"
   },
+  "room": "#E5BFB7",
+  "lettering": "#8E1A22",
   "pictures": [
     {
       "file": "cans/deadpool-wolverine-3.webp",

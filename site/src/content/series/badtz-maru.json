@@ -10,6 +10,8 @@
     "value": "Original",
     "source": "old site"
   },
+  "room": "#CFCDCC",
+  "lettering": "#1B1A18",
   "pictures": [
     {
       "file": "cans/badtz-maru-2.webp",

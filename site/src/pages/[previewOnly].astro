@@ -1,0 +1,176 @@
+---
+// The style guide: a working page for the team, in the preview build only.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { mode, usable, visible } from '../lib/catalog.ts';
+import { checkRoom } from '../lib/contrast.ts';
+import { pictureFile } from '../lib/picture-files.ts';
+import tokensCss from '../styles/tokens.css?raw';
+
+export function getStaticPaths() {
+  return import.meta.env.PORTABLE ? [{ params: { previewOnly: 'styleguide' } }] : [];
+}
+
+// Read from the style sheet itself, so this page cannot fall behind it.
+const root = tokensCss.slice(tokensCss.indexOf(':root'), tokensCss.indexOf('@media'));
+const tokens = [...root.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => ({ name, value }));
+const starting = (prefix: string) => tokens.filter(({ name }) => name.startsWith(prefix));
+const colors = tokens.filter(({ value }) => value.startsWith('#'));
+const fonts = tokens.filter(({ name }) => name === '--display' || name === '--text');
+const curves = starting('--ease-').map(token => {
+  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = token.value.match(/[\d.]+/g)?.map(Number) ?? [];
+  return { ...token, path: `M0 100C${x1 * 100} ${100 - y1 * 100} ${x2 * 100} ${100 - y2 * 100} 100 0` };
+});
+
+const records = visible((await getCollection('series')).map(({ data }) => data), mode());
+const rooms = records.toSorted((a, b) => a.order - b.order).flatMap(series => {
+  const { name, room, lettering, pictures } = series;
+  if (!room || !lettering) return [];
+  const shown = usable(pictures, mode());
+  // The lineup shows every design, so the room is judged against the whole series.
+  const picture = shown.find(({ kind }) => kind === 'lineup') ?? shown.find(({ kind }) => kind === 'cutout');
+  return [{ name, room, lettering, picture, check: checkRoom(room, lettering) }];
+});
+// Cut, not rounded, so that a near miss never reads as a pass.
+const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
+---
+<Base title="Style guide | MITIN" description="Colors, type, spacing, motion and rooms used on the MITIN site.">
+  <div class="guide">
+    <h1>Style guide</h1>
+    <p class="lead">For the team. This page is in the preview only. The values come from the site's own style sheet and records.</p>
+
+    <section>
+      <h2>Colors</h2>
+      <ul class="colors">
+        {colors.map(({ name, value }) => (
+          <li><i style={`background: var(${name})`}></i><b>{name}</b><span>{value}</span></li>
+        ))}
+        <li><i style="background: var(--room)"></i><b>--room</b><span>The wall. Paper until a series sets it.</span></li>
+        <li><i style="background: var(--deep)"></i><b>--deep</b><span>The wall lettering. Ink until a series sets it.</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Type</h2>
+      <dl class="types">
+        {starting('--fs-').map(({ name, value }) => (
+          <div>
+            <dt><b>{name}</b><span>{value}</span></dt>
+            <dd class:list={{ display: !['--fs-body', '--fs-small'].includes(name) }} style={`font-size: var(${name})`}>
+              {name === '--fs-body' || name === '--fs-small' ? 'MITIN imports snacks and drinks and supplies stores.' : 'Hangyodon'}
+            </dd>
+          </div>
+        ))}
+        {fonts.map(({ name, value }) => (
+          <div><dt><b>{name}</b><span>{value}</span></dt><dd style={`font: 600 var(--fs-h3)/1.1 var(${name})`}>MEETING HAPPINESS!</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>Spacing</h2>
+      <ul class="spaces">
+        {starting('--s-').map(({ name, value }) => (
+          <li><b>{name}</b><span>{value}</span><i style={`width: var(${name})`}></i></li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Motion</h2>
+      <ul class="curves">
+        {curves.map(({ name, value, path }) => (
+          <li><svg viewBox="-4 -4 108 108" aria-hidden="true"><path d={path} /></svg><b>{name}</b><span>{value}</span></li>
+        ))}
+      </ul>
+      <ul class="times">
+        {starting('--t-').map(({ name, value }) => <li><b>{name}</b><span>{value}</span></li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Buttons and focus ring</h2>
+      <p>Every control is at least 44 px tall. Press Tab to see the ring move. The last button shows it all the time.</p>
+      <div class="controls">
+        <button class="btn" type="button">Main button</button>
+        <button class="btn btn-s" type="button">Small button</button>
+        <button class="btn-line" type="button">Outline button</button>
+        <a class="tlink" href="#rooms">Text link</a>
+        <button class="btn ringed" type="button">With focus ring</button>
+      </div>
+    </section>
+
+    <section id="rooms">
+      <h2>Rooms</h2>
+      <p>In catalog order, so each room hangs beside its real neighbours. Contrast needed on the wall: Ink 7, MITIN Green 4.5, lettering 4.5.</p>
+    </section>
+  </div>
+
+  {rooms.map(({ name, room, lettering, picture, check }) => (
+    <article class="room" style={`--room: ${room}; --deep: ${lettering}`}>
+      <h3>{name}</h3>
+      <div class="floor">
+        <dl class="placard">
+          <div><dt>Room</dt><dd>{room}</dd></div>
+          <div><dt>Lettering</dt><dd>{lettering}</dd></div>
+          <div><dt>Ink on room</dt><dd>{ratio(check.ink)}</dd></div>
+          <div><dt>Green on room</dt><dd>{ratio(check.green)}</dd></div>
+          <div><dt>Lettering on room</dt><dd>{ratio(check.lettering)}</dd></div>
+        </dl>
+        {picture && (
+          <Image src={pictureFile(picture.file)} alt={picture.alt} format="webp" height={Math.min(picture.height, 480)}
+            style={`width: ${Math.round(Math.min(picture.height, 340) * picture.width / picture.height)}px`} />
+        )}
+      </div>
+    </article>
+  ))}
+</Base>
+
+<style>
+  .guide { padding: var(--s-9) clamp(20px, 4.5vw, 72px) var(--s-7); }
+  .lead { margin-top: var(--s-5); max-width: 34em; }
+  section { margin-top: var(--s-9); }
+  h2 { font-size: var(--fs-h2); margin-bottom: var(--s-6); }
+  ul { list-style: none; padding: 0; }
+  b { font-weight: 600; }
+  li b, li span, dt b, dt span { display: block; font-size: var(--fs-small); line-height: 22px; overflow-wrap: anywhere; }
+  li span, dt span { color: var(--graphite); }
+
+  .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--s-5) var(--s-4); }
+  .colors i { display: block; height: 104px; margin-bottom: var(--s-3); border: 1px solid var(--line); }
+
+  .types > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--s-2) var(--s-6); align-items: baseline; padding: var(--s-5) 0; border-top: 1px solid var(--line); }
+  dd { margin: 0; }
+  .display { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; line-height: .95; }
+
+  .spaces li { display: grid; grid-template-columns: 64px 64px 1fr; align-items: center; padding: var(--s-1) 0; }
+  .spaces i { height: 16px; background: var(--green); }
+
+  .curves, .times { display: flex; flex-wrap: wrap; gap: var(--s-5) var(--s-7); }
+  .times { margin-top: var(--s-6); }
+  svg { display: block; width: 96px; margin-bottom: var(--s-3); fill: none; stroke: var(--green); stroke-width: 3; overflow: visible; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-5); }
+  button { font: inherit; border: 0; cursor: pointer; }
+  .btn, .btn-line, .tlink { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; font-size: 17px; font-weight: 500; line-height: 1; }
+  .btn { padding: 0 26px; background: var(--green); color: var(--chalk); border-radius: 3px; transition: background-color var(--t-hover) var(--ease-enter), transform var(--t-hover) var(--ease-enter); }
+  .btn:hover { background: #0A6B55; }
+  .btn:active { transform: scale(.985); }
+  .btn-s { min-height: 44px; padding: 0 18px; font-size: 16px; }
+  .btn-line { min-height: 44px; padding: 0 var(--s-4); background: none; color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; font-size: 16px; }
+  .tlink { min-height: 44px; text-underline-offset: 6px; }
+  .ringed { outline: 2px solid var(--green); outline-offset: 4px; }
+
+  .room { display: flex; flex-direction: column; gap: var(--s-6); min-height: min(720px, 90svh); padding: var(--s-7) clamp(20px, 4.5vw, 72px) 0; background: var(--room); }
+  .room h3 { font-size: var(--fs-wall); letter-spacing: -.045em; color: var(--deep); text-align: center; }
+  .floor { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-5); margin-top: auto; }
+  .floor img { margin-inline: auto; }
+  .placard { width: 250px; margin-bottom: var(--s-6); padding: var(--s-4) 18px; background: var(--chalk); font-size: var(--fs-small); line-height: 22px; }
+  .placard div { display: flex; justify-content: space-between; }
+  .placard dt { color: var(--graphite); }
+
+  @media (max-width: 639px) {
+    .types > div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

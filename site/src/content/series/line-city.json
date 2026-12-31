@@ -11,6 +11,8 @@
     "value": "Strawberry Daifuku",
     "source": "can front reading"
   },
+  "room": "#E6D9BE",
+  "lettering": "#0A4039",
   "pictures": [
     {
       "file": "cans/line-city-1.webp",

@@ -19,6 +19,8 @@
     "value": "24 x 330 ml",
     "source": "carton"
   },
+  "room": "#C8CED6",
+  "lettering": "#223373",
   "pictures": [
     {
       "file": "cans/transformers-1.webp",
