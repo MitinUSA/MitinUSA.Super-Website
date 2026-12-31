@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import { mode } from '../lib/catalog.ts';
+import { navItems } from '../lib/nav.ts';
+import { pictureFile } from '../lib/picture-files.ts';
+
+const items = navItems(mode());
+---
+<header class="bar" transition:persist="bar">
+  <a class="brand" href="/" aria-label="MITIN, home">
+    <Image src={pictureFile('brand/logo-mark.png')} alt="" height={36} densities={[1, 2, 3]} loading="eager" />
+    <span>MITIN</span>
+  </a>
+  {items.length > 0 && (
+    <nav class="links" aria-label="Main">{items.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+  )}
+  <div class="bar-end">
+    <button class="listbtn" type="button" data-open-list>
+      <span class="lb-long">Inquiry list</span><span class="lb-short">List</span>
+      <span class="count" data-inquiry-count>0</span>
+    </button>
+    <button class="btn btn-s" type="button" data-open-list>Start an inquiry</button>
+    <button class="menubtn" type="button" data-open-menu aria-haspopup="dialog">Menu</button>
+  </div>
+</header>

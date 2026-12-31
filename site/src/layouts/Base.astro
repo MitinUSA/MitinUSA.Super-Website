@@ -3,16 +3,23 @@ import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/hanken-grotesk/wght.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
-import { ClientRouter } from 'astro:transitions';
+import '../styles/shell.css';
+import { ClientRouter, fade } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import PhoneMenu from '../components/PhoneMenu.astro';
+import PreviewTag from '../components/PreviewTag.astro';
+import TopBar from '../components/TopBar.astro';
 
 interface Props {
   title: string;
   description: string;
+  /** The wall color and its lettering. Left out: Paper and Ink. */
+  room?: { room: string; lettering: string };
 }
-const { title, description } = Astro.props;
+const { title, description, room } = Astro.props;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" style={`--room:${room?.room ?? 'var(--paper)'};--deep:${room?.lettering ?? 'var(--ink)'}`}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,6 +29,20 @@ const { title, description } = Astro.props;
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <main id="main"><slot /></main>
+  <TopBar />
+  <main id="main" transition:name="main" transition:animate={fade({ duration: 'var(--t-page)' })}><slot /></main>
+  <Footer />
+  <PhoneMenu />
+  <PreviewTag />
+  <script>
+    // The new page starts at its top. Without this, a page left while scrolled down would jump to
+    // its own top as it fades, and bare paper would show instead.
+    let top = 0;
+    const mainTop = () => document.querySelector('main')?.getBoundingClientRect().top ?? 0;
+    document.addEventListener('astro:before-swap', () => { top = mainTop(); });
+    document.addEventListener('astro:after-swap', () => {
+      document.documentElement.style.setProperty('--left-at', `${top - mainTop()}px`);
+    });
+  </script>
 </body>
 </html>

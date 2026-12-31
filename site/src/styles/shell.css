@@ -1,0 +1,146 @@
+/* What every page shares: the repaint, the top bar, phone menu, footer and preview strip. */
+
+/* The room lives on the root element, which stays when the page changes, so the color can move. */
+:root {
+  --tag: 0px;
+  transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move);
+  scroll-padding-bottom: calc(var(--tag) + var(--s-4));
+}
+/* Keeps a link's target, or the control with the focus, clear of the bar. Not scroll-padding-top on
+   the root: with that, a focus on the bar's own buttons would scroll the page. */
+:is(main, .foot) :is([id], a, button, input, select, textarea) { scroll-margin-top: calc(var(--bar) + var(--s-4)); }
+/* The preview strip owns this much of the bottom of the window. Page layouts are sized above it. */
+:root:has(.tag) { --tag: 28px; }
+
+body { padding-bottom: var(--tag); }
+
+/* Page change: the page fades, the bar and the strip stay as they are. */
+.bar { view-transition-name: bar; }
+.tag { view-transition-name: tag; }
+.sheet[open] { view-transition-name: sheet; }
+::view-transition-group(bar), ::view-transition-new(bar),
+::view-transition-group(tag), ::view-transition-new(tag),
+::view-transition-group(main) { animation: none; }
+::view-transition-old(bar), ::view-transition-old(tag) { display: none; }
+/* Keeps the page being left where it was on the screen (set in Base.astro). */
+::view-transition-old(main) { translate: 0 var(--left-at, 0px); }
+::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(sheet) { animation-duration: var(--t-page); }
+
+/* Top bar. It takes no room of its own: the page's wall runs up behind it. */
+.bar {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--bar);
+  margin-bottom: calc(var(--bar) * -1);
+  padding-inline: var(--margin);
+  background: var(--room);
+  border-bottom: 1px solid transparent;
+}
+/* A thin line once something has scrolled behind it. */
+@supports (animation-timeline: scroll()) {
+  .bar { animation: bar-line linear both; animation-timeline: scroll(root); animation-range: 0 var(--s-2); }
+}
+@keyframes bar-line { to { border-bottom-color: rgb(20 19 15 / .14); } }
+
+.brand { display: inline-flex; align-items: center; justify-self: start; gap: var(--s-3); min-height: 44px; font: 600 19px/1 var(--display); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.brand img { width: auto; height: 36px; }
+.links { display: flex; gap: 36px; }
+.links a { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; }
+:is(.links, .foot-nav, .sheet nav) a { text-decoration: none; }
+:is(.links, .foot-nav) a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 26px; }
+.listbtn, .menubtn { min-height: 44px; font-size: 16px; font-weight: 500; white-space: nowrap; }
+.lb-short, .bar .menubtn { display: none; }
+.count { display: inline-block; min-width: 1.5em; margin-left: 5px; padding: 0 .4em; border: 1px solid currentColor; border-radius: 3px; font-size: 14px; line-height: 22px; text-align: center; }
+
+/* "Write to us", and the Faire block beside it */
+:is(.foot, .sheet) h2 { font: 600 16px/28px var(--text); letter-spacing: 0; }
+:is(.foot, .sheet) h2 + .tlink { margin-top: calc(var(--s-2) * -1); }
+.address { overflow-wrap: anywhere; }
+.write-acts { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
+.write-note { max-width: 24em; font-size: var(--fs-small); line-height: 22px; }
+
+/* Phone menu */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0 var(--margin) var(--s-6);
+  overflow: auto;
+  border: 0;
+  background: var(--room);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity var(--t-out) var(--ease-exit), display var(--t-out) allow-discrete, overlay var(--t-out) allow-discrete;
+}
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transition-duration: var(--t-in);
+  transition-timing-function: var(--ease-enter);
+}
+@starting-style { .sheet[open] { opacity: 0; } }
+html:has(.sheet[open]) { overflow: hidden; }
+.sheet-top { display: flex; flex: none; align-items: center; justify-content: space-between; height: var(--bar); }
+.sheet nav { display: grid; margin-block: auto; }
+.sheet nav a { padding: 5px 0; font: 600 clamp(44px, min(14vw, 9svh), 80px)/1.02 var(--display); letter-spacing: -.045em; }
+.sheet-foot { display: grid; gap: var(--s-5); margin-top: auto; padding-top: var(--s-5); }
+
+/* Footer */
+.foot { max-width: 1776px; margin-inline: auto; padding: clamp(56px, 6vw, 96px) var(--margin) 40px; }
+.foot-top { display: grid; grid-template-columns: 1.5fr 1.3fr .9fr; gap: 40px var(--s-5); }
+.foot-top:has(.foot-nav) { grid-template-columns: 1.5fr 1fr 1.3fr .9fr; }
+.foot-mark { display: flex; align-items: center; align-self: start; gap: 22px; }
+.foot-mark img { width: auto; height: 84px; }
+.foot-mark strong, .foot-mark span { display: block; font-family: var(--display); font-weight: 600; }
+.foot-mark strong { font-size: 30px; line-height: 1; letter-spacing: -.03em; }
+.foot-mark span { margin-top: var(--s-2); font-size: 17px; line-height: 1.2; letter-spacing: -.005em; }
+.foot-nav { display: grid; justify-items: start; margin-top: calc(var(--s-2) * -1); }
+.foot-nav a { display: flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 500; }
+.foot-small { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--graphite); font-size: var(--fs-small); line-height: 22px; }
+
+/* Preview strip */
+.tag { position: fixed; z-index: 45; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; height: var(--tag); padding-inline: var(--margin); border-top: 1px solid var(--line); background: var(--chalk); font-size: 13px; line-height: 1; white-space: nowrap; }
+/* 44 px to press in a thinner strip: the link reaches up above it. */
+.tag a { align-self: end; flex: none; display: flex; align-items: end; height: 44px; padding-bottom: 7px; outline-offset: -2px; text-underline-offset: 3px; }
+
+@media (max-width: 959px) {
+  :root:has(.tag) { --tag: 24px; }
+  .bar { grid-template-columns: 1fr auto; }
+  .bar-end { grid-column: 2; gap: 22px; }
+  .links, .lb-long, .bar-end .btn { display: none; }
+  .lb-short { display: inline; }
+  .bar .menubtn { display: block; }
+  .brand { gap: 10px; font-size: 18px; }
+  .brand img { height: 32px; }
+  .foot { padding-bottom: var(--s-6); }
+  .foot-top, .foot-top:has(.foot-nav) { grid-template-columns: 1fr; gap: var(--s-6); }
+  .foot-nav { grid-template-columns: 1fr 1fr; }
+  .foot-small { margin-top: 40px; }
+  .tag { font-size: 12px; }
+  .tag a { padding-bottom: 5px; }
+}
+@media (min-width: 640px) and (max-width: 959px) {
+  .foot-top, .foot-top:has(.foot-nav) { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 960px) and (max-width: 1180px) {
+  .links { gap: var(--s-5); }
+  .bar-end { gap: 18px; }
+}
+
+/* These need scripts. The footer has the same links and the address as text. */
+@media (scripting: none) {
+  .listbtn, .bar .menubtn, .copybtn, [data-open-list] { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, .sheet, .sheet[open] { transition: none; }
+}

@@ -24,6 +24,15 @@ h1 { font-size: var(--fs-h1); }
 p { text-wrap: pretty; }
 a { color: inherit; }
 img { display: block; max-width: 100%; height: auto; }
+button { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+
+.btn, .btn-line, .tlink { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; font-size: 17px; font-weight: 500; line-height: 1; }
+.btn { padding: 0 26px; background: var(--green); color: var(--chalk); border-radius: 3px; text-decoration: none; transition: background-color var(--t-hover) var(--ease-enter), transform var(--t-hover) var(--ease-enter); }
+.btn:hover { background: var(--green-lit); }
+.btn:active { transform: scale(.985); }
+.btn-s { min-height: 44px; padding: 0 18px; font-size: 16px; }
+.btn-line { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--ink); border-radius: 3px; font-size: 16px; }
+.tlink { min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
 :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 

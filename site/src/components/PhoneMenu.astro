@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import { mode } from '../lib/catalog.ts';
+import { FAIRE, navItems } from '../lib/nav.ts';
+import { pictureFile } from '../lib/picture-files.ts';
+import WriteToUs from './WriteToUs.astro';
+
+const items = navItems(mode());
+---
+<dialog class="sheet" id="menu" aria-label="Menu">
+  <div class="sheet-top">
+    <a class="brand" href="/" aria-label="MITIN, home">
+      <Image src={pictureFile('brand/logo-mark.png')} alt="" height={36} densities={[1, 2, 3]} />
+      <span>MITIN</span>
+    </a>
+    <button class="menubtn" type="button" data-close>Close</button>
+  </div>
+  {items.length > 0 && (
+    <nav aria-label="Phone menu">{items.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+  )}
+  <div class="sheet-foot">
+    <button class="btn" type="button" data-open-list>Start an inquiry</button>
+    <WriteToUs />
+    <div>
+      <h2>Wholesale ordering</h2>
+      <a class="tlink" href={FAIRE} rel="noopener">mitin.faire.com</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/menu.ts';
+</script>

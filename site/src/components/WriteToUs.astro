@@ -1,0 +1,43 @@
+---
+// The address as plain text too, because some viewers block "mailto:" links.
+import { EMAIL } from '../lib/nav.ts';
+---
+<div class="write" data-write>
+  <h2>Write to us</h2>
+  <p class="address" data-address>{EMAIL}</p>
+  <div class="write-acts">
+    <a class="tlink" href={`mailto:${EMAIL}`}>Write an email</a>
+    <button class="tlink copybtn" type="button" data-copy aria-live="polite">Copy address</button>
+  </div>
+  <p class="write-note" role="status" data-note></p>
+</div>
+
+<script>
+  import { onPage } from '../scripts/lifecycle.ts';
+
+  const COPIED_FOR = 2000;
+
+  onPage(() => {
+    for (const block of document.querySelectorAll('[data-write]')) {
+      const address = block.querySelector('[data-address]');
+      const button = block.querySelector('[data-copy]');
+      const note = block.querySelector('[data-note]');
+      if (!address || !button || !note) continue;
+      const label = button.textContent;
+      let timer = 0;
+
+      button.addEventListener('click', async () => {
+        note.textContent = '';
+        try {
+          await navigator.clipboard.writeText(address.textContent ?? '');
+          button.textContent = 'Copied';
+          clearTimeout(timer);
+          timer = window.setTimeout(() => { button.textContent = label; }, COPIED_FOR);
+        } catch {
+          getSelection()?.selectAllChildren(address);
+          note.textContent = 'This browser did not allow copying. The address is selected, so you can copy it yourself.';
+        }
+      });
+    }
+  });
+</script>

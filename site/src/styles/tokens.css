@@ -9,6 +9,7 @@
   --graphite: #5B584F;
   --line: #D8D3C6;
   --green: #075543;
+  --green-lit: #0A6B55;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -20,6 +21,9 @@
   --s-8: 64px;
   --s-9: 96px;
   --s-10: 144px;
+
+  --margin: clamp(20px, 4.5vw, 72px);
+  --bar: 72px;
 
   --display: 'Bricolage Grotesque Variable', 'Arial Nova', 'Helvetica Neue', Arial, sans-serif;
   --text: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
@@ -45,5 +49,10 @@
 }
 
 @media (max-width: 959px) {
-  :root { --fs-h1: clamp(42px, min(14.4vw, 6.7svh), 84px); }
+  :root { --bar: 60px; --fs-h1: clamp(42px, min(14.4vw, 6.7svh), 84px); }
+}
+
+/* Landscape phones and very low windows. */
+@media (max-width: 959px) and (max-height: 559px) {
+  :root { --fs-h1: 46px; }
 }

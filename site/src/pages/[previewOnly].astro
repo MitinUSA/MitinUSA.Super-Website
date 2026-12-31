@@ -35,7 +35,8 @@ const rooms = records.toSorted((a, b) => a.order - b.order).flatMap(series => {
 // Cut, not rounded, so that a near miss never reads as a pass.
 const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 ---
-<Base title="Style guide | MITIN" description="Colors, type, spacing, motion and rooms used on the MITIN site.">
+<Base title="Style guide | MITIN" description="Colors, type, spacing, motion and rooms used on the MITIN site."
+  room={{ room: '#B7DADD', lettering: '#0D5566' }}>
   <div class="guide">
     <h1>Style guide</h1>
     <p class="lead">For the team. This page is in the preview only. The values come from the site's own style sheet and records.</p>
@@ -128,7 +129,7 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 </Base>
 
 <style>
-  .guide { padding: var(--s-9) clamp(20px, 4.5vw, 72px) var(--s-7); }
+  .guide { padding: calc(var(--bar) + var(--s-7)) var(--margin) var(--s-7); }
   .lead { margin-top: var(--s-5); max-width: 34em; }
   section { margin-top: var(--s-9); }
   h2 { font-size: var(--fs-h2); margin-bottom: var(--s-6); }
@@ -152,17 +153,9 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
   svg { display: block; width: 96px; margin-bottom: var(--s-3); fill: none; stroke: var(--green); stroke-width: 3; overflow: visible; }
 
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-5); }
-  button { font: inherit; border: 0; cursor: pointer; }
-  .btn, .btn-line, .tlink { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; font-size: 17px; font-weight: 500; line-height: 1; }
-  .btn { padding: 0 26px; background: var(--green); color: var(--chalk); border-radius: 3px; transition: background-color var(--t-hover) var(--ease-enter), transform var(--t-hover) var(--ease-enter); }
-  .btn:hover { background: #0A6B55; }
-  .btn:active { transform: scale(.985); }
-  .btn-s { min-height: 44px; padding: 0 18px; font-size: 16px; }
-  .btn-line { min-height: 44px; padding: 0 var(--s-4); background: none; color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; font-size: 16px; }
-  .tlink { min-height: 44px; text-underline-offset: 6px; }
   .ringed { outline: 2px solid var(--green); outline-offset: 4px; }
 
-  .room { display: flex; flex-direction: column; gap: var(--s-6); min-height: min(720px, 90svh); padding: var(--s-7) clamp(20px, 4.5vw, 72px) 0; background: var(--room); }
+  .room { display: flex; flex-direction: column; gap: var(--s-6); min-height: min(720px, 90svh); padding: var(--s-7) var(--margin) 0; background: var(--room); }
   .room h3 { font-size: var(--fs-wall); letter-spacing: -.045em; color: var(--deep); text-align: center; }
   .floor { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-5); margin-top: auto; }
   .floor img { margin-inline: auto; }

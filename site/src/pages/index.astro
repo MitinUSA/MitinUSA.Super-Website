@@ -1,7 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="MITIN" description="MITIN imports snacks and drinks and supplies stores.">
-  <h1>MEETING HAPPINESS!</h1>
-  <p>MITIN imports snacks and drinks and supplies stores.</p>
+<Base title="MITIN" description="MITIN imports snacks and drinks and supplies stores."
+  room={{ room: '#C3D2E3', lettering: '#19367B' }}>
+  <div class="wall">
+    <h1>MEETING HAPPINESS!</h1>
+    <p>MITIN imports snacks and drinks and supplies stores.</p>
+  </div>
 </Base>
+
+<style>
+  .wall { min-height: calc(100svh - var(--tag)); padding: calc(var(--bar) + var(--s-8)) var(--margin) var(--s-8); background: var(--room); }
+  p { margin-top: var(--s-5); }
+</style>

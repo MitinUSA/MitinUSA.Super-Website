@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import { mode } from '../lib/catalog.ts';
+import { FAIRE, navItems } from '../lib/nav.ts';
+import { pictureFile } from '../lib/picture-files.ts';
+import WriteToUs from './WriteToUs.astro';
+
+const items = navItems(mode());
+---
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-mark">
+      <Image src={pictureFile('brand/logo-mark.png')} alt="" height={84} densities={[1, 2, 3]} />
+      <p><strong>MITIN</strong><span>MEETING HAPPINESS!</span></p>
+    </div>
+    {items.length > 0 && (
+      <nav class="foot-nav" aria-label="Footer">{items.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+    )}
+    <WriteToUs />
+    <div>
+      <h2>Wholesale ordering</h2>
+      <a class="tlink" href={FAIRE} rel="noopener">mitin.faire.com</a>
+    </div>
+  </div>
+  <p class="foot-small">Character and franchise names belong to their owners and appear here only as product names.</p>
+</footer>
