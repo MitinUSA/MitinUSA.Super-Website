@@ -1,0 +1,51 @@
+{
+  "id": "yellow-sally",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Line Friends",
+  "name": "Yellow Sally",
+  "designs": 4,
+  "order": 21,
+  "status": "hold",
+  "flavor": {
+    "value": "Lemon Warabi",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "cans/yellow-sally-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 380,
+      "height": 689,
+      "alt": "High Up sparkling water can, Yellow Sally, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/yellow-sally-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 689,
+      "alt": "High Up sparkling water can, Yellow Sally, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/yellow-sally-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 380,
+      "height": 689,
+      "alt": "High Up sparkling water can, Yellow Sally, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/yellow-sally.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1599,
+      "height": 624,
+      "alt": "Yellow Sally"
+    }
+  ]
+}

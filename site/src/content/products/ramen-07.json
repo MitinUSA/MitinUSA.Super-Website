@@ -1,0 +1,26 @@
+{
+  "id": "ramen-07",
+  "category": "ramen",
+  "brand": "Paldo",
+  "name": "Paldo Jjajangmen",
+  "order": 17,
+  "status": "hold",
+  "flavor": {
+    "value": "Black bean sauce",
+    "source": "old site"
+  },
+  "size": {
+    "value": "4 ea, 200 g X4",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-07.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 804,
+      "height": 775,
+      "alt": "Paldo Jjajangmen"
+    }
+  ]
+}

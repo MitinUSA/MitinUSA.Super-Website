@@ -1,0 +1,51 @@
+{
+  "id": "bikini-bottom",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "SpongeBob",
+  "name": "Bikini Bottom",
+  "designs": 4,
+  "order": 11,
+  "status": "hold",
+  "flavor": {
+    "value": "Strawberry Daifuku",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "cans/bikini-bottom-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 688,
+      "alt": "High Up sparkling water can, Bikini Bottom, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/bikini-bottom-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 378,
+      "height": 689,
+      "alt": "High Up sparkling water can, Bikini Bottom, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/bikini-bottom-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 377,
+      "height": 689,
+      "alt": "High Up sparkling water can, Bikini Bottom, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/bikini-bottom.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1600,
+      "height": 626,
+      "alt": "Bikini Bottom"
+    }
+  ]
+}

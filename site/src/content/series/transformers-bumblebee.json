@@ -1,0 +1,51 @@
+{
+  "id": "transformers-bumblebee",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Transformers",
+  "name": "Transformers Bumblebee",
+  "designs": 3,
+  "order": 18,
+  "status": "hold",
+  "flavor": {
+    "value": "Grape",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "cans/transformers-bumblebee-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Transformers Bumblebee, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/transformers-bumblebee-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Transformers Bumblebee, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/transformers-bumblebee-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 380,
+      "height": 690,
+      "alt": "High Up sparkling water can, Transformers Bumblebee, design 3",
+      "design": 3
+    },
+    {
+      "file": "lineups/transformers-bumblebee.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1383,
+      "height": 719,
+      "alt": "Transformers Bumblebee"
+    }
+  ]
+}

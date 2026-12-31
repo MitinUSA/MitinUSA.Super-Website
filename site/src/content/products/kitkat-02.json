@@ -1,0 +1,22 @@
+{
+  "id": "kitkat-02",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Caramel Pudding",
+  "order": 2,
+  "status": "hold",
+  "flavor": {
+    "value": "Caramel Pudding",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-02.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 950,
+      "height": 943,
+      "alt": "KitKat Caramel Pudding"
+    }
+  ]
+}

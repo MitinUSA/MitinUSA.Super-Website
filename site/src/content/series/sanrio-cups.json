@@ -1,0 +1,54 @@
+{
+  "id": "sanrio-cups",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Sanrio",
+  "name": "Sanrio Cups",
+  "designs": 3,
+  "order": 7,
+  "status": "hold",
+  "size": {
+    "value": "330 ml",
+    "source": "carton"
+  },
+  "caseSize": {
+    "value": "24 x 330 ml",
+    "source": "carton"
+  },
+  "pictures": [
+    {
+      "file": "cans/sanrio-cups-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Sanrio Cups, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/sanrio-cups-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Sanrio Cups, design 2",
+      "design": 2
+    },
+    {
+      "file": "lineups/sanrio-cups.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1386,
+      "height": 718,
+      "alt": "Sanrio Cups"
+    },
+    {
+      "file": "cartons/sanrio-cups.webp",
+      "kind": "carton",
+      "status": "hold",
+      "width": 681,
+      "height": 347,
+      "alt": "Sanrio Cups"
+    }
+  ]
+}

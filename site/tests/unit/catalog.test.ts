@@ -1,0 +1,97 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  categoriesWithContent, designNumbers, designView, heroSeries, mode, seriesState, showcaseSeries, usable, visible,
+  type Picture, type PictureKind, type PictureStatus, type Product, type Series,
+} from '../../src/lib/catalog.ts';
+
+const picture = (kind: PictureKind, file: string, design?: number, status: PictureStatus = 'hold'): Picture =>
+  ({ file, kind, status, width: 380, height: 690, alt: file, design });
+
+/** A High Up series with everything on hold, as in the real records today. */
+function series({ cutouts = [], lineup = false, ...fields }: Partial<Series> & { cutouts?: number[]; lineup?: boolean }): Series {
+  const id = fields.id ?? 'test';
+  const pictures = cutouts.map(design => picture('cutout', `cans/${id}-${design}.webp`, design));
+  if (lineup) pictures.push(picture('lineup', `lineups/${id}.webp`));
+  return { id, category: 'high-up', brand: 'High Up', family: 'Test', name: 'Test', order: 1, status: 'hold', pictures, ...fields };
+}
+
+const product = (category: Product['category'], status: Product['status'] = 'hold'): Product =>
+  ({ id: category, category, brand: 'Test', name: 'Test', order: 1, status, pictures: [] });
+
+const colors = { room: '#C3D2E3', lettering: '#19367B' };
+
+test('series state follows the pictures', () => {
+  assert.equal(seriesState(series({ designs: 4, cutouts: [1, 2, 3, 4] }), 'preview'), 'full');
+  assert.equal(seriesState(series({ designs: 4, cutouts: [1, 3], lineup: true }), 'preview'), 'partial');
+  assert.equal(seriesState(series({ designs: 4, cutouts: [], lineup: true }), 'preview'), 'lineup');
+  assert.equal(seriesState(series({ designs: 4, cutouts: [] }), 'preview'), 'none');
+});
+
+test('the public build hides held records and held pictures', () => {
+  const s = series({ designs: 4, cutouts: [1, 2, 3, 4] });        // everything on hold
+  assert.deepEqual(visible([s], 'public'), []);
+  assert.equal(seriesState({ ...s, status: 'confirmed' }, 'public'), 'none');
+  assert.deepEqual(categoriesWithContent([s], [], 'public'), []);
+  assert.deepEqual(heroSeries([s], 'public'), []);
+});
+
+test('the public build shows confirmed records and cleared pictures', () => {
+  const cleared = [1, 2, 3].map(design => picture('cutout', `cans/a-${design}.webp`, design, 'cleared'));
+  const held = picture('cutout', 'cans/a-4.webp', 4);
+  const s = series({ designs: 4, status: 'confirmed', pictures: [...cleared, held], ...colors });
+  assert.deepEqual(visible([s, series({})], 'public'), [s]);
+  assert.deepEqual(usable(s.pictures, 'public'), cleared);
+  assert.deepEqual(usable(s.pictures, 'preview'), s.pictures);
+  assert.equal(seriesState(s, 'public'), 'partial');
+  assert.equal(designView(s, 4, 'public'), null);
+  assert.deepEqual(designNumbers(s, 'public'), [1, 2, 3]);
+  assert.equal(showcaseSeries([s], 'public'), s);
+  assert.deepEqual(heroSeries([{ ...s, designs: 3 }], 'public').map(({ id }) => id), ['test']);
+  assert.deepEqual(heroSeries([{ ...s, designs: 3, status: 'hold' }], 'public'), []);
+});
+
+test('a design without a cut-out falls back to the lineup', () => {
+  const s = series({ designs: 4, cutouts: [1], lineup: true });
+  assert.equal(designView(s, 1, 'preview')?.kind, 'cutout');
+  assert.equal(designView(s, 2, 'preview')?.kind, 'lineup-crop');
+  assert.equal(designView(s, 2, 'preview')?.picture.file, 'lineups/test.webp');
+  assert.equal(designView(s, 0, 'preview'), null);
+  assert.equal(designView(s, 5, 'preview'), null);
+});
+
+test('an unknown number of designs is never treated as complete', () => {
+  const s = series({ cutouts: [2] });                              // no designs, no lineup
+  assert.equal(seriesState(s, 'preview'), 'partial');
+  assert.deepEqual(designNumbers(s, 'preview'), [2]);
+  assert.equal(designView(s, 1, 'preview'), null);
+  assert.deepEqual(designNumbers(series({ designs: 4, cutouts: [1], lineup: true }), 'preview'), [1, 2, 3, 4]);
+  assert.deepEqual(heroSeries([{ ...s, room: '#C3D2E3', lettering: '#19367B' }], 'preview'), []);
+});
+
+test('design numbers are ascending whatever the order of the pictures', () => {
+  assert.deepEqual(designNumbers(series({ cutouts: [4, 1, 3] }), 'preview'), [1, 3, 4]);
+});
+
+test('the hero takes at most six full series with a room', () => {
+  const eight = Array.from({ length: 8 }, (_, i) => series({ id: `s${i}`, order: i, designs: 4, cutouts: [1, 2, 3, 4], ...colors }));
+  assert.deepEqual(heroSeries(eight, 'preview').map(s => s.id), ['s0', 's1', 's2', 's3', 's4', 's5']);
+  assert.deepEqual(heroSeries(eight.toReversed(), 'preview').map(s => s.id), ['s0', 's1', 's2', 's3', 's4', 's5']);
+  assert.deepEqual(heroSeries([series({ designs: 4, cutouts: [1, 2, 3, 4] })], 'preview'), []);   // no room, so not a hero
+});
+
+test('the showcase is the first series by order with three cut-outs', () => {
+  const two = series({ id: 'two', order: 1, designs: 4, cutouts: [1, 2], lineup: true });
+  const three = series({ id: 'three', order: 2, designs: 4, cutouts: [1, 2, 4] });
+  const four = series({ id: 'four', order: 3, designs: 4, cutouts: [1, 2, 3, 4] });
+  assert.equal(showcaseSeries([four, three, two], 'preview')?.id, 'three');
+  assert.equal(showcaseSeries([two], 'preview'), null);
+  assert.equal(showcaseSeries([four], 'public'), null);
+});
+
+test('categories with content come in a fixed order', () => {
+  assert.deepEqual(categoriesWithContent([series({})], [product('ramen'), product('kitkat')], 'preview'), ['high-up', 'kitkat', 'ramen']);
+  assert.deepEqual(categoriesWithContent([], [product('ramen', 'confirmed'), product('kitkat')], 'public'), ['ramen']);
+});
+
+test('the mode is public when nothing says otherwise', () => assert.equal(mode(), 'public'));

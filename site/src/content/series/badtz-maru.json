@@ -1,0 +1,24 @@
+{
+  "id": "badtz-maru",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Sanrio",
+  "name": "Badtz-Maru",
+  "order": 5,
+  "status": "hold",
+  "flavor": {
+    "value": "Original",
+    "source": "old site"
+  },
+  "pictures": [
+    {
+      "file": "cans/badtz-maru-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 382,
+      "height": 690,
+      "alt": "High Up sparkling water can, Badtz-Maru, design 2",
+      "design": 2
+    }
+  ]
+}

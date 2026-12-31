@@ -1,0 +1,56 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// These mirror the types in lib/catalog.ts. Unknown keys are refused, so a typing slip cannot hide a fact.
+const status = z.enum(['confirmed', 'hold']);
+const fact = z.strictObject({ value: z.string().min(1), source: z.string().min(1) });
+const color = z.string().regex(/^#[0-9A-F]{6}$/, 'Write a color as #RRGGBB in capitals');
+const design = z.int().min(1).max(4);
+
+const picture = z.strictObject({
+  file: z.string().min(1),
+  kind: z.enum(['cutout', 'lineup', 'carton', 'framed', 'pack']),
+  status: z.enum(['cleared', 'hold']),
+  width: z.int().positive(),
+  height: z.int().positive(),
+  alt: z.string().min(1),
+  design: design.optional(),
+});
+
+const shared = {
+  id: z.string().min(1),
+  brand: z.string().min(1),
+  name: z.string().min(1),
+  order: z.int(),
+  status,
+  flavor: fact.optional(),
+  size: fact.optional(),
+  caseSize: fact.optional(),
+  origin: fact.optional(),
+  pictures: z.array(picture),
+};
+
+const records = (folder: string) => glob({ pattern: '*.json', base: `./src/content/${folder}` });
+
+export const collections = {
+  series: defineCollection({
+    loader: records('series'),
+    schema: z.strictObject({
+      ...shared,
+      category: z.literal('high-up'),
+      family: z.string().min(1),
+      designs: design.optional(),
+      room: color.optional(),
+      lettering: color.optional(),
+    }).refine(s => (s.room === undefined) === (s.lettering === undefined), 'room and lettering come together or not at all'),
+  }),
+  products: defineCollection({
+    loader: records('products'),
+    schema: z.strictObject({ ...shared, category: z.enum(['kitkat', 'ramen']) }),
+  }),
+  brands: defineCollection({
+    loader: records('brands'),
+    schema: z.strictObject({ id: z.string().min(1), name: z.string().min(1), status }),
+  }),
+};

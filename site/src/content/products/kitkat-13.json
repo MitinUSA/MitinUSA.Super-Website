@@ -1,0 +1,18 @@
+{
+  "id": "kitkat-13",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Holiday",
+  "order": 10,
+  "status": "hold",
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-13.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 950,
+      "height": 938,
+      "alt": "KitKat Holiday"
+    }
+  ]
+}

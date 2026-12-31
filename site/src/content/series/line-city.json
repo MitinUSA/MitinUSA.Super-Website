@@ -1,0 +1,60 @@
+{
+  "id": "line-city",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Line Friends",
+  "name": "Line City",
+  "designs": 4,
+  "order": 23,
+  "status": "hold",
+  "flavor": {
+    "value": "Strawberry Daifuku",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "cans/line-city-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 689,
+      "alt": "High Up sparkling water can, Line City, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/line-city-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 689,
+      "alt": "High Up sparkling water can, Line City, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/line-city-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 386,
+      "height": 689,
+      "alt": "High Up sparkling water can, Line City, design 3",
+      "design": 3
+    },
+    {
+      "file": "cans/line-city-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 381,
+      "height": 689,
+      "alt": "High Up sparkling water can, Line City, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/line-city.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1600,
+      "height": 624,
+      "alt": "Line City"
+    }
+  ]
+}

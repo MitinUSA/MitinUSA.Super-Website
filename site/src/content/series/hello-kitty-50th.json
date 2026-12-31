@@ -1,0 +1,24 @@
+{
+  "id": "hello-kitty-50th",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Sanrio",
+  "name": "Hello Kitty 50th Anniversary",
+  "designs": 4,
+  "order": 8,
+  "status": "hold",
+  "flavor": {
+    "value": "Strawberry Daifuku",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "lineups/hello-kitty-50th.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1600,
+      "height": 624,
+      "alt": "Hello Kitty 50th Anniversary (Taiwan edition)"
+    }
+  ]
+}

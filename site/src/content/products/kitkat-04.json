@@ -1,0 +1,26 @@
+{
+  "id": "kitkat-04",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Melon",
+  "order": 4,
+  "status": "hold",
+  "flavor": {
+    "value": "Melon",
+    "source": "label"
+  },
+  "size": {
+    "value": "mini 10",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-04.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 405,
+      "height": 281,
+      "alt": "KitKat Melon"
+    }
+  ]
+}

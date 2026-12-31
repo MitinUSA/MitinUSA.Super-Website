@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "node tools/run-astro.mjs dev",
-    "build": "node tools/run-astro.mjs build",
-    "build:preview": "node tools/run-astro.mjs --portable build",
+    "build": "node tools/check-content.mjs && node tools/run-astro.mjs build",
+    "build:preview": "node tools/check-content.mjs && node tools/run-astro.mjs --portable build",
     "check": "node tools/run-astro.mjs check",
     "check:preview": "node tools/check-preview.mjs",
     "test": "npm run test:unit && npm run check && npm run test:e2e",
@@ -27,6 +27,7 @@
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
-    "@types/node": "22.20.8"
+    "@types/node": "22.20.8",
+    "sharp": "0.35.6"
   }
 }

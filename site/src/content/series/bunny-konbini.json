@@ -1,0 +1,76 @@
+{
+  "id": "bunny-konbini",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Other",
+  "name": "Bunny Konbini",
+  "designs": 4,
+  "order": 24,
+  "status": "hold",
+  "flavor": {
+    "value": "Strawberry Daifuku",
+    "source": "label"
+  },
+  "size": {
+    "value": "330 ml",
+    "source": "carton"
+  },
+  "caseSize": {
+    "value": "24 x 330 ml",
+    "source": "carton"
+  },
+  "pictures": [
+    {
+      "file": "cans/bunny-konbini-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 363,
+      "height": 662,
+      "alt": "High Up sparkling water can, Bunny Konbini, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/bunny-konbini-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 380,
+      "height": 689,
+      "alt": "High Up sparkling water can, Bunny Konbini, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/bunny-konbini-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 363,
+      "height": 662,
+      "alt": "High Up sparkling water can, Bunny Konbini, design 3",
+      "design": 3
+    },
+    {
+      "file": "cans/bunny-konbini-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 363,
+      "height": 662,
+      "alt": "High Up sparkling water can, Bunny Konbini, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/bunny-konbini.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1600,
+      "height": 624,
+      "alt": "Bunny Konbini"
+    },
+    {
+      "file": "cartons/bunny-konbini.webp",
+      "kind": "carton",
+      "status": "hold",
+      "width": 1100,
+      "height": 558,
+      "alt": "Bunny Konbini"
+    }
+  ]
+}

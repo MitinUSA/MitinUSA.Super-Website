@@ -1,0 +1,18 @@
+{
+  "id": "kitkat-09",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat x BR Ice Cream",
+  "order": 6,
+  "status": "hold",
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-09.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 950,
+      "height": 948,
+      "alt": "KitKat x BR Ice Cream"
+    }
+  ]
+}

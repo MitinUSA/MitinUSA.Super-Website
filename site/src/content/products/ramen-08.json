@@ -1,0 +1,26 @@
+{
+  "id": "ramen-08",
+  "category": "ramen",
+  "brand": "Nongshim",
+  "name": "Nongshim Shin Ramyun Toomba Stir Fry",
+  "order": 18,
+  "status": "hold",
+  "flavor": {
+    "value": "Spicy & creamy",
+    "source": "old site"
+  },
+  "size": {
+    "value": "4 BAGS, 4.83 oz (137 g) X 4",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-08.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 905,
+      "height": 939,
+      "alt": "Nongshim Shin Ramyun Toomba Stir Fry"
+    }
+  ]
+}

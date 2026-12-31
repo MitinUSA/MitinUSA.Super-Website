@@ -1,0 +1,24 @@
+{
+  "id": "marvel-5gs",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Marvel",
+  "name": "Marvel 5GS",
+  "designs": 4,
+  "order": 14,
+  "status": "hold",
+  "flavor": {
+    "value": "Strawberry Lemonade",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "lineups/marvel-5gs.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 603,
+      "height": 263,
+      "alt": "Marvel 5GS"
+    }
+  ]
+}

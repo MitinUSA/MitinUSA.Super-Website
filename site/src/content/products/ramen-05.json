@@ -1,0 +1,26 @@
+{
+  "id": "ramen-05",
+  "category": "ramen",
+  "brand": "Paldo",
+  "name": "Paldo Bibimmen",
+  "order": 15,
+  "status": "hold",
+  "flavor": {
+    "value": "Spicy, sweet & sour",
+    "source": "old site"
+  },
+  "size": {
+    "value": "NET WT 22.95 oz (650 g), 4.59 oz (130 g) X 5EA",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-05.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 840,
+      "height": 715,
+      "alt": "Paldo Bibimmen"
+    }
+  ]
+}

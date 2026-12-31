@@ -1,0 +1,42 @@
+{
+  "id": "sanrio-friends",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Sanrio",
+  "name": "Sanrio Friends",
+  "designs": 3,
+  "order": 6,
+  "status": "hold",
+  "flavor": {
+    "value": "Grape",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "cans/sanrio-friends-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 381,
+      "height": 690,
+      "alt": "High Up sparkling water can, Sanrio Friends, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/sanrio-friends-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 381,
+      "height": 690,
+      "alt": "High Up sparkling water can, Sanrio Friends, design 2",
+      "design": 2
+    },
+    {
+      "file": "lineups/sanrio-friends.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1390,
+      "height": 718,
+      "alt": "Sanrio Friends"
+    }
+  ]
+}

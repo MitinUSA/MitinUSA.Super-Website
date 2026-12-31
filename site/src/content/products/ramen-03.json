@@ -1,0 +1,26 @@
+{
+  "id": "ramen-03",
+  "category": "ramen",
+  "brand": "OTOKI",
+  "name": "OTOKI Stir-Fry Cheesy Ramen",
+  "order": 13,
+  "status": "hold",
+  "flavor": {
+    "value": "Cheddar & mascarpone",
+    "source": "old site"
+  },
+  "size": {
+    "value": "4 PACKS, 4-3.88 oz (110 g)",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-03.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 708,
+      "height": 670,
+      "alt": "OTOKI Stir-Fry Cheesy Ramen"
+    }
+  ]
+}

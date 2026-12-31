@@ -1,0 +1,26 @@
+{
+  "id": "kitkat-10",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Cookies & Cream",
+  "order": 7,
+  "status": "hold",
+  "flavor": {
+    "value": "Cookies & Cream",
+    "source": "label"
+  },
+  "size": {
+    "value": "mini 10",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-10.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 326,
+      "height": 220,
+      "alt": "KitKat Cookies & Cream"
+    }
+  ]
+}

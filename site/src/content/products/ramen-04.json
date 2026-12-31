@@ -1,0 +1,26 @@
+{
+  "id": "ramen-04",
+  "category": "ramen",
+  "brand": "Paldo",
+  "name": "Paldo Kokomen",
+  "order": 14,
+  "status": "hold",
+  "flavor": {
+    "value": "Chicken flavored spicy soup",
+    "source": "old site"
+  },
+  "size": {
+    "value": "5 Packs, NET WT 21.15 oz (600 g)",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-04.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 887,
+      "height": 770,
+      "alt": "Paldo Kokomen"
+    }
+  ]
+}

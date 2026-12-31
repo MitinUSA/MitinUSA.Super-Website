@@ -1,0 +1,42 @@
+{
+  "id": "deadpool-wolverine",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Marvel",
+  "name": "Deadpool & Wolverine",
+  "designs": 4,
+  "order": 13,
+  "status": "hold",
+  "flavor": {
+    "value": "Lemon Warabi Mochi",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "cans/deadpool-wolverine-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Deadpool & Wolverine, design 3",
+      "design": 3
+    },
+    {
+      "file": "cans/deadpool-wolverine-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Deadpool & Wolverine, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/deadpool-wolverine.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1600,
+      "height": 621,
+      "alt": "Deadpool & Wolverine"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "ramen-06",
+  "category": "ramen",
+  "brand": "Paldo",
+  "name": "Paldo Gomtang",
+  "order": 16,
+  "status": "hold",
+  "flavor": {
+    "value": "Korean beef flavored noodle soup",
+    "source": "old site"
+  },
+  "size": {
+    "value": "5 Packs, NET WT 17.99 oz (510 g)",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-06.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 880,
+      "height": 777,
+      "alt": "Paldo Gomtang"
+    }
+  ]
+}

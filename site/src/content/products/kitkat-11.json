@@ -1,0 +1,22 @@
+{
+  "id": "kitkat-11",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat x MILO",
+  "order": 8,
+  "status": "hold",
+  "size": {
+    "value": "MINI 12枚",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-11.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 950,
+      "height": 931,
+      "alt": "KitKat x MILO"
+    }
+  ]
+}

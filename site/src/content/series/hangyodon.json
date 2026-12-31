@@ -1,0 +1,62 @@
+{
+  "id": "hangyodon",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Sanrio",
+  "name": "Hangyodon",
+  "designs": 4,
+  "order": 4,
+  "status": "hold",
+  "flavor": {
+    "value": "Lemon Warabi",
+    "source": "can front reading"
+  },
+  "room": "#B7DADD",
+  "lettering": "#0D5566",
+  "pictures": [
+    {
+      "file": "cans/hangyodon-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 380,
+      "height": 690,
+      "alt": "High Up sparkling water can, Hangyodon, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/hangyodon-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 380,
+      "height": 690,
+      "alt": "High Up sparkling water can, Hangyodon, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/hangyodon-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 382,
+      "height": 690,
+      "alt": "High Up sparkling water can, Hangyodon, design 3",
+      "design": 3
+    },
+    {
+      "file": "cans/hangyodon-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Hangyodon, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/hangyodon.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1600,
+      "height": 625,
+      "alt": "Hangyodon"
+    }
+  ]
+}

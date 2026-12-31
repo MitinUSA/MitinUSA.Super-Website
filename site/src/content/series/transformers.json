@@ -1,0 +1,67 @@
+{
+  "id": "transformers",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Transformers",
+  "name": "Transformers",
+  "designs": 3,
+  "order": 16,
+  "status": "hold",
+  "flavor": {
+    "value": "Original",
+    "source": "old site"
+  },
+  "size": {
+    "value": "330 ml",
+    "source": "carton"
+  },
+  "caseSize": {
+    "value": "24 x 330 ml",
+    "source": "carton"
+  },
+  "pictures": [
+    {
+      "file": "cans/transformers-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 380,
+      "height": 691,
+      "alt": "High Up sparkling water can, Transformers, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/transformers-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 382,
+      "height": 691,
+      "alt": "High Up sparkling water can, Transformers, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/transformers-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 378,
+      "height": 689,
+      "alt": "High Up sparkling water can, Transformers, design 3",
+      "design": 3
+    },
+    {
+      "file": "lineups/transformers.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1382,
+      "height": 708,
+      "alt": "Transformers"
+    },
+    {
+      "file": "cartons/transformers.webp",
+      "kind": "carton",
+      "status": "hold",
+      "width": 876,
+      "height": 446,
+      "alt": "Transformers"
+    }
+  ]
+}

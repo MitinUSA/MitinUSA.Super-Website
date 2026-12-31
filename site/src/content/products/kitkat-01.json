@@ -1,0 +1,22 @@
+{
+  "id": "kitkat-01",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Strawberry Gateau",
+  "order": 1,
+  "status": "hold",
+  "flavor": {
+    "value": "Strawberry gateau chocolat",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-01.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 948,
+      "height": 950,
+      "alt": "KitKat Strawberry Gateau"
+    }
+  ]
+}

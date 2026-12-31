@@ -1,0 +1,18 @@
+{
+  "id": "kitkat-12",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Love",
+  "order": 9,
+  "status": "hold",
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-12.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 950,
+      "height": 939,
+      "alt": "KitKat Love"
+    }
+  ]
+}

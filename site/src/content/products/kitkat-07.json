@@ -1,0 +1,18 @@
+{
+  "id": "kitkat-07",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Fall Edition",
+  "order": 5,
+  "status": "hold",
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-07.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 950,
+      "height": 946,
+      "alt": "KitKat Fall Edition"
+    }
+  ]
+}

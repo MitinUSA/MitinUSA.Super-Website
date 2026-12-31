@@ -1,0 +1,122 @@
+// The records' shapes, and the rules that decide what may be shown. Pages ask these; they never look
+// at a status themselves.
+
+export type Status = 'confirmed' | 'hold';
+export type PictureStatus = 'cleared' | 'hold';
+export type PictureKind = 'cutout' | 'lineup' | 'carton' | 'framed' | 'pack';
+export type BuildMode = 'public' | 'preview';
+export type SeriesState = 'full' | 'partial' | 'lineup' | 'none';
+
+export interface Fact { value: string; source: string }
+
+export interface Picture {
+  /** Relative to src/pictures/, for example "cans/hangyodon-1.webp". */
+  file: string;
+  kind: PictureKind;
+  status: PictureStatus;
+  width: number;
+  height: number;
+  alt: string;
+  design?: number;
+}
+
+export interface Series {
+  id: string;
+  category: 'high-up';
+  brand: string;
+  family: string;
+  name: string;
+  /** The number of cans in the lineup photo. Left out when unknown; never show a count then. */
+  designs?: number;
+  order: number;
+  status: Status;
+  flavor?: Fact;
+  size?: Fact;
+  caseSize?: Fact;
+  origin?: Fact;
+  room?: string;
+  lettering?: string;
+  pictures: Picture[];
+}
+
+export interface Product {
+  id: string;
+  category: 'kitkat' | 'ramen';
+  brand: string;
+  name: string;
+  order: number;
+  status: Status;
+  flavor?: Fact;
+  size?: Fact;
+  caseSize?: Fact;
+  origin?: Fact;
+  pictures: Picture[];
+}
+
+export interface Brand { id: string; name: string; status: Status }
+
+const HERO_LIMIT = 6;
+const SHOWCASE_CUTOUTS = 3;
+
+/** The records this build may show. */
+export function visible<T extends { status: Status }>(items: T[], mode: BuildMode): T[] {
+  return items.filter(item => mode === 'preview' || item.status === 'confirmed');
+}
+
+/** The pictures this build may show. */
+export function usable(pictures: Picture[], mode: BuildMode): Picture[] {
+  return pictures.filter(picture => mode === 'preview' || picture.status === 'cleared');
+}
+
+const cutouts = (s: Series, mode: BuildMode) => usable(s.pictures, mode).filter(({ kind }) => kind === 'cutout');
+/** 1..designs, or nothing when the number of designs is unknown. */
+const knownDesigns = (s: Series) => Array.from({ length: s.designs ?? 0 }, (_, i) => i + 1);
+const byOrder = (all: Series[]) => all.toSorted((a, b) => a.order - b.order);
+
+/** Judges the pictures only. Whether the record itself may be shown is for `visible` to say. */
+export function seriesState(s: Series, mode: BuildMode): SeriesState {
+  const found = cutouts(s, mode);
+  if (found.length) {
+    const complete = s.designs !== undefined
+      && knownDesigns(s).every(design => found.some(picture => picture.design === design));
+    return complete ? 'full' : 'partial';
+  }
+  return usable(s.pictures, mode).some(({ kind }) => kind === 'lineup') ? 'lineup' : 'none';
+}
+
+/** The best picture of one design: its own cut-out, else its part of the lineup photo. */
+export function designView(s: Series, design: number, mode: BuildMode): { kind: 'cutout' | 'lineup-crop'; picture: Picture } | null {
+  const cutout = cutouts(s, mode).find(picture => picture.design === design);
+  if (cutout) return { kind: 'cutout', picture: cutout };
+  const lineup = usable(s.pictures, mode).find(({ kind }) => kind === 'lineup');
+  return lineup && knownDesigns(s).includes(design) ? { kind: 'lineup-crop', picture: lineup } : null;
+}
+
+/** The designs that have a view, ascending. */
+export function designNumbers(s: Series, mode: BuildMode): number[] {
+  const pictured = cutouts(s, mode).flatMap(({ design }) => design ?? []);
+  return [...new Set([...knownDesigns(s), ...pictured])]
+    .filter(design => designView(s, design, mode))
+    .sort((a, b) => a - b);
+}
+
+/** The series the hero can switch between: every design cut out, and a room to stand in. */
+export function heroSeries(all: Series[], mode: BuildMode): Series[] {
+  return byOrder(visible(all, mode))
+    .filter(s => s.room && s.lettering && seriesState(s, mode) === 'full')
+    .slice(0, HERO_LIMIT);
+}
+
+export function showcaseSeries(all: Series[], mode: BuildMode): Series | null {
+  return byOrder(visible(all, mode)).find(s => cutouts(s, mode).length >= SHOWCASE_CUTOUTS) ?? null;
+}
+
+export function categoriesWithContent(series: Series[], products: Product[], mode: BuildMode): Array<'high-up' | 'kitkat' | 'ramen'> {
+  const shown = new Set(visible([...series, ...products], mode).map(({ category }) => category));
+  return (['high-up', 'kitkat', 'ramen'] as const).filter(category => shown.has(category));
+}
+
+/** Which build this is. Under plain Node there is no import.meta.env, so the answer is the strict one. */
+export function mode(): BuildMode {
+  return import.meta.env?.PORTABLE ? 'preview' : 'public';
+}

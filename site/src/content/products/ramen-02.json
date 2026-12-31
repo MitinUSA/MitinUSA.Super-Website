@@ -1,0 +1,26 @@
+{
+  "id": "ramen-02",
+  "category": "ramen",
+  "brand": "OTOKI",
+  "name": "OTOKI Spicy Cheesy Ramen",
+  "order": 12,
+  "status": "hold",
+  "flavor": {
+    "value": "Spicy chili & cheddar",
+    "source": "old site"
+  },
+  "size": {
+    "value": "4 PACKS, NET WT 16.9 oz (480 g)",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-02.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 684,
+      "height": 666,
+      "alt": "OTOKI Spicy Cheesy Ramen"
+    }
+  ]
+}

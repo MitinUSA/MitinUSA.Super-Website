@@ -1,0 +1,24 @@
+{
+  "id": "marvel-low-calories",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Marvel",
+  "name": "Marvel Low Calories",
+  "designs": 4,
+  "order": 15,
+  "status": "hold",
+  "flavor": {
+    "value": "Honey Lemon",
+    "source": "can front reading"
+  },
+  "pictures": [
+    {
+      "file": "lineups/marvel-low-calories.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 604,
+      "height": 263,
+      "alt": "Marvel Low Calories"
+    }
+  ]
+}

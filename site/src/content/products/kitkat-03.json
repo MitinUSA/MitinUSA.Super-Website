@@ -1,0 +1,26 @@
+{
+  "id": "kitkat-03",
+  "category": "kitkat",
+  "brand": "KitKat Japan",
+  "name": "KitKat Duo Matcha",
+  "order": 3,
+  "status": "hold",
+  "flavor": {
+    "value": "Matcha chocolat",
+    "source": "label"
+  },
+  "size": {
+    "value": "10枚入",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "kitkat/kitkat-03.webp",
+      "kind": "framed",
+      "status": "hold",
+      "width": 950,
+      "height": 941,
+      "alt": "KitKat Duo Matcha"
+    }
+  ]
+}

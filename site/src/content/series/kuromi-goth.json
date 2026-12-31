@@ -1,0 +1,78 @@
+{
+  "id": "kuromi-goth",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "Sanrio",
+  "name": "Kuromi Goth",
+  "designs": 4,
+  "order": 1,
+  "status": "hold",
+  "flavor": {
+    "value": "Grape Wagashi",
+    "source": "label"
+  },
+  "size": {
+    "value": "330 ml",
+    "source": "carton"
+  },
+  "caseSize": {
+    "value": "24 x 330 ml",
+    "source": "carton"
+  },
+  "room": "#D3C5DF",
+  "lettering": "#43264A",
+  "pictures": [
+    {
+      "file": "cans/kuromi-goth-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Kuromi Goth, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/kuromi-goth-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Kuromi Goth, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/kuromi-goth-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 690,
+      "alt": "High Up sparkling water can, Kuromi Goth, design 3",
+      "design": 3
+    },
+    {
+      "file": "cans/kuromi-goth-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 381,
+      "height": 690,
+      "alt": "High Up sparkling water can, Kuromi Goth, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/kuromi-goth.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1493,
+      "height": 584,
+      "alt": "Kuromi Goth"
+    },
+    {
+      "file": "cartons/kuromi-goth.webp",
+      "kind": "carton",
+      "status": "hold",
+      "width": 1101,
+      "height": 560,
+      "alt": "Kuromi Goth"
+    }
+  ]
+}

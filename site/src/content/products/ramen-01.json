@@ -1,0 +1,26 @@
+{
+  "id": "ramen-01",
+  "category": "ramen",
+  "brand": "OTOKI",
+  "name": "OTOKI Cheesy Ramen",
+  "order": 11,
+  "status": "hold",
+  "flavor": {
+    "value": "Cheddar",
+    "source": "old site"
+  },
+  "size": {
+    "value": "4 PACKS",
+    "source": "label"
+  },
+  "pictures": [
+    {
+      "file": "ramen/ramen-01.webp",
+      "kind": "pack",
+      "status": "hold",
+      "width": 771,
+      "height": 696,
+      "alt": "OTOKI Cheesy Ramen"
+    }
+  ]
+}

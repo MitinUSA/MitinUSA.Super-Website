@@ -1,0 +1,60 @@
+{
+  "id": "spongebob-moods",
+  "category": "high-up",
+  "brand": "High Up",
+  "family": "SpongeBob",
+  "name": "SpongeBob Moods",
+  "designs": 4,
+  "order": 12,
+  "status": "hold",
+  "flavor": {
+    "value": "Original",
+    "source": "old site"
+  },
+  "pictures": [
+    {
+      "file": "cans/spongebob-moods-1.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 379,
+      "height": 688,
+      "alt": "High Up sparkling water can, SpongeBob Moods, design 1",
+      "design": 1
+    },
+    {
+      "file": "cans/spongebob-moods-2.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 378,
+      "height": 688,
+      "alt": "High Up sparkling water can, SpongeBob Moods, design 2",
+      "design": 2
+    },
+    {
+      "file": "cans/spongebob-moods-3.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 378,
+      "height": 688,
+      "alt": "High Up sparkling water can, SpongeBob Moods, design 3",
+      "design": 3
+    },
+    {
+      "file": "cans/spongebob-moods-4.webp",
+      "kind": "cutout",
+      "status": "hold",
+      "width": 378,
+      "height": 688,
+      "alt": "High Up sparkling water can, SpongeBob Moods, design 4",
+      "design": 4
+    },
+    {
+      "file": "lineups/spongebob-moods.webp",
+      "kind": "lineup",
+      "status": "hold",
+      "width": 1579,
+      "height": 617,
+      "alt": "SpongeBob Moods"
+    }
+  ]
+}
