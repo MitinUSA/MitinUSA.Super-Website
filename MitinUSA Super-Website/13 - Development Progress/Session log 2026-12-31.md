@@ -155,3 +155,30 @@ After these answers the director wrote the design of the whole site in direction
 - The two Marvel lineup photos are only about 600 px wide, so they look soft on sharp screens. Better originals from the owner would fix this.
 - On a tall, narrow window (for example a large tablet held upright) a lineup-only page has a lot of bare wall between the name and the photo.
 
+### Build progress, task 8 (same day)
+
+| Item | State |
+|---|---|
+| Task 8, Products page | Done and reviewed, no fix round needed. One list of 24 series and 18 products in the private preview, with a filter (All, High Up, KitKat Japan, Ramen) and two views: picture cards and a dense buyer table. Every card and row can be added to the inquiry list |
+| Task 9, Home page | Being built |
+
+### Checked
+
+| Check | Result |
+|---|---|
+| Page weight of Products | 0.80 MB on desktop (limit 2.5 MB) and 1.44 MB on a sharp-screen phone (limit 1.5 MB). The phone figure is close to its limit; a later pass should make room |
+| Public build of Products | Shows only a heading, one neutral sentence and "Write to us". No held product, no product picture, no draft tag. Viewed on desktop and phone |
+| 3D stage tests after this task's shared style changes | 96 of 96 pass |
+
+### Draft wording added on Products, for the owner to approve
+
+- "The catalog"
+- "High Up sparkling water, KitKat Japan and ramen. Collect what interests you, then send one inquiry."
+- When nothing is confirmed yet: "The catalog is being prepared. Write to us to ask about the current range."
+- "Explore" and "Buyer list"
+
+### Noticed, for the owner
+
+- 19 of the 24 High Up series have no size on record, so their cards show only a flavor. The current product list (question Q-C1) would fill this in.
+- The OTOKI ramen packs look smaller than the others because their photos have wider empty edges.
+
