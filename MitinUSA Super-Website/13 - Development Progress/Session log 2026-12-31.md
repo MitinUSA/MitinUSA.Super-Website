@@ -112,3 +112,21 @@ After these answers the director wrote the design of the whole site in direction
 | Browsers and devices | Only Chromium on this cloud machine. No Safari, no Firefox, no real phone, no screen reader |
 | Marvel 5GS lineup picture | One can in it has see-through areas. It needs a better picture before it is shown large |
 
+### Build progress, tasks 4 to 6 (same day)
+
+| Item | State |
+|---|---|
+| Task 4, top bar, phone menu, footer | Done and reviewed. The wall color repaints smoothly between pages. Keyboard focus was walked through every control at three window sizes: nothing lands hidden under the top bar |
+| Task 5, inquiry list | Done and reviewed. A buyer can collect series and products in a drawer; the list survives a reload and a browser that refuses to save. The public build was checked by hand: it holds no product picture and no "to confirm" text |
+| Task 6, 3D can on its stand | Done and reviewed after one fix round. The 3D can loads only where a can is shown and only on browsers that can draw it; otherwise the still picture stays |
+| Task 7, series pages | Being built |
+| Saving to GitHub | Done after each reviewed task |
+
+### Found while checking the work
+
+| Finding | What was done |
+|---|---|
+| In two series the numbers on the can pictures did not follow the order in the lineup photo. Sanrio Friends would have shown My Melody twice and never Little Twin Stars. Hangyodon's thumbnails were in a different order from its photo | Every series was compared by eye, cut-outs against lineup photo. A design number now means the position in the lineup photo, left to right. The two records were corrected and the import tool keeps the correction |
+| The Marvel 5GS lineup photo has see-through areas inside two cans, so they take on the wall color | Its page will show the photo mounted on an off-white panel, where it looks right. No picture was repainted. A better original photo from the owner would fix it properly |
+| The top bar, footer and logo need the logo file, and the pictures are kept off GitHub on purpose | A copy of the project taken from GitHub cannot build until the pictures are restored from the backup. The setup instructions will say so |
+

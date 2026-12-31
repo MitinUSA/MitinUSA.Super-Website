@@ -10,7 +10,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 
 **Where we are (2026-12-31):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). The tool test is done: **Astro** was chosen over Next.js (D-019, reasons in [[Stack decision (proposal)]]). The real website is now being built, in the folder `site/`.
 
-**In progress:** the first build stage, ten tasks: project setup, content records, design tokens and room colors, the shell, the inquiry list, the 3D can stage, the series pages, the Products page, the Home page, then quality checks. Plan: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Each task is built by one agent and checked by a second before the next starts. A clickable mock-up of the main pages is also being finished.
+**In progress:** the first build stage, ten tasks: project setup, content records, design tokens and room colors, the shell, the inquiry list, the 3D can stage, the series pages, the Products page, the Home page, then quality checks. Plan: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Each task is built by one agent and checked by a second before the next starts. A clickable mock-up of the main pages is also being finished. **Status 2026-12-31:** tasks 1 to 6 are done and reviewed (setup, records, colors and type, shell, inquiry list, 3D can stage); task 7 (series pages) is being built.
 
 **What the owner can do now:** send the current product list (nothing in the catalog is confirmed yet, so the public version of the site would show no products), A private preview of the first real pages will be sent when the first build stage passes its checks.
 
@@ -21,7 +21,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 | 1. Discovery | Done, with gaps | MITIN's live site has now been opened directly: [[Live site first-hand check]]. Its original images were collected: [[Asset Overview]]. Still open: Faire refused to open, and the Windows laptop was not inspected. (Corrected 2026-12-31. This row used to say the live site and the Faire page "were not opened directly". That is now true of Faire only.) |
 | 2. Free tool research | Done, with gaps | Several pricing and legal pages could not be opened; nothing was test-installed; no tutorial video could be watched |
 | 3. Creative direction | Done. Direction B "Daylight Gallery" (D-010); written design approved (D-018) | Headlines and wording are still drafts until the owner approves them (Q-B5) |
-| 4. Design system | In progress | Tokens, a checked room color for every series and a style guide page are tasks 1 to 3 of the first build stage |
+| 4. Design system | Done for this stage | Tokens, a checked room color and lettering color for all 24 series, shared button styles and a preview-only style guide page are built and reviewed |
 | 5. Implementation | In progress | First stage: Home, series pages, Products. Second stage: Brands, About, Wholesale, Contact, Privacy, sending an inquiry |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
 | 7. Testing | Not started | |
