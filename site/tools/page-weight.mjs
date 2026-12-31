@@ -1,34 +1,40 @@
 // Prints what a first visit to a page of the built preview loads: requests and bytes, by type.
 // It scrolls to the end, so that pictures that wait for the scroll are counted, and it waits until every
-// request has ended. The 3D viewer is counted too. The preview server does not compress, so text weighs
-// more here than on the real site.
+// request has ended. On a page with a can stage it also waits for the 3D can, and fails if the 3D program did
+// not come. The preview server does not compress, so text weighs more here than on the real site.
 // Usage: node tools/page-weight.mjs <file address> [--phone] [--first-screen] [--max <bytes>]
+//        node tools/page-weight.mjs --all
 //   <file address>   for example products/index.html
 //   --phone          a 390x844 phone with a dense screen, instead of a 1440x900 window
 //   --first-screen   count only what loads before any scrolling
 //   --max <bytes>    exit with 1 when the page weighs more
+//   --all            measure everything that has a limit (weight-limits.mjs), and exit with 1 when one is broken
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from '@playwright/test';
 import { serve } from './local-server.mjs';
 import { networkLog } from './network-log.mjs';
 import { SOFTWARE_WEBGL } from './software-webgl.mjs';
+import { LIMITS, sum, viewerProgram, weightFaults } from './weight-limits.mjs';
+
+/** The first 3D frame is slow on a computer without a graphics card. */
+const FIRST_FRAME = 60_000;
 
 const { values: options, positionals: [address, ...rest] } = parseArgs({
   allowPositionals: true,
-  options: { phone: { type: 'boolean' }, 'first-screen': { type: 'boolean' }, max: { type: 'string' } },
+  options: { phone: { type: 'boolean' }, 'first-screen': { type: 'boolean' }, max: { type: 'string' }, all: { type: 'boolean' } },
 });
 const max = Number(options.max ?? Infinity);
-if (!address || rest.length || !(max > 0)) {
-  console.error('Usage: node tools/page-weight.mjs <file address> [--phone] [--first-screen] [--max <bytes>]');
+const single = options.phone || options['first-screen'] || options.max !== undefined || address !== undefined;
+if (options.all ? single : !address || rest.length || !(max > 0)) {
+  console.error('Usage: node tools/page-weight.mjs <file address> [--phone] [--first-screen] [--max <bytes>]\n       node tools/page-weight.mjs --all');
   process.exit(1);
 }
+const wanted = options.all ? LIMITS : [{ address, phone: options.phone, firstScreen: options['first-screen'], max }];
 
-const server = await serve(fileURLToPath(new URL('../dist/preview', import.meta.url)), '/preview/');
-let browser;
-try {
-  browser = await chromium.launch({ args: SOFTWARE_WEBGL });
-  const page = await browser.newPage(options.phone
+/** Loads the page in a browser that has nothing yet, and prints what came. Says whether it is within its limit. */
+async function measure(browser, url, { address, phone, firstScreen, max }) {
+  const page = await browser.newPage(phone
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
     : { viewport: { width: 1440, height: 900 } });
 
@@ -46,10 +52,10 @@ try {
     } while (log.requests.size !== before);
   }
 
-  const response = await page.goto(server.url + address);
+  const response = await page.goto(url + address);
   if (!response?.ok()) throw new Error(`${address}: ${response?.status()}. Run "npm run build:preview" first.`);
   await quiet();
-  if (!options['first-screen']) {
+  if (!firstScreen) {
     // In steps, as a person would, so that every waiting picture comes near the window.
     while (await page.evaluate(() => {
       const before = scrollY;
@@ -58,20 +64,42 @@ try {
     })) await page.waitForTimeout(50);
     await quiet();
   }
+  const hasStage = await page.locator('[data-stage]').count() > 0;
+  if (hasStage) {
+    // If it never comes, the check below says so.
+    await page.waitForSelector('[data-stage][data-3d]', { state: 'attached', timeout: FIRST_FRAME }).catch(() => {});
+    await quiet();
+  }
+  await page.context().close();
 
-  const types = Map.groupBy(log.requests.values(), ({ type }) => type);
-  const sum = list => list.reduce((total, { bytes }) => total + bytes, 0);
+  const requests = [...log.requests.values()];
   const line = (name, list) =>
     console.log(`${name.padEnd(12)}${String(list.length).padStart(5)}${sum(list).toLocaleString('en-US').padStart(12)}`);
-  console.log(`${address}, ${options.phone ? 'phone' : 'desktop'}${options['first-screen'] ? ', first screen' : ''}`);
+  console.log(`${address}, ${phone ? 'phone' : 'desktop'}${firstScreen ? ', first screen' : ''}`);
   console.log(`${'type'.padEnd(12)}${'files'.padStart(5)}${'bytes'.padStart(12)}`);
+  const types = Map.groupBy(requests, ({ type }) => type);
   for (const [type, list] of [...types].sort(([, a], [, b]) => sum(b) - sum(a))) line(type, list);
-  const all = [...log.requests.values()];
-  line('total', all);
-  if (sum(all) > max) {
-    console.error(`over the limit of ${max.toLocaleString('en-US')} bytes`);
-    process.exitCode = 1;
+  line('total', requests);
+  if (max < Infinity) console.log(`${'limit'.padEnd(17)}${max.toLocaleString('en-US').padStart(12)}`);
+  const program = viewerProgram(requests);
+  console.log(program ? `3D program loaded: ${program.bytes.toLocaleString('en-US')} bytes` : hasStage ? '3D program NOT loaded' : 'no can stage on this page');
+
+  const faults = weightFaults({ requests, hasStage, max });
+  for (const fault of faults) console.error(`${address}, ${phone ? 'phone' : 'desktop'}: ${fault}`);
+  return faults.length === 0;
+}
+
+const server = await serve(fileURLToPath(new URL('../dist/preview', import.meta.url)), '/preview/');
+let browser;
+try {
+  browser = await chromium.launch({ args: SOFTWARE_WEBGL });
+  let good = true;
+  for (const one of wanted) {
+    good = await measure(browser, server.url, one) && good;
+    if (options.all) console.log('');
   }
+  if (!good) process.exitCode = 1;
+  else if (options.all) console.log(`weight ok: ${wanted.length} limits`);
 } finally {
   await browser?.close();
   server.stop();

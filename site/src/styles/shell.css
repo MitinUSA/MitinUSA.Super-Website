@@ -57,7 +57,7 @@ body { padding-bottom: var(--tag); }
 .bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 26px; }
 .listbtn, .menubtn { min-height: 44px; font-size: 16px; font-weight: 500; white-space: nowrap; }
 .lb-short, .bar .menubtn { display: none; }
-.count { display: inline-block; min-width: calc(2ch + .8em + 2px); margin-left: 5px; padding: 0 .4em; border: 1px solid currentColor; border-radius: 3px; font-size: 14px; line-height: 22px; text-align: center; }
+.count { display: inline-block; min-width: calc(2ch + .8em + 3px); margin-left: 5px; padding: 0 .4em; border: 1px solid currentColor; border-radius: 3px; font-size: var(--fs-small); line-height: 22px; text-align: center; }
 
 /* "Write to us", and the Faire block beside it */
 :is(.foot, .sheet) h2 { font: 600 16px/28px var(--text); letter-spacing: 0; }

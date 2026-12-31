@@ -565,6 +565,7 @@ test.describe('the sections below', () => {
     await expect(headline(page)).toHaveText('The catalog');
     await expect(page.locator('[data-group="ramen"]')).toBeVisible();
     await expect(page.locator('[data-group="high-up"]')).toBeHidden();
+    expect(await page.evaluate(() => scrollY), 'the page opens at its top').toBe(0);
   });
 
   test('a can chosen in the showcase paints its wall and not the page', async ({ page }) => {

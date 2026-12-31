@@ -14,7 +14,8 @@
     "check": "node tools/run-astro.mjs check",
     "check:preview": "node tools/check-preview.mjs",
     "check:public": "node tools/check-public.mjs",
-    "test": "npm run test:unit && npm run check && npm run test:fixture && npm run test:e2e && npm run check:preview && npm run check:public",
+    "check:weight": "node tools/page-weight.mjs --all",
+    "test": "npm run test:unit && npm run check && npm run test:fixture && npm run test:e2e && npm run check:weight && npm run check:preview && npm run check:public",
     "test:unit": "node --test \"tests/unit/**/*.test.ts\"",
     "test:fixture": "node --test \"tests/fixture/**/*.test.ts\"",
     "test:e2e": "playwright test"

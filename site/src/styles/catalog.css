@@ -27,6 +27,7 @@
 .tools [aria-pressed='true'] { box-shadow: inset 0 -2px var(--ink); font-weight: 600; }
 .shown { margin-left: auto; color: var(--graphite); font-size: var(--fs-small); }
 
+/* A link to a group brings it below the bar (shell.css) and, in a wide window, below the filter. */
 .group { padding-top: clamp(44px, 4.6vw, 72px); }
 
 /* Picture cards. Home shows some of them too (home.css). */
@@ -83,9 +84,12 @@
 .buyers { width: 100%; margin-top: var(--s-3); border-collapse: collapse; table-layout: fixed; font-size: 16px; line-height: 22px; }
 .buyers tr { border-bottom: 1px solid var(--line); }
 .buyers :is(td, th) { padding: 7px var(--s-5) 7px 0; color: var(--graphite); font-weight: 400; text-align: left; vertical-align: middle; overflow-wrap: break-word; text-wrap: pretty; }
-.buyers thead :is(td, th) { width: 17%; padding-block: 6px 8px; font-size: 14px; line-height: 20px; }
+.buyers thead :is(td, th) { width: 17%; padding-block: 6px 8px; font-size: var(--fs-small); line-height: 20px; }
+/* Four facts take the room of three, and a little of the name's. */
+.with-origin thead :is(td, th) { width: 13.75%; }
 .buyers thead .tile { width: 72px; }
 .buyers thead .name { width: 29%; }
+.buyers.with-origin thead .name { width: 25%; }
 .buyers thead .act { width: 176px; }
 .buyers .act { padding-right: 0; color: var(--ink); text-align: right; }
 .buyers tbody .name { color: var(--ink); font-weight: 600; }
@@ -110,8 +114,14 @@
 }
 
 @media (min-width: 960px) {
+  .catalog .group[id] { scroll-margin-top: calc(var(--bar) + 53px); }
   /* A control with the keyboard focus stays clear of the filter as well as the bar. */
   .catalog .group :is(a, button) { scroll-margin-top: calc(var(--bar) + 53px + var(--s-4)); }
+}
+@media (scripting: enabled) {
+  /* The script shows the named group alone, first in the list, so the page opens at its own top: a margin
+     that no page is high enough for. */
+  .catalog .group[id] { scroll-margin-top: 100000px; }
 }
 @media (max-width: 959px) {
   .head { grid-template-columns: minmax(0, 1fr); }
@@ -131,7 +141,9 @@
   .buyers .to-confirm { display: block; margin-block: 2px; }
   .buyers tbody .tile { grid-area: 1 / 1 / span 4; }
   .buyers tbody .act { grid-area: 1 / 3 / span 4; }
+  .buyers.with-origin tbody :is(.tile, .act) { grid-row-end: span 5; }
   .case:not(:empty)::before { content: 'Case, '; }
+  .origin:not(:empty)::before { content: 'Origin, '; }
 }
 @media (max-width: 639px) {
   .tools { display: grid; grid-template-columns: 1fr auto; gap: 0; border: 0; }

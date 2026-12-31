@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { folder, remove, run, type Files } from './folders.ts';
 
-const page = (body: string, head = '') => `<!doctype html><html><head><base href="./">${head}</head><body>${body}</body></html>`;
+const STAY_OUT = '<meta name="robots" content="noindex, nofollow">';
+const page = (body: string, head = '') => `<!doctype html><html><head><base href="./">${STAY_OUT}${head}</head><body>${body}</body></html>`;
 
 /** A folder with every kind of address there is, all of them right. */
 const CLEAN: Files = {
@@ -44,6 +45,8 @@ const faults: { name: string; files: Files; says: string }[] = [
   { name: 'a dead url() in a style element', files: add('<style>p { background: url(assets/gone.webp) }</style>'), says: 'index.html: url "assets/gone.webp" does not name a file' },
   { name: 'a dead url() in a style attribute', files: add('<p style="background: url(&quot;assets/gone.webp&quot;)">x</p>'), says: 'index.html: url "assets/gone.webp" does not name a file' },
   { name: 'a dead address in a JSON island', files: add('<script type="application/json">[{"a":{"picture":"assets/gone.webp"}}]</script>'), says: 'index.html: JSON address "assets/gone.webp" does not name a file' },
+  { name: 'a page that search engines may list', files: { 'index.html': page('x').replace(STAY_OUT, '') }, says: `index.html: does not ask search engines to stay out (${STAY_OUT})` },
+  { name: 'a page that search engines may list by half', files: { 'products/index.html': page('x').replace('"./"', '"../"').replace(', nofollow', '') }, says: `products/index.html: does not ask search engines to stay out (${STAY_OUT})` },
   { name: 'a name that starts with "_"', files: { '_astro/a.js': '' }, says: '_astro: name starts with "_"' },
   { name: 'a name that starts with "."', files: { 'assets/.hidden': '' }, says: 'assets/.hidden: name starts with "."' },
   { name: 'an AVIF picture', files: { 'assets/a.avif': '' }, says: 'assets/a.avif: is an AVIF picture' },

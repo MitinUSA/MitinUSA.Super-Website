@@ -1,5 +1,6 @@
 // Checks that the public build shows nothing that waits for the owner: no picture on hold, no record on
-// hold by name or id, no "to confirm", and nothing of the style guide.
+// hold by name or id, no "to confirm", and nothing of the style guide. And that no page asks search engines
+// to stay out, as the preview's pages do.
 // Usage: node tools/check-public.mjs [folder] [records folder]   (default: dist/site, src/content)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -11,6 +12,8 @@ import { contentFolder, readRecords } from './records.mjs';
 const root = path.resolve(process.argv[2] ?? fileURLToPath(new URL('../dist/site', import.meta.url)));
 const content = process.argv[3] ? path.resolve(process.argv[3]) : contentFolder;
 const WORDS = ['to confirm', '"hold"', '[case', 'styleguide'];
+/** A page's request to search engines to leave it out. */
+const STAY_OUT = /<meta\b(?=[^>]*\bname\s*=\s*["']?robots\b)(?=[^>]*\b(?:noindex|nofollow|none)\b)[^>]*>/i;
 const ALIKE = .03;   // how far apart two shapes (width to height) may be and still be the same picture
 
 const problems = [];
@@ -75,7 +78,10 @@ for (const file of files) {
   if (/^assets\/previewOnly\..*\.css$/.test(file)) problem(file, "the style guide's style sheet");
   if (!/\.(html?|m?js|css)$/i.test(file)) continue;
   const text = plain(await readFile(path.join(root, file), 'utf8'));
-  if (/\.html?$/i.test(file)) for (const word of WORDS) if (text.includes(word)) problem(file, `contains "${word}"`);
+  if (/\.html?$/i.test(file)) {
+    for (const word of WORDS) if (text.includes(word)) problem(file, `contains "${word}"`);
+    if (STAY_OUT.test(text)) problem(file, 'asks search engines to stay out, which only the preview may');
+  }
   for (const name of new Set(text.match(anyName))) if (held.has(name)) problem(file, `names "${name}", which is on hold`);
 }
 if (!files.length) problem(root, 'has no files');

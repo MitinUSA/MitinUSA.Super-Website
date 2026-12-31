@@ -117,7 +117,7 @@ test.describe('scripts off', () => {
         const { hash } = new URL(link);
         const response = await page.request.get(link);
         expect(response.status(), link).toBe(200);
-        if (hash) expect(await response.text(), link).toMatch(new RegExp(`(id|data-group)="${hash.slice(1)}"`));
+        if (hash) expect(await response.text(), link).toMatch(new RegExp(`\\sid="${hash.slice(1)}"`));
       }
     });
   }

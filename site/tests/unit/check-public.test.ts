@@ -48,6 +48,7 @@ const faults: { name: string; files: Files; says: string }[] = [
   { name: 'a held id in a script, with a design number', files: { 'assets/b.js': '{id:"moon-rise-1"}' }, says: 'assets/b.js: names "moon-rise", which is on hold' },
   { name: 'a held id in a style sheet', files: { 'assets/b.css': '[data-id="ramen-01"] { color: red }' }, says: 'assets/b.css: names "ramen-01", which is on hold' },
   { name: 'a held brand', files: { 'a/index.html': '<li>High Up</li>' }, says: 'a/index.html: names "High Up", which is on hold' },
+  { name: 'a page that asks search engines to stay out', files: { 'a/index.html': '<meta name="robots" content="noindex, nofollow">' }, says: 'a/index.html: asks search engines to stay out, which only the preview may' },
   { name: "the style guide's style sheet", files: { 'assets/previewOnly.D4.css': 'p{}' }, says: "assets/previewOnly.D4.css: the style guide's style sheet" },
 ];
 for (const { name, files, says } of faults) {

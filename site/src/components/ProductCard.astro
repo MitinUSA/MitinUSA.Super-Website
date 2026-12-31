@@ -2,7 +2,7 @@
 // One KitKat or ramen product in the catalog's "Explore" view: a print in a thin frame, or a pack
 // standing on a floor. It has no page of its own, so its name is not a link.
 import { Picture } from 'astro:assets';
-import { mode, smallPicture, type Product } from '../lib/catalog.ts';
+import { cardFacts, mode, smallPicture, type Product } from '../lib/catalog.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 
@@ -19,7 +19,7 @@ interface Props {
   first: boolean;
 }
 const { product, first } = Astro.props;
-const { id, brand, name, flavor, size, caseSize, status } = product;
+const { id, brand, name, status } = product;
 
 const picture = smallPicture(product, mode());
 const framed = picture?.kind === 'framed';
@@ -37,9 +37,7 @@ const fills = picture && Math.abs(picture.width / picture.height - 1) < NEAR_SQU
   <div class="words">
     {!picture && <p>{brand}</p>}
     <h3>{name}</h3>
-    {flavor && <p class="fact">{flavor.value}</p>}
-    {size && <p class="fact">{size.value}</p>}
-    {caseSize && <p class="fact">Case, {caseSize.value}</p>}
+    {cardFacts(product).map(fact => <p class="fact">{fact}</p>)}
     {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
   </div>
   <AddButton id={id} label={name} />

@@ -4,7 +4,7 @@
 const LOCAL = /^(?:data|blob):/;
 
 export function networkLog(session) {
-  /** Every request, by its id: its type, its bytes with headers, and whether it has ended. */
+  /** Every request, by its id: its type, its bytes with headers, whether it has ended, and whether it failed. */
   const requests = new Map();
   let last = Date.now();
   const on = (event, change) => session.on(`Network.${event}`, details => {
@@ -17,12 +17,12 @@ export function networkLog(session) {
   session.on('Network.requestWillBeSent', ({ requestId, type, request: { url } }) => {
     if (LOCAL.test(url)) return;
     last = Date.now();
-    requests.set(requestId, { url, type, bytes: 0, ended: false });
+    requests.set(requestId, { url, type, bytes: 0, ended: false, failed: false });
   });
   // What has come so far, which is all there is of a request the page breaks off. The end gives the true sum.
   on('dataReceived', (request, { encodedDataLength }) => { request.bytes += encodedDataLength; });
   on('loadingFinished', (request, { encodedDataLength }) => { request.bytes = encodedDataLength; request.ended = true; });
-  on('loadingFailed', request => { request.ended = true; });
+  on('loadingFailed', request => { request.ended = true; request.failed = true; });
 
   return {
     requests,

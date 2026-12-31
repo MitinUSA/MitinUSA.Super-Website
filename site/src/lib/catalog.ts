@@ -123,16 +123,26 @@ export function showcaseSeries(all: Series[], mode: BuildMode, except: Series[] 
 }
 
 /** What a series' placard says: the facts its record holds, and nothing for the ones it lacks. */
-export function seriesFacts({ brand, name, flavor, size, caseSize, designs }: Series): { label: string; value: string }[] {
+export function seriesFacts({ brand, name, flavor, size, origin, caseSize, designs }: Series): { label: string; value: string }[] {
   return [
     { label: 'Brand', value: brand },
     { label: 'Series', value: name },
     { label: 'Flavor', value: flavor?.value },
     { label: 'Size', value: size?.value },
+    { label: 'Origin', value: origin?.value },
     { label: 'Case', value: caseSize?.value },
     { label: 'Designs', value: designs?.toString() },
   ].flatMap(({ label, value }) => value === undefined ? [] : [{ label, value }]);
 }
+
+/** The lines under the name on a card: the facts the record holds, and nothing for the ones it lacks. */
+export function cardFacts({ flavor, size, origin, caseSize }: Series | Product): string[] {
+  return [flavor?.value, size?.value, origin && `Origin, ${origin.value}`, caseSize && `Case, ${caseSize.value}`]
+    .filter(line => line !== undefined);
+}
+
+/** Whether a buyer list of these items has an Origin column: only when one of them holds an origin. */
+export const showsOrigin = (items: (Series | Product)[]): boolean => items.some(({ origin }) => origin !== undefined);
 
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four'];
 

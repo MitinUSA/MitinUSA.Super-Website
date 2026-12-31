@@ -8,7 +8,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import SeriesCard from '../../components/SeriesCard.astro';
 import WriteToUs from '../../components/WriteToUs.astro';
 import Base from '../../layouts/Base.astro';
-import { categoriesWithContent, countText, mode, visible, type Product, type Series } from '../../lib/catalog.ts';
+import { categoriesWithContent, countText, mode, showsOrigin, visible, type Product, type Series } from '../../lib/catalog.ts';
 
 const GROUPS = {
   'high-up': { title: 'High Up', inSentence: 'High Up sparkling water' },
@@ -46,25 +46,26 @@ const introduction = groups.length
       <CatalogTabs groups={groups} count={countText(series.length, products.length)} />
       <div data-list>
         {groups.map(({ id, title, items, first }) => (
-          <section class="group" aria-labelledby={`group-${id}`} data-group={id} data-count={items.length}>
+          <section class="group" id={id} aria-labelledby={`group-${id}`} data-group={id} data-count={items.length}>
             <h2 id={`group-${id}`}>{title}</h2>
             <ul class:list={['cards', id === 'high-up' && 'wide']} role="list" data-view="cards">
               {items.map((item, i) => item.category === 'high-up'
                 ? <SeriesCard series={item} first={i < first} />
                 : <ProductCard product={item} first={i < first} />)}
             </ul>
-            <table class="buyers" role="table" aria-labelledby={`group-${id}`} data-view="rows">
+            <table class:list={['buyers', showsOrigin(items) && 'with-origin']} role="table" aria-labelledby={`group-${id}`} data-view="rows">
               <thead role="rowgroup">
                 <tr role="row">
                   <td class="tile" role="cell"></td>
                   <th class="name" scope="col" role="columnheader">{id === 'high-up' ? 'Series' : 'Product'}</th>
                   <th scope="col" role="columnheader">Flavor</th>
                   <th scope="col" role="columnheader">Size</th>
+                  {showsOrigin(items) && <th scope="col" role="columnheader">Origin</th>}
                   <th scope="col" role="columnheader">Case size</th>
                   <th class="act" scope="col" role="columnheader"><span class="unseen">Inquiry list</span></th>
                 </tr>
               </thead>
-              <tbody role="rowgroup">{items.map(item => <BuyerRow item={item} />)}</tbody>
+              <tbody role="rowgroup">{items.map(item => <BuyerRow item={item} withOrigin={showsOrigin(items)} />)}</tbody>
             </table>
           </section>
         ))}

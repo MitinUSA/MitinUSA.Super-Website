@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   seriesPage,
-  categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesFacts, seriesState, showcaseSeries, smallPicture, usable, visible,
+  cardFacts, categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesFacts, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -111,6 +111,26 @@ test('the placard has the facts of the record, in a fixed order, and nothing for
     { label: 'Flavor', value: 'Grape' }, { label: 'Size', value: '330 ml' },
     { label: 'Case', value: '24 x 330 ml' }, { label: 'Designs', value: '4' },
   ]);
+});
+
+test('an origin on record is on the placard and the cards, between the size and the case', () => {
+  const facts = { flavor: fact('Grape'), size: fact('330 ml'), origin: fact('Moon'), caseSize: fact('24 x 330 ml') };
+  assert.deepEqual(seriesFacts(series(facts)).slice(2), [
+    { label: 'Flavor', value: 'Grape' }, { label: 'Size', value: '330 ml' },
+    { label: 'Origin', value: 'Moon' }, { label: 'Case', value: '24 x 330 ml' },
+  ]);
+  const lines = ['Grape', '330 ml', 'Origin, Moon', 'Case, 24 x 330 ml'];
+  assert.deepEqual(cardFacts(series(facts)), lines);
+  assert.deepEqual(cardFacts({ ...product('ramen'), ...facts }), lines);
+  assert.deepEqual(cardFacts({ ...product('ramen'), size: fact('330 ml') }), ['330 ml']);
+  assert.deepEqual(cardFacts(product('ramen')), []);
+});
+
+test('a buyer list has an Origin column only when one of its items has an origin', () => {
+  const placed = { ...product('ramen'), origin: fact('Moon') };
+  assert.equal(showsOrigin([product('ramen'), placed]), true);
+  assert.equal(showsOrigin([product('ramen'), series({})]), false);
+  assert.equal(showsOrigin([]), false);
 });
 
 test('the exhibit captions: flavor, then size with the origin or else the case, then the designs', () => {

@@ -9,9 +9,13 @@ import AddButton from './AddButton.astro';
 
 const TILE = 48;   // px, as in catalog.css
 
-interface Props { item: Series | Product }
-const { item } = Astro.props;
-const { id, name, flavor, size, caseSize, status } = item;
+interface Props {
+  item: Series | Product;
+  /** Whether this list has an Origin column. */
+  withOrigin: boolean;
+}
+const { item, withOrigin } = Astro.props;
+const { id, name, flavor, size, origin, caseSize, status } = item;
 
 const picture = smallPicture(item, mode());
 const room = item.category === 'high-up' ? item.room : undefined;
@@ -33,6 +37,7 @@ const width = picture && Math.round(TILE * Math.min(1, picture.width / picture.h
   </th>
   <td role="cell">{flavor?.value}</td>
   <td role="cell">{size?.value}</td>
+  {withOrigin && <td class="origin" role="cell">{origin?.value}</td>}
   <td class="case" role="cell">{caseSize?.value}</td>
   <td class="act" role="cell"><AddButton id={id} label={name} /></td>
 </tr>

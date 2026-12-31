@@ -1,6 +1,6 @@
 // Checks that the preview build opens in the private page viewer: names it accepts, no symlinks,
 // no AVIF, and only relative addresses that name a real file, also in style sheets and in the JSON a page
-// hands its scripts.
+// hands its scripts. And every page asks search engines to stay out.
 // Usage: node tools/check-preview.mjs [folder]   (default: dist/preview)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -110,6 +110,9 @@ function checkPage(page, html) {
   // Like a browser, resolve everything against the first <base>.
   const baseHref = all.find(({ tag, attributes }) => tag === 'base' && attributes.has('href'))?.attributes.get('href');
   const base = baseHref !== undefined && URL.canParse(baseHref, pageUrl) ? new URL(baseHref, pageUrl).href : pageUrl;
+
+  const robots = all.filter(({ tag, attributes }) => tag === 'meta' && attributes.get('name')?.toLowerCase() === 'robots');
+  if (!robots.some(({ attributes }) => attributes.get('content') === 'noindex, nofollow')) problem(page, 'does not ask search engines to stay out (<meta name="robots" content="noindex, nofollow">)');
 
   for (const { tag, attributes } of all) {
     if (tag === 'base') {

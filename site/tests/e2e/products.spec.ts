@@ -347,6 +347,19 @@ test.describe('scripts off', () => {
     await card(page, 'Hangyodon').getByRole('link').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hangyodon');
   });
+
+  test('a link to a group brings its heading into view, below the bar and the count', async ({ page }) => {
+    for (const [id, name] of [['kitkat', 'KitKat Japan'], ['ramen', 'Ramen']] as const) {
+      await open(page, `#${id}`);
+      const heading = group(page, name).getByRole('heading', { level: 2 });
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      expect(await heading.evaluate(el => {
+        const { left, top, bottom } = el.getBoundingClientRect();
+        return [top + 1, bottom - 1].every(y => el.contains(document.elementFromPoint(left + 2, y)));
+      }), `${name} is not covered`).toBe(true);
+      await page.goto('about:blank');
+    }
+  });
 });
 
 test('the public build shows only what is confirmed: today a sentence and how to write to us', () => {

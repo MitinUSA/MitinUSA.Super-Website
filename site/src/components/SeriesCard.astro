@@ -2,7 +2,7 @@
 // One High Up series in the catalog's "Explore" view: every design standing on a floor in the
 // series' room color, then its name and the facts the record holds.
 import { Picture } from 'astro:assets';
-import { mode, seriesPage, seriesState, usable, type Series } from '../lib/catalog.ts';
+import { cardFacts, mode, seriesPage, seriesState, usable, type Series } from '../lib/catalog.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 
@@ -23,7 +23,7 @@ interface Props {
   inRail?: boolean;
 }
 const { series, first, inRail = false } = Astro.props;
-const { id, brand, name, flavor, size, caseSize, room, status } = series;
+const { id, brand, name, room, status } = series;
 
 const state = seriesState(series, mode());
 const page = seriesPage(series, mode());
@@ -53,9 +53,7 @@ const everyDesign = `${brand} sparkling water cans, ${name}, every design side b
   <div class="words">
     {state === 'none' && <p>{brand}</p>}
     <Name>{page ? <a href={page}>{name}</a> : name}</Name>
-    {flavor && <p class="fact">{flavor.value}</p>}
-    {size && <p class="fact">{size.value}</p>}
-    {caseSize && <p class="fact">Case, {caseSize.value}</p>}
+    {cardFacts(series).map(fact => <p class="fact">{fact}</p>)}
     {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
   </div>
   {!inRail && <AddButton id={id} label={name} />}
