@@ -3,7 +3,7 @@
 // The roles are written out because on a phone the row is laid out as a grid, and some browsers then
 // no longer tell a screen reader that it is a table row.
 import { Picture } from 'astro:assets';
-import { mode, seriesState, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { mode, seriesPage, smallPicture, type Product, type Series } from '../lib/catalog.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 
@@ -15,7 +15,7 @@ const { id, name, flavor, size, caseSize, status } = item;
 
 const picture = smallPicture(item, mode());
 const room = item.category === 'high-up' ? item.room : undefined;
-const page = item.category === 'high-up' && seriesState(item, mode()) !== 'none' ? `/products/sparkling-water/${id}/` : undefined;
+const page = item.category === 'high-up' ? seriesPage(item, mode()) : undefined;
 // Whole inside the tile, so a tall can is narrower than the tile is wide.
 const width = picture && Math.round(TILE * Math.min(1, picture.width / picture.height));
 ---

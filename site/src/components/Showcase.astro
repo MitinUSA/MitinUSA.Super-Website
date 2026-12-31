@@ -3,9 +3,8 @@
 // light tint of the can's own edge color. The tints are worked out here, when the site is built. A button
 // lies over each can, so that without scripts the cans are still there and no dead button is.
 import { Picture } from 'astro:assets';
-import cans from '../data/cans.json';
-import { designNumbers, designView, mode, seriesFacts, type Series } from '../lib/catalog.ts';
-import { lightTint } from '../lib/contrast.ts';
+import { wallTint } from '../lib/cans.ts';
+import { designNumbers, designView, mode, seriesFacts, seriesPage, type Series } from '../lib/catalog.ts';
 import { ems, evenLines, widest } from '../lib/lettering.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
@@ -15,16 +14,11 @@ const CAN = { widths: [180, 230, 380], sizes: '(min-width: 960px) 15vw, 21vw' };
 
 interface Props { series: Series }
 const { series } = Astro.props;
-const { id, name, room, status } = series;
+const { id, name, status } = series;
 
-const edges = new Map(cans.cans.map(can => [can.id, can.edge_color]));
 const designs = designNumbers(series, mode()).map(design => {
-  const edge = edges.get(`${id}-${design}`);
-  return {
-    design,
-    picture: designView(series, design, mode())!.picture,
-    tint: edge ? lightTint(edge) : room,
-  };
+  const { picture } = designView(series, design, mode())!;
+  return { design, picture, tint: wallTint(series, design, mode()) };
 });
 const lines = evenLines(name);
 ---
@@ -34,7 +28,7 @@ const lines = evenLines(name);
       <h2 id="showcase-title">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h2>
       <div class="show-side">
         <Placard facts={seriesFacts(series)} toConfirm={status === 'hold'}>
-          <a class="more" href={`/products/sparkling-water/${id}/`}>See this series</a>
+          <a class="more" href={seriesPage(series, mode())}>See this series</a>
         </Placard>
         <AddButton id={id} label={name} />
       </div>

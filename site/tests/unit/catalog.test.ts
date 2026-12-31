@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  seriesPage,
   categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesFacts, seriesState, showcaseSeries, smallPicture, usable, visible,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
@@ -27,6 +28,13 @@ test('series state follows the pictures', () => {
   assert.equal(seriesState(series({ designs: 4, cutouts: [1, 3], lineup: true }), 'preview'), 'partial');
   assert.equal(seriesState(series({ designs: 4, cutouts: [], lineup: true }), 'preview'), 'lineup');
   assert.equal(seriesState(series({ designs: 4, cutouts: [] }), 'preview'), 'none');
+});
+
+test('a series has a page only when this build has a picture of it', () => {
+  const held = series({ id: 'hangyodon', pictures: [picture('lineup', 'a.webp')] });
+  assert.equal(seriesPage(held, 'preview'), '/products/sparkling-water/hangyodon/');
+  assert.equal(seriesPage(held, 'public'), undefined);
+  assert.equal(seriesPage({ ...held, pictures: [] }, 'preview'), undefined);
 });
 
 test('the public build hides held records and held pictures', () => {

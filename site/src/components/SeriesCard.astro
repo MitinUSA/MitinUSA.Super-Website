@@ -2,7 +2,7 @@
 // One High Up series in the catalog's "Explore" view: every design standing on a floor in the
 // series' room color, then its name and the facts the record holds.
 import { Picture } from 'astro:assets';
-import { mode, seriesState, usable, type Series } from '../lib/catalog.ts';
+import { mode, seriesPage, seriesState, usable, type Series } from '../lib/catalog.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 
@@ -22,6 +22,7 @@ const { series, first, inRail = false } = Astro.props;
 const { id, brand, name, flavor, size, caseSize, room, status } = series;
 
 const state = seriesState(series, mode());
+const page = seriesPage(series, mode());
 const pictures = usable(series.pictures, mode());
 const lineup = pictures.find(({ kind }) => kind === 'lineup');
 const cans = pictures.filter(({ kind }) => kind === 'cutout').sort((a, b) => (a.design ?? Infinity) - (b.design ?? Infinity));
@@ -47,7 +48,7 @@ const everyDesign = `${brand} sparkling water cans, ${name}, every design side b
   )}
   <div class="words">
     {state === 'none' && <p>{brand}</p>}
-    <Name>{state === 'none' ? name : <a href={`/products/sparkling-water/${id}/`}>{name}</a>}</Name>
+    <Name>{page ? <a href={page}>{name}</a> : name}</Name>
     {flavor && <p class="fact">{flavor.value}</p>}
     {size && <p class="fact">{size.value}</p>}
     {caseSize && <p class="fact">Case, {caseSize.value}</p>}

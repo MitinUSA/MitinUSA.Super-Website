@@ -6,14 +6,14 @@ import AddButton from '../../../components/AddButton.astro';
 import Room from '../../../components/Room.astro';
 import SeriesPager from '../../../components/SeriesPager.astro';
 import Base from '../../../layouts/Base.astro';
-import { mode, seriesState, usable, visible, type Series } from '../../../lib/catalog.ts';
+import { mode, seriesPage, seriesState, usable, visible, type Series } from '../../../lib/catalog.ts';
 import { pictureFile } from '../../../lib/picture-files.ts';
 
 interface Props { series: Series; previous: Series; next: Series }
 
 export async function getStaticPaths() {
   const shown: Series[] = visible((await getCollection('series')).map(({ data }) => data), mode())
-    .filter(series => seriesState(series, mode()) !== 'none')
+    .filter(series => seriesPage(series, mode()))
     .sort((a, b) => a.order - b.order);
   return shown.map((series, i) => ({
     params: { series: series.id },

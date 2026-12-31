@@ -370,6 +370,101 @@ test.describe('the exhibit', () => {
   });
 });
 
+/** Windows as phones with their browser's bars showing and small laptops give them, beside the six projects'. */
+const WINDOWS = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [393, 660], [412, 740], [960, 540], [960, 600], [1000, 600], [1024, 600], [1100, 620], [1280, 600],
+  // And three that a wider search found.
+  [320, 720], [640, 660], [960, 900]] as const;
+/** The short ones the scene must fit all the same, and the ones it cannot, which show the stills. */
+const SCENE_IN = ['375x667', '390x664', '393x660', '412x740', '960x600', '1000x600', '1024x600', '1100x620', '1280x600', '640x660', '960x900'];
+
+test.describe('in short and narrow windows', () => {
+  // The test sets the size itself, so one project is enough.
+  test.beforeEach(({}, { project }) => test.skip(project.name !== 'desktop'));
+
+  for (const [width, height] of WINDOWS) {
+    test(`nothing touches another thing at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      const scene = SCENE_IN.includes(`${width}x${height}`);
+      if (scene) await sceneReady(page);
+      else await expect(page.locator('.stop img:visible')).toHaveCount(facts(first).length);
+
+      for (const item of [first, last]) {
+        await scrollTo(page, 0);
+        await choice(page, item).click();
+        await expect(placard(page)).toContainText(item.name);
+        await expect(skipLink(page)).toHaveCSS('opacity', '1');
+        const actions = page.locator('.lead .acts > *');
+        const apart: Record<string, Box> = {
+          headline: await words(headline(page)),
+          sentence: await words(page.locator('.lead p')),
+          inquiry: await box(actions.first()),
+          range: await box(actions.last()),
+          placard: await box(placard(page)),
+          // The can, and the plinth's front under it: beside the can the stage is only wall.
+          can: await box(still(page)),
+          controls: await box(stage(page).locator('.controls')),
+          switcher: await box(switcher(page)),
+          skip: await box(skipLink(page)),
+        };
+        if (width >= 960) {
+          // The plinth as it is drawn: its top, 32 px high, and its front.
+          apart.plinth = await page.locator('.home .plinth').evaluate(el => {
+            const { left, right, bottom } = el.getBoundingClientRect();
+            return { left, right, bottom, top: bottom - parseFloat(getComputedStyle(el, '::after').height) - 32 };
+          });
+        }
+        const onTheStage = (...pair: string[]) => pair.includes('plinth') && pair.some(name => ['can', 'controls', 'switcher'].includes(name));
+        const names = Object.keys(apart);
+        for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
+          if (!onTheStage(a, b)) expect(cross(apart[a]!, apart[b]!), `${item.name}: ${a} and ${b}`).toBe(false);
+        }
+        // What the held room cuts off, no scrolling brings back.
+        const room = await box(page.locator('[data-pin]'));
+        for (const name of ['sentence', 'inquiry', 'range', 'skip']) {
+          expect(apart[name]!.bottom, `${item.name}: ${name} ends inside the room`).toBeLessThanOrEqual(room.bottom + 0.5);
+          if (scene) expect(apart[name]!.bottom, `${item.name}: ${name} ends inside the window`).toBeLessThanOrEqual(height + 0.5);
+        }
+        for (const target of [actions.first(), actions.last(), skipLink(page)]) await target.click({ trial: true });
+
+        if (!scene) continue;
+        const length = await travel(page);
+        for (let i = 0; i < 10; i++) {
+          await scrollTo(page, length * i / 9);
+          const others = {
+            lettering: await words(lettering(page)), can: await box(still(page)), designs: await box(page.locator('.exhibit-stand .designs:visible')),
+            left: await box(stage(page).locator('.turn-left')), right: await box(stage(page).locator('.turn-right')),
+            switcher: await box(switcher(page)), skip: await box(skipLink(page)),
+          };
+          await expect(skipLink(page)).toBeInViewport({ ratio: 1 });
+          for (const caption of await captions(page).all()) {
+            if (await caption.evaluate(el => Number(getComputedStyle(el).opacity) === 0)) continue;
+            const place = await box(caption);
+            for (const [name, other] of Object.entries(others)) expect(cross(place, other), `${item.name}, position ${i + 1} of 10: a caption and ${name}`).toBe(false);
+            expect(place.bottom).toBeLessThanOrEqual(height);
+          }
+        }
+      }
+      expect(await sideways(page)).toBe(0);
+    });
+  }
+
+  test('a phone whose bars hide while it scrolls keeps the version it began with', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 629 });
+    await open(page);
+    await expect(page.locator('.stop img:visible')).toHaveCount(facts(first).length);
+    await page.setViewportSize({ width: 375, height: 712 });
+    await expect(page.locator('.stop img:visible')).toHaveCount(facts(first).length);
+    // Another width is another window.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('.stop img:visible')).toHaveCount(0);
+    await sceneReady(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(page.locator('.stop img:visible')).toHaveCount(facts(first).length);
+    expect(await page.locator('.hero').getAttribute('style')).not.toContain('--t');
+  });
+});
+
 const collection = (page: Page) => page.locator('#collection');
 const rail = (page: Page) => collection(page).locator('[data-rail]');
 const showcase = (page: Page) => page.locator('[data-showcase]');

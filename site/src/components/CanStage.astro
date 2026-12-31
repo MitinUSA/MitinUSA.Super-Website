@@ -4,7 +4,7 @@
 // Renders nothing for a series without a design to show. The script is scripts/can-stage.ts.
 import '../styles/stage.css';
 import { Image } from 'astro:assets';
-import cans from '../data/cans.json';
+import { measuredCan } from '../lib/cans.ts';
 import { designNumbers, designView, mode, type Series } from '../lib/catalog.ts';
 import { pictureFile, pictureUrl } from '../lib/picture-files.ts';
 import { portable } from '../lib/portable.ts';
@@ -40,7 +40,7 @@ const designsOf = (series: Series) => designNumbers(series, mode()).map(design =
   };
   let forScript: Design;
   if (view === 'cutout') {
-    const measured = cans.cans.find(can => `cans/${can.file}` === picture.file);
+    const measured = measuredCan(picture.file);
     if (!measured) throw new Error(`src/data/cans.json has no measurements for "${picture.file}".`);
     // The id says which design it is, which is not always the number in the file's name.
     forScript = { ...measured, ...shared, view };

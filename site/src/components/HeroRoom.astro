@@ -4,7 +4,7 @@
 // alone on Paper in the daylight. The series change is scripts/hero.ts.
 import '../styles/room.css';
 import '../styles/home.css';
-import { seriesFacts, type Series } from '../lib/catalog.ts';
+import { mode, seriesFacts, seriesPage, type Series } from '../lib/catalog.ts';
 import CanStage from './CanStage.astro';
 import Placard from './Placard.astro';
 import Plinth from './Plinth.astro';
@@ -46,7 +46,7 @@ const rows = series.length < 2 ? 0 : series.length <= 3 ? 1 : 2;
           {series.map((item, i) => (
             <div data-of={item.id} hidden={i > 0}>
               <Placard facts={seriesFacts(item)} toConfirm={item.status === 'hold'}>
-                <a class="more" href={`/products/sparkling-water/${item.id}/`}>See this series</a>
+                <a class="more" href={seriesPage(item, mode())}>See this series</a>
               </Placard>
             </div>
           ))}

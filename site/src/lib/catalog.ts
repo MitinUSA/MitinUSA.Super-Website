@@ -84,6 +84,11 @@ export function seriesState(s: Series, mode: BuildMode): SeriesState {
   return usable(s.pictures, mode).some(({ kind }) => kind === 'lineup') ? 'lineup' : 'none';
 }
 
+/** The address of a series' own page. Nothing when it has no picture to show, and so no page. */
+export function seriesPage(s: Series, mode: BuildMode): string | undefined {
+  return seriesState(s, mode) === 'none' ? undefined : `/products/sparkling-water/${s.id}/`;
+}
+
 /** The best picture of one design: its own cut-out, else its part of the lineup photo. */
 export function designView(s: Series, design: number, mode: BuildMode): { kind: 'cutout' | 'lineup-crop'; picture: Picture } | null {
   const cutout = cutouts(s, mode).find(picture => picture.design === design);

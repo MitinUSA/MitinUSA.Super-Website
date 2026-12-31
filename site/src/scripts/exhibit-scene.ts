@@ -9,6 +9,8 @@ import { onPage } from './lifecycle.ts';
 const SCENE = '(prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 560px), '
   + '(prefers-reduced-motion: no-preference) and (max-width: 959px) and (orientation: portrait)';
 const NARROW = '(max-width: 959px)';
+/** The smallest room, in px, in which a phone's first screen and captions fit without touching. */
+const LEAST = { width: 360, height: 632 };
 
 // The scene's own clock, in window heights of scrolling. The length is set in home.css.
 const LENGTH = 2.25;
@@ -27,6 +29,9 @@ onPage(() => {
   const { signal } = stop;
   let end: (() => void) | undefined;
   let begun = false;
+  let restart: (() => void) | undefined;
+  let failed = false;
+  let judged = 0;
 
   skip.addEventListener('click', event => {
     const next = document.getElementById(skip.hash.slice(1));
@@ -36,8 +41,24 @@ onPage(() => {
     next.focus({ preventScroll: true });
   }, { signal });
 
+  /**
+   * Shows the stills in a phone window too small for the scene. Asked again only when the width changes:
+   * the browser's bars come and go while the page scrolls, and the page must not change under the finger.
+   * The room's own height follows the window with the bars showing.
+   */
+  function judge(): void {
+    if (innerWidth === judged) return;
+    judged = innerWidth;
+    const before = 'stills' in home!.dataset;
+    delete home!.dataset.stills;
+    const small = matchMedia(NARROW).matches && (innerWidth < LEAST.width || pin.offsetHeight < LEAST.height);
+    if (failed || small) home!.dataset.stills = '';
+    if (before !== ('stills' in home!.dataset)) restart?.();
+    start();
+  }
+
   async function begin(): Promise<void> {
-    if (begun || !wanted.matches) return;
+    if (begun || !wanted.matches || 'stills' in home!.dataset) return;
     begun = true;
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
     if (signal.aborted) return;
@@ -47,7 +68,7 @@ onPage(() => {
     const run = () => {
       media.revert();
       media.add({ scene: SCENE, narrow: NARROW }, ({ conditions }) => {
-        if (!conditions?.scene) return;
+        if (!conditions?.scene || 'stills' in home!.dataset) return;
         const shown = home!.querySelector<HTMLElement>('[data-exhibit]:not([hidden])')!;
         const captions = [...shown.querySelectorAll('[data-caption]')];
         const step = (CAPTIONS.to - CAPTIONS.from) / captions.length;
@@ -59,10 +80,7 @@ onPage(() => {
             start: 'top top',
             end: () => `+=${home!.offsetHeight - pin.offsetHeight}`,
             scrub: true,
-            onUpdate: ({ progress }) => {
-              stage?.leanBy(progress * TURN);
-              home!.toggleAttribute('data-in-exhibit', progress * LENGTH > 0.3);
-            },
+            onUpdate: ({ progress }) => stage?.leanBy(progress * TURN),
           },
         });
         // The headline goes out of sight only: a screen reader keeps the page's heading. What can be
@@ -79,22 +97,24 @@ onPage(() => {
           if (conditions.narrow && i < captions.length - 1) scene.to(caption, { '--here': 0, duration: CAPTIONS.leave }, at + step - CAPTIONS.leave);
         });
         scene.set({}, {}, LENGTH);
-        return () => {
-          stage?.leanBy(0);
-          home!.removeAttribute('data-in-exhibit');
-        };
+        return () => stage?.leanBy(0);
       }, home!);
     };
     run();
+    restart = run;
     // Another series has another name and other captions.
     home!.addEventListener(SERIES_CHANGE, run, { signal });
     end = () => media.revert();
   }
 
   // Without GSAP the room must not stay locked: the stills show instead.
-  const start = () => void begin().catch(() => { home.dataset.stills = ''; });
+  const start = () => void begin().catch(() => {
+    failed = true;
+    home.dataset.stills = '';
+  });
   wanted.addEventListener('change', start, { signal });
-  start();
+  addEventListener('resize', judge, { signal });
+  judge();
 
   return () => {
     stop.abort();

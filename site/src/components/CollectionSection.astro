@@ -4,7 +4,7 @@
 // Products.
 import '../styles/catalog.css';
 import { Picture } from 'astro:assets';
-import { mode, seriesState, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { mode, seriesPage, smallPicture, type Product, type Series } from '../lib/catalog.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import SeriesCard from './SeriesCard.astro';
 
@@ -28,7 +28,7 @@ interface Props {
 const { id, categories, series, products, except } = Astro.props;
 
 const tiles = series
-  .filter(item => seriesState(item, mode()) !== 'none' && !except.some(other => other.id === item.id))
+  .filter(item => seriesPage(item, mode()) && !except.some(other => other.id === item.id))
   .slice(0, TILES);
 
 const pictured = (category: Product['category']) => products
