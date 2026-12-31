@@ -40,18 +40,19 @@ Run them in the `site` folder.
 | `npm run build:preview` | The same for the preview, in `dist/preview/` |
 | `npm run build:fixture` | A trial public build in `dist/fixture/`, from a copy of the records in which a few are confirmed. Shows what the public site will look like once products are confirmed. Never for publication |
 | `npm run check` | Looks for mistakes in the code |
-| `npm run check:preview` | Checks that the addresses in the preview's pages and style sheets are relative and lead to a file that is there. Email links and the link to Faire are let through |
-| `npm run check:public` | Checks the public build for what is on hold. In pages, scripts and style sheets: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category). Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
+| `npm run check:preview` | Checks that the addresses in the preview's pages and style sheets are relative and lead to a file that is there. Email links and the link to Faire are let through. Also that every page asks search engines to stay out (`noindex, nofollow`), because the preview shows what is on hold |
+| `npm run check:weight` | Loads Products and Home from the preview in a browser, in a desktop and a phone window, and fails if one is over its limit: Products as a whole, Home's first screen and Home as a whole. On Home it also fails if the 3D program did not load, because the measurement was then too early |
+| `npm run check:public` | Checks the public build for what is on hold. In pages, scripts and style sheets: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category). Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address, and no request to search engines to stay out, which only the preview makes. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
 | `npm run test:unit` | Tests of the rules and tools |
 | `npm run test:fixture` | Makes the trial build and tests it |
 | `npm run test:e2e` | Builds both versions and tests them in a browser: the preview in six window sizes, the public build in two. Some tests need only one size |
-| `npm test` | All tests and checks. Takes about 15 minutes |
+| `npm test` | All tests and checks: the unit tests, `check`, the trial build, the browser tests, `check:weight`, `check:preview` and `check:public`, in this order. Takes about 15 minutes |
 
 The browser tests need Chromium. If Playwright does not find it, it says how to install it.
 
 Two more tools, after a build:
 
-- `node tools/page-weight.mjs index.html --phone --first-screen --max 1200000` says how much a page of the preview loads, and fails above the limit. Leave out `--phone` for a desktop and `--first-screen` for the whole page. It counts bytes as a server without compression sends them; a real host sends text at about a quarter of that.
+- `node tools/page-weight.mjs index.html --phone --first-screen --max 1200000` says how much a page of the preview loads, and fails above the limit you give. The limits of the site itself are in `tools/weight-limits.mjs`, and `npm run check:weight` measures all of them. Leave out `--phone` for a desktop and `--first-screen` for the whole page. It counts bytes as a server without compression sends them; a real host sends text at about a quarter of that.
 - `node tools/screens.mjs` takes pictures of every page type in every window size and puts them in `shots/pages/`.
 
 ## The content
@@ -67,9 +68,17 @@ To make something public:
 
 A picture on `hold` stays out even when its product is confirmed.
 
-To add a picture, put it in the matching folder under `design/`, run `node tools/sync-pictures.mjs`, and name it in the record with its kind, size and description. A can cut out of its background also needs the number of its design. The build names the file and says what is wrong if something is missing.
+To add a picture, put it in the matching folder under `design/`, run `node tools/sync-pictures.mjs`, and name it in the record with its kind, size and description. A can cut out of its background needs two things more: the number of its design in the record, and its measurements in `src/data/cans.json`, from which the 3D can gets its shape. A script measures the pictures and writes that file. It needs Python 3.9 or later with Pillow and NumPy. After `sync-pictures`, run it in the top folder of the repository (on Windows the command may be `python` or `py`):
 
-The public build may hold a few script files that no page loads (`can`, `three-parts`, `CanStage` and GSAP). They are program code, with no product in them.
+```
+python3 design/concepts/round-1/tools/build-cans.py site/src/pictures/cans site/src/data/cans.json
+```
+
+It measures every can again and writes the whole file new, so give it the folder with all of them. A picture that does not look like a whole can is left out, and the script says why.
+
+The build names the file and says what is wrong if something is missing.
+
+The public build also holds script files that none of its pages loads as long as nothing is confirmed. Today they are 9 of its 19 script files, 685,164 bytes together: the 3D can (`three-parts` alone is 541,558, and `can`), GSAP with `ScrollTrigger`, and the small scripts of the can stage, the exhibit, the collection, the showcase and the catalog's filter. They are program code. `check:public` searches them, like every other script, for the names and ids of what is on hold.
 
 ## The preview
 

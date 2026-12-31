@@ -26,7 +26,7 @@ Behind a product that has no room color, Paper is mixed with a little Ink.
 
 Each High Up series has its own wall color, the "room", and one dark color for its name on the wall, the "lettering".
 
-Contrast says how clearly something stands out from its background. A higher number is clearer. On every wall, Ink text needs at least 7, MITIN Green at least 4.5 and the lettering at least 4.5. The build stops if a room fails, or if two rooms that follow each other in the catalog look alike. All 24 pass.
+Contrast says how clearly something stands out from its background. A higher number is clearer. On every wall, Ink text needs at least 7, MITIN Green at least 4.5 and the lettering at least 4.5. The build stops if a room fails, or if two rooms that follow each other in the catalog look alike. The last and the first count as neighbours too, because a series page leads on from one to the other. All 24 pass.
 
 | Series | Room | Lettering | Ink on room | Green on room | Lettering on room |
 |---|---|---|---|---|---|
@@ -70,6 +70,13 @@ Both are free to use, also commercially (SIL Open Font License 1.1), and are loa
 | Text | 18 px |
 | Small text | 15 px |
 
+How small text may be:
+
+- **Text that is read in sentences** is 16 px or larger.
+- **Small print** may be 15 px, and no less: the facts on placards, cards and rows, captions, short notes, the notice in the footer, and the labels of controls.
+- **Nothing on the public site is smaller than 15 px.**
+- Two things are smaller, and only the preview has them: the "to confirm" tag (13 px) and the strip at the bottom of the window (13 px, 12 on windows under 960 px wide).
+
 The name on a series' wall and the headline on Home have their own sizes, worked out from the room they have.
 
 ## Space
@@ -91,7 +98,7 @@ The name on a series' wall and the headline on Home have their own sizes, worked
 | One page changing to the next | 0.28 seconds |
 
 - Things that arrive start fast and slow down. Things that leave speed up.
-- The can turns at most 20 degrees to each side, because only its front was photographed.
+- The can turns only so far, because only its front was photographed. With the turn buttons and the scroll on Home it goes at most 20 degrees to each side. Dragged by hand, or turned with the arrow keys, it goes at most 32 degrees, and it turns back when it is let go or left.
 - One scene follows the scroll: the exhibit on Home. It can be skipped.
 - Someone who has set their device to show less motion gets still pictures. Nothing slides, turns or fades in.
 
