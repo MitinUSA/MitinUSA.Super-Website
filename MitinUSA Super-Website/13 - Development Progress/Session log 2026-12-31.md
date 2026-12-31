@@ -93,3 +93,22 @@ After these answers the director wrote the design of the whole site in direction
 | Task 1, project setup | Done and reviewed. One review finding fixed (preview links with a query were cut short). The build commands were also changed so they run on Windows; this was not run on a Windows machine |
 | Task 2, product records | Built: 24 High Up series, 10 KitKat and 8 ramen records, all marked "to confirm". Under review |
 | Clickable mock-up | Finished, reviewed by the director and created as a private page: [[Round 1 concept links]] |
+
+### Build progress, continued (same day)
+
+| Item | State |
+|---|---|
+| Task 2, product records | Reviewed and approved. Three small hardening points noted for later |
+| Task 3, colors and type | Done and reviewed. All 24 series have a wall color and a lettering color taken from their cans. Each pair passed the contrast check, and the director looked at every room next to its cans on the style guide page |
+| Task 4, top bar, menu, footer | Being built |
+| Saving to GitHub | Works. The owner fixed the connection; 17 commits are on the branch `claude/sweet-bell-yaddwa`. Pictures and held folders stay out of the public repository |
+| New questions for the owner | Q-C16 (Hangyodon and Yellow Sally flavor name), Q-C17 (four KitKat pictures that are advertisements for several products), Q-C18 (how pack sizes should read) |
+
+### Still not verified
+
+| Item | State |
+|---|---|
+| Windows | The build commands were written to run on Windows but have not been run on a Windows machine |
+| Browsers and devices | Only Chromium on this cloud machine. No Safari, no Firefox, no real phone, no screen reader |
+| Marvel 5GS lineup picture | One can in it has see-through areas. It needs a better picture before it is shown large |
+

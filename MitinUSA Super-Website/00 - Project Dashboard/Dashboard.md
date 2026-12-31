@@ -12,7 +12,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 
 **In progress:** the first build stage, ten tasks: project setup, content records, design tokens and room colors, the shell, the inquiry list, the 3D can stage, the series pages, the Products page, the Home page, then quality checks. Plan: `docs/superpowers/plans/2026-12-31-mitin-site-foundation-and-first-pages.md`. Each task is built by one agent and checked by a second before the next starts. A clickable mock-up of the main pages is also being finished.
 
-**What the owner can do now:** send the current product list (nothing in the catalog is confirmed yet, so the public version of the site would show no products), and fix the GitHub connection. A private preview of the first real pages will be sent when the first build stage passes its checks.
+**What the owner can do now:** send the current product list (nothing in the catalog is confirmed yet, so the public version of the site would show no products), A private preview of the first real pages will be sent when the first build stage passes its checks.
 
 ## Phase status
 
@@ -32,7 +32,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 
 | Blocker | What it stops | Who can lift it |
 |---|---|---|
-| Saving to GitHub is still blocked. The connection lacks permission to write to the repository | Nothing is saved on GitHub yet | The owner. The two links to fix it have been given (Q-A13) |
+| Saving to GitHub works since 2026-12-31. The owner fixed the connection | All committed work is on the branch `claude/sweet-bell-yaddwa`. Pictures and the held folders are kept out on purpose (D-003, D-013) | The director saves after each reviewed build task |
 | The two design plugins the owner asked for, Frontend Design and Impeccable, are still not enabled on the account | This concept round was art-directed without them. A second pass waits for them (D-005) | The owner (Q-A2) |
 | No laptop is connected | Blender and the Obsidian app themselves have not been used yet. The vault is plain Markdown that Obsidian can open | The owner (Q-A1) |
 
@@ -48,7 +48,7 @@ Full list with reasons: [[Open questions for the owner]].
 6. Supply a vector or high-resolution logo and confirm the tagline wording (Q-B2, Q-B3).
 7. Confirm the current product list (Q-C1).
 8. Ask the High Up manufacturer for flat label files and can dimensions (Q-D2): [[Reference material request]].
-9. Give the connection permission to write to the GitHub repository, using the two links already sent (Q-A13).
+9. Done 2026-12-31: the GitHub connection can write to the repository (Q-A13).
 10. Approve or change the draft headlines in the concepts (Q-B5).
 11. Answer the new questions raised by the first-hand check of the live site (Q-A14, Q-C14, Q-C15, Q-E12, Q-E13).
 
@@ -59,7 +59,7 @@ Full list with reasons: [[Open questions for the owner]].
 | Publishing something untrue | Some statements on the old sites could not be confirmed | Publish only what the owner confirms: [[Company Facts]], [[Products on hold]] |
 | Showing artwork without permission | Packs carry other companies' characters and brands | Ask before any 3D or film use: [[Permissions and red flags]] |
 | Not enough reference for true 3D | Existing can images show the front only; a full turn would mean inventing the back. The original images from the live site did not change this | [[Reference material request]] |
-| Loss of unpushed work | The cloud machine is temporary. Held folders exist only there until D-003 is settled, and nothing at all is on GitHub while saving is blocked | Settle Q-A3 and Q-A13 soon: [[Decision log]] |
+| Loss of work that is not on GitHub | The cloud machine is temporary. The held folders and all product pictures exist only there and in the backup files sent to the owner, because they are kept out of the public repository | Settle Q-A3 (where the held folders should live): [[Decision log]] |
 | Design judged on second-hand descriptions | Updated 2026-12-31: MITIN's own site has now been viewed in a browser, and six Apple product pages have been opened and measured ([[Apple first-hand teardown]]). The award galleries and studio sites are still second-hand. This row used to say "No reference site was viewed in a browser" | Finish the browser pass: [[To screenshot later]] |
 | Breaking company email at launch | Changing where the domain points can affect mail | No DNS change without approval: [[Approvals needed before launch]] |
 | Accidental charges | Several "free" tools have paid paths | [[Non-negotiables]], [[Recommended tool stack (proposal)]] |
