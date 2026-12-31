@@ -1,4 +1,5 @@
 // Checks that every series has a room its text can be read in, and that no two neighbours look alike.
+// The last and the first are neighbours too: a series page leads round from one to the other.
 // Runs before every build.
 // Usage: node tools/check-rooms.mjs   (CONTENT_DIR names another records folder than src/content)
 import { alike, checkRoom } from '../src/lib/contrast.ts';
@@ -19,7 +20,7 @@ series.forEach(({ id, room, lettering }, i) => {
     const [ink, green, letters] = [check.ink, check.green, check.lettering].map(ratio => (Math.floor(ratio * 100) / 100).toFixed(2));
     problems.push(`${id}: room ${room} fails: Ink ${ink} (needs 7), MITIN Green ${green} (needs 4.5), lettering ${lettering} ${letters} (needs 4.5)`);
   }
-  const next = series[i + 1];
+  const next = series[i + 1] ?? (series.length > 2 ? series[0] : undefined);
   if (next?.room && alike(room, next.room)) problems.push(`${id} and ${next.id}: neighbouring rooms ${room} and ${next.room} look alike`);
 });
 

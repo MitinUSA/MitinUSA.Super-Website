@@ -195,6 +195,40 @@ test('when the browser refuses to save, the list still works and a notice says s
   await expect(drawer(page).getByText(NOT_SAVING, { exact: true })).toBeVisible();
 });
 
+test('once a refused save is followed by a good one, the notice goes and other tabs are heard again', async ({ page, context }) => {
+  await page.goto('styleguide/index.html');
+  await page.evaluate(() => {
+    const save = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { Storage.prototype.setItem = save; throw new Error('refused'); };
+  });
+  await addButton(page, 'hangyodon').click();
+  await opener(page).click();
+  await expect(drawer(page).getByText(NOT_SAVING, { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await addButton(page, 'kitkat-01').click();
+  await opener(page).click();
+  await expect(lines(page)).toHaveCount(2);
+  await expect(drawer(page).getByText(NOT_SAVING)).toBeHidden();
+  expect(await saved(page)).toEqual({ v: 1, items: ['hangyodon', 'kitkat-01'] });
+
+  const other = await context.newPage();
+  await other.goto('styleguide/index.html');
+  await addButton(other, 'kuromi-goth').click();
+  await expect(count(page)).toHaveText('3');
+});
+
+test('when another tab clears what the site has stored, the list is empty here too', async ({ page, context }) => {
+  await page.goto('styleguide/index.html');
+  await addButton(page, 'hangyodon').click();
+  await expect(count(page)).toHaveText('1');
+  const other = await context.newPage();
+  await other.goto('styleguide/index.html');
+  await expect(count(other)).toHaveText('1');
+  await other.evaluate(() => localStorage.clear());
+  await expect(count(page)).toHaveText('0');
+  await expect(addButton(page, 'hangyodon')).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('when the browser offers no storage at all, the list still works', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('refused', 'SecurityError'); } });

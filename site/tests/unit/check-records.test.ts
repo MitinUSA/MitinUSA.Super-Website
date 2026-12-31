@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -31,6 +31,15 @@ const HANGYODON = 'series/hangyodon.json';
 test('the records as they are pass both checks', () => {
   assert.equal(check('check-content.mjs', HANGYODON, text => text).stdout.trim(), 'content ok');
   assert.equal(check('check-rooms.mjs', HANGYODON, text => text).stdout.trim(), 'rooms ok');
+});
+
+test('check-rooms.mjs: the last room and the first hang side by side in the series pager, so they may not look alike', () => {
+  const all = readdirSync(path.join(site, 'src/content/series')).map(name => ({ file: `series/${name}`, record: JSON.parse(readFileSync(path.join(site, 'src/content/series', name), 'utf8')) }))
+    .sort((a, b) => a.record.order - b.record.order);
+  const first = all[0]!.record, last = all.at(-1)!;
+  const { status, errors } = check('check-rooms.mjs', last.file, edit(record => Object.assign(record, { room: first.room, lettering: first.lettering })));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [`${last.record.id} and ${first.id}: neighbouring rooms ${first.room} and ${first.room} look alike`]);
 });
 
 const cases: { name: string; tools: string[]; file?: string; change: (text: string) => string; says: RegExp }[] = [

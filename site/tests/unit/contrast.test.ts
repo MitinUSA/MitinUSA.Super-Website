@@ -40,8 +40,9 @@ test('every series has a room that passes, and no two neighbours look alike', ()
   records.forEach(({ id, room, lettering }, i) => {
     assert.ok(room && lettering, `${id} has no room`);
     assert.ok(checkRoom(room, lettering).pass, `${id} fails the room check`);
-    const next = records[i + 1];
-    if (next?.room) assert.equal(alike(room, next.room), false, `${id} and ${next.id} look alike`);
+    // The last and the first are neighbours in the series pager.
+    const next = records[(i + 1) % records.length]!;
+    if (next.room) assert.equal(alike(room, next.room), false, `${id} and ${next.id} look alike`);
   });
 });
 

@@ -35,7 +35,7 @@ const drawer = () => document.querySelector<HTMLDialogElement>('#inquiry-list');
 
 function change(next: string[]): void {
   items = next;
-  if (!save(store, items)) notSaving = true;
+  notSaving = !save(store, items);
   render();
 }
 
@@ -117,9 +117,10 @@ document.addEventListener('click', event => {
   }
 });
 
-// Another tab changed the list. A list this tab could not save exists only here, so it is kept.
+// Another tab changed the list, or cleared everything the site had stored (then there is no key). A list
+// this tab could not save exists only here, so it is kept.
 addEventListener('storage', ({ key }) => {
-  if (key !== STORAGE_KEY || notSaving) return;
+  if ((key !== STORAGE_KEY && key !== null) || notSaving) return;
   items = load(store, known);
   render();
 });
