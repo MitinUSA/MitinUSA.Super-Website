@@ -1,19 +1,19 @@
 ---
 type: proposal
-status: awaiting-approval
+status: approved
 updated: 2026-12-31
 ---
 
 # 3D candidates (proposal)
 
-Director's proposal — awaiting owner approval. No modeling starts before the owner approves this list. Sources: [[Old Repositories Asset Inventory (research)]], [[3D Pipeline and Tech Stack (research)]], [[Apple and Studio Technique Teardown (research)]]. Added 2026-12-31: the original image files collected from the live site (`design/source-originals/README.md` in the repository).
+**Approved by the owner on 2026-12-31** (D-011 in the decision log). Modeling still waits for permission (Q-D1), reference material and Blender on a connected computer; see "Before work starts" below. This was the director's proposal. Sources: [[Old Repositories Asset Inventory (research)]], [[3D Pipeline and Tech Stack (research)]], [[Apple and Studio Technique Teardown (research)]]. Added 2026-12-31: the original image files collected from the live site (`design/source-originals/README.md` in the repository).
 
 ## Recommended approach by product type
 
 | Product type | Approach | Why |
 |---|---|---|
 | Cans | Real-time 3D, loaded on demand | Simple shape; one model can serve every design by swapping labels |
-| Bags and multipacks | Pre-rendered sequences or stills | Soft film, folds and foil are hard to show well live |
+| Bags and multipacks | Pre-rendered stills or a short clip that plays with scrolling (the Apple check on 2026-12-31 found short clips used, not long picture sequences: [[Apple first-hand teardown]]) | Soft film, folds and foil are hard to show well live |
 | Everything else in the catalog | Good flat images | The brief says not to model everything |
 
 Every 3D item shows a still image first.
@@ -68,6 +68,6 @@ The original image files were collected from MITIN's live site on 30-31 December
 
 ## Before work starts
 
-1. Owner approves the list (Q-C13).
+1. Done 2026-12-31: the owner approved the list (Q-C13, D-011).
 2. Permission is confirmed (Q-D1).
 3. Material arrives: [[Reference material request]].

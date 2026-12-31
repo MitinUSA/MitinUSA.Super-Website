@@ -1,14 +1,14 @@
 ---
 type: design
-status: awaiting-owner-choice
+status: decided
 updated: 2026-12-31
 ---
 
 # Round 1 concepts
 
-Three design concepts were built as one-page prototypes and reviewed. They are **concepts, not the website**. Nothing here is approved.
+> **Decided 2026-12-31:** the owner chose **B, Daylight Gallery** (D-010 in the decision log). The director had recommended A. A and C are kept below as records and are not developed further. The design of the whole site in direction B is written up in `docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository, and waits for the owner's approval.
 
-**What the owner is asked to do:** choose one, combine parts of them, or ask for changes. This is Q-B1 in [[Open questions for the owner]].
+Three design concepts were built as one-page prototypes and reviewed. They are **concepts, not the website**. The direction is chosen; the headlines, wording and details below are still drafts.
 
 **How to see them:** each concept is a private page that only the owner can open. Nothing is shared with anyone and nothing is deployed to the web. The links are kept in one place: [[Round 1 concept links]].
 

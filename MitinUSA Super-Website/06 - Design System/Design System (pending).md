@@ -1,12 +1,12 @@
 ---
 type: design
 status: pending
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Design System (pending)
 
-This is created in **Phase 4, after the owner picks a creative direction** in Phase 3. Nothing here is decided, and no colors or fonts should be treated as approved.
+This is created in **Phase 4**. The owner picked the direction on 2026-12-31: B, Daylight Gallery (see [[Round 1 concepts]]). The starting colors, fonts and rules are in the written design, `docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository. They become the design system only after the owner approves that document.
 
 ## What it will contain
 

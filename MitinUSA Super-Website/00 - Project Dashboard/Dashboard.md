@@ -8,9 +8,9 @@ updated: 2026-12-31
 
 New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full instructions for opening the vault: [[README]].
 
-**Where we are (2026-12-31):** the first concept round is ready for the owner's review. Three design concepts exist as one-page prototypes. MITIN's live site has been read first-hand, and its original image files have been collected. A first-hand look at Apple's product pages is done: [[Apple first-hand teardown]]. No production website code, finished Blender model or account exists yet. Money spent: $0.00.
+**Where we are (2026-12-31):** the owner has chosen the direction: **B, Daylight Gallery** (D-010). The owner also approved the 3D product list (D-011) and decided the site uses the name "MITIN" (D-012). The written design for the whole site is drafted and waits for the owner's approval: `docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository. Three design concepts exist as one-page prototypes; A and C are kept as records. MITIN's live site has been read first-hand, and its original image files have been collected. A first-hand look at Apple's product pages is done: [[Apple first-hand teardown]]. No production website code, finished Blender model or account exists yet. Money spent: $0.00.
 
-**What the owner can do now:** look at the three concepts and choose one, combine parts of them, or ask for changes. What each concept is: [[Round 1 concepts]]. The private links: [[Round 1 concept links]].
+**What the owner can do now:** read the written design and approve it or ask for changes. The questions that shape it most are the tagline (Q-B3), the current product list (Q-C1) and where inquiries should go (Q-F1). What each concept was: [[Round 1 concepts]].
 
 ## Phase status
 
@@ -18,8 +18,8 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 |---|---|---|
 | 1. Discovery | Done, with gaps | MITIN's live site has now been opened directly: [[Live site first-hand check]]. Its original images were collected: [[Asset Overview]]. Still open: Faire refused to open, and the Windows laptop was not inspected. (Corrected 2026-12-31. This row used to say the live site and the Faire page "were not opened directly". That is now true of Faire only.) |
 | 2. Free tool research | Done, with gaps | Several pricing and legal pages could not be opened; nothing was test-installed; no tutorial video could be watched |
-| 3. Creative direction | Concept round ready for the owner's review | Three one-page prototypes are built, reviewed and checked: A "Spotlight" (dark stage, one lit can), B "Daylight Gallery" (calm painted rooms), C "Pop Supply" (bright color fields). The owner chooses one, combines, or asks for changes (Q-B1). All headlines are drafts for approval (Q-B5). A first-hand look at Apple's product pages is still in progress |
-| 4. Design system | Not started | Needs the Phase 3 choice |
+| 3. Creative direction | Direction chosen by the owner on 2026-12-31: B "Daylight Gallery" (D-010) | The written design of the whole site waits for the owner's approval (`docs/superpowers/specs/2026-12-31-mitin-site-design.md`). All headlines are still drafts (Q-B5), and the tagline is open (Q-B3) |
+| 4. Design system | Not started | Starts when the owner approves the written design. A small test build of the tools comes first |
 | 5. Implementation | Not started | |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
 | 7. Testing | Not started | |

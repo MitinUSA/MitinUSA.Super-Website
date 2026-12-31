@@ -1,10 +1,12 @@
 ---
 type: proposal
 status: awaiting-approval
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Stack decision (proposal)
+
+> **Update 2026-12-31.** The written design (`docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository) narrows this proposal for direction B, Daylight Gallery. It keeps Next.js (static export), React, TypeScript, three and GSAP at the versions below. It **drops Lenis**: the design uses the browser's own scrolling. It **defers React Three Fiber and drei** until the first Blender model needs a full-turn viewer; the front-photo can viewer is plain three.js. GSAP is used only for the one scroll-locked scene. All of this still waits for the owner's approval of the written design.
 
 Director's proposal — awaiting owner approval. Source: [[3D Pipeline and Tech Stack (research)]]. Nothing has been installed or built. "Compatible" means the packages' declared requirements agree, not that they were tested together.
 

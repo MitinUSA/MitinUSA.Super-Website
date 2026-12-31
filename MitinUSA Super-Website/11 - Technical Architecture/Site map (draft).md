@@ -1,10 +1,12 @@
 ---
 type: proposal
 status: draft
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Site map (draft)
+
+> **Update 2026-12-31.** The page list now lives in section 4.4 of the written design (`docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository). Differences from the table below: no BTS Coffee page until the product is confirmed, and KitKat and ramen items have no page of their own at launch. The list of old addresses to redirect, further down, still stands.
 
 **Draft for discussion.** Derived from section 15 of [[Master Prompt (verbatim)]] and the old catalog in [[Old Repositories Catalog and Content (research)]]. Page addresses are placeholders.
 
