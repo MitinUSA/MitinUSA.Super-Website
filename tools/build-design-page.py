@@ -178,7 +178,7 @@ section.builder > :not(h2) {{ color: #33312B; }}
     <p class="kicker">Written design</p>
     <h1>MITIN website design</h1>
     <ul class="status">
-      <li class="wait">Awaiting your approval</li>
+      <li class="wait">Approved 31 December 2026</li>
       <li><b>Date</b> {status.get("Date", "")}</li>
       <li><b>Direction</b> Daylight Gallery</li>
       <li>Nothing here is built yet</li>
@@ -198,7 +198,7 @@ section.builder > :not(h2) {{ color: #33312B; }}
     {"".join(sections)}
     <div class="reply">
       <h2>How to answer</h2>
-      <p>Reply in the chat: say "approve", or tell me what to change. This page cannot send anything.</p>
+      <p>You approved this design on 31 December 2026. To change anything, tell me in the chat. This page cannot send anything.</p>
     </div>
   </main>
 </div>

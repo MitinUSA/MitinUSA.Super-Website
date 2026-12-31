@@ -33,6 +33,7 @@ Continues [[Session log 2026-12-30]]. Exact times and the exact order were not r
 | How to send inquiries | To customerservice@mitinusa.com; email app at launch, a direct form later; add a section for emailing that address | D-015 |
 | Next.js or Astro | Test both, then choose | D-016 |
 | How stores order High Up | "Check the Faire website". Faire refused again; the director's call stands until it can be checked | D-017 |
+| Approve the written design | "Looks good, can you start working on it?" | D-018 |
 
 After these answers the director wrote the design of the whole site in direction B: `docs/superpowers/specs/2026-12-31-mitin-site-design.md`. A fresh reviewer read it as a builder and raised seven questions. Three went to the owner (rows above); the rest were settled in the document as the director's calls and are listed in its section 7. A backup of the project (four files) was sent to the owner in the chat, because saving to GitHub is still refused.
 

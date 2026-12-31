@@ -1,6 +1,6 @@
 # MITIN website: design
 
-- **Status:** awaiting the owner's approval. Nothing in this document is built yet.
+- **Status:** approved by the owner on 31 December 2026 ("Looks good, can you start working on it?"). Building starts with the tool test and the design system. Open points in section 7 stay open.
 - **Date:** 31 December 2026
 - **Direction:** B, "Daylight Gallery", chosen by the owner on 31 December 2026
 - **Project notes:** the Obsidian vault in `MitinUSA Super-Website/`. Decisions are in its decision log; open questions are in its question list.

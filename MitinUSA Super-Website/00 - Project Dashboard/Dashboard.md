@@ -8,11 +8,11 @@ updated: 2026-12-31
 
 New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full instructions for opening the vault: [[README]].
 
-**Where we are (2026-12-31):** the owner has chosen the direction: **B, Daylight Gallery** (D-010). The owner also approved the 3D product list (D-011) and decided the site uses the name "MITIN" (D-012). The written design for the whole site is drafted and waits for the owner's approval: `docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository. Three design concepts exist as one-page prototypes; A and C are kept as records. MITIN's live site has been read first-hand, and its original image files have been collected. A first-hand look at Apple's product pages is done: [[Apple first-hand teardown]]. No production website code, finished Blender model or account exists yet. Money spent: $0.00.
+**Where we are (2026-12-31):** the owner has chosen the direction: **B, Daylight Gallery** (D-010). The owner also approved the 3D product list (D-011) and decided the site uses the name "MITIN" (D-012). The owner approved the written design for the whole site on 2026-12-31 (D-018): `docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository. Three design concepts exist as one-page prototypes; A and C are kept as records. MITIN's live site has been read first-hand, and its original image files have been collected. A first-hand look at Apple's product pages is done: [[Apple first-hand teardown]]. No production website code, finished Blender model or account exists yet. Money spent: $0.00.
 
 **In progress:** the tool test the owner approved (D-016), Next.js against Astro, as two tiny throwaway builds.
 
-**What the owner can do now:** read the written design and approve it or ask for changes. The tagline (D-014) and the way inquiries are sent (D-015) are now decided. The question that shapes it most is the current product list (Q-C1); screenshots of the Faire page (Q-A14) would settle how stores order. What each concept was: [[Round 1 concepts]].
+**What the owner can do now:** look at the clickable mock-up of the main pages when its link arrives, and send the current product list. The tagline (D-014) and the way inquiries are sent (D-015) are now decided. The question that shapes it most is the current product list (Q-C1); screenshots of the Faire page (Q-A14) would settle how stores order. What each concept was: [[Round 1 concepts]].
 
 ## Phase status
 
