@@ -16,8 +16,11 @@
   --exhibit-w: calc(.575 * var(--room-can));    /* a can's width */
   --exhibit-h: var(--room-can);
   --plinth-w: 500px;
-  --cx: 50cqi;                                  /* the middle of the plinth */
   --gap: clamp(40px, 7vw, 104px);               /* from the exhibit to the placard */
+  /* The middle of the plinth: at --at, or as far left of it as the placard needs to be 236px wide.
+     That leaves its value column 124px, enough for the longest word in a record. */
+  --at: 50cqi;
+  --cx: min(var(--at), 100cqi - var(--margin) - 236px - var(--exhibit-w) / 2 - var(--gap));
 
   /* Large letters are drawn a little narrower than small ones, hence the .94. */
   --wall-w: calc(100cqi - 2 * var(--margin));
@@ -28,7 +31,7 @@
   --exhibit-w: var(--panel);
   --exhibit-h: calc((var(--panel) - 40px) / var(--ratio) + 40px);
   --plinth-w: calc(var(--panel) + 120px);
-  --cx: 40cqi;
+  --at: 40cqi;
   /* The lettering ends above the print, which would hide it whole. */
   --fs: min(var(--wall-w) / (.94 * var(--one)), 32svh, var(--tall) - var(--bar) - var(--front) - var(--lip) - var(--exhibit-h) - 48px);
 }
@@ -76,15 +79,21 @@
 /* In a low window the can stands to the right, and the name ends where the can begins. */
 @media (min-width: 960px) and (max-height: 700px) {
   .room:not(.with-print) {
-    --cx: 66cqi;
+    --at: 66cqi;
     --gap: 44px;
-    --wall-w: calc(66cqi - var(--exhibit-w) / 2 - 18px - var(--margin));
+    --wall-w: calc(var(--cx) - var(--exhibit-w) / 2 - 18px - var(--margin));
     /* One line or two, whichever comes out larger. At the size for two it no longer fits on one, and
        breaks between the spans. */
     --fs: max(min(var(--wall-w) / var(--one), 29svh), min(var(--wall-w) / var(--split), 20svh));
   }
   .room:not(.with-print) h1 { text-align: left; white-space: normal; }
   .room:not(.with-print) h1 span { white-space: nowrap; }
+}
+
+/* In a window that is low and not so wide the placard's lines wrap, and in a very low one the can is
+   small. Either way the placard may reach down to the plinth's front, so it stands beside the turn button (which ends 185px from the middle), not above it. */
+@media (min-width: 960px) and (max-width: 1365px) and (max-height: 700px), (min-width: 960px) and (max-height: 599px) {
+  .room:not(.with-print) { --gap: max(44px, 194px - var(--exhibit-w) / 2); }
 }
 
 /* On a phone the plinth is a shelf across the room, and the placard hangs on its front. */

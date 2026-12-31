@@ -153,6 +153,48 @@ test('the placard stands beside the plinth on a wide window and under it on a ph
   }
 });
 
+test('the placard is readable and covers no button at any wide window', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'it sets the window itself');
+  test.setTimeout(300_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });   // no 3D, which would only slow this down
+  const faults: string[] = [];
+  for (const id of ['kuromi-goth', 'transformers-bumblebee', 'bunny-konbini', 'hello-kitty-50th']) {
+    await open(page, id);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [960, 1024, 1100, 1180, 1280]) {
+      for (const height of [600, 620, 700, 768, 900, 1080, 1366]) {
+        await page.setViewportSize({ width, height });
+        const found = await page.evaluate(() => {
+          const wrong: string[] = [];
+          const wall = document.querySelector('.room')!, label = wall.querySelector('.placard')!;
+          for (const value of label.querySelectorAll('dd')) {
+            const column = value.getBoundingClientRect().width;
+            if (column < 120) wrong.push(`value column ${Math.round(column)}px`);
+            const text = value.firstChild!;
+            for (const { 0: word, index } of text.textContent!.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(text, index);
+              range.setEnd(text, index + word.length);
+              // A word broken inside has a box on each of its lines.
+              if (range.getClientRects().length > 1 || range.getBoundingClientRect().width > column) wrong.push(`"${word}" does not fit`);
+            }
+          }
+          const room = wall.getBoundingClientRect(), box = label.getBoundingClientRect();
+          if (box.left < room.left || box.right > room.right || box.top < room.top || box.bottom > room.bottom) wrong.push('placard outside the room');
+          for (const button of wall.querySelectorAll('button')) {
+            const { left, right, top, bottom } = button.getBoundingClientRect();
+            const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+            if (!button.contains(hit)) wrong.push(`${button.ariaLabel} is covered`);
+          }
+          return [...new Set(wrong)];
+        });
+        if (found.length) faults.push(`${id} ${width}x${height}: ${found.join(', ')}`);
+      }
+    }
+  }
+  expect(faults).toEqual([]);
+});
+
 test('the series goes on the inquiry list', async ({ page }) => {
   await open(page, 'hangyodon');
   await page.getByRole('button', { name: 'Add to inquiry list: Hangyodon' }).click();
