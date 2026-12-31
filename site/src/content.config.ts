@@ -16,7 +16,7 @@ const picture = z.strictObject({
   height: z.int().positive(),
   alt: z.string().min(1),
   design: design.optional(),
-});
+}).refine(p => p.kind !== 'cutout' || p.design !== undefined, { path: ['design'], message: 'A cut-out needs its design number' });
 
 const shared = {
   id: z.string().min(1),
@@ -31,7 +31,8 @@ const shared = {
   pictures: z.array(picture),
 };
 
-const records = (folder: string) => glob({ pattern: '*.json', base: `./src/content/${folder}` });
+// Another folder only for the build with made-up records (tools/make-fixture.mjs).
+const records = (folder: string) => glob({ pattern: '*.json', base: `${process.env.CONTENT_DIR || './src/content'}/${folder}` });
 
 export const collections = {
   series: defineCollection({

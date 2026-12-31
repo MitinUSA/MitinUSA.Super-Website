@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import sharp from 'sharp';
+import { folder, remove, run, type Files } from './folders.ts';
+
+const wide = await sharp({ create: { width: 300, height: 100, channels: 3, background: '#fff' } }).webp().toBuffer();
+const square = await sharp({ create: { width: 100, height: 100, channels: 3, background: '#fff' } }).webp().toBuffer();
+
+const picture = (file: string, status: string, kind = 'lineup', width = 1200, height = 400) =>
+  ({ file, kind, status, width, height, alt: 'x', ...(kind === 'cutout' && { design: 1 }) });
+const series = (id: string, name: string, status: string, pictures: object[]) =>
+  JSON.stringify({ id, category: 'high-up', brand: 'High Up', family: 'x', name, order: 1, status, pictures });
+
+/** Moon is confirmed, with one picture cleared. The others wait. The brand's id is the category's too. */
+const RECORDS: Files = {
+  'series/moon.json': series('moon', 'Moon', 'confirmed', [picture('cans/moon-1.webp', 'cleared', 'cutout'), picture('lineups/moon.webp', 'cleared'), picture('cartons/moon.webp', 'hold', 'carton', 800, 800)]),
+  'series/moon-rise.json': series('moon-rise', 'Moon & Rise', 'hold', [picture('cans/moon-rise-1.webp', 'cleared', 'cutout')]),
+  'products/ramen-01.json': JSON.stringify({ id: 'ramen-01', category: 'ramen', brand: 'Paldo', name: "Paldo's Best", order: 2, status: 'hold', pictures: [] }),
+  'brands/high-up.json': JSON.stringify({ id: 'high-up', name: 'High Up', status: 'hold' }),
+};
+const CLEAN: Files = {
+  'index.html': '<h1>Moon</h1><img src="/assets/moon-1.AbC_12.webp">',
+  'assets/site.css': 'p { color: red }',
+  // The scripts of every build know the categories.
+  'assets/site.js': 'if (group === "high-up") count()',
+  'assets/moon-1.AbC_12.webp': 'x', 'assets/logo-mark.Xy.webp': 'x', 'assets/moon.Q1.webp': wide,
+};
+
+function check(files: Files, records: Files = {}) {
+  const [site, content] = [folder({ ...CLEAN, ...files }), folder({ ...RECORDS, ...records })];
+  try { return run('check-public.mjs', site, content); } finally { remove(site); remove(content); }
+}
+
+test('a clean folder passes, and every file is counted', () => {
+  assert.deepEqual(check({}), { status: 0, out: 'public ok: 6 files', errors: '' });
+});
+
+const faults: { name: string; files: Files; says: string }[] = [
+  { name: 'a held picture of a confirmed record, which shares its name with a cleared one', files: { 'assets/moon.Q2.webp': square }, says: 'assets/moon.Q2.webp: made from cartons/moon.webp, which is on hold' },
+  { name: 'a cleared picture of a held record', files: { 'assets/moon-rise-1.Zz_9.avif': 'x' }, says: 'assets/moon-rise-1.Zz_9.avif: made from cans/moon-rise-1.webp, which is on hold' },
+  { name: 'a "to confirm" tag', files: { 'a/index.html': '<p>to confirm</p>' }, says: 'a/index.html: contains "to confirm"' },
+  { name: 'a status in a JSON island', files: { 'a/index.html': '<script type="application/json">[{"status":"hold"}]</script>' }, says: 'a/index.html: contains ""hold""' },
+  { name: 'a placeholder', files: { 'a/index.html': '[case size]' }, says: 'a/index.html: contains "[case"' },
+  { name: 'a link to the style guide', files: { 'a/index.html': '<a href="/styleguide/">x</a>' }, says: 'a/index.html: contains "styleguide"' },
+  { name: 'a held name in a page, as HTML writes it', files: { 'a/index.html': '<b>Moon &amp; Rise</b>' }, says: 'a/index.html: names "Moon & Rise", which is on hold' },
+  { name: 'a held name with a coded apostrophe', files: { 'a/index.html': '<b>Paldo&#39;s Best</b>' }, says: `a/index.html: names "Paldo's Best", which is on hold` },
+  { name: 'a held name in a script', files: { 'assets/b.js': 'const names = ["Moon \\u0026 Rise"]' }, says: 'assets/b.js: names "Moon & Rise", which is on hold' },
+  { name: 'a held id in a script, with a design number', files: { 'assets/b.js': '{id:"moon-rise-1"}' }, says: 'assets/b.js: names "moon-rise", which is on hold' },
+  { name: 'a held id in a style sheet', files: { 'assets/b.css': '[data-id="ramen-01"] { color: red }' }, says: 'assets/b.css: names "ramen-01", which is on hold' },
+  { name: 'a held brand', files: { 'a/index.html': '<li>High Up</li>' }, says: 'a/index.html: names "High Up", which is on hold' },
+  { name: "the style guide's style sheet", files: { 'assets/previewOnly.D4.css': 'p{}' }, says: "assets/previewOnly.D4.css: the style guide's style sheet" },
+];
+for (const { name, files, says } of faults) {
+  test(`${name} is refused, by file`, () => {
+    const { status, errors } = check(files);
+    assert.deepEqual({ status, errors }, { status: 1, errors: says });
+  });
+}
+
+test('without the folder, or with a record it cannot read, it does not pass', () => {
+  assert.equal(run('check-public.mjs', '/no/such/folder').status, 1);
+  const { status, errors } = check({}, { 'series/moon.json': '{' });
+  assert.equal(status, 1);
+  assert.match(errors, /^content\/series\/moon\.json: cannot be read/);
+});

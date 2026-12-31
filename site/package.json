@@ -10,10 +10,13 @@
     "dev": "node tools/run-astro.mjs dev",
     "build": "node tools/check-content.mjs && node tools/check-rooms.mjs && node tools/run-astro.mjs build",
     "build:preview": "node tools/check-content.mjs && node tools/check-rooms.mjs && node tools/run-astro.mjs --portable build",
+    "build:fixture": "node tools/make-fixture.mjs && node tools/run-astro.mjs --fixture tools/check-content.mjs && node tools/run-astro.mjs --fixture tools/check-rooms.mjs && node tools/run-astro.mjs --fixture build",
     "check": "node tools/run-astro.mjs check",
     "check:preview": "node tools/check-preview.mjs",
-    "test": "npm run test:unit && npm run check && npm run test:e2e",
+    "check:public": "node tools/check-public.mjs",
+    "test": "npm run test:unit && npm run check && npm run test:fixture && npm run test:e2e && npm run check:preview && npm run check:public",
     "test:unit": "node --test \"tests/unit/**/*.test.ts\"",
+    "test:fixture": "node --test \"tests/fixture/**/*.test.ts\"",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -3,11 +3,15 @@ import { defineConfig } from 'astro/config';
 // PORTABLE=1 builds the preview that works in any folder; otherwise the normal public build.
 // The other half of the portable build is src/middleware.ts.
 const portable = process.env.PORTABLE === '1';
+// Built from other records than src/content (tools/make-fixture.mjs): never into the folder of the public site.
+const fixture = Boolean(process.env.CONTENT_DIR);
 
 export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
-  outDir: portable ? './dist/preview' : './dist/site',
+  outDir: fixture ? './dist/fixture' : portable ? './dist/preview' : './dist/site',
+  // Astro keeps the records it has read there, and the two sets must not mix.
+  ...(fixture && { cacheDir: './node_modules/.astro-fixture' }),
   // The private preview viewer refuses names that start with "_", so not the default "_astro".
   build: { format: 'directory', assets: 'assets' },
   vite: {
