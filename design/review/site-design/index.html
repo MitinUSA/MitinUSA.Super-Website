@@ -218,6 +218,49 @@ section.builder > :not(h2) { color: #33312B; }
 <li>How much work is the picture preparation?</li>
 </ol>
 <p>If the two are close, Next.js is used, because the brief names it. The result and the choice are reported to the owner before any real page is built. The test code is thrown away.</p>
+<p><strong>Result, 31 December 2026: Astro.</strong> The two were not close.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Next.js 16.5.3</th>
+<th>Astro 7.5.5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Opens as a private preview page</td>
+<td>Refused as built. Works only after three layers of unsupported changes to the built files</td>
+<td>Yes, as built</td>
+</tr>
+<tr class="even">
+<td>Room color carries between pages</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Products page, script (compressed)</td>
+<td>141 KB</td>
+<td>5.8 KB</td>
+</tr>
+<tr class="even">
+<td>Products page, total</td>
+<td>700 KB</td>
+<td>233 KB</td>
+</tr>
+<tr class="odd">
+<td>Home page, total</td>
+<td>1.45 MB</td>
+<td>942 KB</td>
+</tr>
+<tr class="even">
+<td>Picture preparation</td>
+<td>None in this kind of build; needs its own script</td>
+<td>Built in</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both were checked by the director in the private page viewer. Known costs of Astro: interactive parts are plain scripts that must be started and stopped on each page change, and the package audit reports findings in one build-time tool under Astro, to be followed up in the security review. Details: <code>spikes/tool-test/</code> on the working machine and the vault's stack note.</p>
 </section><section id="4-the-design">
 <h2><span class="num">4</span>The design</h2>
 <h3>4.1 The idea</h3>
@@ -617,7 +660,7 @@ section.builder > :not(h2) { color: #33312B; }
 <h2><span class="num">5</span>Order of work and review points</h2>
 <p>The owner sees a private preview at each review point. Previews are private pages that only the owner can open, as the concepts were. Nothing goes on the public web, and no preview address on a hosting service is created, without the owner's explicit approval.</p>
 <ol type="1">
-<li><strong>Tool test.</strong> The smallest possible build, made once in Next.js and once in Astro (section 3): the hero room with the can viewer, and one series page. It must show three things: the tools work together, the room color carries from one page to the next, and the multi-page build opens correctly as a private page with working links and a saved inquiry list. Redirects and server headers cannot be shown in a private page; they are tested on the working machine.</li>
+<li><strong>Tool test. Done 31 December 2026; Astro chosen (section 3).</strong> The smallest possible build, made once in Next.js and once in Astro: the hero room with the can viewer, and one series page. It must show three things: the tools work together, the room color carries from one page to the next, and the multi-page build opens correctly as a private page with working links and a saved inquiry list. Redirects and server headers cannot be shown in a private page; they are tested on the working machine.</li>
 <li><strong>Design system.</strong> Colors (including a room for every series), type, spacing, components, motion values. Saved in the project and in the vault. <em>Owner review.</em></li>
 <li><strong>First pages.</strong> Home, one High Up series page, Products. <em>Owner review.</em></li>
 <li><strong>Remaining pages</strong> and the inquiry path.</li>
@@ -641,19 +684,19 @@ section.builder > :not(h2) { color: #33312B; }
 <tbody>
 <tr class="odd">
 <td>Node.js</td>
-<td>24 LTS for the real build. The working machine has 22.24, which both candidates accept</td>
+<td>22.24 or later (Astro 7.5.5 needs at least 22.23.4)</td>
 </tr>
 <tr class="even">
-<td>Candidate 1: Next.js, App Router, <code>output: 'export'</code>, with React</td>
-<td>Next.js 16.5.3, React 19.3.1</td>
+<td>Astro, static output, with its client router for page changes</td>
+<td>7.5.5</td>
 </tr>
 <tr class="odd">
-<td>Candidate 2: Astro, static output, with React only inside interactive parts</td>
-<td>Astro 7.5.5 (current on 31 December 2026)</td>
+<td>React</td>
+<td>Not used at launch. Added only inside an interactive part that needs it</td>
 </tr>
 <tr class="even">
 <td>TypeScript</td>
-<td>6.0.3 with Next.js; whatever Astro 7 supports with Astro</td>
+<td>The version Astro 7.5.5 supports, with <code>astro check</code> for type checking</td>
 </tr>
 <tr class="odd">
 <td>three</td>
@@ -674,7 +717,8 @@ section.builder > :not(h2) { color: #33312B; }
 </tbody>
 </table></div>
 <ul>
-<li><p>The framework is chosen by the tool test in section 3. Everything else in this section holds for either candidate.</p></li>
+<li><p>The framework was chosen by the tool test in section 3.</p></li>
+<li><p>The preview build is a mode of the same project (<code>PORTABLE=1</code>): every address relative, every link naming a real file, and no file or folder name starting with <code>_</code>, because the private page viewer refuses those.</p></li>
 <li><p>React Three Fiber and drei are <strong>not</strong> added at launch. The front-photo viewer is plain three.js and is wrapped in one client component. They are added when the first Blender model needs a full-turn viewer.</p></li>
 <li><p>No smooth-scrolling library.</p></li>
 <li><p>These versions were chosen from published compatibility notes and have not yet been run together; step 1 exists to check that. If a version has to change, record why in the vault's stack note.</p></li>
@@ -707,7 +751,7 @@ section.builder > :not(h2) { color: #33312B; }
 <li>The site name is "MITIN". The tagline is "MEETING HAPPINESS!".</li>
 <li>The 3D product list in 4.6.</li>
 <li>Inquiries go to <a href="mailto:customerservice@mitinusa.com">customerservice@mitinusa.com</a>. The site launches with "send by email"; a direct form comes later. Every contact place has a "Write to us" section.</li>
-<li>Next.js and Astro are both tested, then one is chosen.</li>
+<li>Next.js and Astro are both tested, then one is chosen. (Done: Astro. Section 3.)</li>
 <li>No cart, checkout, prices or stock. $0.00 budget. No deployment without approval.</li>
 </ul>
 <p><strong>The director's calls, for the owner to confirm with this document</strong></p>

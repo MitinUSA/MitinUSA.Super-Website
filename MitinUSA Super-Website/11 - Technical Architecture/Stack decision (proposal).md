@@ -1,6 +1,6 @@
 ---
 type: proposal
-status: awaiting-approval
+status: decided
 updated: 2026-12-31
 ---
 
@@ -9,6 +9,21 @@ updated: 2026-12-31
 > **Update 2026-12-31.** The written design (`docs/superpowers/specs/2026-12-31-mitin-site-design.md` in the repository) narrows this proposal for direction B, Daylight Gallery. It keeps Next.js (static export), React, TypeScript, three and GSAP at the versions below. It **drops Lenis**: the design uses the browser's own scrolling. It **defers React Three Fiber and drei** until the first Blender model needs a full-turn viewer; the front-photo can viewer is plain three.js. GSAP is used only for the one scroll-locked scene. All of this still waits for the owner's approval of the written design.
 >
 > **Later on 2026-12-31 (D-016).** The owner chose to test Next.js and Astro side by side before choosing. The test brief is `spikes/tool-test/SPEC.md` in the project folder. Versions under test: Next.js 16.5.3 with React 19.3.1, and Astro 7.5.5, both with three 0.187.0. The result will be recorded here.
+>
+> **Result, 2026-12-31 (D-019): Astro 7.5.5.** Everything below this box about Next.js, React Three Fiber, drei and Lenis is now history.
+>
+> | Measure | Next.js 16.5.3 | Astro 7.5.5 |
+> |---|---|---|
+> | Opens as a private preview page | Refused as built: the viewer takes no file or folder whose name starts with `_`. Works only after three layers of unsupported changes | Yes, as built, with one documented option, a small middleware and one experimental build setting |
+> | Room color carries between pages | Yes | Yes |
+> | Products page, script (compressed) | 141 KB | 5.8 KB |
+> | Products page, total | 700 KB | 233 KB |
+> | Home page, total | 1.45 MB | 942 KB |
+> | Picture preparation | None in a static export | Built in (AVIF and WebP) |
+> | Packages installed | 35 (421 MB) | 199 (216 MB) |
+> | Package audit | 0 findings | 2 high, 3 moderate, all in one build-time SVG tool chain |
+>
+> Not checked: Safari, Firefox, real phones, the owner's own viewer. The test code is in `spikes/tool-test/` on the working machine and is kept out of git.
 
 Director's proposal — awaiting owner approval. Source: [[3D Pipeline and Tech Stack (research)]]. Nothing has been installed or built. "Compatible" means the packages' declared requirements agree, not that they were tested together.
 

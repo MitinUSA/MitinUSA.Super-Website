@@ -71,6 +71,19 @@ Three concept prototypes were built and shown to the owner.
 
 If the two are close, Next.js is used, because the brief names it. The result and the choice are reported to the owner before any real page is built. The test code is thrown away.
 
+**Result, 31 December 2026: Astro.** The two were not close.
+
+| Measure | Next.js 16.5.3 | Astro 7.5.5 |
+|---|---|---|
+| Opens as a private preview page | Refused as built. Works only after three layers of unsupported changes to the built files | Yes, as built |
+| Room color carries between pages | Yes | Yes |
+| Products page, script (compressed) | 141 KB | 5.8 KB |
+| Products page, total | 700 KB | 233 KB |
+| Home page, total | 1.45 MB | 942 KB |
+| Picture preparation | None in this kind of build; needs its own script | Built in |
+
+Both were checked by the director in the private page viewer. Known costs of Astro: interactive parts are plain scripts that must be started and stopped on each page change, and the package audit reports findings in one build-time tool under Astro, to be followed up in the security review. Details: `spikes/tool-test/` on the working machine and the vault's stack note.
+
 ## 4. The design
 
 ### 4.1 The idea
@@ -299,7 +312,7 @@ Nothing is confirmed today, so every section must cope with less content than th
 
 The owner sees a private preview at each review point. Previews are private pages that only the owner can open, as the concepts were. Nothing goes on the public web, and no preview address on a hosting service is created, without the owner's explicit approval.
 
-1. **Tool test.** The smallest possible build, made once in Next.js and once in Astro (section 3): the hero room with the can viewer, and one series page. It must show three things: the tools work together, the room color carries from one page to the next, and the multi-page build opens correctly as a private page with working links and a saved inquiry list. Redirects and server headers cannot be shown in a private page; they are tested on the working machine.
+1. **Tool test. Done 31 December 2026; Astro chosen (section 3).** The smallest possible build, made once in Next.js and once in Astro: the hero room with the can viewer, and one series page. It must show three things: the tools work together, the room color carries from one page to the next, and the multi-page build opens correctly as a private page with working links and a saved inquiry list. Redirects and server headers cannot be shown in a private page; they are tested on the working machine.
 2. **Design system.** Colors (including a room for every series), type, spacing, components, motion values. Saved in the project and in the vault. *Owner review.*
 3. **First pages.** Home, one High Up series page, Products. *Owner review.*
 4. **Remaining pages** and the inquiry path.
@@ -318,16 +331,17 @@ This section is for the builder.
 
 | Part | Version |
 |---|---|
-| Node.js | 24 LTS for the real build. The working machine has 22.24, which both candidates accept |
-| Candidate 1: Next.js, App Router, `output: 'export'`, with React | Next.js 16.5.3, React 19.3.1 |
-| Candidate 2: Astro, static output, with React only inside interactive parts | Astro 7.5.5 (current on 31 December 2026) |
-| TypeScript | 6.0.3 with Next.js; whatever Astro 7 supports with Astro |
+| Node.js | 22.24 or later (Astro 7.5.5 needs at least 22.23.4) |
+| Astro, static output, with its client router for page changes | 7.5.5 |
+| React | Not used at launch. Added only inside an interactive part that needs it |
+| TypeScript | The version Astro 7.5.5 supports, with `astro check` for type checking |
 | three | 0.187.0 |
 | GSAP with ScrollTrigger | 3.15.1, used only for the one scroll-locked scene |
 | Styling | Plain CSS scoped to each component, and CSS custom properties |
 | Tests | The Playwright already on the machine, axe-core, Lighthouse |
 
-- The framework is chosen by the tool test in section 3. Everything else in this section holds for either candidate.
+- The framework was chosen by the tool test in section 3.
+- The preview build is a mode of the same project (`PORTABLE=1`): every address relative, every link naming a real file, and no file or folder name starting with `_`, because the private page viewer refuses those.
 
 - React Three Fiber and drei are **not** added at launch. The front-photo viewer is plain three.js and is wrapped in one client component. They are added when the first Blender model needs a full-turn viewer.
 - No smooth-scrolling library.
@@ -361,7 +375,7 @@ This section is for the builder.
 - The site name is "MITIN". The tagline is "MEETING HAPPINESS!".
 - The 3D product list in 4.6.
 - Inquiries go to customerservice@mitinusa.com. The site launches with "send by email"; a direct form comes later. Every contact place has a "Write to us" section.
-- Next.js and Astro are both tested, then one is chosen.
+- Next.js and Astro are both tested, then one is chosen. (Done: Astro. Section 3.)
 - No cart, checkout, prices or stock. $0.00 budget. No deployment without approval.
 
 **The director's calls, for the owner to confirm with this document**

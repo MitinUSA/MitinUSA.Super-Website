@@ -57,8 +57,8 @@ Role names for the newer pieces of work describe the work itself. The notes do n
 | Report writer | Research report for the owner | `reports/MITIN super website discovery and tools.md` in the project folder (held back from the public repository) |
 | Apple reference check | First-hand look at six Apple product pages, desktop and phone, with reduced motion on and off | Done: [[Apple first-hand teardown]], with 170 screenshots |
 | Design reviewer | Read the written site design as a builder and listed what was still unclear | Done 2026-12-31: seven questions. Three went to the owner; four were settled in the design document |
-| Tool test builder, Next.js | Builds the tiny throwaway test site in Next.js and measures it (D-016) | Running 2026-12-31, in `spikes/tool-test/next/` (kept out of git) |
-| Tool test builder, Astro | Builds the same test site in Astro and measures it (D-016) | Running 2026-12-31, in `spikes/tool-test/astro/` (kept out of git) |
+| Tool test builder, Next.js | Builds the tiny throwaway test site in Next.js and measures it (D-016) | Done 2026-12-31. Not chosen. Results in `spikes/tool-test/next/RESULTS.md` (kept out of git) |
+| Tool test builder, Astro | Builds the same test site in Astro and measures it (D-016) | Done 2026-12-31. Chosen (D-019). Results in `spikes/tool-test/astro/RESULTS.md` (kept out of git) |
 
 ## Corrections to the earlier roster (2026-12-31)
 
