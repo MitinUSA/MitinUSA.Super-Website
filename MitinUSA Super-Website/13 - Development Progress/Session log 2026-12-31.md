@@ -1,0 +1,53 @@
+---
+type: session-log
+status: current
+updated: 2026-12-31
+---
+
+# Session log 2026-12-31
+
+Continues [[Session log 2026-12-30]]. Exact times and the exact order were not recorded.
+
+1. **Live site read first-hand.** www.mitinusa.com was opened directly in a browser. Nothing was typed, sent or signed up for. Screenshots were saved beside the findings: [[Live site first-hand check]]. Faire could not be opened; it refused both attempts.
+2. **Original image files collected from the live site.** 80 images were found, 56 saved and 24 skipped. They are kept in `design/source-originals/`, with a list of every image. Summary:
+   - Only three High Up series have sharper source photos: Line Friends, Transformers Autobots and Transformers Ukiyoe.
+   - The logo exists 2.1 times larger than before: 607 x 1243 px, a JPEG on white. There is still no vector file.
+   - KitKat pictures are only about 1.2 times larger. Ramen pictures are no better. The live site has no carton pictures.
+3. **Sharper can pictures swapped in for three series** (D-007). The 12 can pictures of those series were re-cut at double size and now replace the old ones in the concept image set. Delivery copies are compressed WebP (a small web picture format). Lossless masters are kept in `design/source-originals/cans-2x/`. The replaced small files are kept in `design/source-originals/cans-1x-replaced/`.
+4. **Six damaged can designs recovered** intact at normal size: Bunni Konbiny designs 1, 3 and 4; Snoopy Tokyo Times designs 2 and 3; Transformers design 3. They sit in `design/source-originals/cans-recovered/`.
+5. **Three design concepts built** as one-page prototypes: A "Spotlight" (dark stage, one lit can, very large headline behind the can), B "Daylight Gallery" (calm painted rooms, can on a plinth, the room color changes with the series), C "Pop Supply" (bright color fields, sticker labels, big condensed lettering). Each has its own notes file. Summary: [[Round 1 concepts]].
+6. **Concepts reviewed and checked.** Each was checked at desktop and phone sizes, with no sideways scrolling and no page errors. The mock forms send nothing and say so. All headlines are drafts for the owner's approval.
+7. **Concepts created as private pages** (D-008). Each opens correctly as a private page that only the owner can open. Nothing is shared with anyone and nothing is deployed to the web. The links are in [[Round 1 concept links]].
+8. **Two layout problems fixed after the review** (D-009). Both showed in short laptop windows. In B the can went under the top bar. In C the series name touched the headline.
+9. **Vault brought up to date.** The first-hand findings were folded into [[Company Facts]], [[Catalog Overview]], [[Products on hold]], [[Asset Overview]], [[Logo]], [[Permissions and red flags]], [[3D candidates (proposal)]] and [[Reference material request]]. Where a first-hand finding contradicted an older statement, the statement was corrected and the old wording kept visible. [[Decision log]], [[Open questions for the owner]], [[Agent roster]] and [[Dashboard]] were updated.
+
+## Still open
+
+| Item | State |
+|---|---|
+| Owner's choice of concept | Waiting: one concept, a combination, or changes (Q-B1) |
+| Draft headlines | Waiting for the owner's approval (Q-B5) |
+| First-hand look at Apple's product pages | Done later the same day: [[Apple first-hand teardown]]. [[Motion language (draft)]] now lists the changes it suggests |
+| Saving to GitHub | Still blocked. The connection lacks permission to write to the repository. The owner has been given the two links to fix it (Q-A13) |
+| Frontend Design and Impeccable plugins | Still not enabled on the account. This concept round was art-directed without them (Q-A2, D-005) |
+| Laptop | Not connected. Blender and the Obsidian app themselves have not been used yet. The vault is plain Markdown that Obsidian can open (Q-A1) |
+| Six recovered can designs | Not yet added to the concept image set |
+| Back, side and flat label artwork | Still missing for every product: [[Reference material request]] |
+| Faire | Could not be opened, so its facts are still second-hand (Q-A14) |
+
+## State at the end of this entry
+
+| Item | State |
+|---|---|
+| Concept round | Ready for the owner's review |
+| Deployed or shared | Nothing. The concepts are private pages only the owner can open |
+| Reference sites viewed in a browser | mitinusa.com: done. apple.com: done (six pages) |
+| Website code | None, apart from the three concept prototypes |
+| Installed, accounts created, money spent | No change recorded since [[Session log 2026-12-30]] |
+
+## Next steps
+
+1. The owner looks at the three concepts and answers Q-B1 and Q-B5: [[Open questions for the owner]].
+2. The owner fixes the GitHub connection (Q-A13), enables the two plugins (Q-A2) and connects the laptop (Q-A1).
+3. Done: the first-hand look at Apple's product pages. Next, try its suggested timing changes in the chosen concept.
+4. Run a second design pass with the two plugins, once they are enabled (D-005).

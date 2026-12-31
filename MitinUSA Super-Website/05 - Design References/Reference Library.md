@@ -1,11 +1,13 @@
 ---
 type: design
 status: needs-browser-check
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Reference Library
 
+> **Update, 31 December 2026:** six Apple product pages have now been opened and measured in a browser, with 170 screenshots: [[Apple first-hand teardown]]. The award galleries and studio sites below are still second-hand, because this workspace cannot reach them.
+>
 > **No reference site was viewed in a browser yet, and no screenshots exist.** Everything here comes from search-index text, write-ups and a few GitHub-hosted files. Treat every visual description as second-hand until [[To screenshot later]] is done.
 
 Sources: [[Award Galleries and Reference Library (research)]] (46 numbered entries, with links, awards, what to avoid and what to adapt) and [[Apple and Studio Technique Teardown (research)]] (studios and techniques).

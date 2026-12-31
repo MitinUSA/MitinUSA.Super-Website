@@ -1,12 +1,12 @@
 ---
 type: proposal
 status: awaiting-approval
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # 3D candidates (proposal)
 
-Director's proposal — awaiting owner approval. No modeling starts before the owner approves this list. Sources: [[Old Repositories Asset Inventory (research)]], [[3D Pipeline and Tech Stack (research)]], [[Apple and Studio Technique Teardown (research)]].
+Director's proposal — awaiting owner approval. No modeling starts before the owner approves this list. Sources: [[Old Repositories Asset Inventory (research)]], [[3D Pipeline and Tech Stack (research)]], [[Apple and Studio Technique Teardown (research)]]. Added 2026-12-31: the original image files collected from the live site (`design/source-originals/README.md` in the repository).
 
 ## Recommended approach by product type
 
@@ -32,6 +32,29 @@ Ordered by showcase value for the site. The last column gives the research's sep
 
 The order is this project's judgement, not a research finding.
 
+## Update 2026-12-31: sharper front pictures, still no back or side
+
+The original image files were collected from MITIN's live site on 30-31 December 2026. The ranking above is unchanged. This is what the new files add, and what they do not.
+
+**Sharper front pictures now exist for three High Up series:**
+
+| Series | Can height before | Can height now |
+|---|---|---|
+| Line Friends | 660 px | About 1318 px |
+| Transformers Autobots | 660 px | About 1318 px |
+| Transformers Ukiyoe | 660 px | About 1318 px |
+
+- Each series has four designs. Their 12 can pictures were re-cut at double size and are now in the concept image set.
+- No other series has a sharper picture. That includes Bikini Bottom, the series the research picked as the easiest artwork.
+- The live site has no carton pictures. Its ramen pictures are no better than the ones we had. Its KitKat pictures are only about 1.2 times larger.
+
+**Still missing for every product:**
+
+- Any view of the back or the side.
+- Complete flat label artwork (the print file that wraps round the can). Two small posters on the live site show one flat panel each, for Line City (about 570 px wide) and Marvel 5GS (about 480 px wide). They are small panels, not complete label files.
+
+**What this means.** A sharper front picture makes a better still image and a better front-facing can. It does not make a full turn possible. The request to the owner stands: [[Reference material request]].
+
 ## What we can honestly do before new material arrives
 
 - A front-facing can that turns only slightly. The research puts the limit at roughly 40 degrees.
@@ -39,7 +62,7 @@ The order is this project's judgement, not a research finding.
 
 ## Not proposed
 
-- BTS Coffee: no reference of any kind.
+- BTS Coffee. **Corrected 2026-12-31:** this line used to say "no reference of any kind". The image collection found one tiny picture on the live site (386 x 338 px, showing 14 cans). The product itself is still unconfirmed (Q-C3).
 - Any item in [[Products on hold]].
 - AI-generated 3D models: they invent lettering and unseen sides.
 

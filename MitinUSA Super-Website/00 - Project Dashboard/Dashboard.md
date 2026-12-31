@@ -1,28 +1,38 @@
 ---
 type: dashboard
 status: current
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Dashboard
 
 New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full instructions for opening the vault: [[README]].
 
-**Where we are (2026-12-30):** research is done with known gaps, three concept directions are being prototyped as throwaway demos, and no production website code, finished Blender model or account exists yet. Money spent: $0.00.
+**Where we are (2026-12-31):** the first concept round is ready for the owner's review. Three design concepts exist as one-page prototypes. MITIN's live site has been read first-hand, and its original image files have been collected. A first-hand look at Apple's product pages is done: [[Apple first-hand teardown]]. No production website code, finished Blender model or account exists yet. Money spent: $0.00.
+
+**What the owner can do now:** look at the three concepts and choose one, combine parts of them, or ask for changes. What each concept is: [[Round 1 concepts]]. The private links: [[Round 1 concept links]].
 
 ## Phase status
 
 | Phase | Status | What remains |
 |---|---|---|
-| 1. Discovery | Done, with gaps | MITIN's live site and Faire page were not opened directly; the Windows laptop was not inspected |
+| 1. Discovery | Done, with gaps | MITIN's live site has now been opened directly: [[Live site first-hand check]]. Its original images were collected: [[Asset Overview]]. Still open: Faire refused to open, and the Windows laptop was not inspected. (Corrected 2026-12-31. This row used to say the live site and the Faire page "were not opened directly". That is now true of Faire only.) |
 | 2. Free tool research | Done, with gaps | Several pricing and legal pages could not be opened; nothing was test-installed; no tutorial video could be watched |
-| 3. Creative direction | In progress | Three directions being prototyped: A "Spotlight" (dark studio stage), B "Daylight Gallery" (warm white), C "Pop Supply" (bold color fields). The owner chooses or revises |
+| 3. Creative direction | Concept round ready for the owner's review | Three one-page prototypes are built, reviewed and checked: A "Spotlight" (dark stage, one lit can), B "Daylight Gallery" (calm painted rooms), C "Pop Supply" (bright color fields). The owner chooses one, combines, or asks for changes (Q-B1). All headlines are drafts for approval (Q-B5). A first-hand look at Apple's product pages is still in progress |
 | 4. Design system | Not started | Needs the Phase 3 choice |
 | 5. Implementation | Not started | |
-| 6. 3D and motion | Not started | Needs Blender and reference material |
+| 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
 | 7. Testing | Not started | |
 | 8. Refinement | Not started | At least two passes required |
 | 9. Final review | Not started | No deployment without approval |
+
+## Blockers
+
+| Blocker | What it stops | Who can lift it |
+|---|---|---|
+| Saving to GitHub is still blocked. The connection lacks permission to write to the repository | Nothing is saved on GitHub yet | The owner. The two links to fix it have been given (Q-A13) |
+| The two design plugins the owner asked for, Frontend Design and Impeccable, are still not enabled on the account | This concept round was art-directed without them. A second pass waits for them (D-005) | The owner (Q-A2) |
+| No laptop is connected | Blender and the Obsidian app themselves have not been used yet. The vault is plain Markdown that Obsidian can open | The owner (Q-A1) |
 
 ## Waiting on the owner
 
@@ -31,11 +41,14 @@ Full list with reasons: [[Open questions for the owner]].
 1. Connect the laptop, so Blender and Obsidian can be used there (Q-A1).
 2. Enable the Frontend Design and Impeccable plugins for cloud sessions (Q-A2).
 3. Choose: make the GitHub repository private, or allow the held folders to be published (Q-A3).
-4. Allow this project's cloud environment to reach MITIN's own sites (Q-A4).
-5. Choose a creative direction once the three concepts are shown (Q-B1).
+4. Settled 2026-12-30: the owner allowed this project's cloud environment to reach MITIN's own sites (Q-A4, D-006). This item is no longer waiting.
+5. Choose a creative direction. The three concepts are ready: choose one, combine, or ask for changes (Q-B1).
 6. Supply a vector or high-resolution logo and confirm the tagline wording (Q-B2, Q-B3).
 7. Confirm the current product list (Q-C1).
 8. Ask the High Up manufacturer for flat label files and can dimensions (Q-D2): [[Reference material request]].
+9. Give the connection permission to write to the GitHub repository, using the two links already sent (Q-A13).
+10. Approve or change the draft headlines in the concepts (Q-B5).
+11. Answer the new questions raised by the first-hand check of the live site (Q-A14, Q-C14, Q-C15, Q-E12, Q-E13).
 
 ## Biggest risks
 
@@ -43,9 +56,9 @@ Full list with reasons: [[Open questions for the owner]].
 |---|---|---|
 | Publishing something untrue | Some statements on the old sites could not be confirmed | Publish only what the owner confirms: [[Company Facts]], [[Products on hold]] |
 | Showing artwork without permission | Packs carry other companies' characters and brands | Ask before any 3D or film use: [[Permissions and red flags]] |
-| Not enough reference for true 3D | Existing can images show the front only; a full turn would mean inventing the back | [[Reference material request]] |
-| Loss of unpushed work | The cloud machine is temporary, and held folders exist only there until D-003 is settled | Settle Q-A3 soon: [[Decision log]] |
-| Design judged on second-hand descriptions | No reference site was viewed in a browser | Do the browser pass: [[To screenshot later]] |
+| Not enough reference for true 3D | Existing can images show the front only; a full turn would mean inventing the back. The original images from the live site did not change this | [[Reference material request]] |
+| Loss of unpushed work | The cloud machine is temporary. Held folders exist only there until D-003 is settled, and nothing at all is on GitHub while saving is blocked | Settle Q-A3 and Q-A13 soon: [[Decision log]] |
+| Design judged on second-hand descriptions | Updated 2026-12-31: MITIN's own site has now been viewed in a browser, and six Apple product pages have been opened and measured ([[Apple first-hand teardown]]). The award galleries and studio sites are still second-hand. This row used to say "No reference site was viewed in a browser" | Finish the browser pass: [[To screenshot later]] |
 | Breaking company email at launch | Changing where the domain points can affect mail | No DNS change without approval: [[Approvals needed before launch]] |
 | Accidental charges | Several "free" tools have paid paths | [[Non-negotiables]], [[Recommended tool stack (proposal)]] |
 | Repeating an old design | The brief forbids reusing the old sites' look. The old preview site was built on a night-market theme of stalls and signs ([[Old Repositories Catalog and Content (research)]]), and concept A was first drafted under the name "Night Market" | Settled 2026-12-30: concept A renamed "Spotlight"; its brief bans stalls, signs, bulbs and night-time wording. Each concept is checked against the old sites before it is shown |
@@ -53,15 +66,15 @@ Full list with reasons: [[Open questions for the owner]].
 ## All hub notes
 
 - **Brief:** [[Brief Summary]] · [[Non-negotiables]] · [[Master Prompt (verbatim)]]
-- **Company:** [[Company Facts]]
+- **Company:** [[Company Facts]] · [[Live site first-hand check]]
 - **Products:** [[Catalog Overview]] · [[Products on hold]]
 - **Assets:** [[Asset Overview]] · [[Permissions and red flags]] · [[Logo]]
-- **Design:** [[Reference Library]] · [[Motion language (draft)]] · [[To screenshot later]] · [[Design System (pending)]]
+- **Design:** [[Round 1 concepts]] · [[Reference Library]] · [[Motion language (draft)]] · [[To screenshot later]] · [[Design System (pending)]]
 - **3D:** [[3D candidates (proposal)]] · [[Reference material request]] · [[Blender pipeline (proposal)]]
 - **Tools:** [[Recommended tool stack (proposal)]] · [[Install inventory]] · [[Custom MITIN skills plan]] · [[MCP configuration (proposal)]]
 - **Build:** [[Stack decision (proposal)]] · [[Site map (draft)]]
-- **People and progress:** [[Agent roster]] · [[Session log 2026-12-30]]
-- **Decisions:** [[Decision log]] · [[Open questions for the owner]] · [[Answered questions]]
+- **People and progress:** [[Agent roster]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
+- **Decisions:** [[Decision log]] · [[Open questions for the owner]] · [[Answered questions]] · [[Round 1 concept links]]
 - **Quality and launch:** [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
 
 ## Source research

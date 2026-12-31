@@ -1,12 +1,23 @@
 ---
 type: request
 status: ready-to-send
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Reference material request
 
-What to ask for, so that 3D models are accurate and nothing is invented. Sources: [[Old Repositories Asset Inventory (research)]], [[3D Pipeline and Tech Stack (research)]].
+What to ask for, so that 3D models are accurate and nothing is invented. Sources: [[Old Repositories Asset Inventory (research)]], [[3D Pipeline and Tech Stack (research)]]. Added 2026-12-31: the original image files collected from the live site (`design/source-originals/README.md` in the repository).
+
+## Where we stand (2026-12-31): the request still stands
+
+The original image files were collected from MITIN's live site on 30-31 December 2026. They help with the front of three series only.
+
+- **Sharper front pictures now exist for three High Up series:** Line Friends, Transformers Autobots and Transformers Ukiyoe. The can is about 1318 px tall in the new files, twice the 660 px we had.
+- **No other product has a sharper picture.** KitKat pictures are only about 1.2 times larger. Ramen pictures are no better. The live site has no carton pictures.
+- **There is still no back, side or flat label artwork for any product.** Two small posters show one flat panel each (Line City and Marvel 5GS). They are not complete label files.
+- **The site's own copies are the most that can be downloaded.** Anything sharper has to come from MITIN or from the High Up manufacturer.
+
+So everything below is still needed.
 
 ## Most valuable: ask the High Up manufacturer
 
@@ -41,7 +52,7 @@ Text that can be pasted into an email:
 
 ## Also useful
 
-- The original image files from MITIN's Wix media library.
-- The logo as a vector file: [[Logo]].
+- The original image files from MITIN's Wix media library. **Updated 2026-12-31:** the copies the live site itself serves have now been collected (see the top of this note). What is still worth asking for is anything larger than those: the full-size photos as they were first made.
+- The logo as a vector file (a logo file that stays sharp at any size): [[Logo]]. **Updated 2026-12-31:** a larger copy was found on the live site, 607 x 1243 px, as a JPEG on white. There is still no vector file.
 
 Start with the products ranked highest in [[3D candidates (proposal)]].

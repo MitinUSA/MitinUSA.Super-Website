@@ -28,7 +28,7 @@ No community plugin is needed to read anything here.
 | 03 - Product Catalog | Products on the old sites; items on hold | [[Catalog Overview]] |
 | 04 - Brand Assets | Images, logo, permissions | [[Asset Overview]] |
 | 05 - Design References | Reference sites, motion draft | [[Reference Library]] |
-| 06 - Design System | Pending until a direction is chosen | [[Design System (pending)]] |
+| 06 - Design System | The three round 1 concepts are described here. The design system itself is pending until a direction is chosen | [[Round 1 concepts]] · [[Design System (pending)]] |
 | 07 - 3D Product Research | Which products to model, what we need | [[3D candidates (proposal)]] |
 | 08 - Plugins and Skills | Tools, installs, custom skills | [[Recommended tool stack (proposal)]] |
 | 09 - MCP Integrations | Proposed connections to outside tools | [[MCP configuration (proposal)]] |
