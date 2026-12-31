@@ -130,3 +130,28 @@ After these answers the director wrote the design of the whole site in direction
 | The Marvel 5GS lineup photo has see-through areas inside two cans, so they take on the wall color | Its page will show the photo mounted on an off-white panel, where it looks right. No picture was repainted. A better original photo from the owner would fix it properly |
 | The top bar, footer and logo need the logo file, and the pictures are kept off GitHub on purpose | A copy of the project taken from GitHub cannot build until the pictures are restored from the backup. The setup instructions will say so |
 
+### Build progress, task 7 (same day)
+
+| Item | State |
+|---|---|
+| Task 7, High Up series pages | Done and reviewed after one fix round. 24 rooms in the private preview: 21 with the can on its stand, 3 with the lineup photo mounted as a print. The public build has none, because no product is confirmed yet |
+| Task 8, Products page | Being built |
+
+### Checked by measuring, not by eye alone
+
+| Check | Result |
+|---|---|
+| All 24 rooms at 16 window sizes, from a 360 px phone to a 1920 px desktop | The series name always stays inside the room, the can is never cut off or hidden under the top bar, and no page scrolls sideways |
+| The fact label beside the can | A reviewer worked out that it would be squeezed in low windows about 960 to 1100 px wide. Rendering confirmed it: words broke on up to 23 of 24 pages and the label covered the "Turn right" button on up to 14. Fixed; the label is now never narrower than 236 px and covers no button |
+
+### Draft wording added on the series pages, for the owner to approve
+
+- "All four designs" (the number comes from the record)
+- "Put <series name> on your shelves."
+- "Previous" and "Next"
+
+### Known and left for the refinement passes
+
+- The two Marvel lineup photos are only about 600 px wide, so they look soft on sharp screens. Better originals from the owner would fix this.
+- On a tall, narrow window (for example a large tablet held upright) a lineup-only page has a lot of bare wall between the name and the photo.
+
