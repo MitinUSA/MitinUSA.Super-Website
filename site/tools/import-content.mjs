@@ -27,6 +27,16 @@ const ROOMS = {
   hangyodon: { room: '#B7DADD', lettering: '#0D5566' },
   'kuromi-goth': { room: '#D3C5DF', lettering: '#43264A' },
 };
+// A design's number is its place in the lineup photo, from the left. The number in a cut-out's file name
+// is the same, except for these files. Found by eye, comparing every cut-out with its lineup photo.
+const PLACES = {
+  'cans/sanrio-friends-1.webp': 2,
+  'cans/sanrio-friends-2.webp': 3,
+  'cans/hangyodon-1.webp': 3,
+  'cans/hangyodon-2.webp': 4,
+  'cans/hangyodon-3.webp': 2,
+  'cans/hangyodon-4.webp': 1,
+};
 // The manifest's title for this one describes the lineup photo.
 const NAMES = { 'hello-kitty-50th': 'Hello Kitty 50th Anniversary' };
 const KINDS = { can: 'cutout', lineup: 'lineup', carton: 'carton', kitkat: 'framed', ramen: 'pack' };
@@ -54,15 +64,16 @@ function flavor(items) {
 }
 
 async function cutouts(id, name, items) {
-  const cans = items.filter(({ kind }) => kind === 'can').map(item => {
-    const number = Number(item.id.slice(id.length + 1));
-    return { ...picture(item, canAlt(name, number)), design: number };
-  });
+  const cutout = (item, number) => {
+    const place = PLACES[item.file] ?? number;
+    return { ...picture(item, canAlt(name, place)), design: place };
+  };
+  const cans = items.filter(({ kind }) => kind === 'can').map(item => cutout(item, Number(item.id.slice(id.length + 1))));
   for (const file of recoveredFiles) {
     const [, series, number] = file.match(/^(.+)-(\d+)\.webp$/);
     if (series !== id) continue;
     const { width, height } = await sharp(path.join(recovered, file)).metadata();
-    cans.push({ ...picture({ file: `cans/${file}`, kind: 'can', width, height }, canAlt(name, Number(number))), design: Number(number) });
+    cans.push(cutout({ file: `cans/${file}`, kind: 'can', width, height }, Number(number)));
   }
   return cans.sort((a, b) => a.design - b.design);
 }

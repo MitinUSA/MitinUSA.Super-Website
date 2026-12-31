@@ -39,8 +39,8 @@ const listed = [
   ...['hangyodon', 'kuromi-goth'].flatMap(id => records.find(series => series.id === id) ?? []),
   ...visible((await getCollection('products')).map(({ data }) => data), mode()).filter(({ id }) => id === 'kitkat-01'),
 ];
-// Every design cut out, and only some. The second shows what a design from the lineup photo looks like.
-const staged = ['hangyodon', 'pochacco'].flatMap(id => records.find(series => series.id === id) ?? []);
+// Every design cut out, then two with only some: the first two, and all but the first.
+const staged = ['hangyodon', 'pochacco', 'sanrio-friends'].flatMap(id => records.find(series => series.id === id) ?? []);
 // Cut, not rounded, so that a near miss never reads as a pass.
 const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 ---
@@ -121,7 +121,7 @@ const ratio = (value: number) => (Math.floor(value * 100) / 100).toFixed(2);
 
     <section>
       <h2>Can stage</h2>
-      <p>The still turns into a 3D can when it comes near the screen. A page has one 3D can, so here only one of the two turns. Designs 3 and 4 of the second come from its lineup photo.</p>
+      <p>The still turns into a 3D can when it comes near the screen. A page has one 3D can, so here only one of the three turns. Designs 3 and 4 of the second and design 1 of the third come from a lineup photo.</p>
       <div class="stages">
         {staged.map(series => (
           <div style={`--room: ${series.room ?? 'var(--paper)'}`}><CanStage series={series} label={`High Up ${series.name}`} /></div>

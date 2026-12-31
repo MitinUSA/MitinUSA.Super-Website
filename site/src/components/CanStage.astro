@@ -27,21 +27,26 @@ const designs = designNumbers(series, mode()).map(design => {
   const crop = view === 'lineup-crop'
     ? `--column:${design - 1};--columns:${columns};--ratio:${picture.width / picture.height}` : undefined;
 
+  // A lineup photo's own alt names the series only.
+  const alt = view === 'cutout' ? picture.alt
+    : `High Up sparkling water can, ${series.name}, design ${design}, from the lineup photo`;
+
   const address = pictureUrl(picture.file);
   const shared = {
-    id, design, alt: picture.alt, width: picture.width, height: picture.height,
+    id, design, alt, width: picture.width, height: picture.height,
     // The middleware makes addresses in attributes relative, but not these.
     file: import.meta.env.PORTABLE ? portable(address, '') : address,
   };
   let forScript: Design;
   if (view === 'cutout') {
-    const measured = cans.cans.find(can => can.id === id);
-    if (!measured) throw new Error(`src/data/cans.json has no measurements for "${id}".`);
+    const measured = cans.cans.find(can => `cans/${can.file}` === picture.file);
+    if (!measured) throw new Error(`src/data/cans.json has no measurements for "${picture.file}".`);
+    // The id says which design it is, which is not always the number in the file's name.
     forScript = { ...measured, ...shared, view };
   } else {
     forScript = { ...shared, view, column: design - 1, columns };
   }
-  return { design, view, picture, crop, id, forScript };
+  return { design, view, picture, crop, id, alt, forScript };
 });
 const start = designs.find(({ view }) => view === 'cutout') ?? designs[0];
 // "<" is written as an escape, so that no text in a record can end the script element.
@@ -50,7 +55,7 @@ const island = JSON.stringify(designs.map(({ forScript }) => forScript)).replace
 {start && (
   <div class="stage" role="group" aria-label={label} data-stage data-series={series.id} data-can={start.id} data-yaw="-14">
     <div class="stand">
-      <Image src={pictureFile(start.picture.file)} alt={start.picture.alt} format="webp" loading="eager"
+      <Image src={pictureFile(start.picture.file)} alt={start.alt} format="webp" loading="eager"
         height={Math.min(STILL_HEIGHT, start.picture.height)} densities={[1, 2]}
         data-still data-view={start.view} style={start.crop} />
       <div class="viewer" data-viewer></div>

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   categoriesWithContent, designNumbers, designView, heroSeries, mode, seriesState, showcaseSeries, usable, visible,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
@@ -95,3 +96,20 @@ test('categories with content come in a fixed order', () => {
 });
 
 test('the mode is public when nothing says otherwise', () => assert.equal(mode(), 'public'));
+
+test('a design is numbered by its place in the lineup photo, not by its file name', () => {
+  const placed = (id: string) => {
+    const { pictures }: Series = JSON.parse(readFileSync(new URL(`../../src/content/series/${id}.json`, import.meta.url), 'utf8'));
+    return pictures.filter(({ kind }) => kind === 'cutout').map(({ file, design, alt }) => [design, file, alt.split(', ').at(-1)]);
+  };
+  assert.deepEqual(placed('sanrio-friends'), [
+    [2, 'cans/sanrio-friends-1.webp', 'design 2'],
+    [3, 'cans/sanrio-friends-2.webp', 'design 3'],
+  ]);
+  assert.deepEqual(placed('hangyodon'), [
+    [1, 'cans/hangyodon-4.webp', 'design 1'],
+    [2, 'cans/hangyodon-3.webp', 'design 2'],
+    [3, 'cans/hangyodon-1.webp', 'design 3'],
+    [4, 'cans/hangyodon-2.webp', 'design 4'],
+  ]);
+});

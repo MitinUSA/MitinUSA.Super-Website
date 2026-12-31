@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import type { Design } from '../../src/scripts/can-stage.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -109,12 +110,18 @@ test('the turn buttons step by 10 degrees and stop at 20', async ({ page }) => {
 });
 
 test('without WebGL the still stays, and choosing a design changes it', async ({ page }) => {
-  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = (kind: string) => {
+      if (kind === 'webgl2') (window as any).refused = true;
+      return null;
+    };
+  });
   await page.goto('styleguide/index.html');
   const full = stage(page);
   await full.scrollIntoViewIfNeeded();
   const first = await src(full);
-  await page.waitForLoadState('networkidle');   // whatever would start has started by now
+  // The viewer has asked for its context and been refused, so the fallback has done its work.
+  await expect.poll(() => page.evaluate(() => (window as any).refused), { timeout: FIRST_FRAME }).toBe(true);
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(still(full)).toBeVisible();
   await expect(turn(full, 'left')).toBeDisabled();
@@ -143,32 +150,37 @@ test('with reduced motion the still stays, and no viewer code is requested', asy
 });
 
 test('impatient clicking while the viewer starts leaves one canvas showing the last choice', async ({ page }) => {
+  await recordContexts(page);
+  const viewer = await hold(page, /three-parts/);
   await page.goto('styleguide/index.html');
   const full = stage(page);
+  // The picture of an earlier choice arrives last of all.
+  const slowFile = (await island(full)).find(({ design }) => design === 4)!.file;
+  const slow = await hold(page, url => url.pathname.endsWith(slowFile));
   await full.scrollIntoViewIfNeeded();
-  // Clicked from inside the page, so that all five land within 300 ms while the viewer is loading.
-  await expect(canvas(full)).toHaveCount(0);
-  await full.evaluate(async el => {
-    for (const n of [2, 3, 4, 1, 3]) {
-      el.querySelector<HTMLElement>(`[data-design="${n}"]`)!.click();
-      await new Promise(resolve => setTimeout(resolve, 50));
-    }
-  });
+  await expect.poll(() => liveContexts(page), { timeout: FIRST_FRAME }).toBe(1);
+  await expect(page.locator('canvas')).toHaveCount(0);   // begun, and not finished
+
+  await clickDesigns(full, [2, 3, 4, 1, 3]);
   await expect(full).toHaveAttribute('data-can', 'hangyodon-3');
+  await expect(turn(full, 'right')).toBeDisabled();      // still not finished
+  viewer.release();
   await expect(turn(full, 'right')).toBeEnabled({ timeout: FIRST_FRAME });
+  slow.release();
+  await page.evaluate(async file => {
+    const picture = new Image();
+    picture.src = file;
+    await picture.decode();
+  }, slowFile);
   await expect(page.locator('canvas')).toHaveCount(1);
   await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 3', { timeout: FIRST_FRAME });
+  await expect(still(full)).toHaveAttribute('alt', 'High Up sparkling water can, Hangyodon, design 3');
   expect(await pressed(full)).toEqual(['3']);
 });
 
 test('impatient clicking on a running can ends on the last choice', async ({ page }) => {
   const full = await openRunning(page);
-  await full.evaluate(async el => {
-    for (const n of [2, 3, 1, 4, 2]) {
-      el.querySelector<HTMLElement>(`[data-design="${n}"]`)!.click();
-      await new Promise(resolve => setTimeout(resolve, 50));
-    }
-  });
+  await clickDesigns(full, [2, 3, 1, 4, 2]);
   await expect(full).toHaveAttribute('data-can', 'hangyodon-2');
   await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 2', { timeout: FIRST_FRAME });
   await expect(page.locator('canvas')).toHaveCount(1);
@@ -182,6 +194,7 @@ test('a design without a cut-out shows its part of the lineup photo, and the 3D 
   await expect(canvas(partial)).toBeHidden();
   await expect(still(partial)).toBeVisible();
   expect(await src(partial)).toContain('pochacco');
+  await expect(still(partial)).toHaveAttribute('alt', 'High Up sparkling water can, Pochacco, design 3, from the lineup photo');
   await expect(turn(partial, 'left')).toBeDisabled();
   await expect(turn(partial, 'right')).toBeDisabled();
   // One can wide, not the whole lineup.
@@ -196,7 +209,21 @@ test('a design without a cut-out shows its part of the lineup photo, and the 3D 
   await expect(page.locator('canvas')).toHaveCount(1);
 });
 
-test('with two stages on a page only the first gets the viewer', async ({ page }) => {
+test('designs follow the lineup photo, also where the file names do not', async ({ page }) => {
+  await page.goto('styleguide/index.html');
+  const friends = stage(page, 'sanrio-friends');
+  const [first, second, third] = await island(friends);
+  expect(first).toMatchObject({ id: 'sanrio-friends-1', design: 1, view: 'lineup-crop', column: 0, columns: 3 });
+  expect(second).toMatchObject({ id: 'sanrio-friends-2', design: 2, view: 'cutout' });
+  expect(second!.file).toContain('sanrio-friends-1');
+  expect(third).toMatchObject({ id: 'sanrio-friends-3', design: 3, view: 'cutout' });
+  expect(third!.file).toContain('sanrio-friends-2');
+  // It starts with the first cut-out.
+  await expect(friends).toHaveAttribute('data-can', 'sanrio-friends-2');
+  await expect(still(friends)).toHaveAttribute('alt', 'High Up sparkling water can, Sanrio Friends, design 2');
+});
+
+test('with several stages on a page only the first gets the viewer', async ({ page }) => {
   await openRunning(page);
   const partial = stage(page, PARTIAL);
   await partial.scrollIntoViewIfNeeded();
@@ -237,16 +264,14 @@ test('leaving and returning three times leaves one canvas and no live viewer beh
 test('leaving while the viewer is still starting gives it up', async ({ page }) => {
   await recordContexts(page);
   // three.js is held back until the page has been left and opened again.
-  let release = () => {};
-  const held = new Promise<void>(resolve => { release = resolve; });
-  await page.route(/three-parts/, async route => { await held; await route.continue(); });
+  const viewer = await hold(page, /three-parts/);
   await page.goto('styleguide/index.html');
   await stage(page).scrollIntoViewIfNeeded();
   await expect.poll(() => liveContexts(page), { timeout: FIRST_FRAME }).toBe(1);
   await leave(page);
   await comeBack(page);
   await expect.poll(() => liveContexts(page), { timeout: FIRST_FRAME }).toBe(2);
-  release();
+  viewer.release();
   await expect(turn(stage(page), 'right')).toBeEnabled({ timeout: FIRST_FRAME });
   await expect(page.locator('canvas')).toHaveCount(1);
   await expect.poll(() => liveContexts(page), { timeout: FIRST_FRAME }).toBe(1);
@@ -285,6 +310,26 @@ test('a page without a stage requests no viewer code', async ({ page }) => {
   expect(files.length).toBeGreaterThan(0);
   expect(viewerFiles(files)).toEqual([]);
 });
+
+/** What the page hands to the stage's script. */
+const island = (within: Locator): Promise<Design[]> =>
+  within.locator('[data-designs]').evaluate(el => JSON.parse(el.textContent!));
+
+/** Clicks from inside the page, 50 ms apart, so that the clicks do not wait for anything. */
+const clickDesigns = (within: Locator, numbers: number[]) => within.evaluate(async (el, all) => {
+  for (const n of all) {
+    el.querySelector<HTMLElement>(`[data-design="${n}"]`)!.click();
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}, numbers);
+
+/** Keeps the matching files from arriving until they are released. */
+async function hold(page: Page, files: RegExp | ((url: URL) => boolean)): Promise<{ release: () => void }> {
+  let release = () => {};
+  const released = new Promise<void>(resolve => { release = resolve; });
+  await page.route(files, async route => { await released; await route.continue(); });
+  return { release };
+}
 
 async function leave(page: Page): Promise<void> {
   await page.getByRole('link', { name: 'MITIN, home' }).click();
