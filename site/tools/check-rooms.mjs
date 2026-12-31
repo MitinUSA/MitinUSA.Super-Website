@@ -1,16 +1,12 @@
 // Checks that every series has a room its text can be read in, and that no two neighbours look alike.
 // Runs before every build.
-// Usage: node tools/check-rooms.mjs
-import { readdir, readFile } from 'node:fs/promises';
+// Usage: node tools/check-rooms.mjs   (CONTENT_DIR names another records folder than src/content)
 import { alike, checkRoom } from '../src/lib/contrast.ts';
-
-const folder = new URL('../src/content/series/', import.meta.url);
-const names = (await readdir(folder)).filter(name => name.endsWith('.json'));
-const series = await Promise.all(names.map(async name => JSON.parse(await readFile(new URL(name, folder), 'utf8'))));
-series.sort((a, b) => a.order - b.order);
+import { readRecords } from './records.mjs';
 
 const problems = [];
-if (!series.length) problems.push('src/content/series/ has no records');
+const series = [...(await readRecords('series', text => problems.push(text))).values()].sort((a, b) => a.order - b.order);
+if (!series.length) problems.push('content/series/ has no records');
 
 series.forEach(({ id, room, lettering }, i) => {
   if (!room || !lettering) {

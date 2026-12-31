@@ -1,6 +1,8 @@
 // Imitates the private page viewer: serves files under an unknown folder address, has no folder
-// index, and refuses names that start with "_" or ".".
+// index, and refuses names that start with "_" or ".". Like any web host it does not send a file again that
+// the browser still has.
 // Usage: node tools/serve-preview.mjs <dir> <port> <prefix>
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -45,7 +47,9 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
     return;
   }
-  response.writeHead(200, { 'content-type': found.type, 'cache-control': 'no-cache' }).end(found.body);
+  const etag = `"${createHash('sha1').update(found.body).digest('hex')}"`;
+  const same = request.headers['if-none-match'] === etag;
+  response.writeHead(same ? 304 : 200, { 'content-type': found.type, 'cache-control': 'no-cache', etag }).end(same ? undefined : found.body);
 });
 
 server.listen(Number(port), '127.0.0.1', () => console.log('listening'));

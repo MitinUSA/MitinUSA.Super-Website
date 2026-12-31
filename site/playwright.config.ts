@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { SOFTWARE_WEBGL } from './tools/software-webgl.mjs';
 
 const phone = { hasTouch: true, isMobile: true };
 
@@ -11,8 +12,7 @@ export default defineConfig({
     baseURL: 'http://localhost:8860/preview/abc123/',
     browserName: 'chromium',
     launchOptions: {
-      // Software WebGL, so the 3D can is drawn on a machine without a graphics card.
-      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+      args: SOFTWARE_WEBGL,
     },
   },
   projects: [
