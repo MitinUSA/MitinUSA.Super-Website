@@ -7,13 +7,16 @@ import { pictureFile } from '../lib/picture-files.ts';
 const HEIGHT = 68;   // the tallest a thumbnail is shown (stage.css)
 
 interface Props {
+  /** The series' id, and what the stage is called while it shows. */
+  series: string;
+  label: string;
   designs: { design: number; view: 'cutout' | 'lineup-crop'; picture: Picture; crop?: string }[];
-  /** The design that shows first. */
-  start: number;
+  /** The design that shows first. Left out: the series does not show yet. */
+  start?: number;
 }
-const { designs, start } = Astro.props;
+const { series, label, designs, start } = Astro.props;
 ---
-<div class="designs" role="group" aria-label="Designs in this series">
+<div class="designs" role="group" aria-label="Designs in this series" data-designs-of={series} data-label={label} hidden={start === undefined}>
   {designs.map(({ design, view, picture, crop }) => (
     <button type="button" data-design={design} aria-pressed={design === start ? 'true' : 'false'} aria-label={`Design ${design}`}>
       <Image src={pictureFile(picture.file)} alt="" format="webp" height={HEIGHT} densities={[1, 2]} data-view={view} style={crop} />

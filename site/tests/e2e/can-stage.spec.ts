@@ -305,7 +305,7 @@ test('the stage fits the page without sideways scrolling', async ({ page }) => {
 
 test('a page without a stage requests no viewer code', async ({ page }) => {
   const files = requested(page);
-  await page.goto('index.html', { waitUntil: 'networkidle' });
+  await page.goto('products/index.html', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);   // longer than the wait before a viewer starts
   expect(files.length).toBeGreaterThan(0);
   expect(viewerFiles(files)).toEqual([]);
@@ -332,8 +332,9 @@ async function hold(page: Page, files: RegExp | ((url: URL) => boolean)): Promis
 }
 
 async function leave(page: Page): Promise<void> {
-  await page.getByRole('link', { name: 'MITIN, home' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'MEETING HAPPINESS!' })).toBeVisible();
+  // To Products, which has no stage of its own.
+  await page.locator('footer').getByRole('link', { name: 'Products' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'The catalog' })).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
 }
 async function comeBack(page: Page): Promise<void> {

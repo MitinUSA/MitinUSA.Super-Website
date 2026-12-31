@@ -1,15 +1,15 @@
 ---
+import { getCollection } from 'astro:content';
+import HeroRoom from '../components/HeroRoom.astro';
 import Base from '../layouts/Base.astro';
----
-<Base title="MITIN" description="MITIN imports snacks and drinks and supplies stores."
-  room={{ room: '#C3D2E3', lettering: '#19367B' }}>
-  <div class="wall">
-    <h1>MEETING HAPPINESS!</h1>
-    <p>MITIN imports snacks and drinks and supplies stores.</p>
-  </div>
-</Base>
+import { heroSeries, mode, type Series } from '../lib/catalog.ts';
 
-<style>
-  .wall { min-height: calc(100svh - var(--tag)); padding: calc(var(--bar) + var(--s-8)) var(--margin) var(--s-8); background: var(--room); }
-  p { margin-top: var(--s-5); }
-</style>
+const SENTENCE = 'MITIN imports snacks and drinks and supplies stores across the United States and Canada.';
+
+const series: Series[] = (await getCollection('series')).map(({ data }) => data);
+const heroes = heroSeries(series, mode());
+const [{ room, lettering } = {}] = heroes;
+---
+<Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined}>
+  <HeroRoom series={heroes} sentence={SENTENCE} />
+</Base>

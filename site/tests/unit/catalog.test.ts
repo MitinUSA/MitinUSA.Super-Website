@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  categoriesWithContent, countText, designNumbers, designView, heroSeries, mode, seriesState, showcaseSeries, smallPicture, usable, visible,
+  categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesFacts, seriesState, showcaseSeries, smallPicture, usable, visible,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -47,7 +47,7 @@ test('the public build shows confirmed records and cleared pictures', () => {
   assert.equal(seriesState(s, 'public'), 'partial');
   assert.equal(designView(s, 4, 'public'), null);
   assert.deepEqual(designNumbers(s, 'public'), [1, 2, 3]);
-  assert.equal(showcaseSeries([s], 'public'), s);
+  assert.equal(showcaseSeries([s], 'public'), null);               // three of four designs are not the series
   assert.deepEqual(heroSeries([{ ...s, designs: 3 }], 'public').map(({ id }) => id), ['test']);
   assert.deepEqual(heroSeries([{ ...s, designs: 3, status: 'hold' }], 'public'), []);
 });
@@ -81,13 +81,45 @@ test('the hero takes at most six full series with a room', () => {
   assert.deepEqual(heroSeries([series({ designs: 4, cutouts: [1, 2, 3, 4] })], 'preview'), []);   // no room, so not a hero
 });
 
-test('the showcase is the first series by order with three cut-outs', () => {
-  const two = series({ id: 'two', order: 1, designs: 4, cutouts: [1, 2], lineup: true });
-  const three = series({ id: 'three', order: 2, designs: 4, cutouts: [1, 2, 4] });
-  const four = series({ id: 'four', order: 3, designs: 4, cutouts: [1, 2, 3, 4] });
-  assert.equal(showcaseSeries([four, three, two], 'preview')?.id, 'three');
-  assert.equal(showcaseSeries([two], 'preview'), null);
+test('the showcase is the first full series outside the hero with three designs or more', () => {
+  const partial = series({ id: 'partial', order: 1, designs: 4, cutouts: [1, 2, 4], lineup: true });
+  const pair = series({ id: 'pair', order: 2, designs: 2, cutouts: [1, 2] });
+  const three = series({ id: 'three', order: 3, designs: 3, cutouts: [1, 2, 3] });
+  const four = series({ id: 'four', order: 4, designs: 4, cutouts: [1, 2, 3, 4] });
+  const all = [four, three, pair, partial];
+  assert.equal(showcaseSeries(all, 'preview')?.id, 'three');
+  assert.equal(showcaseSeries(all, 'preview', [three])?.id, 'four');
+  // Every one that would do is in the hero: better the first again than none.
+  assert.equal(showcaseSeries(all, 'preview', [three, four])?.id, 'three');
+  assert.equal(showcaseSeries([pair, partial], 'preview'), null);
   assert.equal(showcaseSeries([four], 'public'), null);
+});
+
+const fact = (value: string) => ({ value, source: 'test' });
+
+test('the placard has the facts of the record, in a fixed order, and nothing for the others', () => {
+  assert.deepEqual(seriesFacts(series({})), [{ label: 'Brand', value: 'High Up' }, { label: 'Series', value: 'Test' }]);
+  assert.deepEqual(seriesFacts(series({ designs: 4, caseSize: fact('24 x 330 ml'), size: fact('330 ml'), flavor: fact('Grape') })).slice(2), [
+    { label: 'Flavor', value: 'Grape' }, { label: 'Size', value: '330 ml' },
+    { label: 'Case', value: '24 x 330 ml' }, { label: 'Designs', value: '4' },
+  ]);
+});
+
+test('the exhibit captions: flavor, then size with the origin or else the case, then the designs', () => {
+  const everything = { name: 'Moon', flavor: fact('Grape'), size: fact('330 ml'), caseSize: fact('24 x 330 ml'), designs: 4 };
+  assert.deepEqual(exhibitCaptions(series(everything)), [
+    { kind: 'flavor', above: 'Flavor', large: 'Grape' },
+    { kind: 'size', large: '330 ml', below: 'Case, 24 x 330 ml' },
+    { kind: 'designs', large: 'Four designs', below: 'in the Moon series.' },
+  ]);
+  assert.equal(exhibitCaptions(series({ ...everything, origin: fact('Made on the Moon') }))[1]?.below, 'Made on the Moon');
+  assert.equal(exhibitCaptions(series({ size: fact('330 ml') }))[0]?.below, undefined);
+});
+
+test('a caption without its fact is left out', () => {
+  assert.deepEqual(exhibitCaptions(series({ designs: 3 })).map(({ kind, large }) => [kind, large]), [['designs', 'Three designs']]);
+  assert.deepEqual(exhibitCaptions(series({ designs: 1 })).map(({ large }) => large), ['One design']);
+  assert.deepEqual(exhibitCaptions(series({ caseSize: fact('24 x 330 ml'), origin: fact('Moon') })), []);   // no size to put them under
 });
 
 test('categories with content come in a fixed order', () => {

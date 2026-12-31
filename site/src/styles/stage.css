@@ -49,6 +49,7 @@
 
 .stage .controls { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 28px 0; }
 .stage .designs { display: flex; gap: 10px; }
+.stage .designs[hidden] { display: none; }
 .stage .designs button { position: relative; display: grid; place-items: center; width: 54px; height: 76px; }
 .stage .designs img { width: auto; max-width: none; height: 64px; transform-origin: 50% 100%; transition: transform var(--t-hover) var(--ease-enter); }
 .stage .designs img[data-view='lineup-crop'] { height: 68px; }   /* the can in it is then as tall as the others */

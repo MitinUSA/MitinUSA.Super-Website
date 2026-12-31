@@ -6,6 +6,7 @@ import { onPage } from './lifecycle.ts';
 interface Shown {
   /** "<series>-<design>" */
   id: string;
+  series: string;
   design: number;
   /** The address of the original picture. */
   file: string;
@@ -24,11 +25,19 @@ type Viewer = Awaited<ReturnType<typeof import('./can.js')['mountCan']>>;
 const SETTLE = 850;      // ms. Starting WebGL earlier would make the page change and the repaint stutter.
 const NEAR = '200px';
 const TURN = { rest: -14, step: 10, limit: 20 };   // degrees
+const DISSOLVE = 200;    // ms, a little longer than can.js takes to change the can at once
+const FOLLOW = 420;       // ms. How long the can takes to catch up with the scroll.
+
+export type Stage = ReturnType<typeof newStage>;
+const running = new Map<Element, Stage>();
+
+/** The running stage of an element, for a page script that changes its series or turns its can. */
+export const stageOf = (element: Element): Stage | undefined => running.get(element);
 
 function newStage(stage: HTMLElement) {
   const still = stage.querySelector<HTMLImageElement>('[data-still]')!;
   const box = stage.querySelector<HTMLElement>('[data-viewer]')!;
-  const designButtons = [...stage.querySelectorAll<HTMLElement>('[data-design]')];
+  const groups = [...stage.querySelectorAll<HTMLElement>('[data-designs-of]')];
   const turnButtons = [...stage.querySelectorAll<HTMLButtonElement>('[data-turn]')];
   const designs: Design[] = JSON.parse(stage.querySelector('[data-designs]')!.textContent!);
   const cutOuts = designs.filter(({ view }) => view === 'cutout');
@@ -40,7 +49,10 @@ function newStage(stage: HTMLElement) {
   let stopped = false;
   // Counts the turn buttons only. A drag springs back when it is let go, so it is not noted here.
   let yaw = TURN.rest;
+  let lean = 0;                       // what the page adds to it
 
+  const clampYaw = (degrees: number) => Math.max(-TURN.limit, Math.min(TURN.limit, degrees));
+  const pose = () => ({ yaw: clampYaw(yaw + lean) });
   const canTurn = () => viewer !== undefined && !lost && chosen.view === 'cutout';
 
   /** Shows the 3D can, or the still when `on` is false. */
@@ -64,6 +76,14 @@ function newStage(stage: HTMLElement) {
   /** Puts the chosen design on show as soon as its picture is here. A later choice wins. */
   async function show(): Promise<void> {
     const design = chosen;
+    // Another series: its still at once, and the 3D can when that is ready.
+    const otherSeries = design.series !== inStill.series;
+    if (otherSeries) {
+      await loaded(design.file);
+      if (stopped || design !== chosen) return;
+      fillStill(design);
+      show3d(false);
+    }
     let drawn = canTurn();
     if (!drawn) for (const button of turnButtons) button.disabled = true;
     // Out of sight there is nothing to fade from.
@@ -72,6 +92,8 @@ function newStage(stage: HTMLElement) {
       design !== inStill && loaded(design.file),
       drawn && viewer!.setCan(design.id, { duration }).catch(() => { drawn = false; }),
     ]);
+    // Behind the still can.js dissolves the last can, which must not be seen on the new wall.
+    if (otherSeries && drawn) await new Promise(resolve => setTimeout(resolve, DISSOLVE));
     if (stopped || design !== chosen) return;
     if (design !== inStill) fillStill(design);
     show3d(drawn && canTurn());
@@ -80,26 +102,57 @@ function newStage(stage: HTMLElement) {
   function choose(design: Design): void {
     chosen = design;
     stage.dataset.can = design.id;
-    for (const button of designButtons) button.ariaPressed = String(Number(button.dataset.design) === design.design);
+    for (const group of groups) {
+      group.hidden = group.dataset.designsOf !== design.series;
+      for (const button of group.querySelectorAll<HTMLElement>('[data-design]')) {
+        button.ariaPressed = String(!group.hidden && Number(button.dataset.design) === design.design);
+      }
+    }
     void show();
   }
 
   function turn(way: number): void {
-    yaw = Math.max(-TURN.limit, Math.min(TURN.limit, yaw + way * TURN.step));
+    yaw = clampYaw(yaw + way * TURN.step);
     stage.dataset.yaw = String(yaw);
-    void viewer?.setPose({ yaw });
+    void viewer?.setPose(pose());
   }
 
   stage.addEventListener('click', ({ target }) => {
     const button = (target as Element).closest<HTMLElement>('[data-design], [data-turn]');
     if (!button) return;
     if (button.dataset.turn) turn(Number(button.dataset.turn));
-    else choose(designs.find(({ design }) => design === Number(button.dataset.design))!);
+    else choose(designs.find(({ series, design }) => series === chosen.series && design === Number(button.dataset.design))!);
   });
+
+  const firstOf = (series: string) => {
+    const own = designs.filter(design => design.series === series);
+    return own.find(({ view }) => view === 'cutout') ?? own[0];
+  };
 
   return {
     element: stage,
     hasCutOut: cutOuts.length > 0,
+
+    /** Shows another of the stage's series, from its first design. */
+    showSeries(series: string): void {
+      const design = firstOf(series);
+      if (!design || series === chosen.series) return;
+      stage.dataset.series = series;
+      stage.ariaLabel = groups.find(({ dataset }) => dataset.designsOf === series)?.dataset.label ?? null;
+      choose(design);
+    },
+
+    /** Fetches the picture a series starts with, so that it is there when the series is chosen. */
+    prepare(series: string): void {
+      const design = firstOf(series);
+      if (design) void loaded(design.file);
+    },
+
+    /** Turns the can by some degrees on top of the turn buttons, within the same limit. */
+    leanBy(degrees: number): void {
+      lean = degrees;
+      void viewer?.setPose(pose(), { duration: FOLLOW });
+    },
 
     async mount(): Promise<void> {
       const { mountCan } = await import('./can.js');
@@ -110,7 +163,7 @@ function newStage(stage: HTMLElement) {
         can: (chosen.view === 'cutout' ? chosen : cutOuts[0])!.id,
         lighting: 'light',
         idle: false,
-        restYaw: TURN.rest,
+        restYaw: pose().yaw,
         fit: 0.77,                    // the can comes out as large as in the still (.viewer in stage.css)
         shadowColor: '#1B1A22',
         shadowOpacity: 0.42,
@@ -122,6 +175,7 @@ function newStage(stage: HTMLElement) {
       viewer = made;
       made.canvas!.addEventListener('webglcontextlost', () => { lost = true; void show(); });
       made.canvas!.addEventListener('webglcontextrestored', () => { lost = false; void show(); });
+      void viewer.setPose(pose(), { duration: 0 });   // the page may have scrolled meanwhile
       await show();
     },
 
@@ -143,6 +197,7 @@ async function loaded(address: string): Promise<void> {
 
 export function startStages(): () => void {
   const stages = [...document.querySelectorAll<HTMLElement>('[data-stage]')].map(newStage);
+  for (const stage of stages) running.set(stage.element, stage);
 
   // A page gets one WebGL context, so the first stage near the screen has the viewer for as long as
   // the page is open. Any other stage keeps its still, and its design buttons work all the same.
@@ -164,6 +219,7 @@ export function startStages(): () => void {
     clearTimeout(timer);
     near.disconnect();
     for (const stage of stages) stage.stop();
+    running.clear();
   };
 }
 

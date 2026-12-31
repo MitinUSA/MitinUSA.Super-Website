@@ -56,7 +56,7 @@ export interface Product {
 export interface Brand { id: string; name: string; status: Status }
 
 const HERO_LIMIT = 6;
-const SHOWCASE_CUTOUTS = 3;
+const SHOWCASE_DESIGNS = 3;
 
 /** The records this build may show. */
 export function visible<T extends { status: Status }>(items: T[], mode: BuildMode): T[] {
@@ -107,8 +107,54 @@ export function heroSeries(all: Series[], mode: BuildMode): Series[] {
     .slice(0, HERO_LIMIT);
 }
 
-export function showcaseSeries(all: Series[], mode: BuildMode): Series | null {
-  return byOrder(visible(all, mode)).find(s => cutouts(s, mode).length >= SHOWCASE_CUTOUTS) ?? null;
+/**
+ * The series whose cans stand side by side on Home: the first with every design cut out, and enough of
+ * them. One in `except` (the hero's) is taken only when there is no other.
+ */
+export function showcaseSeries(all: Series[], mode: BuildMode, except: Series[] = []): Series | null {
+  const fit = byOrder(visible(all, mode))
+    .filter(s => seriesState(s, mode) === 'full' && s.designs! >= SHOWCASE_DESIGNS);
+  return fit.find(({ id }) => !except.some(other => other.id === id)) ?? fit[0] ?? null;
+}
+
+/** What a series' placard says: the facts its record holds, and nothing for the ones it lacks. */
+export function seriesFacts({ brand, name, flavor, size, caseSize, designs }: Series): { label: string; value: string }[] {
+  return [
+    { label: 'Brand', value: brand },
+    { label: 'Series', value: name },
+    { label: 'Flavor', value: flavor?.value },
+    { label: 'Size', value: size?.value },
+    { label: 'Case', value: caseSize?.value },
+    { label: 'Designs', value: designs?.toString() },
+  ].flatMap(({ label, value }) => value === undefined ? [] : [{ label, value }]);
+}
+
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four'];
+
+export interface Caption {
+  kind: 'flavor' | 'size' | 'designs';
+  /** The small words above and below the large ones. */
+  above?: string;
+  large: string;
+  below?: string;
+}
+
+/** The captions of the exhibit on Home, in their order. One whose fact is not known is left out. */
+export function exhibitCaptions({ name, flavor, size, caseSize, origin, designs }: Series): Caption[] {
+  const captions: Caption[] = [];
+  if (flavor) captions.push({ kind: 'flavor', above: 'Flavor', large: flavor.value });
+  if (size) {
+    const below = origin?.value ?? (caseSize && `Case, ${caseSize.value}`);
+    captions.push({ kind: 'size', large: size.value, ...(below && { below }) });
+  }
+  if (designs) {
+    captions.push({
+      kind: 'designs',
+      large: `${NUMBER_WORDS[designs] ?? designs} ${designs === 1 ? 'design' : 'designs'}`,
+      below: `in the ${name} series.`,
+    });
+  }
+  return captions;
 }
 
 export function categoriesWithContent(series: Series[], products: Product[], mode: BuildMode): Array<'high-up' | 'kitkat' | 'ramen'> {

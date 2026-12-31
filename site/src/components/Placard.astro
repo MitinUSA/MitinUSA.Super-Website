@@ -11,7 +11,8 @@ const { facts, toConfirm } = Astro.props;
 ---
 <div class="placard">
   <dl>
-    {facts.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    {facts.map(({ label, value }) => <div data-fact={label.toLowerCase()}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl>
   {toConfirm && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+  <slot />
 </div>

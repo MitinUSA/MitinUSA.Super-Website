@@ -1,0 +1,63 @@
+---
+// The first screen of Home: the tagline, what MITIN does, and the hero series on their plinth. The slot
+// is the exhibit, which goes on from here in the same room. Without a series to show, the words stand
+// alone on Paper in the daylight. The series change is scripts/hero.ts.
+import '../styles/room.css';
+import '../styles/home.css';
+import { seriesFacts, type Series } from '../lib/catalog.ts';
+import CanStage from './CanStage.astro';
+import Placard from './Placard.astro';
+import Plinth from './Plinth.astro';
+import SeriesSwitcher from './SeriesSwitcher.astro';
+
+interface Props {
+  /** The series to switch between. The first shows first. */
+  series: Series[];
+  /** What MITIN does, in one sentence. */
+  sentence: string;
+}
+const { series, sentence } = Astro.props;
+
+// What scripts/hero.ts paints the page with. Everything else about a series is already on the page.
+const island = JSON.stringify(series.map(({ id, room, lettering }) => ({ id, room, lettering }))).replaceAll('<', '\\u003c');
+/** The lines the switcher takes on the plinth: three names fit on one. */
+const rows = series.length < 2 ? 0 : series.length <= 3 ? 1 : 2;
+---
+<section class:list={['home', series.length === 0 && 'bare']} data-home style={`--rows:${rows};--columns:${Math.ceil(series.length / Math.max(1, rows))}`}>
+  <div class="pin" data-pin>
+    <div class="hero">
+      <div class="daylight" aria-hidden="true">{Array.from({ length: 6 }, () => <i></i>)}</div>
+      <h1 data-leaves><span>MEETING</span> <span>HAPPINESS!</span></h1>
+      <div class="lead" data-leaves>
+        <p>{sentence}</p>
+        <div class="acts">
+          <button class="btn" type="button" data-open-list>Start an inquiry</button>
+          <a class="tlink" href="/products/">Browse the range</a>
+        </div>
+      </div>
+      {series.length > 0 && (
+        <Plinth>
+          <div class="exhibit-stand">
+            <CanStage series={series} main />
+            {series.length > 1 && <SeriesSwitcher series={series} />}
+          </div>
+        </Plinth>
+        <div class="labels" data-leaves>
+          {series.map((item, i) => (
+            <div data-of={item.id} hidden={i > 0}>
+              <Placard facts={seriesFacts(item)} toConfirm={item.status === 'hold'}>
+                <a class="more" href={`/products/sparkling-water/${item.id}/`}>See this series</a>
+              </Placard>
+            </div>
+          ))}
+        </div>
+        <script type="application/json" data-hero-series set:html={island} />
+      )}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<script>
+  import '../scripts/hero.ts';
+</script>

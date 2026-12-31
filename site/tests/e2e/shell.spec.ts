@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
-// The throwaway rooms of Task 4: Home is Snoopy Pastel, the style guide is Hangyodon.
-const HOME_ROOM = 'rgb(195, 210, 227)';
+// Home starts in the first hero series' room, Kuromi Goth. The style guide is Hangyodon.
+const HOME_ROOM = 'rgb(211, 197, 223)';
 const GUIDE_ROOM = 'rgb(183, 218, 221)';
 const PAPER = 'rgb(244, 241, 234)';
 const WHITE = 'rgb(255, 255, 255)';
@@ -29,9 +29,11 @@ test('Tab reaches every control of the top bar, footer and preview strip, each w
     return controls.map((el, i) => ({ stop: String(i), text: el.textContent?.trim() }));
   });
   expect(expected.length).toBeGreaterThanOrEqual(7);
+  // The page's own controls stand between the bar and the footer.
+  const own = await page.locator('main :is(a, button, [tabindex]):visible').count();
 
   const reached = new Set<string>();
-  for (let i = 0; i < expected.length + 5; i += 1) {
+  for (let i = 0; i < expected.length + own + 5; i += 1) {
     await page.keyboard.press('Tab');
     const focus = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement;
@@ -128,7 +130,7 @@ test('the link to the page being read is marked, also after a page change', asyn
   await expect(marked).toHaveText(['Products', 'Products', 'Products']);
   for (const link of await marked.all()) await expect(link).toHaveAttribute('aria-current', 'page');
   await page.locator('header').getByRole('link', { name: 'MITIN, home' }).click();
-  await expect(page).toHaveTitle('MITIN');
+  await expect(page).toHaveTitle('MITIN: imported snacks and drinks for stores');
   await expect(marked).toHaveCount(0);
 });
 
