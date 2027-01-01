@@ -95,7 +95,7 @@ The site is a gallery in daylight, in full color. Every screen is one vivid wall
 - **The room.** A flat, vivid wall color, with a wide soft light behind the product and a soft shadow under it.
 - **The product.** The largest thing on the screen. It stands in front of the wall on its shadow. There is no plinth.
 - **The facts.** Plain text set on the wall: series, flavor, size, origin, case size, number of designs. There is no placard box.
-- **The wall lettering.** The tagline on Home's first screen, and the series name in the exhibit and on a series page, set very large across the top of the wall. The product may cover the lowest fifth of the letters and no more.
+- **The wall lettering.** The tagline on Home's first screen, and the series name in the exhibit and on a series page, set very large across the top of the wall. The product may cover the lowest fifth of the letters and no more, and it never hides the tail of a letter: a name with g, j, p, q or y in the line above the product stands clear of it, so that "Hangyodon" cannot read as "Hanguodon".
 - **The repaint.** Changing the series changes the wall color, the lettering, the can, the facts and the thumbnails together. This is the signature moment. The top bar and the page's other colored areas follow the same room color.
 
 Everything else is quiet: a white ground, near-black text, black for actions.
