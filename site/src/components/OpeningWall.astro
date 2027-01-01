@@ -1,0 +1,47 @@
+---
+// What Wholesale, About and Contact open on: one wall with the page's title as lettering and one product, a
+// can or a shipping carton, that stands beside it or below it (styles/wall.css). Without a picture the
+// lettering stands alone. It is the first thing in <main>; the page gives Base the same wall as its room, so
+// that the top bar stands on it.
+import '../styles/wall.css';
+import { Picture } from 'astro:assets';
+import type { Cut } from '../lib/cans.ts';
+import type { Picture as PictureRecord } from '../lib/catalog.ts';
+import { letteringStyle } from '../lib/lettering.ts';
+import { wallStyle } from '../lib/palette.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import CutCan from './CutCan.astro';
+
+interface Props {
+  title: string;
+  /** The wall's color, one of the ten in lib/palette.ts. */
+  room: string;
+  /** The product: a can, or else a carton. */
+  cut?: Cut;
+  carton?: PictureRecord;
+}
+const { title, room, cut, carton } = Astro.props;
+
+/** The product's width to its height. */
+const ratio = cut ? (cut.right - cut.left) / (cut.bottom - cut.top) : carton ? carton.width / carton.height : undefined;
+const QUALITY = 70;
+/** The file as it is and one of two thirds, and how wide the whole picture is where its product has the height of --product in wall.css. */
+function size({ width }: PictureRecord, productHeight: number) {
+  const part = (width / productHeight).toFixed(3);
+  return {
+    widths: [Math.round(width * 2 / 3), width],
+    sizes: `(min-width:960px) calc(${part} * .74 * max(420px, min(40vw, 62vh))), min(calc(${part} * .7 * max(420px, 62vh)), calc(94vw * ${(width / (productHeight * ratio!)).toFixed(3)}))`,
+  };
+}
+---
+<section class="opening" style={wallStyle(room)}>
+  <div style={`${letteringStyle(title)}${ratio ? `;--ratio:${ratio.toFixed(4)}` : ''}`}>
+    <h1 class="lettering">{title}</h1>
+    {(cut || carton) && (
+      <div class="stands">
+        {cut ? <CutCan can={cut} alt={cut.picture.alt} {...size(cut.picture, cut.bottom - cut.top)} loading="eager" quality={QUALITY} />
+          : carton && <Picture src={pictureFile(carton.file)} alt={`Shipping carton, ${carton.alt}`} {...size(carton, carton.height)} loading="eager" {...listPicture} quality={QUALITY} />}
+      </div>
+    )}
+  </div>
+</section>

@@ -7,21 +7,39 @@ import { fileURLToPath } from 'node:url';
 
 const site = fileURLToPath(new URL('../', import.meta.url));
 
-/** The folder with series/, products/ and brands/. CONTENT_DIR names another one, from the site folder. */
+/** The folder with series/, products/, brands/ and texts/. CONTENT_DIR names another one, from the site folder. */
 export const contentFolder = path.resolve(site, process.env.CONTENT_DIR || 'src/content');
 
 const ITEM = ['id', 'category', 'brand', 'name', 'order', 'status', 'pictures'];
-const KEYS = { series: [...ITEM, 'family'], products: ITEM, brands: ['id', 'name', 'status'] };
+const KEYS = { series: [...ITEM, 'family'], products: ITEM, brands: ['id', 'name', 'status'], texts: ['id', 'page', 'order', 'body', 'status', 'source'] };
 const PICTURE_KEYS = ['file', 'kind', 'status', 'width', 'height', 'alt'];
 const COLOR = /^#[0-9A-F]{6}$/;
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const missing = (value, keys) => keys.filter(key => value[key] === undefined).map(key => `"${key}" is missing`);
 
+/** What is wrong with the values of a text that has all its keys. */
+function textFaults(text) {
+  const found = [];
+  const oneOf = (key, ...values) => {
+    if (!values.includes(text[key])) found.push(`"${key}" is ${JSON.stringify(text[key])}, not ${values.map(value => `"${value}"`).join(' or ')}`);
+  };
+  oneOf('page', 'about', 'privacy');
+  oneOf('status', 'confirmed', 'hold');
+  if (!Number.isInteger(text.order)) found.push(`"order" is ${JSON.stringify(text.order)}, not a whole number`);
+  for (const key of ['id', 'heading', 'body', 'source']) {
+    if (text[key] === undefined) continue;   // only "heading" may be left out
+    if (typeof text[key] !== 'string') found.push(`"${key}" is not a text`);
+    else if (!text[key].trim()) found.push(`"${key}" is empty`);
+  }
+  return found;
+}
+
 /** What is wrong with a record of this kind. */
 function faults(kind, record) {
   if (!isObject(record)) return ['is not a record'];
   const found = missing(record, KEYS[kind]);
+  if (kind === 'texts') return found.length ? found : textFaults(record);
   for (const key of ['room', 'lettering']) {
     if (record[key] !== undefined && !COLOR.test(record[key])) found.push(`"${key}" is ${JSON.stringify(record[key])}, not a color written as #RRGGBB in capitals`);
   }

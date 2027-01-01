@@ -55,10 +55,6 @@
 .field:not(.plain .field)::before { content: ''; position: absolute; z-index: -1; inset: auto 3% 1%; height: 15%; background: radial-gradient(closest-side, color-mix(in oklab, var(--floor), var(--ink) 45%), transparent); }
 .field > .cut, .field picture > img { flex: none; transition: translate var(--t-hover) var(--ease-enter); }
 
-/* One can out of its picture (CutCan.astro). */
-.cut { position: relative; display: block; overflow: hidden; }
-.cut img { position: absolute; max-width: none; height: auto; }
-
 /* Cans stand close: four, or three larger ones, with the inner ones a step in front. One alone is larger still. */
 .field .cut { height: 84cqh; margin: 0 -2.2cqw 5cqh; }
 .of-4 .cut { height: 66cqh; margin-bottom: 9cqh; }

@@ -176,6 +176,26 @@ test('check-rooms.mjs: two series that follow each other in the series switcher 
   ]);
 });
 
+const ABOUT = 'texts/about-02.json';
+const contentErrors = (change: (record: any) => void) => {
+  const { status, errors } = check('check-content.mjs', ABOUT, edit(change));
+  assert.equal(status, 1);
+  return errors;
+};
+
+test('check-content.mjs: two texts of one page may not have the same place, and two of different pages may', () => {
+  // privacy-02 has the same place as about-02 in the records as they are, which pass.
+  assert.deepEqual(contentErrors(record => { record.order = 1; }), ['content/texts/about-02.json: "order" is 1, as in content/texts/about-01.json']);
+});
+
+test('check-content.mjs: a text has the id its file is named for, and no other has it', () => {
+  assert.deepEqual(contentErrors(record => { record.id = 'about-2'; }), ['content/texts/about-02.json: "id" is "about-2", not the name of its file']);
+  assert.deepEqual(contentErrors(record => { record.id = 'about-01'; }), [
+    'content/texts/about-02.json: "id" is "about-01", not the name of its file',
+    'content/texts/about-02.json: "id" is "about-01", as in content/texts/about-01.json',
+  ]);
+});
+
 const cases: { name: string; tools: string[]; file?: string; change: (text: string) => string; says: RegExp }[] = [
   { name: 'a picture without "file"', tools: ['check-content.mjs'], change: edit(({ pictures }) => { delete pictures[0].file; }), says: /picture 1: "file" is missing/ },
   { name: 'a cut-out without "design"', tools: ['check-content.mjs'], change: edit(({ pictures }) => { delete pictures[1].design; }), says: /picture 2: a cut-out needs its "design"/ },
@@ -183,6 +203,11 @@ const cases: { name: string; tools: string[]; file?: string; change: (text: stri
   { name: 'a series without "order"', tools: ['check-rooms.mjs'], change: edit(record => { delete record.order; }), says: /"order" is missing/ },
   { name: 'a room that is no color', tools: ['check-rooms.mjs', 'check-content.mjs'], change: edit(record => { record.room = '#FFB87'; }), says: /"room" is "#FFB87", not a color/ },
   { name: 'lettering that is a number', tools: ['check-rooms.mjs'], change: edit(record => { record.lettering = 75543; }), says: /"lettering" is 75543, not a color/ },
+  { name: 'a text without a body', tools: ['check-content.mjs'], file: ABOUT, change: edit(record => { delete record.body; }), says: /"body" is missing/ },
+  { name: 'a text with an empty source', tools: ['check-content.mjs'], file: ABOUT, change: edit(record => { record.source = ' '; }), says: /"source" is empty/ },
+  { name: 'a text with a status of its own', tools: ['check-content.mjs'], file: ABOUT, change: edit(record => { record.status = 'draft'; }), says: /"status" is "draft", not "confirmed" or "hold"/ },
+  { name: 'a text for a page that takes none', tools: ['check-content.mjs'], file: ABOUT, change: edit(record => { record.page = 'contact'; }), says: /"page" is "contact", not "about" or "privacy"/ },
+  { name: 'a text whose place is no whole number', tools: ['check-content.mjs'], file: ABOUT, change: edit(record => { record.order = '2'; }), says: /"order" is "2", not a whole number/ },
   { name: 'a file that is not JSON', tools: ['check-rooms.mjs', 'check-content.mjs'], change: text => text.slice(0, -10), says: /cannot be read/ },
   { name: 'a list in place of a record', tools: ['check-rooms.mjs', 'check-content.mjs'], change: () => '[]', says: /is not a record/ },
 ];

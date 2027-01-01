@@ -7,6 +7,7 @@ import { invitation } from '../lib/home-walls.ts';
 import { FAIRE } from '../lib/nav.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import StartInquiry from './StartInquiry.astro';
 
 const CARTON = { widths: [480, 740, 1100], sizes: '(min-width: 960px) 52vw, 90vw' };
 
@@ -21,7 +22,7 @@ const { room, boxed } = invitation(Astro.props.series, mode());
     <div class="invite">
       <h2 id="wholesale-title" class="lettering">Bring the collection to your shelves.</h2>
       <div class="acts">
-        <button class="btn" type="button" data-open-list>Start an inquiry</button>
+        <StartInquiry />
         <a class="tlink" href={FAIRE} rel="noopener">MITIN on Faire</a>
       </div>
     </div>

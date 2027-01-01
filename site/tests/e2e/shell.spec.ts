@@ -1,8 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import type { Brand, Product, Series } from '../../src/lib/catalog.ts';
+import { footItems, navItems } from '../../src/lib/nav.ts';
 import { WALLS } from '../../src/lib/palette.ts';
-import { rgb, roomColor, seriesOf } from './pages.ts';
+import { ADDRESS, pagesBuilt, type PageId } from '../../src/lib/site-pages.ts';
+import type { Text } from '../../src/lib/texts.ts';
+import { records, rgb, roomColor, seriesOf, sideways } from './pages.ts';
 
 // Home starts in the first hero series' room, Kuromi Goth. The style guide is Hangyodon.
 const HOME_ROOM = 'rgb(210, 172, 255)';
@@ -300,6 +304,143 @@ test('the link to the page being read is marked, also after a page change', asyn
   await page.locator('header').getByRole('link', { name: 'MITIN, home' }).click();
   await expect(page).toHaveTitle('MITIN: imported snacks and drinks for stores');
   await expect(marked).toHaveCount(0);
+});
+
+/** The pages the preview has, by the same rule as the site. */
+const BUILT = pagesBuilt({
+  series: records<Series>('series'), products: records<Product>('products'), brands: records<Brand>('brands'), texts: records<Text>('texts'),
+}, 'preview');
+const EVERY = new Set(Object.keys(ADDRESS) as PageId[]);
+/** Adds the links of the pages that are still to come, in their places, to a bar or a footer. */
+const addMissing = (page: Page, nav: string, labels: string[]) => page.locator(nav).evaluate((el, labels) => {
+  const old = [...el.children] as HTMLElement[];
+  el.replaceChildren(...labels.map(label => {
+    const found = old.find(link => link.textContent === label);
+    if (found) return found;
+    const link = old[0]!.cloneNode(true) as HTMLElement;
+    link.textContent = label;
+    return link;
+  }));
+}, labels);
+
+test('the bar, the phone menu and the footer have the links of the pages that are built, and each leads to a file', async ({ page }) => {
+  await page.goto('index.html');
+  for (const [nav, items] of [['header .links', navItems(BUILT)], ['#menu nav', navItems(BUILT)], ['footer .foot-nav', footItems(BUILT)]] as const) {
+    const links = page.locator(`${nav} a`);
+    await expect(links).toHaveText(items.map(({ label }) => label));
+    for (const [i, { href }] of items.entries()) {
+      // The preview writes every address as a relative one that names the file.
+      await expect(links.nth(i)).toHaveAttribute('href', `${href.slice(1)}index.html`);
+      expect((await page.request.get(await links.nth(i).evaluate((a: HTMLAnchorElement) => a.href))).status(), href).toBe(200);
+    }
+  }
+});
+
+test('the bar has room for its four links: one line, nothing touching, nothing cut off', async ({ page }, { project }) => {
+  test.skip(project.name !== 'desktop', 'one browser window is resized');
+  await page.goto('index.html');
+  await page.evaluate(() => document.fonts.ready);
+  const labels = navItems(EVERY).map(({ label }) => label);
+  await addMissing(page, 'header .links', labels);
+  await page.locator('header [data-inquiry-count]').evaluate(el => { el.textContent = '42'; });
+  for (const width of [960, 980, 1024, 1100, 1180, 1181, 1280, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator('header .links a')).toHaveText(labels);
+    const { bar, inner, parts } = await page.locator('header').evaluate(el => {
+      const { paddingLeft, paddingRight } = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const parts = [...el.querySelectorAll<HTMLElement>('a, button')].filter(part => part.checkVisibility()).map(part => {
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        const { left, right, top, bottom, height } = part.getBoundingClientRect();
+        const words = range.getBoundingClientRect();
+        return { text: part.textContent!.trim(), left, right, top, bottom, height, words: { left: words.left, right: words.right, height: words.height } };
+      });
+      return { bar: { top: box.top, bottom: box.bottom, height: box.height }, inner: [box.left + parseFloat(paddingLeft), box.right - parseFloat(paddingRight)] as const, parts };
+    });
+    const said = `${width} px`;
+    expect(bar.height, said).toBe(72);
+    expect(parts.length, said).toBe(7);   // the logo, four links, the list and the button
+    for (const [i, part] of parts.entries()) {
+      const name = `${part.text}, ${said}`;
+      expect(part.height, name).toBe(44);
+      expect(part.words.height, `${name}: one line`).toBeLessThan(45);
+      expect(part.top, name).toBeGreaterThanOrEqual(bar.top);
+      expect(part.bottom, name).toBeLessThanOrEqual(bar.bottom);
+      expect(part.words.left, name).toBeGreaterThanOrEqual(part.left - .5);
+      expect(part.words.right, name).toBeLessThanOrEqual(part.right + .5);
+      expect(part.left, name).toBeGreaterThanOrEqual(inner[0] - .5);
+      expect(part.right, name).toBeLessThanOrEqual(inner[1] + .5);
+      if (i > 0) expect(part.left - parts[i - 1]!.right, `between ${parts[i - 1]!.text} and ${name}`).toBeGreaterThanOrEqual(17.5);
+    }
+    expect(await sideways(page), said).toBe(0);
+  }
+});
+
+test('the footer has room for its six links', async ({ page }, { project }) => {
+  await page.goto('index.html');
+  await page.evaluate(() => document.fonts.ready);
+  const labels = footItems(EVERY).map(({ label }) => label);
+  await addMissing(page, 'footer .foot-nav', labels);
+  const { width, height } = page.viewportSize()!;
+  for (const at of project.name === 'desktop' ? [320, 600, 640, 959, 960, 1180, 1181, width] : [width]) {
+    await page.setViewportSize({ width: at, height });
+    const said = `${at} px`;
+    await expect(page.locator('footer .foot-nav a')).toHaveText(labels);
+    // The blocks beside each other, and the links among themselves.
+    for (const group of ['.foot-top > *', '.foot-nav a']) {
+      const { inner, boxes } = await page.locator('footer').evaluate((el, group) => {
+        const { paddingLeft, paddingRight } = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        const boxes = [...el.querySelectorAll(group)].filter(part => part.checkVisibility()).map(part => {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          const own = part.getBoundingClientRect(), words = range.getBoundingClientRect();
+          return { text: part.textContent!.trim().slice(0, 20), left: own.left, right: Math.max(own.right, words.right), top: own.top, bottom: own.bottom, height: own.height };
+        });
+        return { inner: [box.left + parseFloat(paddingLeft), box.right - parseFloat(paddingRight)] as const, boxes };
+      }, group);
+      for (const [i, a] of boxes.entries()) {
+        expect(a.left, `${a.text}, ${said}`).toBeGreaterThanOrEqual(inner[0] - .5);
+        expect(a.right, `${a.text}, ${said}`).toBeLessThanOrEqual(inner[1] + .5);
+        if (group === '.foot-nav a') expect(a.height, `${a.text}, ${said}`).toBe(44);
+        for (const b of boxes.slice(i + 1)) {
+          const apart = a.right <= b.left + .5 || b.right <= a.left + .5 || a.bottom <= b.top + .5 || b.bottom <= a.top + .5;
+          expect(apart, `${a.text} and ${b.text}, ${said}`).toBe(true);
+        }
+      }
+    }
+    expect((await page.locator('footer').getByText(EMAIL, { exact: true }).boundingBox())!.height, said).toBeLessThan(40);
+    expect(await sideways(page), said).toBe(0);
+  }
+});
+
+test('with several links in the bar the mark moves to the page being read', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 960, 'the narrow bar has no links');
+  await page.goto('index.html');
+  await addMissing(page, 'header .links', navItems(EVERY).map(({ label }) => label));
+  // The bar stays when the page changes, and the added links with it. One leads to the style guide, the others nowhere.
+  await page.locator('header .links a').evaluateAll(links => links.forEach(link => {
+    if (link.textContent !== 'Products') link.setAttribute('href', link.textContent === 'About' ? 'styleguide/index.html' : `${link.textContent}.html`);
+  }));
+  const marked = page.locator('header .links [aria-current]');
+  await expect(marked).toHaveCount(0);
+  for (const [label, title] of [['About', 'Style guide | MITIN'], ['Products', 'The catalog | MITIN'], ['About', 'Style guide | MITIN']] as const) {
+    await page.locator('header .links').getByRole('link', { name: label }).click();
+    await expect(page).toHaveTitle(title);
+    await expect(marked).toHaveText([label]);
+    await expect(marked).toHaveAttribute('aria-current', 'page');
+  }
+});
+
+test('without a Wholesale page "Start an inquiry" opens the inquiry list, in the bar and in the phone menu', async ({ page }) => {
+  await page.goto('index.html');
+  const wide = page.viewportSize()!.width >= 960;
+  if (!wide) await page.getByRole('button', { name: 'Menu' }).click();
+  const place = page.locator(wide ? 'header' : '#menu');
+  await expect(place.getByRole('link', { name: 'Start an inquiry' })).toHaveCount(0);
+  await place.getByRole('button', { name: 'Start an inquiry' }).click();
+  await expect(page.getByRole('dialog', { name: 'Inquiry list' })).toBeVisible();
 });
 
 test('the room carries over to the next page with no white frame', async ({ page }) => {

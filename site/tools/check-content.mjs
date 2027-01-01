@@ -1,4 +1,5 @@
-// Checks the content records against the picture files and the can measurements. Runs before every build.
+// Checks the content records against the picture files and the can measurements, and the texts
+// against each other. Runs before every build.
 // Usage: node tools/check-content.mjs   (CONTENT_DIR names another records folder than src/content)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -32,6 +33,7 @@ const problem = text => problems.push(text);
 
 const records = [...await readRecords('series', problem), ...await readRecords('products', problem)];
 await readRecords('brands', problem);
+const texts = await readRecords('texts', problem);
 const allRead = problems.length === 0;
 
 for (const [name, { pictures: listed }] of records) {
@@ -52,6 +54,19 @@ for (const [name, { pictures: listed }] of records) {
     }
   }
 }
+
+/** The first text with this id, and the first in this place of its page. */
+const firstWith = new Map();
+for (const [name, { id, page, order }] of texts) {
+  const record = `content/${name}`;
+  if (id !== path.parse(name).name) problem(`${record}: "id" is "${id}", not the name of its file`);
+  for (const [key, value, said] of [['id', id, `"id" is "${id}"`], ['order', `${page} ${order}`, `"order" is ${order}`]]) {
+    const first = firstWith.get(`${key} ${value}`);
+    if (first) problem(`${record}: ${said}, as in ${first}`);
+    else firstWith.set(`${key} ${value}`, record);
+  }
+}
+
 // A record that could not be read may be the one that has the picture.
 if (allRead) for (const file of measured) {
   if (!cutouts.has(file)) problem(`data/cans.json: ${file} is not a cut-out picture of any record`);

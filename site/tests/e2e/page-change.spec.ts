@@ -15,7 +15,8 @@ const kitkat = orderedRecords<Product>('products').filter(({ category }) => cate
 /** A series with a stage on the style guide. */
 const staged = orderedRecords<Series>('series').find(({ id }) => id === 'hangyodon')!;
 
-const title = (page: Page) => page.getByRole('heading', { level: 1 });
+/** The first one: the style guide has samples of the opening wall further down, whose titles are main headings too. */
+const title = (page: Page) => page.getByRole('heading', { level: 1 }).first();
 const count = (page: Page) => page.locator('header [data-inquiry-count]');
 const stage = (page: Page) => page.locator('[data-stage]');
 const choose = (page: Page, { name }: Series) => page.getByRole('group', { name: 'Choose a series' }).getByRole('button', { name, exact: true }).click();

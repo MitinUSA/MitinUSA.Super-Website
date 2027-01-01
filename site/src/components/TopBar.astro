@@ -1,10 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import { mode } from '../lib/catalog.ts';
+import { builtPages } from '../lib/built-pages.ts';
 import { navItems } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
+import StartInquiry from './StartInquiry.astro';
 
-const items = navItems(mode());
+const items = navItems(await builtPages());
 ---
 <header class="bar" transition:persist="bar">
   <a class="brand" href="/" aria-label="MITIN, home">
@@ -19,7 +20,7 @@ const items = navItems(mode());
       <span class="lb-long">Inquiry list</span><span class="lb-short">List</span>
       <span class="count" data-inquiry-count>0</span>
     </button>
-    <button class="btn btn-s" type="button" data-open-list>Start an inquiry</button>
+    <StartInquiry class="btn btn-s" />
     <button class="menubtn" type="button" data-open-menu aria-haspopup="dialog">Menu</button>
   </div>
 </header>

@@ -1,6 +1,7 @@
 /* What pages with a wall share: the lettering on it, a first screen with a can, one can out of a lineup photo,
-   and the facts. What is a page's own is in home.css and room.css. The build does not keep the order of
-   the style sheets, so a rule here that overrides one of stage.css is the more specific of the two. */
+   the facts, and the opening wall with the texts below it. What is a page's own is in home.css and room.css.
+   The build does not keep the order of the style sheets, so a rule here that overrides one of stage.css is
+   the more specific of the two. */
 
 /* The large letters on a wall. The page gives them their size. */
 .lettering { color: var(--deep); font-family: var(--display); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
@@ -64,3 +65,64 @@
 .facts dl > div { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); }
 .facts dd { font-weight: 600; overflow-wrap: break-word; }
 .facts .to-confirm { border-color: currentcolor; color: var(--ink); }
+
+/* What Wholesale, About and Contact open on (OpeningWall.astro). The wall runs up behind the top bar. Its
+   product has --ratio, its width to its height, and is as high as 70% of the wall or more; only a carton, which
+   is twice as wide as high, is lower where the wall is too narrow for that. --one and --split are the title's
+   width in em on one line and on two (letteringStyle in lib/lettering.ts). */
+.opening { container-type: inline-size; overflow: clip; background: var(--room); }
+/* On its page the wall is the page's own room, so that its color moves with the top bar's when the page changes. */
+main > .opening { --room: inherit !important; --deep: inherit !important; --soft: inherit !important; --floor: inherit !important; }
+.opening > div {
+  --ratio: 0;
+  --inside: calc(100cqi - 2 * var(--margin));
+  --tall: max(420px, min(40cqi, 62svh));
+  --product: min(.74 * var(--tall), .67 * var(--inside) / max(var(--ratio), .01));
+  --foot: clamp(28px, .08 * var(--tall), 52px);
+  /* What the product leaves for the words. */
+  --beside: calc(var(--inside) - var(--product) * var(--ratio) - clamp(24px, 3cqi, 56px));
+  --fs: max(min(var(--beside) / var(--one), .36 * var(--tall), 220px), min(var(--beside) / var(--split), .27 * var(--tall), 160px));
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  height: var(--tall);
+  padding: var(--bar) var(--margin) var(--foot);
+}
+.opening h1 { max-width: var(--beside); font-size: var(--fs); line-height: .88; }
+.opening .stands { position: relative; display: flex; flex: none; height: var(--product); }
+.opening .stands > * { height: 100%; }
+.opening .stands > picture { display: block; aspect-ratio: var(--ratio); }
+.opening .stands > picture img { width: 100%; height: 100%; }
+/* The shadow it stands on. */
+.opening .stands::before { content: ''; position: absolute; z-index: -1; inset: auto -9% calc(-.045 * var(--product)); height: calc(.12 * var(--product)); --shade: color-mix(in oklab, var(--floor), var(--ink) 55%); background: radial-gradient(closest-side, var(--shade), color-mix(in oklab, var(--shade) 55%, transparent) 45%, transparent); }
+/* A carton stands on a corner, so its shadow reaches further in under it. */
+.opening .stands:has(> picture)::before { inset: auto 4% -5% 2%; height: 30%; background: radial-gradient(closest-side, color-mix(in oklab, var(--floor), var(--ink) 45%), transparent); }
+@media (max-width: 959px) {
+  .opening > div {
+    /* A carton takes the width, and the wall is then no higher than it needs. */
+    --wide: calc(94cqi / max(var(--ratio), .01));
+    --tall: max(420px, min(var(--wide) / .7, 62svh));
+    --product: min(.702 * var(--tall), var(--wide));
+    --foot: 14px;
+    /* The lettering's height, between the bar and the product. */
+    --above: calc(var(--tall) - var(--bar) - var(--product) - var(--foot) - 10px);
+    --fs: max(min(var(--inside) / var(--one), var(--above) / .9, 120px), min(var(--inside) / var(--split), var(--above) / 1.8, 120px));
+    flex-direction: column;
+    align-items: start;
+  }
+  .opening h1 { max-width: none; }
+  .opening .stands { align-self: center; }
+}
+/* Lettering alone: no more bare wall than the lowest wall has. */
+.opening > div:not(:has(> .stands)) { --tall: 420px; --product: 0px; --foot: clamp(28px, 4cqi, 44px); }
+@media (max-width: 959px) { .opening > div:not(:has(> .stands)) { justify-content: end; } }
+
+/* The texts of a page (PageTexts.astro), on the White below an opening wall. At most 68 characters to a line: counted in a browser, for
+   letters are narrower than the 0 that "ch" goes by. */
+.texts { display: grid; gap: var(--s-5); max-width: 29em; }
+.texts h2 { margin-bottom: var(--s-4); font-size: var(--fs-h3); }
+/* A heading begins a new part. */
+.texts > div + div:has(h2) { margin-top: var(--s-5); }
+.texts .to-confirm { margin-top: var(--s-2); }

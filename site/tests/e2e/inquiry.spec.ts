@@ -72,6 +72,41 @@ test('the drawer shows a loaded picture of the item', async ({ page }) => {
   await expect.poll(() => lines(page).locator('img').first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+test('without a Wholesale page the drawer offers no way to send the list, empty or not', async ({ page }) => {
+  await page.goto('styleguide/index.html');
+  await opener(page).click();
+  await expect(drawer(page).getByText('Nothing collected yet.')).toBeVisible();
+  await expect(drawer(page).getByText('Send this list', { exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await addButton(page, 'hangyodon').click();
+  await opener(page).click();
+  await expect(lines(page)).toHaveCount(1);
+  await expect(drawer(page).getByText('Send this list', { exact: true })).toHaveCount(0);
+});
+
+test('"Send this list" is there only while something is on the list, and closes the drawer', async ({ page }) => {
+  await page.goto('styleguide/index.html');
+  // The link as InquiryDrawer.astro writes it once there is a Wholesale page. Here it leads to a part of this page.
+  await page.locator('#inquiry-list').evaluate(el => el.querySelector('.dr-foot')!
+    .insertAdjacentHTML('afterbegin', '<a class="btn" href="styleguide/index.html#walls" data-send hidden>Send this list</a>'));
+  const send = drawer(page).getByRole('link', { name: 'Send this list' });
+  await opener(page).click();
+  await expect(drawer(page)).toBeVisible();
+  await expect(send).toBeHidden();
+  await page.keyboard.press('Escape');
+  await addButton(page, 'hangyodon').click();
+  await opener(page).click();
+  await expect(send).toBeVisible();
+  await drawer(page).getByRole('button', { name: 'Remove Hangyodon' }).click();
+  await expect(send).toBeHidden();
+  await page.keyboard.press('Escape');
+  await addButton(page, 'hangyodon').click();
+  await opener(page).click();
+  await send.click();
+  await expect(drawer(page)).toBeHidden();
+  await expect(page.locator('#walls')).toBeInViewport();
+});
+
 test('after a removal the focus goes to the next line', async ({ page }) => {
   await page.goto('styleguide/index.html');
   for (const id of ['hangyodon', 'kuromi-goth', 'kitkat-01']) await addButton(page, id).click();

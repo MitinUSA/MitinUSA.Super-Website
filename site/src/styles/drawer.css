@@ -62,6 +62,7 @@
 .dr-none { padding-block: var(--s-5); color: var(--graphite); font-size: 16px; line-height: 24px; }
 
 .dr-foot { display: grid; gap: var(--s-4); margin-top: auto; padding-top: var(--s-5); font-size: 16px; line-height: 24px; }
+.dr-foot .btn[hidden] { display: none; }
 .dr-notice { padding: var(--s-3) var(--s-4); border: 1px solid var(--ink); }
 /* 44 px to press, without pushing the lines of the sentence apart. */
 .dr-mail { white-space: nowrap; }

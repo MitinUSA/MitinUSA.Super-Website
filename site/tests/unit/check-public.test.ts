@@ -11,12 +11,17 @@ const picture = (file: string, status: string, kind = 'lineup', width = 1200, he
 const series = (id: string, name: string, status: string, pictures: object[]) =>
   JSON.stringify({ id, category: 'high-up', brand: 'High Up', family: 'x', name, order: 1, status, pictures });
 
+const text = (id: string, page: string, heading: string, body: string, status = 'hold') =>
+  JSON.stringify({ id, page, order: 1, heading, body, status, source: 'x' });
 /** Moon is confirmed, with one picture cleared. The others wait. The brand's id is the category's too. */
 const RECORDS: Files = {
   'series/moon.json': series('moon', 'Moon', 'confirmed', [picture('cans/moon-1.webp', 'cleared', 'cutout'), picture('lineups/moon.webp', 'cleared'), picture('cartons/moon.webp', 'hold', 'carton', 800, 800)]),
   'series/moon-rise.json': series('moon-rise', 'Moon & Rise', 'hold', [picture('cans/moon-rise-1.webp', 'cleared', 'cutout')]),
   'products/ramen-01.json': JSON.stringify({ id: 'ramen-01', category: 'ramen', brand: 'Paldo', name: "Paldo's Best", order: 2, status: 'hold', pictures: [] }),
   'brands/high-up.json': JSON.stringify({ id: 'high-up', name: 'High Up', status: 'hold' }),
+  'texts/about-01.json': text('about-01', 'about', 'What we do', 'It sells the sky.'),
+  'texts/about-02.json': text('about-02', 'about', 'Questions', "The sky's range: day & night."),
+  'texts/about-03.json': text('about-03', 'about', 'Where', 'It is based up there.', 'confirmed'),
 };
 const CLEAN: Files = {
   'index.html': '<h1>Moon</h1><img src="/assets/moon-1.AbC_12.webp">',
@@ -48,6 +53,10 @@ const faults: { name: string; files: Files; says: string }[] = [
   { name: 'a held id in a script, with a design number', files: { 'assets/b.js': '{id:"moon-rise-1"}' }, says: 'assets/b.js: names "moon-rise", which is on hold' },
   { name: 'a held id in a style sheet', files: { 'assets/b.css': '[data-id="ramen-01"] { color: red }' }, says: 'assets/b.css: names "ramen-01", which is on hold' },
   { name: 'a held brand', files: { 'a/index.html': '<li>High Up</li>' }, says: 'a/index.html: names "High Up", which is on hold' },
+  { name: 'the body of a held text, as HTML writes it', files: { 'a/index.html': '<p>The sky&#39;s range:\n  day &amp; night.</p>' }, says: 'a/index.html: holds the text "about-02", which is on hold' },
+  { name: 'the body of a held text in a script', files: { 'assets/b.js': `const text = "The sky's range: day & night."` }, says: 'assets/b.js: holds the text "about-02", which is on hold' },
+  { name: "the held text Home says, on another page than Home", files: { 'about/index.html': '<p>It sells the sky.</p>' }, says: 'about/index.html: holds the text "about-01", which is on hold' },
+  { name: 'another held text on Home', files: { 'index.html': "<p>It sells the sky. The sky's range: day & night.</p>" }, says: 'index.html: holds the text "about-02", which is on hold' },
   { name: 'a page that asks search engines to stay out', files: { 'a/index.html': '<meta name="robots" content="noindex, nofollow">' }, says: 'a/index.html: asks search engines to stay out, which only the preview may' },
   { name: "the style guide's style sheet", files: { 'assets/previewOnly.D4.css': 'p{}' }, says: "assets/previewOnly.D4.css: the style guide's style sheet" },
 ];
@@ -57,6 +66,14 @@ for (const { name, files, says } of faults) {
     assert.deepEqual({ status, errors }, { status: 1, errors: says });
   });
 }
+
+test('the heading of a held text, a confirmed text, and the one sentence Home says are let through', () => {
+  const { status, errors } = check({
+    'index.html': '<h1>Moon</h1><p>It sells the sky.</p>',
+    'a/index.html': '<h2>Questions</h2><h2>What we do</h2><p>It is based up there.</p>',
+  });
+  assert.deepEqual({ status, errors }, { status: 0, errors: '' });
+});
 
 test('without the folder, or with a record it cannot read, it does not pass', () => {
   assert.equal(run('check-public.mjs', '/no/such/folder').status, 1);

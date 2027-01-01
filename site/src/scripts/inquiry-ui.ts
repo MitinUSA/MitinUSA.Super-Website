@@ -61,6 +61,9 @@ function renderDrawer(dialog: HTMLDialogElement): void {
   list.hidden = lines.length === 0;
   dialog.querySelector<HTMLElement>('[data-none]')!.hidden = lines.length > 0;
   dialog.querySelector<HTMLElement>('[data-not-saving]')!.hidden = !notSaving;
+  // Only where the build has a page to send it from.
+  const send = dialog.querySelector<HTMLElement>('[data-send]');
+  if (send) send.hidden = lines.length === 0;
 
   // Replacing the lines drops the focus. It stays on its line, or goes to the one that took its place.
   if (focused === -1) return;
@@ -101,14 +104,15 @@ document.addEventListener('pointerdown', event => { pressedShade = onShade(event
 
 document.addEventListener('click', event => {
   if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLElement>('[data-open-list], [data-add], #inquiry-list :is([data-close], [data-remove])');
+  const button = event.target.closest<HTMLElement>('[data-open-list], [data-add], #inquiry-list :is([data-close], [data-remove], [data-send])');
   if (!button) {
     if (pressedShade && onShade(event)) drawer()?.close();
     return;
   }
   const { add: id } = button.dataset;
   if (button.matches('[data-open-list]')) open();
-  else if (button.matches('[data-close]')) drawer()?.close();
+  // "Send this list" on the page it leads to only scrolls, and the drawer would stand over it.
+  else if (button.matches('[data-close], [data-send]')) drawer()?.close();
   else if (id !== undefined) {
     if (known.has(id)) change(items.includes(id) ? remove(items, id) : add(items, id));
   } else {

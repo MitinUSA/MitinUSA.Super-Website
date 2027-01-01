@@ -1,0 +1,10 @@
+---
+// "Start an inquiry": a link to the page where an inquiry is written and sent, or, in a build without that
+// page, a button that opens the inquiry list.
+import { inquiryPage } from '../lib/built-pages.ts';
+
+interface Props { class?: string }
+const { class: className = 'btn' } = Astro.props;
+const page = await inquiryPage();
+---
+{page ? <a class={className} href={page}>Start an inquiry</a> : <button class={className} type="button" data-open-list>Start an inquiry</button>}

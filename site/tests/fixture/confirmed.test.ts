@@ -8,6 +8,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Brand, Product, Series } from '../../src/lib/catalog.ts';
+import type { Text } from '../../src/lib/texts.ts';
 
 const site = fileURLToPath(new URL('../../', import.meta.url));
 const built = path.join(site, 'dist/fixture');
@@ -18,7 +19,7 @@ const tool = (args: string[], env = {}) => {
   return { status, output: stdout + stderr };
 };
 const read = (file: string, from = built) => readFileSync(path.join(from, file), 'utf8');
-const confirmed = <T extends Series | Product | Brand>(kind: string, from = records) => readdirSync(path.join(from, kind))
+const confirmed = <T extends Series | Product | Brand | Text>(kind: string, from = records) => readdirSync(path.join(from, kind))
   .map(file => JSON.parse(readFileSync(path.join(from, kind, file), 'utf8')) as T).filter(({ status }) => status === 'confirmed');
 const ordered = <T extends { order: number }>(all: T[]) => all.sort((a, b) => a.order - b.order);
 
@@ -78,6 +79,8 @@ const card = (name: string) => pieces(products, /<li class="card/g, '</li>').fin
 test('the made-up records confirm what this test names, and nothing else', () => {
   assert.deepEqual(series.map(({ name }) => name).sort(), [...FULL, BARE_SERIES].sort());
   assert.deepEqual(items.map(({ name }) => name), [KITKAT, BARE_PRODUCT]);
+  // The small trial build confirms the same one.
+  for (const from of [records, small.records]) assert.deepEqual(confirmed<Text>('texts', from).map(({ id }) => id), ['about-01']);
 });
 
 test('Products lists exactly the confirmed records, and its words say so', () => {
@@ -246,6 +249,7 @@ test('nothing in it waits for the owner, and with the real records the gate says
   const wrong = tool(['tools/check-public.mjs', built]);
   assert.equal(wrong.status, 1);
   assert.match(wrong.output, /index\.html: names "Hangyodon", which is on hold/);
+  assert.doesNotMatch(wrong.output, /holds the text/);   // Home's own sentence is let through
   assert.match(wrong.output, /assets\/hangyodon-1\.\S+: made from cans\/hangyodon-1\.webp, which is on hold/);
 });
 

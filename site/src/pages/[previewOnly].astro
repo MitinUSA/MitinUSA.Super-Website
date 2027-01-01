@@ -3,10 +3,16 @@
 import { getCollection } from 'astro:content';
 import AddButton from '../components/AddButton.astro';
 import CanStage from '../components/CanStage.astro';
+import OpeningWall from '../components/OpeningWall.astro';
+import PageTexts from '../components/PageTexts.astro';
 import Base from '../layouts/Base.astro';
-import { mode, visible } from '../lib/catalog.ts';
+import { oneCan } from '../lib/cans.ts';
+import { heroSeries, mode, visible } from '../lib/catalog.ts';
 import { checkRoom, contrastRatio } from '../lib/contrast.ts';
+import { invitation } from '../lib/home-walls.ts';
 import { WALLS, wallStyle } from '../lib/palette.ts';
+import { BARE_WALLS } from '../lib/site-pages.ts';
+import { pageTexts } from '../lib/texts.ts';
 import tokensCss from '../styles/tokens.css?raw';
 
 export function getStaticPaths() {
@@ -53,6 +59,12 @@ const listed = [
 ];
 // Every design cut out, then two with only some: the first two, and all but the first.
 const staged = ['hangyodon', 'pochacco', 'sanrio-friends'].flatMap(id => records.find(series => series.id === id) ?? []);
+// An opening wall with each thing that can stand on it: a can, a carton, or nothing.
+const inOrder = records.toSorted((a, b) => a.order - b.order);
+const [hero] = heroSeries(inOrder, mode());
+const { room: cartonWall, boxed } = invitation(inOrder, mode());
+const written = (await getCollection('texts')).map(({ data }) => data);
+const texts = (['about', 'privacy'] as const).flatMap(page => pageTexts(written, page, mode()));
 const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
 ---
 <Base title="Style guide | MITIN" description="Colors, type, spacing, motion and walls used on the MITIN site."
@@ -138,6 +150,21 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
       </div>
     </section>
 
+    <section>
+      <h2>Opening wall</h2>
+      <p>What Wholesale, About and Contact open on. The title is the page's main heading. With a can, with a carton, and alone.</p>
+      <div class="openings">
+        {hero && <div data-opening-sample="can"><OpeningWall title="About MITIN" room={hero.room!} cut={oneCan(hero, mode())} /></div>}
+        {boxed && <div data-opening-sample="carton"><OpeningWall title="Wholesale" room={cartonWall} carton={boxed.picture} /></div>}
+        <div data-opening-sample="bare"><OpeningWall title="Contact" room={BARE_WALLS.contact} /></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Texts of a page</h2>
+      <PageTexts texts={texts} />
+    </section>
+
     <section id="walls">
       <h2>Walls</h2>
       <p>The ten families of the design. A wall is always one of them, and brings its four colors with it. Contrast needed: Ink 7 on the wall and on the floor, lettering 4.5 on the wall.</p>
@@ -195,6 +222,9 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
     padding: var(--s-7) var(--s-4) var(--s-5);
     background: linear-gradient(to top, var(--floor) 126px, var(--room) 0);
   }
+
+  /* From edge to edge, as on a page. */
+  .openings { display: grid; gap: var(--s-6); margin: var(--s-5) calc(-1 * var(--margin)) 0; }
 
   .walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: var(--s-5); margin-top: var(--s-5); }
   .walls article { padding: var(--s-5); background: var(--room); }

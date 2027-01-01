@@ -2,7 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// These mirror the types in lib/catalog.ts. Unknown keys are refused, so a typing slip cannot hide a fact.
+// These mirror the types in lib/catalog.ts and lib/texts.ts. Unknown keys are refused, so a typing slip cannot hide a fact.
 const status = z.enum(['confirmed', 'hold']);
 const fact = z.strictObject({ value: z.string().min(1), source: z.string().min(1) });
 const color = z.string().regex(/^#[0-9A-F]{6}$/, 'Write a color as #RRGGBB in capitals');
@@ -55,5 +55,17 @@ export const collections = {
   brands: defineCollection({
     loader: records('brands'),
     schema: z.strictObject({ id: z.string().min(1), name: z.string().min(1), status }),
+  }),
+  texts: defineCollection({
+    loader: records('texts'),
+    schema: z.strictObject({
+      id: z.string().min(1),
+      page: z.enum(['about', 'privacy']),
+      order: z.int(),
+      heading: z.string().min(1).optional(),
+      body: z.string().min(1),
+      status,
+      source: z.string().min(1),
+    }),
   }),
 };

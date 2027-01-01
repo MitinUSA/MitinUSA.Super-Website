@@ -1,11 +1,12 @@
 ---
 import { Image } from 'astro:assets';
-import { mode } from '../lib/catalog.ts';
+import { builtPages } from '../lib/built-pages.ts';
 import { FAIRE, navItems } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
+import StartInquiry from './StartInquiry.astro';
 import WriteToUs from './WriteToUs.astro';
 
-const items = navItems(mode());
+const items = navItems(await builtPages());
 ---
 <dialog class="sheet" id="menu" aria-label="Menu">
   <div class="sheet-top">
@@ -19,7 +20,7 @@ const items = navItems(mode());
     <nav aria-label="Phone menu">{items.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</nav>
   )}
   <div class="sheet-foot">
-    <button class="btn" type="button" data-open-list>Start an inquiry</button>
+    <StartInquiry />
     <WriteToUs />
     <div>
       <h2>Wholesale ordering</h2>

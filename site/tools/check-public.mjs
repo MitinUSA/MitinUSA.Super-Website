@@ -1,6 +1,6 @@
 // Checks that the public build shows nothing that waits for the owner: no picture on hold, no record on
-// hold by name or id, no "to confirm", and nothing of the style guide. And that no page asks search engines
-// to stay out, as the preview's pages do.
+// hold by name or id, no text on hold, no "to confirm", and nothing of the style guide. And that no page asks
+// search engines to stay out, as the preview's pages do.
 // Usage: node tools/check-public.mjs [folder] [records folder]   (default: dist/site, src/content)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -14,6 +14,11 @@ const content = process.argv[3] ? path.resolve(process.argv[3]) : contentFolder;
 const WORDS = ['to confirm', '"hold"', '[case', 'styleguide'];
 /** A page's request to search engines to leave it out. */
 const STAY_OUT = /<meta\b(?=[^>]*\bname\s*=\s*["']?robots\b)(?=[^>]*\b(?:noindex|nofollow|none)\b)[^>]*>/i;
+/**
+ * Home and its description have always said this sentence, a draft like every headline (SENTENCE in
+ * src/pages/index.astro). It is also the body of this text. On every other page the text counts as held.
+ */
+const HOME_SAYS = { file: 'index.html', id: 'about-01' };
 const ALIKE = .03;   // how far apart two shapes (width to height) may be and still be the same picture
 
 const problems = [];
@@ -27,6 +32,7 @@ const finish = () => {
 if (!existsSync(root)) problem(root, 'no such folder. Run "npm run build" first.');
 const records = [];
 for (const kind of ['series', 'products', 'brands']) records.push(...(await readRecords(kind, text => problems.push(text), content)).values());
+const texts = [...(await readRecords('texts', text => problems.push(text), content)).values()];
 finish();
 
 /** Every listed picture, by the name Astro keeps at the start of the names it writes. */
@@ -67,6 +73,10 @@ const plain = text => text
   .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
   .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
+const inOneLine = text => text.replace(/\s+/g, ' ').trim();
+/** Not the headings: they are everyday words, and no page shows one without its text. */
+const heldTexts = texts.filter(({ status }) => status !== 'confirmed').map(({ id, body }) => ({ id, body: inOneLine(body) }));
+
 const files = (await readdir(root, { recursive: true, withFileTypes: true })).filter(entry => !entry.isDirectory())
   .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/')).sort();
 
@@ -83,6 +93,10 @@ for (const file of files) {
     if (STAY_OUT.test(text)) problem(file, 'asks search engines to stay out, which only the preview may');
   }
   for (const name of new Set(text.match(anyName))) if (held.has(name)) problem(file, `names "${name}", which is on hold`);
+  const line = inOneLine(text);
+  for (const { id, body } of heldTexts) {
+    if (line.includes(body) && !(file === HOME_SAYS.file && id === HOME_SAYS.id)) problem(file, `holds the text "${id}", which is on hold`);
+  }
 }
 if (!files.length) problem(root, 'has no files');
 

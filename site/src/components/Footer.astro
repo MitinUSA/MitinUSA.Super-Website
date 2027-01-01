@@ -1,11 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import { mode } from '../lib/catalog.ts';
-import { FAIRE, navItems } from '../lib/nav.ts';
+import { builtPages } from '../lib/built-pages.ts';
+import { FAIRE, footItems } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import WriteToUs from './WriteToUs.astro';
 
-const items = navItems(mode());
+const items = footItems(await builtPages());
 ---
 <footer class="foot">
   <p class="foot-tag"><span>MEETING</span> <span>HAPPINESS!</span></p>

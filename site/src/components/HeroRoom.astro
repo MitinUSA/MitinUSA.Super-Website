@@ -13,6 +13,7 @@ import { wallOf } from '../lib/palette.ts';
 import CanStage from './CanStage.astro';
 import Facts from './Facts.astro';
 import SeriesSwitcher from './SeriesSwitcher.astro';
+import StartInquiry from './StartInquiry.astro';
 
 interface Props {
   /** The series to switch between. The first shows first. */
@@ -60,7 +61,7 @@ const sizes = series.length > 0
       <div class="lead" data-leaves>
         <p>{sentence}</p>
         <div class="acts">
-          <button class="btn" type="button" data-open-list>Start an inquiry</button>
+          <StartInquiry />
           <a class="tlink" href="/products/">Browse the range</a>
         </div>
       </div>
