@@ -146,11 +146,11 @@ test.describe('the hero', () => {
     }
   });
 
-  test('"Start an inquiry" opens the drawer and "Browse the range" leads to Products', async ({ page }) => {
+  test('"Start an inquiry" leads to Wholesale and "Browse the range" to Products', async ({ page }) => {
     await open(page);
-    await page.locator('.hero').getByRole('button', { name: 'Start an inquiry' }).click();
-    await expect(page.locator('#inquiry-list')).toBeVisible();
-    await page.keyboard.press('Escape');
+    await page.locator('.hero').getByRole('link', { name: 'Start an inquiry' }).click();
+    await expect(page).toHaveTitle('Wholesale | MITIN');
+    await open(page);
     await page.locator('.hero').getByRole('link', { name: 'Browse the range' }).click();
     await expect(page).toHaveTitle('The catalog | MITIN');
   });
@@ -928,7 +928,7 @@ test.describe('the sections below', () => {
     const boxed = series.find(item => item.pictures.some(({ kind }) => kind === 'carton'))!;
     await expect(wholesale(page)).toHaveCSS('background-color', rgb(partnerOf(boxed.room!).room));
     await expect(wholesale(page).getByRole('heading')).toHaveCSS('color', rgb(partnerOf(boxed.room!).deep));
-    await expect(wholesale(page).getByRole('button', { name: 'Start an inquiry' })).toHaveCSS('background-color', rgb('#14130F'));
+    await expect(wholesale(page).getByRole('link', { name: 'Start an inquiry' })).toHaveCSS('background-color', rgb('#14130F'));
     const [carton, wall] = [await box(wholesale(page).locator('img')), await box(wholesale(page))];
     if (page.viewportSize()!.width === 1440) expect((carton.right - carton.left) / (wall.right - wall.left)).toBeGreaterThanOrEqual(.38);
   });
@@ -945,8 +945,8 @@ test.describe('the sections below', () => {
     const faire = wholesale(page).getByRole('link', { name: 'MITIN on Faire' });
     await expect(faire).toHaveAttribute('href', 'https://mitin.faire.com');
     await expect(faire).toHaveAttribute('rel', 'noopener');
-    await wholesale(page).getByRole('button', { name: 'Start an inquiry' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await wholesale(page).getByRole('link', { name: 'Start an inquiry' }).click();
+    await expect(page).toHaveTitle('Wholesale | MITIN');
   });
 
   test('nothing waits for the scroll to appear', async ({ page }) => {
@@ -997,7 +997,7 @@ test('the public Home has its words and the invitation, and nothing that waits f
   expect(html).toMatch(/<h1[^>]*>\s*<span[^>]*>MEETING<\/span>\s*<span[^>]*>HAPPINESS!<\/span>/);
   expect(html).toMatch(/<html[^>]*style="--room:#FFFFFF;/);
   const [hero] = html.match(/<section[^>]*data-home[\s\S]*?<\/section>/)!;
-  expect(hero).toMatch(/<button[^>]*data-open-list[^>]*>Start an inquiry<\/button>/);
+  expect(hero).toMatch(/<a[^>]*href="\/wholesale\/"[^>]*>Start an inquiry<\/a>/);
   expect(hero).toMatch(/<a[^>]*href="[^"]*products\/[^"]*"[^>]*>Browse the range<\/a>/);
   expect(html).toContain('Bring the collection to your shelves.');
   expect(html).not.toContain('to confirm');

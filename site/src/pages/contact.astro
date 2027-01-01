@@ -1,0 +1,36 @@
+---
+// Contact: the address, and the form for a general message.
+import '../styles/form.css';
+import { getCollection } from 'astro:content';
+import OpeningWall from '../components/OpeningWall.astro';
+import SendByEmail from '../components/SendByEmail.astro';
+import WriteToUs from '../components/WriteToUs.astro';
+import Base from '../layouts/Base.astro';
+import { oneCan } from '../lib/cans.ts';
+import { heroSeries, mode } from '../lib/catalog.ts';
+import { EMAIL, FAIRE } from '../lib/nav.ts';
+import { wallOf } from '../lib/palette.ts';
+import { ADDRESS, BARE_WALLS } from '../lib/site-pages.ts';
+
+// The second hero series, because About has the first.
+const [first, second] = heroSeries((await getCollection('series')).map(({ data }) => data), mode());
+const shown = second ?? first;
+const room = shown?.room ?? BARE_WALLS.contact;
+---
+<Base title="Contact | MITIN" description={`Write to MITIN at ${EMAIL}.`} room={{ room, lettering: wallOf(room)!.deep }}>
+  <OpeningWall title="Contact" room={room} cut={shown && oneCan(shown, mode())} />
+  <div class="parts">
+    <WriteToUs />
+    <section aria-labelledby="message-title">
+      <h2 id="message-title">Send a message</h2>
+      <div><SendByEmail use="message" /></div>
+    </section>
+    <section aria-labelledby="ordering-title">
+      <h2 id="ordering-title">Wholesale ordering</h2>
+      <div>
+        <a class="tlink" href={FAIRE} rel="noopener">MITIN on Faire</a>
+        <p>To send an inquiry list, go to <a class="in-line" href={ADDRESS.wholesale}>Wholesale</a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>

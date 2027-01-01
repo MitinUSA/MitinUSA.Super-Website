@@ -1,0 +1,35 @@
+---
+// The form that hands an inquiry or a message to the visitor's own email app, or copies its text
+// (scripts/send-by-email.ts). Nothing is sent from the page, so the fields have no names and the form no address
+// and no button that sends. With scripts off a sentence with the address stands in its place. One on a page.
+import '../styles/form.css';
+import { SUBJECT, mailto } from '../lib/inquiry-mail.ts';
+import { EMAIL } from '../lib/nav.ts';
+
+interface Props {
+  /** An inquiry takes the inquiry list along. A message does not. */
+  use: 'inquiry' | 'message';
+}
+const { use } = Astro.props;
+---
+<form class="by-email" data-send-by-email={use}>
+  <div class="field-of"><label for="email-name">Your name</label><input id="email-name" type="text" autocomplete="name" data-part="name"></div>
+  <div class="field-of"><label for="email-business">Business name</label><input id="email-business" type="text" autocomplete="organization" data-part="business"></div>
+  <div class="field-of message"><label for="email-message">Message</label><textarea id="email-message" rows="6" data-part="message"></textarea></div>
+  <p class="note">This opens your own email app with everything filled in. Nothing is sent from this page.</p>
+  <div class="by-email-acts">
+    <a class="btn" href={mailto(SUBJECT[use], '').href} data-open-mail>Open in my email app</a>
+    <button class="btn-line" type="button" data-copy-text>Copy the text</button>
+  </div>
+  <p class="said" id="email-said" role="status" data-said></p>
+  <textarea class="by-hand" rows="10" readonly aria-labelledby="email-said" data-by-hand hidden></textarea>
+</form>
+<p class="instead">
+  {use === 'inquiry'
+    ? <>To send your inquiry, write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and name the series and products that interest you.</>
+    : <>Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</>}
+</p>
+
+<script>
+  import '../scripts/send-by-email.ts';
+</script>

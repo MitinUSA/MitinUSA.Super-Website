@@ -1,0 +1,54 @@
+---
+// Wholesale: the two ways to order, the inquiry list, and the form that sends it by email.
+import '../styles/form.css';
+import { getCollection } from 'astro:content';
+import OpeningWall from '../components/OpeningWall.astro';
+import SendByEmail from '../components/SendByEmail.astro';
+import WriteToUs from '../components/WriteToUs.astro';
+import Base from '../layouts/Base.astro';
+import { mode, visible } from '../lib/catalog.ts';
+import { invitation } from '../lib/home-walls.ts';
+import { FAIRE } from '../lib/nav.ts';
+import { wallOf } from '../lib/palette.ts';
+import { ADDRESS } from '../lib/site-pages.ts';
+
+const series = visible((await getCollection('series')).map(({ data }) => data), mode()).toSorted((a, b) => a.order - b.order);
+const { room, boxed } = invitation(series, mode());
+const carton = boxed && { picture: boxed.picture, alt: `${boxed.series.brand} shipping carton, ${boxed.series.name}` };
+---
+<Base title="Wholesale | MITIN" description="Two ways to order from MITIN: on Faire, or by sending an inquiry list by email."
+  room={{ room, lettering: wallOf(room)!.deep }}>
+  <OpeningWall title="Wholesale" room={room} carton={carton} />
+  <div class="parts">
+    <section aria-labelledby="ways-title">
+      <h2 id="ways-title">Two ways to order</h2>
+      <div class="ways">
+        <div>
+          <h3>On Faire</h3>
+          <p>MITIN's wholesale page on Faire.</p>
+          <a class="tlink" href={FAIRE} rel="noopener">MITIN on Faire</a>
+        </div>
+        <div>
+          <h3>By inquiry</h3>
+          <p>Collect what interests you in the catalog, then send the list by email.</p>
+        </div>
+      </div>
+    </section>
+    {/* Drawn by scripts/inquiry-ui.ts, as the drawer is. */}
+    <section class="your-list" aria-labelledby="your-list-title" data-page-list>
+      <h2 id="your-list-title">Your inquiry list</h2>
+      <div>
+        <ul class="dr-items" role="list" data-lines hidden></ul>
+        <div data-none>
+          <p>Nothing collected yet.</p>
+          <a class="tlink" href={ADDRESS.products}>Browse the catalog</a>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="send">
+      <h2 id="send">Send your inquiry</h2>
+      <div><SendByEmail use="inquiry" /></div>
+    </section>
+    <WriteToUs />
+  </div>
+</Base>

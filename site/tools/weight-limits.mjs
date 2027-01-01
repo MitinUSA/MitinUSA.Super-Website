@@ -1,12 +1,15 @@
 // How much a page of the preview may load (design document 4.10), counted as a web host sends it, and what is
 // wrong with a measurement.
 
-/** The pages of the catalog, which all have the same limits. */
-const CATALOG = ['products/index.html', 'products/sparkling-water/index.html', 'products/kitkat/index.html', 'products/ramen/index.html'];
+/** The pages of the catalog, and the others that have the same limits. */
+const AS_CATALOG = [
+  'products/index.html', 'products/sparkling-water/index.html', 'products/kitkat/index.html', 'products/ramen/index.html',
+  'wholesale/index.html', 'contact/index.html',
+];
 
 /** Every limit there is, in bytes. */
 export const LIMITS = [
-  ...CATALOG.flatMap(address => [
+  ...AS_CATALOG.flatMap(address => [
     { address, phone: false, firstScreen: false, max: 2_500_000 },
     { address, phone: true, firstScreen: false, max: 1_500_000 },
   ]),

@@ -44,13 +44,18 @@ export const PAGES: PageType[] = [
   { name: 'the High Up page', address: 'products/sparkling-water/index.html' },
   { name: 'the KitKat page', address: 'products/kitkat/index.html' },
   { name: 'the ramen page', address: 'products/ramen/index.html' },
+  { name: 'Wholesale', address: 'wholesale/index.html' },
+  { name: 'Contact', address: 'contact/index.html' },
   seriesPage('full', true),
   seriesPage('partial', true),
   seriesPage('lineup', false),
   { name: 'the style guide', address: 'styleguide/index.html' },
 ];
-/** The public build has these two as long as no series is confirmed. */
-export const PUBLIC_PAGES: PageType[] = [{ name: 'Home', address: 'index.html' }, { name: 'Products', address: 'products/index.html' }];
+/** The public build has these as long as no record is confirmed. */
+export const PUBLIC_PAGES: PageType[] = [
+  { name: 'Home', address: 'index.html' }, { name: 'Products', address: 'products/index.html' },
+  { name: 'Wholesale', address: 'wholesale/index.html' }, { name: 'Contact', address: 'contact/index.html' },
+];
 
 export async function open(page: Page, { address, buyers }: PageType, base = ''): Promise<void> {
   if (buyers) await page.addInitScript(() => sessionStorage.setItem('mitin.catalog-view', 'rows'));

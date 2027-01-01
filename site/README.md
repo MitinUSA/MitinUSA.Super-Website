@@ -1,6 +1,6 @@
 # The MITIN website
 
-The new website of MITIN, a static site built with [Astro](https://astro.build). It has four kinds of pages so far: Home, the whole catalog (Products), a catalog page for each category (High Up, KitKat Japan, ramen) and one page per High Up series. A style guide is in the preview only.
+The new website of MITIN, a static site built with [Astro](https://astro.build). It has these pages so far: Home, the whole catalog (Products), a catalog page for each category (High Up, KitKat Japan, ramen), one page per High Up series, Wholesale and Contact. A style guide is in the preview only.
 
 Two versions are built from the same source:
 
@@ -41,7 +41,7 @@ Run them in the `site` folder.
 | `npm run build:fixture` | A trial public build in `dist/fixture/`, from a copy of the records in which a few are confirmed. Shows what the public site will look like once products are confirmed. Never for publication |
 | `npm run check` | Looks for mistakes in the code |
 | `npm run check:preview` | Checks that the addresses in the preview's pages and style sheets are relative and lead to a file that is there. Email links and the link to Faire are let through. Also that every page asks search engines to stay out (`noindex, nofollow`), because the preview shows what is on hold |
-| `npm run check:weight` | Loads the four catalog pages and Home from the preview in a browser, in a desktop and a phone window, and fails if one is over its limit: each catalog page as a whole, Home's first screen and Home as a whole. Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as they are. On Home it also fails if the 3D program did not load, because the measurement was then too early |
+| `npm run check:weight` | Loads the four catalog pages, Wholesale, Contact and Home from the preview in a browser, in a desktop and a phone window, and fails if one is over its limit: every page but Home as a whole, Home's first screen and Home as a whole. Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as they are. On Home it also fails if the 3D program did not load, because the measurement was then too early |
 | `npm run check:public` | Checks the public build for what is on hold. In pages, scripts and style sheets: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category), and no company text on hold. Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address, and no request to search engines to stay out, which only the preview makes. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
 | `npm run test:unit` | Tests of the rules and tools |
 | `npm run test:fixture` | Makes the trial build and tests it |
@@ -95,7 +95,13 @@ A photo of all the cans of a series side by side, a lineup, is cut into its cans
 
 The build names the file and says what is wrong if something is missing.
 
-The public build also holds script files that none of its pages loads as long as nothing is confirmed. Today they are 9 of its 18 script files, 684,874 bytes together: the 3D can (`three-parts` alone is 541,558, and `can`), GSAP with `ScrollTrigger`, the small scripts of the exhibit, the collection, the showcase and the catalog's views, and a file of 32 bytes that only calls the script of the can stage. That script itself is not among them: Home's hero brings it, also in the public build. They are program code. `check:public` searches them, like every other script, for the names and ids of what is on hold.
+The public build also holds script files that none of its pages loads as long as nothing is confirmed. Today they are 9 of its 20 script files, 684,874 bytes together: the 3D can (`three-parts` alone is 541,558, and `can`), GSAP with `ScrollTrigger`, the small scripts of the exhibit, the collection, the showcase and the catalog's views, and a file of 32 bytes that only calls the script of the can stage. That script itself is not among them: Home's hero brings it, also in the public build. They are program code. `check:public` searches them, like every other script, for the names and ids of what is on hold.
+
+## How an inquiry is sent
+
+Nothing is sent from the site. The form on Wholesale and Contact writes an email and hands it to the visitor's own email app, or copies its text. What a visitor types is not kept anywhere. Wholesale takes the inquiry list along; the list itself is kept in the visitor's browser only.
+
+The text of the email is made in `src/lib/inquiry-mail.ts`. Some email apps cut off a long address, so one longer than 1,900 characters is not used: the page then copies the whole text and opens a short email that asks for it to be pasted. The address the emails go to is `EMAIL` in `src/lib/nav.ts`.
 
 ## The preview
 

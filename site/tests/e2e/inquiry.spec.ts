@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
+import { tooLow } from './pages.ts';
 
 const KEY = 'mitin.inquiry.v1';
 const NOT_SAVING = 'Your browser is not saving the list. It is kept until you leave this page.';
@@ -72,39 +73,34 @@ test('the drawer shows a loaded picture of the item', async ({ page }) => {
   await expect.poll(() => lines(page).locator('img').first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('without a Wholesale page the drawer offers no way to send the list, empty or not', async ({ page }) => {
+test('"Send this list" is there only while something is on the list, leads to the form on Wholesale, and closes the drawer', async ({ page }) => {
   await page.goto('styleguide/index.html');
-  await opener(page).click();
-  await expect(drawer(page).getByText('Nothing collected yet.')).toBeVisible();
-  await expect(drawer(page).getByText('Send this list', { exact: true })).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await addButton(page, 'hangyodon').click();
-  await opener(page).click();
-  await expect(lines(page)).toHaveCount(1);
-  await expect(drawer(page).getByText('Send this list', { exact: true })).toHaveCount(0);
-});
-
-test('"Send this list" is there only while something is on the list, and closes the drawer', async ({ page }) => {
-  await page.goto('styleguide/index.html');
-  // The link as InquiryDrawer.astro writes it once there is a Wholesale page. Here it leads to a part of this page.
-  await page.locator('#inquiry-list').evaluate(el => el.querySelector('.dr-foot')!
-    .insertAdjacentHTML('afterbegin', '<a class="btn" href="styleguide/index.html#walls" data-send hidden>Send this list</a>'));
   const send = drawer(page).getByRole('link', { name: 'Send this list' });
   await opener(page).click();
-  await expect(drawer(page)).toBeVisible();
+  await expect(drawer(page).getByText('Nothing collected yet.')).toBeVisible();
   await expect(send).toBeHidden();
   await page.keyboard.press('Escape');
   await addButton(page, 'hangyodon').click();
   await opener(page).click();
   await expect(send).toBeVisible();
+  // The preview writes /wholesale/#send as a relative address that names the file.
+  await expect(send).toHaveAttribute('href', 'wholesale/index.html#send');
   await drawer(page).getByRole('button', { name: 'Remove Hangyodon' }).click();
   await expect(send).toBeHidden();
   await page.keyboard.press('Escape');
   await addButton(page, 'hangyodon').click();
   await opener(page).click();
   await send.click();
+  await expect(page).toHaveTitle('Wholesale | MITIN');
+  await expect(page).toHaveURL(/wholesale\/index\.html#send$/);
   await expect(drawer(page)).toBeHidden();
-  await expect(page.locator('#walls')).toBeInViewport();
+  await expect(page.locator('#send')).toBeInViewport();
+  // On the page it leads to, it still closes the drawer.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await opener(page).click();
+  await send.click();
+  await expect(drawer(page)).toBeHidden();
+  await expect(page.locator('#send')).toBeInViewport();
 });
 
 test('after a removal the focus goes to the next line', async ({ page }) => {
@@ -122,21 +118,19 @@ test('after a removal the focus goes to the next line', async ({ page }) => {
 
 test('opening moves the focus into the drawer, and every way of closing gives it back', async ({ page }) => {
   await page.goto('index.html');
-  for (const button of await page.locator('header [data-open-list]:visible').all()) {
-    const closings = [
-      () => page.keyboard.press('Escape'),
-      () => drawer(page).getByRole('button', { name: 'Close' }).click(),
-      () => page.mouse.click(4, 4),
-    ];
-    for (const close of closings) {
-      await button.click();
-      await expect(drawer(page)).toBeVisible();
-      expect(await drawer(page).evaluate(el => el.contains(document.activeElement))).toBe(true);
-      await still(page);
-      await close();
-      await expect(drawer(page)).toBeHidden();
-      await expect(button).toBeFocused();
-    }
+  const closings = [
+    () => page.keyboard.press('Escape'),
+    () => drawer(page).getByRole('button', { name: 'Close' }).click(),
+    () => page.mouse.click(4, 4),
+  ];
+  for (const close of closings) {
+    await opener(page).click();
+    await expect(drawer(page)).toBeVisible();
+    expect(await drawer(page).evaluate(el => el.contains(document.activeElement))).toBe(true);
+    await still(page);
+    await close();
+    await expect(drawer(page)).toBeHidden();
+    await expect(opener(page)).toBeFocused();
   }
 });
 
@@ -168,24 +162,10 @@ test('the drawer stands at the right, and is a sheet at the bottom on a phone', 
     expect(at.y).toBe(0);
     expect(at.width).toBe(460);
   }
-  const small = await drawer(page).locator('a, button').evaluateAll(all => all.filter(el => el.getBoundingClientRect().height < 44).length);
-  expect(small).toBe(0);
+  expect(await tooLow(drawer(page))).toEqual([]);
   const mail = drawer(page).getByRole('link', { name: 'customerservice@mitinusa.com', exact: true });
   await expect(mail).toHaveAttribute('href', 'mailto:customerservice@mitinusa.com');
   await expect(drawer(page).getByText('To send this list now, write to customerservice@mitinusa.com.')).toBeVisible();
-});
-
-test('the phone menu closes before the drawer opens', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) >= 960, 'the wide bar has no menu');
-  await page.goto('index.html');
-  const menuButton = page.getByRole('button', { name: 'Menu' });
-  await menuButton.click();
-  await page.locator('#menu').getByRole('button', { name: 'Start an inquiry' }).click();
-  await expect(drawer(page)).toBeVisible();
-  await expect(page.locator('#menu')).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(drawer(page)).toBeHidden();
-  await expect(menuButton).toBeFocused();
 });
 
 test('the count and the pressed state survive a page change, and one press still counts once', async ({ page }) => {

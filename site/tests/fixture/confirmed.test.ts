@@ -211,6 +211,25 @@ test('with little confirmed the catalog has the High Up page alone, and nothing 
   for (const file of pages) assert.doesNotMatch(read(file, small.built), /products\/(kitkat|ramen)/, file);
 });
 
+/** The opening wall of a page: its color, its words, and how many pictures stand on it. */
+const opening = (html: string) => {
+  const [wall] = pieces(main(html), /<section class="opening"/g, '</section>');
+  return { room: wall!.match(/--room:(#\w+)/)![1], title: text(wall!), pictures: wall!.match(/<img\b/g)?.length ?? 0 };
+};
+
+test('Wholesale and Contact are in every build, each on a wall with what may be shown', () => {
+  const room = (name: string) => series.find(one => one.name === name)!.room!;
+  // No carton is cleared, so Wholesale has the lettering alone. Contact takes the second hero series, or the only one.
+  for (const from of [built, small.built]) {
+    assert.deepEqual(opening(read('wholesale/index.html', from)), { room: '#FFE25C', title: 'Wholesale', pictures: 0 });
+    assert.deepEqual(opening(read('contact/index.html', from)), { room: room(FULL[from === built ? 1 : 0]!), title: 'Contact', pictures: 1 });
+    for (const page of ['wholesale', 'contact']) {
+      const html = read(`${page}/index.html`, from);
+      assert.match(html, new RegExp(`<html[^>]*style="--room:${opening(html).room};`));
+    }
+  }
+});
+
 test('with the real records, as long as nothing is confirmed, Home has no collection', t => {
   const real = path.join(site, 'src/content');
   if (['series', 'products'].some(kind => confirmed(kind, real).length)) return t.skip('a record is confirmed now');
@@ -219,6 +238,9 @@ test('with the real records, as long as nothing is confirmed, Home has no collec
   const open = main(read('index.html', path.join(site, 'dist/site')));
   assert.deepEqual(headings(open, 2), ['Bring the collection to your shelves.']);
   assert.doesNotMatch(open, /id="collection"|The collection/);
+  // Contact has no can to show, and stands on a wall of its own.
+  assert.deepEqual(opening(read('contact/index.html', path.join(site, 'dist/site'))), { room: '#8FD0FF', title: 'Contact', pictures: 0 });
+  assert.deepEqual(opening(read('wholesale/index.html', path.join(site, 'dist/site'))), { room: '#FFE25C', title: 'Wholesale', pictures: 0 });
   // Nor has the catalog a page for a category.
   assert.deepEqual(readdirSync(path.join(site, 'dist/site/products')), ['index.html']);
 });

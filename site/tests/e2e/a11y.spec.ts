@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
 import { heroSeries, wallFacts, type Series } from '../../src/lib/catalog.ts';
 import { serve } from '../../tools/local-server.mjs';
-import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, scrollThrough, seriesOf, tooLow } from './pages.ts';
+import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, scrollThrough, seriesOf, sideways, tooLow } from './pages.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -76,6 +76,21 @@ test('axe finds nothing wrong in the open inquiry list, empty or not, and every 
   }
 });
 
+test('axe finds nothing wrong on Wholesale with a list and with the text to copy by hand, and every control can be pressed', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mitin.inquiry.v1', '{"v":1,"items":["hangyodon","kitkat-01","ramen-04"]}');
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refused'));
+  });
+  await page.goto('wholesale/index.html');
+  await expect(page.locator('main').getByRole('listitem')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Copy the text' }).click();
+  await expect(page.locator('main textarea[readonly]')).toBeVisible();
+  await scan(page);
+  expect(await tooLow(page.locator('main'))).toEqual([]);
+  expect(await page.locator('main :is(input, textarea):visible').evaluateAll(all => all.filter(el => el.getBoundingClientRect().height < 44).length)).toBe(0);
+  expect(await sideways(page)).toBe(0);
+});
+
 test('axe finds nothing wrong in the open phone menu, and every control can be pressed', async ({ page }) => {
   test.skip(page.viewportSize()!.width >= 960, 'the wide bar has no menu');
   await home(page);
@@ -100,6 +115,8 @@ test.describe('scripts off', () => {
     { name: 'the KitKat page', address: 'products/kitkat/index.html', heading: 'KitKat Japan', facts: ['KitKat Cookies & Cream'], pictures: 20 },
     { name: 'the ramen page', address: 'products/ramen/index.html', heading: 'Ramen', facts: ['Nongshim', 'Paldo Kokomen'], pictures: 16 },
     { name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name, facts: factsOf(full), pictures: 3 },
+    { name: 'Wholesale', address: 'wholesale/index.html', heading: 'Wholesale', facts: ["MITIN's wholesale page on Faire.", 'customerservice@mitinusa.com'], pictures: 1 },
+    { name: 'Contact', address: 'contact/index.html', heading: 'Contact', facts: ['customerservice@mitinusa.com', 'To send an inquiry list, go to Wholesale.'], pictures: 1 },
   ];
   for (const { name, address, heading, facts, pictures } of cases) {
     test(`${name} shows its words, facts and pictures, and has no dead control`, async ({ page }) => {

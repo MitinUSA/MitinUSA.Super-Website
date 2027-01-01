@@ -5,6 +5,7 @@ import AddButton from '../components/AddButton.astro';
 import CanStage from '../components/CanStage.astro';
 import OpeningWall from '../components/OpeningWall.astro';
 import PageTexts from '../components/PageTexts.astro';
+import SendByEmail from '../components/SendByEmail.astro';
 import Base from '../layouts/Base.astro';
 import { oneCan } from '../lib/cans.ts';
 import { heroSeries, mode, visible } from '../lib/catalog.ts';
@@ -141,6 +142,12 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
     </section>
 
     <section>
+      <h2>Inquiry form</h2>
+      <p>On Wholesale it takes the inquiry list along, as here. On Contact it is a general message.</p>
+      <div class="sample"><SendByEmail use="inquiry" /></div>
+    </section>
+
+    <section>
       <h2>Can stage</h2>
       <p>The still turns into a 3D can when it comes near the screen. A page has one 3D can, so here only one of the three turns. Designs 3 and 4 of the second and design 1 of the third come from a lineup photo.</p>
       <div class="stages">
@@ -155,7 +162,7 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
       <p>What Wholesale, About and Contact open on. The title is the page's main heading. With a can, with a carton, and alone.</p>
       <div class="openings">
         {hero && <div data-opening-sample="can"><OpeningWall title="About MITIN" room={hero.room!} cut={oneCan(hero, mode())} /></div>}
-        {boxed && <div data-opening-sample="carton"><OpeningWall title="Wholesale" room={cartonWall} carton={boxed.picture} /></div>}
+        {boxed && <div data-opening-sample="carton"><OpeningWall title="Wholesale" room={cartonWall} carton={{ picture: boxed.picture, alt: `${boxed.series.brand} shipping carton, ${boxed.series.name}` }} /></div>}
         <div data-opening-sample="bare"><OpeningWall title="Contact" room={BARE_WALLS.contact} /></div>
       </div>
     </section>
@@ -212,6 +219,8 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
 
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-5); }
   .ringed { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+  .sample { margin-top: var(--s-5); }
 
   /* A wall and its floor, drawn plainly: the real ones are on Home and the series pages. */
   .stages { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); margin-top: var(--s-5); }

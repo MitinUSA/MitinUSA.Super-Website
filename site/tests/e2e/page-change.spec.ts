@@ -44,7 +44,7 @@ interface Kind {
   go(page: Page, from: Kind): Promise<void>;
   /** The one thing the page is for, and what it must do. */
   act(page: Page): Promise<void>;
-  /** Puts something on the inquiry list. Home has nothing to add. */
+  /** Puts something on the inquiry list. Home, Wholesale and Contact have nothing to add. */
   add?(page: Page): Promise<void>;
 }
 /** Switches the catalog to the buyer list, which then has this many rows. */
@@ -94,7 +94,7 @@ const SERIES: Kind = {
   async go(page, from) {
     if (from === HOME) return page.locator('.hero .label:visible').getByRole('link', { name: 'See this series' }).click();
     // These have no link to a series, nor have the bar and the footer. Products has.
-    if ([GUIDE, KITKAT, RAMEN].includes(from)) {
+    if ([GUIDE, KITKAT, RAMEN, WHOLESALE, CONTACT].includes(from)) {
       await PRODUCTS.go(page, from);
       await expect(title(page)).toHaveText(PRODUCTS.heading);
     }
@@ -118,7 +118,18 @@ const GUIDE: Kind = {
   },
   add: page => page.locator('main [data-add]').first().click(),
 };
-const KINDS = [HOME, ...CATALOG, SERIES, GUIDE];
+/** A page with the form, by its link in the footer. */
+const withForm = (name: string, address: string, subject: string): Kind => ({
+  name, address, heading: name,
+  go: page => page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name, exact: true }).click(),
+  async act(page) {
+    await page.getByLabel('Your name', { exact: true }).fill('Ada Lee');
+    await expect(page.getByRole('link', { name: 'Open in my email app' })).toHaveAttribute('href', new RegExp(`\\?subject=${subject}&body=.*Name%3A%20Ada%20Lee$`));
+  },
+});
+const WHOLESALE = withForm('Wholesale', 'wholesale/index.html', 'Wholesale%20inquiry');
+const CONTACT = withForm('Contact', 'contact/index.html', 'Message%20to%20MITIN');
+const KINDS = [HOME, ...CATALOG, SERIES, WHOLESALE, CONTACT, GUIDE];
 
 let errors: string[];
 test.beforeEach(async ({ page }) => {
@@ -159,9 +170,11 @@ test.describe('from every kind of page to every other', () => {
         await expect(count(page)).toHaveText('1');
         return;
       }
-      // Home has no Add button, so the list is filled before, and the change on Home is taking it off again.
+      // The page has no Add button, so the list is filled before, and the change there is taking it off again.
+      // Where the page before has none either, something is on the list from an earlier visit.
+      if (!from.add) await page.addInitScript(() => localStorage.setItem('mitin.inquiry.v1', '{"v":1,"items":["hangyodon"]}'));
       await enterAndGo(page, from, to, async () => {
-        await from.add!(page);
+        await from.add?.(page);
         await expect(count(page)).toHaveText('1');
       });
       await to.act(page);

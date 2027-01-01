@@ -103,7 +103,7 @@ main > .opening { --room: inherit !important; --deep: inherit !important; --soft
   .opening > div {
     /* A carton takes the width, and the wall is then no higher than it needs. */
     --wide: calc(94cqi / max(var(--ratio), .01));
-    --tall: max(420px, min(var(--wide) / .7, 62svh));
+    --tall: max(420px, min(var(--wide) / .702, 62svh));
     --product: min(.702 * var(--tall), var(--wide));
     --foot: 14px;
     /* The lettering's height, between the bar and the product. */

@@ -1,5 +1,5 @@
-// The opening wall of Wholesale, About and Contact, and the texts under it. No page uses them yet, so they
-// are looked at on the style guide.
+// The opening wall of Wholesale, About and Contact, and the texts under it. They are measured on the style
+// guide, which has every kind of them; the last tests look at the pages themselves.
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { heroSeries, type Series } from '../../src/lib/catalog.ts';
 import { invitation } from '../../src/lib/home-walls.ts';
@@ -9,7 +9,7 @@ import type { Text } from '../../src/lib/texts.ts';
 import { lastLine, orderedRecords, records, rgb, sideways } from './pages.ts';
 
 const GUIDE = 'styleguide/index.html';
-const LOWEST = 420, HIGHEST = .62, SHARE = .7, WIDE = 960, MEASURE = 68;
+const LOWEST = 420, HIGHEST = .62, SHARE = .7, NARROW = 640, WIDE = 960, MEASURE = 68;
 
 const series = orderedRecords<Series>('series');
 const [hero] = heroSeries(series, 'preview');
@@ -61,8 +61,8 @@ async function checkWalls(page: Page, when: string): Promise<void> {
     expect(at.title.bottom, said).toBeLessThanOrEqual(at.wall.bottom);
     if (!at.product) continue;
 
-    // A carton is twice as wide as high: where the wall is too narrow for 70% of its height, it takes the width.
-    const narrow = name === 'carton' && at.product.width >= .9 * at.wall.width;
+    // A carton is twice as wide as high: where a phone's wall is too narrow for 70% of its height, it takes the width.
+    const narrow = name === 'carton' && at.window.width < NARROW && at.product.width >= .9 * at.wall.width;
     if (!narrow) expect(at.product.height / at.wall.height, said).toBeGreaterThanOrEqual(SHARE);
     expect(at.product.left, said).toBeGreaterThanOrEqual(at.wall.left);
     expect(at.product.right, said).toBeLessThanOrEqual(at.wall.right);
@@ -106,7 +106,7 @@ test('the walls are the ones asked for, with the title as lettering, the picture
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
     expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain(file.split('/')[1]!.replace(/\w+$/, ''));
-    await expect(img).toHaveAttribute('alt', name === 'carton' ? `Shipping carton, ${alt}` : alt);
+    await expect(img).toHaveAttribute('alt', name === 'carton' ? `${invited.boxed!.series.brand} shipping carton, ${invited.boxed!.series.name}` : alt);
     // The shadow lies under the product's foot.
     const shadow = await wall.locator('.stands').evaluate(el => {
       const { backgroundImage, bottom, height } = getComputedStyle(el, '::before');
@@ -130,6 +130,24 @@ test("as the first part of a page the wall is the page's own, so that its color 
   // It begins at the window's top, and the bar stands on it.
   expect((await own.boundingBox())!.y).toBe(0);
 });
+
+const [first, second] = heroSeries(series, 'preview');
+for (const { title, address, room } of [
+  { title: 'Wholesale', address: 'wholesale/index.html', room: invited.room },
+  { title: 'Contact', address: 'contact/index.html', room: (second ?? first)!.room! },
+]) {
+  test(`${title} opens on its wall, which is the page's own, and the rest of the page is on White`, async ({ page }) => {
+    await page.goto(address);
+    const wall = page.locator('main > .opening:first-child');
+    await expect(wall.getByRole('heading', { level: 1, name: title, exact: true })).toHaveCSS('color', rgb(wallOf(room)!.deep));
+    await expect(wall).toHaveCSS('background-color', rgb(room));
+    await expect(page.locator('.bar')).toHaveCSS('background-color', rgb(room));
+    expect((await wall.boundingBox())!.y).toBe(0);
+    const grounds = await page.locator('main > :not(.opening)').evaluateAll(all => all.flatMap(part => [part, ...part.querySelectorAll(':not(.btn)')])
+      .map(el => getComputedStyle(el).backgroundColor));
+    expect([...new Set(grounds)].filter(color => !['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(color))).toEqual([]);
+  });
+}
 
 test('each text is a paragraph on White with its heading, "to confirm", and lines of at most 68 characters', async ({ page }) => {
   await open(page);

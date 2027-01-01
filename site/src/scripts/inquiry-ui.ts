@@ -1,5 +1,5 @@
-// The inquiry list on the page: the drawer, the Add buttons and the count in the top bar. The rules
-// of the list itself are in lib/inquiry.ts.
+// The inquiry list on the page: the drawer, the same list on Wholesale, the Add buttons and the count in the top
+// bar. The rules of the list itself are in lib/inquiry.ts.
 import { STORAGE_KEY, add, addText, load, remove, save, type Store } from '../lib/inquiry.ts';
 import { onPage } from './lifecycle.ts';
 
@@ -31,48 +31,59 @@ function browserStore(): Store | null {
   }
 }
 
+/** What is on the list, in order. "mitin:list" is sent on the document after every change. */
+export const listed = (): ListItem[] => items.map(id => catalog.get(id)!);
+
 const drawer = () => document.querySelector<HTMLDialogElement>('#inquiry-list');
 
 function change(next: string[]): void {
   items = next;
   notSaving = !save(store, items);
-  render();
+  changed();
 }
 
-function render(): void {
-  for (const count of document.querySelectorAll('[data-inquiry-count]')) count.textContent = String(items.length);
-  for (const button of document.querySelectorAll<HTMLElement>('[data-add]')) {
+function changed(): void {
+  render();
+  document.dispatchEvent(new Event('mitin:list'));
+}
+
+/** `page`: the page to draw on, which may be one that is about to be shown. */
+function render(page: Document = document): void {
+  for (const count of page.querySelectorAll('[data-inquiry-count]')) count.textContent = String(items.length);
+  for (const button of page.querySelectorAll<HTMLElement>('[data-add]')) {
     const listed = items.includes(button.dataset.add ?? '');
     button.textContent = addText(listed);
     button.ariaLabel = `${addText(listed)}: ${button.dataset.label}`;
     button.ariaPressed = String(listed);
   }
-  const dialog = drawer();
-  if (dialog) renderDrawer(dialog);
-}
-
-function renderDrawer(dialog: HTMLDialogElement): void {
-  const list = dialog.querySelector<HTMLElement>('[data-lines]')!;
-  const old = [...list.children] as HTMLElement[];
-  const focused = old.findIndex(line => line.contains(document.activeElement));
-
-  const lines = items.map(id => old.find(line => line.dataset.id === id) ?? newLine(dialog, catalog.get(id)!));
-  list.replaceChildren(...lines);
-  list.hidden = lines.length === 0;
-  dialog.querySelector<HTMLElement>('[data-none]')!.hidden = lines.length > 0;
+  const dialog = page.querySelector<HTMLElement>('#inquiry-list');
+  if (!dialog) return;
+  const template = dialog.querySelector<HTMLTemplateElement>('[data-line]')!;
+  for (const place of page.querySelectorAll<HTMLElement>('#inquiry-list, [data-page-list]')) renderList(place, template);
   dialog.querySelector<HTMLElement>('[data-not-saving]')!.hidden = !notSaving;
   // Only where the build has a page to send it from.
   const send = dialog.querySelector<HTMLElement>('[data-send]');
-  if (send) send.hidden = lines.length === 0;
+  if (send) send.hidden = items.length === 0;
+}
+
+/** The lines in one place, the drawer or the page, and what stands there without any. */
+function renderList(place: HTMLElement, template: HTMLTemplateElement): void {
+  const list = place.querySelector<HTMLElement>('[data-lines]')!;
+  const old = [...list.children] as HTMLElement[];
+  const focused = old.findIndex(line => line.contains(document.activeElement));
+
+  const lines = items.map(id => old.find(line => line.dataset.id === id) ?? newLine(template, catalog.get(id)!));
+  list.replaceChildren(...lines);
+  list.hidden = lines.length === 0;
+  place.querySelector<HTMLElement>('[data-none]')!.hidden = lines.length > 0;
 
   // Replacing the lines drops the focus. It stays on its line, or goes to the one that took its place.
   if (focused === -1) return;
   const line = lines.find(({ dataset }) => dataset.id === old[focused]?.dataset.id) ?? lines[focused] ?? lines.at(-1);
-  (line?.querySelector<HTMLElement>('[data-remove]') ?? dialog.querySelector<HTMLElement>('[data-close]'))?.focus();
+  (line?.querySelector<HTMLElement>('[data-remove]') ?? place.querySelector<HTMLElement>('[data-close], [data-none] a'))?.focus();
 }
 
-function newLine(dialog: HTMLDialogElement, { id, name, kind, picture, toConfirm }: ListItem): HTMLElement {
-  const template = dialog.querySelector<HTMLTemplateElement>('[data-line]')!;
+function newLine(template: HTMLTemplateElement, { id, name, kind, picture, toConfirm }: ListItem): HTMLElement {
   const line = document.importNode(template.content, true).firstElementChild as HTMLElement;
   const part = <T extends HTMLElement>(name: string) => line.querySelector<T>(`[data-${name}]`);
   line.dataset.id = id;
@@ -104,7 +115,7 @@ document.addEventListener('pointerdown', event => { pressedShade = onShade(event
 
 document.addEventListener('click', event => {
   if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLElement>('[data-open-list], [data-add], #inquiry-list :is([data-close], [data-remove], [data-send])');
+  const button = event.target.closest<HTMLElement>('[data-open-list], [data-add], #inquiry-list :is([data-close], [data-send]), :is(#inquiry-list, [data-page-list]) [data-remove]');
   if (!button) {
     if (pressedShade && onShade(event)) drawer()?.close();
     return;
@@ -126,7 +137,10 @@ document.addEventListener('click', event => {
 addEventListener('storage', ({ key }) => {
   if ((key !== STORAGE_KEY && key !== null) || notSaving) return;
   items = load(store, known);
-  render();
+  changed();
 });
 
-onPage(render);
+// The next page gets its list before it is shown and scrolled. Drawn later, a long list would push what the
+// address names, such as the form, out of the window.
+document.addEventListener('astro:before-swap', ({ newDocument }) => render(newDocument));
+onPage(() => render());

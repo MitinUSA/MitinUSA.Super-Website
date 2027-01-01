@@ -18,12 +18,12 @@ interface Props {
   room: string;
   /** The product: a can, or else a carton. */
   cut?: Cut;
-  carton?: PictureRecord;
+  carton?: { picture: PictureRecord; alt: string };
 }
 const { title, room, cut, carton } = Astro.props;
 
 /** The product's width to its height. */
-const ratio = cut ? (cut.right - cut.left) / (cut.bottom - cut.top) : carton ? carton.width / carton.height : undefined;
+const ratio = cut ? (cut.right - cut.left) / (cut.bottom - cut.top) : carton ? carton.picture.width / carton.picture.height : undefined;
 const QUALITY = 70;
 /** The file as it is and one of two thirds, and how wide the whole picture is where its product has the height of --product in wall.css. */
 function size({ width }: PictureRecord, productHeight: number) {
@@ -40,7 +40,7 @@ function size({ width }: PictureRecord, productHeight: number) {
     {(cut || carton) && (
       <div class="stands">
         {cut ? <CutCan can={cut} alt={cut.picture.alt} {...size(cut.picture, cut.bottom - cut.top)} loading="eager" quality={QUALITY} />
-          : carton && <Picture src={pictureFile(carton.file)} alt={`Shipping carton, ${carton.alt}`} {...size(carton, carton.height)} loading="eager" {...listPicture} quality={QUALITY} />}
+          : carton && <Picture src={pictureFile(carton.picture.file)} alt={carton.alt} {...size(carton.picture, carton.picture.height)} loading="eager" {...listPicture} quality={QUALITY} />}
       </div>
     )}
   </div>

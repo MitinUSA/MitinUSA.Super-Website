@@ -87,10 +87,10 @@ test('the bar has the color of the room, and is White on a White page', async ({
 test('"Start an inquiry" in the bar is Ink with white words and square corners', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 960, 'the narrow bar has it in the menu');
   await page.goto('index.html');
-  const button = page.locator('header').getByRole('button', { name: 'Start an inquiry' });
-  await expect(button).toHaveCSS('background-color', INK);
-  await expect(button).toHaveCSS('color', WHITE);
-  await expect(button).toHaveCSS('border-radius', '0px');
+  const link = page.locator('header').getByRole('link', { name: 'Start an inquiry' });
+  await expect(link).toHaveCSS('background-color', INK);
+  await expect(link).toHaveCSS('color', WHITE);
+  await expect(link).toHaveCSS('border-radius', '0px');
 });
 
 test('the footer is MITIN Green with white words, and the tagline large', async ({ page }) => {
@@ -257,7 +257,7 @@ test('the phone menu fills the screen, closes with Escape and gives the focus ba
     await button.click();
     await expect(menu).toBeVisible();
     expect(await menu.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
-    await expect(menu.getByRole('button', { name: 'Start an inquiry' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Start an inquiry' })).toBeVisible();
     await expect(menu.getByText(EMAIL, { exact: true })).toBeVisible();
     await expect(menu.locator('a[href="https://mitin.faire.com"]')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -434,14 +434,17 @@ test('with several links in the bar the mark moves to the page being read', asyn
   }
 });
 
-test('without a Wholesale page "Start an inquiry" opens the inquiry list, in the bar and in the phone menu', async ({ page }) => {
+test('"Start an inquiry" leads to Wholesale, in the bar and in the phone menu, and carries no mark there', async ({ page }) => {
   await page.goto('index.html');
   const wide = page.viewportSize()!.width >= 960;
   if (!wide) await page.getByRole('button', { name: 'Menu' }).click();
   const place = page.locator(wide ? 'header' : '#menu');
-  await expect(place.getByRole('link', { name: 'Start an inquiry' })).toHaveCount(0);
-  await place.getByRole('button', { name: 'Start an inquiry' }).click();
-  await expect(page.getByRole('dialog', { name: 'Inquiry list' })).toBeVisible();
+  await expect(place.getByRole('button', { name: 'Start an inquiry' })).toHaveCount(0);
+  await place.getByRole('link', { name: 'Start an inquiry' }).click();
+  await expect(page).toHaveTitle('Wholesale | MITIN');
+  await expect(page.locator('#menu')).toBeHidden();
+  await expect(page.getByRole('dialog', { name: 'Inquiry list' })).toBeHidden();
+  for (const link of await page.locator(':is(header, #menu) .btn').all()) await expect(link).not.toHaveAttribute('aria-current');
 });
 
 test('the room carries over to the next page with no white frame', async ({ page }) => {
