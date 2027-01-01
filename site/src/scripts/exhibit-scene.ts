@@ -37,6 +37,7 @@ onPage(() => {
   let judged = 0;
   let high = 0;
   let small = false;
+  let lettersIn = false;
 
   skip.addEventListener('click', event => {
     const next = document.getElementById(skip.hash.slice(1));
@@ -52,7 +53,8 @@ onPage(() => {
    * the browser's bars come and go while the page scrolls, and the page must not change under the finger.
    * The room's own height follows the window with the bars showing.
    * And it shows them where the first screen's words are higher than the room, as with the wider lines a visitor may
-   * set: held in place, its lower end could never be reached. This is asked again when their height changes.
+   * set: held in place, its lower end could never be reached. This is asked again when their height changes, and not
+   * before the fonts are in: the letters that stand in for them may take a line more, and the page would change twice.
    */
   function judge(): void {
     if (innerWidth === judged && hero.offsetHeight === high) return;
@@ -64,7 +66,7 @@ onPage(() => {
       small = matchMedia(NARROW).matches && (innerWidth < LEAST.width || pin.offsetHeight < LEAST.height);
     }
     // The room below the words, for the way past the exhibit, they may take up a little.
-    const crowded = wanted.matches && hero.offsetHeight - parseFloat(getComputedStyle(hero).paddingBottom) > pin.offsetHeight + 1;
+    const crowded = lettersIn && wanted.matches && hero.offsetHeight - parseFloat(getComputedStyle(hero).paddingBottom) > pin.offsetHeight + 1;
     if (failed || small || crowded) home!.dataset.stills = '';
     if (before !== ('stills' in home!.dataset)) restart?.();
     start();
@@ -132,9 +134,19 @@ onPage(() => {
     failed = true;
     home.dataset.stills = '';
   });
-  wanted.addEventListener('change', start, { signal });
+  const judgeAfresh = () => {
+    high = 0;
+    judge();
+  };
+  wanted.addEventListener('change', judgeAfresh, { signal });
   addEventListener('resize', judge, { signal });
   judge();
+  // Also once it is certain that a font does not come. What the first screen is drawn with then stays.
+  void document.fonts.ready.then(() => {
+    if (signal.aborted) return;
+    lettersIn = true;
+    judgeAfresh();
+  });
   const grown = new ResizeObserver(judge);
   grown.observe(hero);
 

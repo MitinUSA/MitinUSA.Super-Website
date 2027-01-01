@@ -97,6 +97,25 @@ for (const series of orderedRecords<Series>('series').filter(series => seriesPag
   });
 }
 
+// Home asks whether its first screen fits the window, and in other letters the answer can be another.
+test('Home does not jump while it loads, nor change between its scene and its stills', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: boolean[] = (window as unknown as { stills: boolean[] }).stills = [];
+    new MutationObserver(() => {
+      const home = document.querySelector<HTMLElement>('[data-home]');
+      if (home && seen.at(-1) !== 'stills' in home.dataset) seen.push('stills' in home.dataset);
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-stills'] });
+  });
+  const held = await lateFonts(page);
+  await watchShifts(page);
+  const home = PAGES.find(({ name }) => name === 'Home')!;
+  await open(page, home);
+  await settled(page, home);
+  expect(held.length, 'fonts that came late').toBeGreaterThan(0);
+  expect(await page.evaluate(() => (window as unknown as { stills: boolean[] }).stills), 'whether it showed the stills, in order').toEqual([false]);
+  expect(await moved(page), await told(page, 'while loading')).toBeLessThan(0.1);
+});
+
 /** On how many lines the name on the wall stands, and its letters that are not wholly inside the window. */
 const nameOf = (page: Page) => page.locator('.room h1').evaluate(heading => {
   const lines = new Set<number>();

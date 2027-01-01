@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { heroSeries, seriesPage, type Series } from '../../src/lib/catalog.ts';
 import { serve } from '../../tools/local-server.mjs';
 import { FIRST_FRAME, PAGES, open, orderedRecords, type PageType } from './pages.ts';
-import { everyPicture, lostBySpacing, type Look } from './text-spacing.ts';
+import { TEXT_SPACING, everyPicture, lostBySpacing, type Look } from './text-spacing.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -49,6 +49,30 @@ test('nor from Home with its scene, at the top and in the middle of the exhibit'
       await expect.poll(() => page.locator('[data-lettering]:visible > span').evaluate(name => Number(getComputedStyle(name).opacity))).toBeGreaterThan(.99);
     }
     await expectNoLoss(page, { still: true });
+  }
+});
+
+test('nor from Home when the visitor allows movement again while it is open', async ({ page }) => {
+  await openStill(page, { name: 'Home', address: 'index.html' });
+  await page.addStyleTag({ content: TEXT_SPACING });
+  await expect(page.locator('[data-home]')).not.toHaveAttribute('data-stills');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // In all of these windows the first screen is now higher than the scene's room, which would hold it in place.
+  await expect(page.locator('[data-home]')).toHaveAttribute('data-stills');
+  await expect(page.locator('[data-pin]')).toHaveCSS('position', 'relative');
+});
+
+test('without any font the buttons of the first screen on Home can be reached, as it is and with wider spacing', async ({ page }) => {
+  await page.route('**/*.woff2', route => route.abort());
+  for (const spacing of ['', TEXT_SPACING]) {
+    await page.goto('index.html');
+    if (spacing) await page.addStyleTag({ content: spacing });
+    await expect.poll(() => page.locator('[data-home]').evaluate(async home => {
+      await document.fonts.ready;
+      const room = home.querySelector('[data-pin]')!.getBoundingClientRect();
+      const low = Math.max(...[...home.querySelectorAll('.lead .acts :is(a, button)')].map(one => one.getBoundingClientRect().bottom));
+      return 'stills' in (home as HTMLElement).dataset || low <= room.bottom;
+    })).toBe(true);
   }
 });
 
