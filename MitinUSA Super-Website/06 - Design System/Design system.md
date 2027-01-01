@@ -1,72 +1,117 @@
 ---
 type: design
 status: built
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Design system
 
-> **Under revision since 2026-12-31 (D-020).** The owner saw the first private preview built from this system and found it "a bit bland and less colorful". A revised look, round 3 "Full Color", is being shown to the owner as a mock-up: white instead of Paper, ten vivid wall colors in two strengths, larger products, Ink as the one action color. Its brief is `design/concepts/round-3/BRIEF.md` and its colors are in `design/concepts/round-3/full-color/palette.css`. Until the owner approves it, this note still describes the site as it is built.
+This is the design system of the website as it is built, in the look the owner approved on 31 December 2026: "Full Color", in the Bright strength (decisions D-020 and D-021 in the decision log). It replaces the pale "Daylight Gallery" system of the first preview, which the owner found "a bit bland and less colorful".
 
-This is the design system of the website as it is built, in direction B, Daylight Gallery (see [[Round 1 concepts]]). The same values can be seen on the style guide, a page that only the preview has. If this note and the site ever differ, the site is right.
+The same values can be seen on the style guide, a page that only the preview has. If this note and the site ever differ, the site is right. The full reasoning is in the design document, `docs/superpowers/specs/2026-12-31-mitin-site-design.md`, sections 4.1 to 4.3.
+
+## The idea
+
+Every screen is one vivid wall with one large product in front of it. The wall's color is chosen so that the product stands out against it.
+
+- **The wall** is a flat, vivid color, with a wide soft light behind the product and a soft shadow under it.
+- **The product** is the largest thing on the screen. There is no stand under it and no box around it.
+- **The facts** are plain text on the wall. A fact that is not known is left out.
+- **The wall lettering** is the tagline on Home and the series name elsewhere, set very large across the top of the wall.
+- **The repaint:** choosing another series changes the wall, the lettering, the can and the facts together. This is the one motion moment of the site.
+
+Everything that is not a wall is quiet: white ground, near-black text, black buttons.
 
 ## Colors
 
 | Name | Value | Use |
 |---|---|---|
-| Paper | #F4F1EA | Page background |
-| Chalk | #FBFAF6 | Placards (the small museum labels) and the inquiry list |
-| Ink | #14130F | Text |
-| Graphite | #5B584F | Quieter text |
-| Line | #D8D3C6 | Thin lines |
-| MITIN Green | #075543 | Main buttons |
-| MITIN Green, lit | #0A6B55 | Main buttons under the pointer |
+| White | #FFFFFF | The ground of every section that is not a wall, and of panels |
+| Ink | #14130F | Text, and every main button (white text on Ink), on every surface |
+| Graphite | #5B584F | Quieter text, on White only |
+| Line | #E4E1D8 | Thin lines, on White only |
+| MITIN Green | #075543 | The footer's ground and the logo. It is not a button color |
 
-Behind a product that has no room color, Paper is mixed with a little Ink.
+A main button under the pointer is a slightly lighter black (#3A3831).
 
-## Rooms
+## Walls
 
-Each High Up series has its own wall color, the "room", and one dark color for its name on the wall, the "lettering".
+There are ten wall colors. A wall is always one of them. Each has four values:
 
-Contrast says how clearly something stands out from its background. A higher number is clearer. On every wall, Ink text needs at least 7, MITIN Green at least 4.5 and the lettering at least 4.5. The build stops if a room fails, or if two rooms that follow each other in the catalog look alike. The last and the first count as neighbours too, because a series page leads on from one to the other. All 24 pass.
+| Wall | Wall color | Lettering | Light behind the product | Floor |
+|---|---|---|---|---|
+| Coral | #FFA094 | #88241F | #FED6D0 | #E5897D |
+| Tangerine | #FFB877 | #784401 | #FEE9D6 | #E6A05F |
+| Yellow | #FFE25C | #675702 | #FFF8D6 | #E6C93E |
+| Lime | #CDEE58 | #506000 | #EFFFC8 | #B5D53A |
+| Green | #86E9A6 | #036A37 | #DAFFE3 | #6DD08F |
+| Aqua | #6FE3EC | #02646B | #D2FCFF | #54CAD3 |
+| Sky | #8FD0FF | #015885 | #DAEFFF | #77B8E6 |
+| Periwinkle | #AAB9FF | #3B448E | #D8E0FE | #93A1E6 |
+| Violet | #D2ACFF | #5F3289 | #EBDCFE | #BA94E6 |
+| Pink | #FF9CC8 | #841C55 | #FED7E6 | #E585B0 |
 
-| Series | Room | Lettering | Ink on room | Green on room | Lettering on room |
-|---|---|---|---|---|---|
-| Kuromi Goth | #D3C5DF | #43264A | 11.34 | 5.36 | 7.94 |
-| Pochacco | #EFC2BB | #86182C | 11.59 | 5.48 | 6.00 |
-| Pompompurin | #F2CFA2 | #86392A | 12.58 | 5.95 | 5.40 |
-| Hangyodon | #B7DADD | #0D5566 | 12.46 | 5.89 | 5.61 |
-| Badtz-Maru | #CFCDCC | #1B1A18 | 11.73 | 5.54 | 10.97 |
-| Sanrio Friends | #E6CCDD | #5E4488 | 12.43 | 5.87 | 5.28 |
-| Sanrio Cups | #C6DDEA | #7A4A35 | 13.21 | 6.24 | 5.22 |
-| Hello Kitty 50th Anniversary | #F0C6D2 | #A3182A | 12.13 | 5.73 | 5.03 |
-| Snoopy Pastel | #C3D2E3 | #19367B | 12.08 | 5.71 | 7.35 |
-| Snoopy Tokyo Times | #BFE0DE | #8A2F62 | 13.21 | 6.24 | 5.60 |
-| Bikini Bottom | #F0C6B8 | #13586F | 11.92 | 5.63 | 5.07 |
-| SpongeBob Moods | #EDE3A2 | #7A2A33 | 14.25 | 6.74 | 7.30 |
-| Deadpool & Wolverine | #E5BFB7 | #8E1A22 | 11.03 | 5.21 | 5.37 |
-| Marvel 5GS | #B9D0E4 | #8E2A24 | 11.68 | 5.52 | 5.26 |
-| Marvel Low Calories | #CAD7BA | #1B4E86 | 12.33 | 5.83 | 5.61 |
-| Transformers | #C8CED6 | #223373 | 11.73 | 5.54 | 7.40 |
-| Transformers Autobots | #E9C2A6 | #0C4A58 | 11.26 | 5.32 | 5.96 |
-| Transformers Bumblebee | #EFDB90 | #4B2B09 | 13.45 | 6.36 | 9.22 |
-| Transformers Ukiyoe | #C5CFC4 | #8E2430 | 11.59 | 5.48 | 5.35 |
-| Line Friends | #F4E291 | #7A3F26 | 14.28 | 6.75 | 6.28 |
-| Yellow Sally | #F7CF82 | #8A4310 | 12.57 | 5.94 | 4.91 |
-| Line Space | #BDC5E0 | #182160 | 10.82 | 5.11 | 8.57 |
-| Line City | #E6D9BE | #0A4039 | 13.30 | 6.29 | 8.32 |
-| Bunny Konbini | #F0C5D8 | #1F5A8A | 12.11 | 5.72 | 4.73 |
+Contrast says how clearly something stands out from its background. A higher number is clearer; 4.5 is the usual minimum for text and 7 is the stricter one.
+
+| Pair | Lowest contrast among the ten walls |
+|---|---|
+| Ink text on a wall | 9.48 |
+| Ink text on a floor | 7.26 |
+| Lettering on its wall | 4.56 |
+| Lettering on its light | 6.21 |
+| White text on MITIN Green (footer) | 8.79 |
+
+Rules:
+
+- Text on a wall is Ink. There is no gray text on a wall.
+- The lettering color is for the large name on the wall only, never for running text or buttons.
+- Every High Up series and every KitKat and ramen product has one wall: the one its pictures stand out against, not the product's own color.
+- Neighbours in a list never have the same wall. For series, the last and the first count as neighbours too. The build stops if this is broken, or if a record has no wall.
+- A carton is shown on its series' partner wall, a color chosen to contrast with the series' own.
+- These are the "Bright" values. The stronger "Bold" values of the mock-up are kept in `design/concepts/round-3/full-color/palette.json` and are not used.
+
+### The wall of each series
+
+| Series | Wall |
+|---|---|
+| Kuromi Goth | Violet |
+| Pochacco | Yellow |
+| Pompompurin | Green |
+| Hangyodon | Tangerine |
+| Badtz-Maru | Pink |
+| Sanrio Friends | Sky |
+| Sanrio Cups | Violet |
+| Hello Kitty 50th Anniversary | Aqua |
+| Snoopy Pastel | Yellow |
+| Snoopy Tokyo Times | Green |
+| Bikini Bottom | Periwinkle |
+| SpongeBob Moods | Pink |
+| Deadpool & Wolverine | Sky |
+| Marvel 5GS | Yellow |
+| Marvel Low Calories | Coral |
+| Transformers | Periwinkle |
+| Transformers Autobots | Aqua |
+| Transformers Bumblebee | Violet |
+| Transformers Ukiyoe | Tangerine |
+| Line Friends | Green |
+| Yellow Sally | Pink |
+| Line Space | Lime |
+| Line City | Tangerine |
+| Bunny Konbini | Aqua |
+
+KitKat Japan and ramen products each have a wall too; they are in the product records. On Home, the KitKat Japan wall is Yellow and the Ramen wall is Violet.
 
 ## Letters
 
-- **Headlines:** Bricolage Grotesque.
+- **Headlines and wall lettering:** Bricolage Grotesque. Wall lettering is extra bold (weight 800), set tight, with lines close together.
 - **Text and buttons:** Hanken Grotesk.
 
 Both are free to use, also commercially (SIL Open Font License 1.1), and are loaded from the site itself. If they fail to load, the device's own plain font is used.
 
 | Use | Size |
 |---|---|
-| Large headline | 56 to 128 px, by window size. 42 to 84 px on phones and tablets |
+| Wall lettering | As large as the wall allows, worked out for each name |
+| Large headline | 56 to 128 px, by window size |
 | Section headline | 46 to 92 px |
 | Small headline | 34 px |
 | Text | 18 px |
@@ -75,74 +120,86 @@ Both are free to use, also commercially (SIL Open Font License 1.1), and are loa
 How small text may be:
 
 - **Text that is read in sentences** is 16 px or larger.
-- **Small print** may be 15 px, and no less: the facts on placards, cards and rows, captions, short notes, the notice in the footer, and the labels of controls.
+- **Small print** may be 15 px, and no less: facts, captions, short notes, the notice in the footer, and the labels of controls.
 - **Nothing on the public site is smaller than 15 px.**
-- Two things are smaller, and only the preview has them: the "to confirm" tag (13 px) and the strip at the bottom of the window (13 px, 12 on windows under 960 px wide).
+- Two things are smaller, and only the preview has them: the "to confirm" tag and the strip at the bottom of the window.
 
-The name on a series' wall and the headline on Home have their own sizes, worked out from the room they have.
+Rules for wall lettering:
 
-## Space
+- A product may cover the lowest fifth of the letters and no more.
+- A product never hides the tail of a letter. A name with g, j, p, q or y in the line above the product stands clear of it, so that "Hangyodon" cannot read as "Hanguodon". Such a name is set somewhat smaller where that is needed.
+- No labels in capitals above headings, and no facts joined into one line with dots.
 
+## Shape and space
+
+- Square corners everywhere, buttons included.
 - Steps: 4, 8, 12, 16, 24, 32, 48, 64, 96 and 144 px.
 - The margin at the sides is 20 to 72 px, by window width.
-- The top bar is 72 px high, and 60 px on windows under 960 px wide.
+- The top bar is 72 px high, and lower on windows under 960 px wide.
 - Everything that can be pressed is at least 44 px high.
+- The focus ring (the outline around the control the keyboard is on) is Ink and 3 px wide. On the green footer and the preview strip it is White.
 
 ## Motion
 
 | What | How long |
 |---|---|
 | A button under the pointer | 0.15 seconds |
-| A part of the page rising into view | 0.4 seconds, 0.6 on Home |
-| The room changing color | 0.8 seconds |
+| The wall changing color (the repaint) | 0.8 seconds |
 | The inquiry list or menu coming in | 0.4 seconds |
 | The inquiry list or menu going out | 0.28 seconds |
 | One page changing to the next | 0.28 seconds |
 
-- Things that arrive start fast and slow down. Things that leave speed up.
-- The can turns only so far, because only its front was photographed. With the turn buttons and the scroll on Home it goes at most 20 degrees to each side. Dragged by hand, or turned with the arrow keys, it goes at most 32 degrees, and it turns back when it is let go or left.
+- Nothing fades or slides in while the page scrolls. Text and pictures are simply there.
 - One scene follows the scroll: the exhibit on Home. It can be skipped.
-- Someone who has set their device to show less motion gets still pictures. Nothing slides, turns or fades in.
+- The can turns only when the visitor drags it, uses the turn buttons or chooses a design. Only its front was photographed, so it turns a limited way and turns back when let go.
+- Scrolling is the browser's own. Nothing snaps or takes the scroll over.
+- Someone who has set their device to show less motion gets still pictures, and the repaint is an instant change.
 
 ## Components
 
 **On every page**
 
-- **Top bar:** logo, Products, the inquiry list with its count, and "Start an inquiry".
-- **Phone menu:** the same links as a full page, on windows under 960 px wide.
-- **Inquiry list:** a panel with the chosen series and products. It is kept in the visitor's own browser.
+- **Top bar:** logo on a small white square, "MITIN", Products, the inquiry list with its count, and "Start an inquiry". It takes the color of the wall under it, and is White on white pages.
+- **Phone menu:** the same links as a full page in the wall's color, on windows under 960 px wide.
+- **Inquiry list:** a white panel with the chosen series and products. It is kept in the visitor's own browser.
 - **Add button:** puts something on the inquiry list and takes it off again.
 - **Write to us:** the email address as text, with a link to write and a button to copy.
-- **Footer:** logo, links, address, the link to Faire and the line about character names.
+- **Footer:** MITIN Green, with the tagline set large, the logo, links, the address, the link to Faire and the line about character names.
 - **Preview line:** the strip at the bottom that says the wording and facts are drafts. Preview only.
 
-**For showing a can**
+**For showing a product**
 
 - **Can stage:** a still picture of the can that turns into a 3D can, with its design and turn buttons.
-- **Plinth:** the stand the can is on.
-- **Placard:** the facts that are known. A missing fact is left out.
+- **Facts:** the known facts as plain text on the wall.
 - **Design buttons:** one small can for each design.
-- **Room:** the first screen of a series page. Name, can, plinth and placard.
-- **Series pager:** the way to the previous and the next series, each in its own room color.
+- **Tile:** a wall with a floor band and the product standing on it, at least 62% of the tile's height. Used for every series and product in a list.
+- **Cut-out can:** one can shown out of a photo of a whole series, at its measured place in the photo.
 
 **On Home**
 
-- **Hero:** the first screen, with the tagline and six series to switch between.
-- **Series switcher:** the buttons with those six names, on the plinth.
-- **Exhibit:** the scene that follows the scroll, with the series name and up to three captions.
-- **Collection:** High Up as a row to page through, KitKat Japan in frames, ramen on a floor.
-- **Showcase:** one series with its cans side by side. The wall takes a tint of the chosen can.
-- **Brands:** the names of the brands.
-- **Invitation:** "Bring the collection to your shelves", with a carton.
+- **First screen:** the tagline as wall lettering, one large can, and six series to switch between with round color buttons.
+- **Exhibit:** the scene that follows the scroll, with the series name as wall lettering and up to three captions.
+- **Collection:** High Up as a row of tiles to page through, then one wall for KitKat Japan and one for Ramen.
+- **Showcase:** one series with its cans side by side on a full-width wall. Each design has its own wall color.
+- **Brands:** the names of the brands, on White.
+- **Invitation:** "Bring the collection to your shelves", with a carton on a wall.
+
+**On a series page**
+
+- **Room:** the first screen. Series name as wall lettering, the can, its flavor, the facts and the add button.
+- **All designs:** every design side by side on the same wall.
+- **Carton:** the case, on the partner wall.
+- **Series pager:** the way to the previous and the next series, each in its own wall color.
 
 **On Products**
 
-- **Filter and views:** All, High Up, KitKat Japan or Ramen, shown as pictures ("Explore") or as a list ("Buyer list").
-- **Series card and product card:** picture, name, known facts and the add button.
-- **Buyer row:** the same in one line of a table.
+- **Filter and views:** All, High Up, KitKat Japan or Ramen, shown as tiles ("Explore") or as a list ("Buyer list").
+- **Series tile and product tile:** the tile, with name, known facts and the add button under it.
+- **Buyer row:** the same in one line of a table, with a small swatch of the wall.
 
 ## Rules for content
 
 - Only confirmed facts. In the preview, "to confirm" stands beside everything else.
-- A picture that is not cut out of its background is shown as a framed print, never bare on a color.
-- Lettering colors are for the names on walls only, never for text or buttons.
+- Cans, bags and packs are cut-out photos, shown large. The KitKat pictures are advertising squares and are shown as they are until clean pictures of the packs exist.
+- No stock photography and no generated product pictures.
+- The tagline is written exactly "MEETING HAPPINESS!".
