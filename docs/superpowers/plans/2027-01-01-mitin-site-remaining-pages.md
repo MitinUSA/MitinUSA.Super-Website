@@ -265,7 +265,8 @@ Please send your case prices.
 |---|---|
 | The text was copied | Copied. Paste it into an email to customerservice@mitinusa.com. |
 | The browser refused to copy | This browser did not allow copying. The text is shown below, so you can copy it yourself. (The text appears in a read-only box, selected.) |
-| The list is too long for a link (`whole` is false) | Your list is too long for some email apps to take over. The text was copied: paste it into the email that opens. (If copying was refused as well: the line above, and the email app is not opened.) |
+| The text is too long for a link (`whole` is false) and there is a list | Your list is too long for some email apps to take over. The text was copied: paste it into the email that opens. (If copying was refused as well: the line above, and the email app is not opened.) |
+| The text is too long for a link and there is no list (Contact, or Wholesale with nothing collected) | Your message is too long for some email apps to take over. The text was copied: paste it into the email that opens. (If copying was refused as well: as above.) |
 
 With scripts off the form is not there, and neither is the section "Your inquiry list", because the list lives in the browser and needs scripts. In the form's place: "To send your inquiry, write to customerservice@mitinusa.com and name the series and products that interest you." on Wholesale, and "Write to customerservice@mitinusa.com." on Contact. What a visitor types is kept nowhere: not in storage, not in the address.
 
