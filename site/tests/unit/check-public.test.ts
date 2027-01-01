@@ -47,7 +47,7 @@ const faults: { name: string; files: Files; says: string }[] = [
   { name: 'a "to confirm" tag', files: { 'a/index.html': '<p>to confirm</p>' }, says: 'a/index.html: contains "to confirm"' },
   { name: 'a status in a JSON island', files: { 'a/index.html': '<script type="application/json">[{"status":"hold"}]</script>' }, says: 'a/index.html: contains ""hold""' },
   { name: 'a placeholder', files: { 'a/index.html': '[case size]' }, says: 'a/index.html: contains "[case"' },
-  { name: 'a link to the style guide', files: { 'a/index.html': '<a href="/styleguide/">x</a>' }, says: 'a/index.html: contains "styleguide"' },
+  { name: 'a link to the style guide', files: { 'a/index.html': '<a href="/styleguide/">x</a>' }, says: 'a/index.html: contains "styleguide"\na/index.html: href "/styleguide/" does not name a file' },
   { name: 'a held name in a page, as HTML writes it', files: { 'a/index.html': '<b>Moon &amp; Rise</b>' }, says: 'a/index.html: names "Moon & Rise", which is on hold' },
   { name: 'a held name with a coded apostrophe', files: { 'a/index.html': '<b>Paldo&#39;s Best</b>' }, says: `a/index.html: names "Paldo's Best", which is on hold` },
   { name: 'a held name in a script', files: { 'assets/b.js': 'const names = ["Moon \\u0026 Rise"]' }, says: 'assets/b.js: names "Moon & Rise", which is on hold' },
@@ -68,6 +68,36 @@ for (const { name, files, says } of faults) {
   test(`${name} is refused, by file`, () => {
     const { status, errors } = check(files);
     assert.deepEqual({ status, errors }, { status: 1, errors: says });
+  });
+}
+
+const LINKS: Files = {
+  'index.html': `<h1 id="top-title">Moon</h1><a href="#top-title">x</a> <a href="/a/#deep%20part">x</a> <a href="/a/?from=home#deep%20part">x</a>
+    <a href="mailto:a@b.c">x</a> <a href="https://mitin.faire.com/gone#x">x</a> <!-- <a href="/gone/">x</a> --> <script>const html = '<a href="/gone/">'</script>
+    <img src="/assets/moon-1.AbC_12.webp" srcset="/assets/moon-1.AbC_12.webp 1x, /assets/moon.Q1.webp 2x"><script src="/assets/site.js"></script>`,
+  'a/index.html': '<h1 id="deep part">x</h1><a href="/">x</a> <a href="../index.html#top-title">x</a> <link rel="stylesheet" href="/assets/site.css">',
+  '404.html': '<a href="/">x</a>',
+  _redirects: '/team-4 /a/ 301\n/team-4/ /a/ 301\n',
+};
+test('links that lead to a file of the build, to a part of its page, or off the site are let through', () => {
+  const { status, errors } = check(LINKS);
+  assert.deepEqual({ status, errors }, { status: 0, errors: '' });
+});
+
+const dead: { name: string; body: string; says: string }[] = [
+  { name: 'a dead link', body: '<a href="/gone/">x</a>', says: 'href "/gone/" does not name a file' },
+  { name: 'a folder without its closing slash', body: '<a href="/a">x</a>', says: 'href "/a" does not name a file' },
+  { name: 'an old address, which only a redirect would catch', body: '<a href="/team-4">x</a>', says: 'href "/team-4" does not name a file' },
+  { name: 'a dead picture', body: '<img src="/assets/gone.webp">', says: 'src "/assets/gone.webp" does not name a file' },
+  { name: 'a dead picture in a srcset', body: '<img srcset="/assets/moon.Q1.webp 1x, /assets/gone.webp 2x">', says: 'srcset "/assets/gone.webp" does not name a file' },
+  { name: 'a dead part of another page', body: '<a href="/a/#gone">x</a>', says: 'href "/a/#gone" names a part that is not on a/index.html' },
+  { name: 'a dead part of the page itself', body: '<a href="#gone">x</a>', says: 'href "#gone" names a part that is not on b/index.html' },
+  { name: 'an address no browser can read', body: '<a href="/%E0%A4%A">x</a>', says: 'href "/%E0%A4%A" is not a valid address' },
+];
+for (const { name, body, says } of dead) {
+  test(`${name} is refused, by page and address`, () => {
+    const { status, errors } = check({ ...LINKS, 'b/index.html': body });
+    assert.deepEqual({ status, errors }, { status: 1, errors: `b/index.html: ${says}` });
   });
 }
 

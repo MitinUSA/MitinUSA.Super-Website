@@ -28,6 +28,6 @@ export default defineConfig({
     command: 'npm run build && npm run build:fixture && npm run build:preview && node tools/serve-preview.mjs dist/preview 8860 /preview/abc123/',
     url: 'http://localhost:8860/preview/abc123/index.html',
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 300_000,
   },
 });

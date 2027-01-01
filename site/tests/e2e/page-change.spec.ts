@@ -130,6 +130,13 @@ const withForm = (name: string, address: string, subject: string): Kind => ({
 const WHOLESALE = withForm('Wholesale', 'wholesale/index.html', 'Wholesale%20inquiry');
 const CONTACT = withForm('Contact', 'contact/index.html', 'Message%20to%20MITIN');
 const KINDS = [HOME, ...CATALOG, SERIES, WHOLESALE, CONTACT, GUIDE];
+/** Pages with nothing of their own to do. Each is only tried as the page a visitor enters on. */
+const QUIET = [
+  { name: 'Brands', address: 'brands/index.html', heading: 'Brands' },
+  { name: 'About', address: 'about/index.html', heading: 'About MITIN' },
+  { name: 'Privacy', address: 'privacy/index.html', heading: 'Privacy' },
+  { name: 'Not found', address: '404.html', heading: 'This page is not here' },
+];
 
 let errors: string[];
 test.beforeEach(async ({ page }) => {
@@ -139,17 +146,32 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-/** Opens a page by its address and goes on to another by link. */
-async function enterAndGo(page: Page, from: Kind, to: Kind, before?: () => Promise<void>): Promise<void> {
+/** Opens a page by its address and goes on to another by link: `to.go`, or the way given. */
+async function enterAndGo(page: Page, from: Pick<Kind, 'address' | 'heading'>, to: Kind, go: () => Promise<void>, before?: () => Promise<void>): Promise<void> {
   await page.goto(from.address);
   await expect(title(page)).toHaveText(from.heading);
   await page.evaluate(() => { (window as any).testKept = true; });
   await before?.();
-  await to.go(page, from);
+  await go();
   await expect(title(page)).toHaveText(to.heading);
   // While the pages fade, what is pressed is the picture of the page, and Playwright scrolls to look for the button.
   await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition');
   expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
+}
+/** On a page with Add buttons, with nothing on the list: it does what it is for, and a press counts once. */
+async function worksAndAdds(page: Page, to: Kind): Promise<void> {
+  await to.act(page);
+  await expect(count(page)).toHaveText('0');
+  await to.add!(page);
+  await expect(count(page)).toHaveText('1');
+}
+/** On a page without them, with one thing on the list: it does what it is for, and the list lets go of it. */
+async function worksAndRemoves(page: Page, to: Kind): Promise<void> {
+  await to.act(page);
+  await expect(count(page)).toHaveText('1');
+  await page.locator('header [data-open-list]:visible').first().click();
+  await page.getByRole('dialog', { name: 'Inquiry list' }).getByRole('button', { name: /^Remove / }).click();
+  await expect(count(page)).toHaveText('0');
 }
 
 test.describe('from every kind of page to every other', () => {
@@ -163,25 +185,31 @@ test.describe('from every kind of page to every other', () => {
     if (from === to) continue;
     test(`entered on ${from.name}, ${to.name} does what it is for`, async ({ page }) => {
       if (to.add) {
-        await enterAndGo(page, from, to);
-        await to.act(page);
-        await expect(count(page)).toHaveText('0');
-        await to.add(page);
-        await expect(count(page)).toHaveText('1');
+        await enterAndGo(page, from, to, () => to.go(page, from));
+        await worksAndAdds(page, to);
         return;
       }
       // The page has no Add button, so the list is filled before, and the change there is taking it off again.
       // Where the page before has none either, something is on the list from an earlier visit.
       if (!from.add) await page.addInitScript(() => localStorage.setItem('mitin.inquiry.v1', '{"v":1,"items":["hangyodon"]}'));
-      await enterAndGo(page, from, to, async () => {
+      await enterAndGo(page, from, to, () => to.go(page, from), async () => {
         await from.add?.(page);
         await expect(count(page)).toHaveText('1');
       });
-      await to.act(page);
-      await expect(count(page)).toHaveText('1');
-      await page.locator('header [data-open-list]:visible').first().click();
-      await page.getByRole('dialog', { name: 'Inquiry list' }).getByRole('button', { name: /^Remove / }).click();
-      await expect(count(page)).toHaveText('0');
+      await worksAndRemoves(page, to);
+    });
+  }
+
+  for (const from of QUIET) {
+    test(`entered on ${from.name}, Products and Home do what they are for`, async ({ page }, { project }) => {
+      await enterAndGo(page, from, PRODUCTS, async () => {
+        if (project.name === 'phone') await page.getByRole('button', { name: 'Menu' }).click();
+        await page.getByRole('navigation', { name: project.name === 'phone' ? 'Phone menu' : 'Main' }).getByRole('link', { name: 'Products', exact: true }).click();
+      });
+      await worksAndAdds(page, PRODUCTS);
+      // What was added there is still on the list.
+      await enterAndGo(page, from, HOME, () => HOME.go(page, PRODUCTS));
+      await worksAndRemoves(page, HOME);
     });
   }
 });
@@ -209,7 +237,7 @@ test.describe('Home, reached from a page that already showed a can', () => {
           return original.call(this, kind, kind === 'webgl2' ? { ...options, preserveDrawingBuffer: true } : options);
         } as any;
       });
-      await enterAndGo(page, from, HOME);
+      await enterAndGo(page, from, HOME, () => HOME.go(page, from));
       await choose(page, other);
       await expectSeries(page, other);
 
@@ -233,7 +261,7 @@ test.describe('Home, reached from a page that already showed a can', () => {
     let release = () => {};
     const released = new Promise<void>(resolve => { release = resolve; });
     await page.route(/Showcase\.astro/, async route => { await released; await route.continue(); });
-    await enterAndGo(page, SERIES, HOME);
+    await enterAndGo(page, SERIES, HOME, () => HOME.go(page, SERIES));
     await page.evaluate(() => { document.addEventListener('astro:page-load', () => { (window as any).testLoaded = true; }); });
     // The buttons work before the page counts as loaded.
     await expect(async () => {

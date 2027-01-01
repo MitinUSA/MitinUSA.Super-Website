@@ -18,15 +18,15 @@ const addressesOf = (name: string) => readdirSync(folderOf(name), { recursive: t
 
 const SERIES = '/products/sparkling-water/hangyodon/';
 const OLD = ['/ramen', '/team-4', '/2nd-gallery', '/3rd-gallery', '/sparkling-water', '/bts-coffee'];
+const TARGETS = ['/', '/products/ramen/', '/products/kitkat/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/'];
+/** Where they lead in this build: to their page, or to the catalog while the page is not built. */
+const targetsOf = (name: string) => TARGETS.map(target => addressesOf(name).includes(target) ? target : '/products/');
 const BUILDS = [
-  {
-    name: 'site', title: 'the public build', pages: ['/', '/contact/', '/products/', '/wholesale/'],
-    targets: ['/', '/products/', '/products/', '/products/', '/products/', '/products/'],
-  },
+  // What else the public build has changes with what the owner confirms.
+  { name: 'site', title: 'the public build', pages: ['/', '/contact/', '/products/', '/wholesale/'] },
   {
     name: 'fixture', title: 'the trial build',
     pages: ['/', '/about/', '/brands/', '/products/', '/products/kitkat/', '/products/ramen/', '/products/sparkling-water/', SERIES, '/wholesale/'],
-    targets: ['/', '/products/ramen/', '/products/kitkat/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/'],
   },
 ];
 
@@ -54,7 +54,7 @@ async function turnTheCan(page: Page): Promise<void> {
   await expect(stage).toHaveAttribute('data-yaw', String(before + 10));
 }
 
-for (const { name, title, pages, targets } of BUILDS) {
+for (const { name, title, pages } of BUILDS) {
   test.describe(title, () => {
     let host: Host;
     test.beforeAll(async () => { host = await serve(folderOf(name), '/', { hostFiles: true }); });
@@ -110,7 +110,8 @@ for (const { name, title, pages, targets } of BUILDS) {
 
     test('each old address answers with its code and target, with and without a closing slash', async ({ page }, { project }) => {
       test.skip(project.name !== 'desktop', 'no window matters here');
-      for (const [i, old] of OLD.entries()) for (const address of [old, `${old}/`, `${old}?from=search`]) {
+      const targets = targetsOf(name);
+      for (const [i, old] of OLD.entries()) for (const address of [old, `${old}/`, `${old}?from=search`, `${old}/?from=search`]) {
         const response = await page.request.get(at(address), { maxRedirects: 0 });
         expect([response.status(), response.headers().location], address).toEqual([old === '/bts-coffee' ? 302 : 301, targets[i]]);
       }

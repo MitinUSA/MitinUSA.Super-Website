@@ -20,9 +20,6 @@ export const ADDRESS: Record<PageId, string> = {
   privacy: '/privacy/',
 };
 
-/** The page files that exist so far. A page is added here only once its file is there. */
-export const EXISTING: readonly PageId[] = ['products', 'sparkling-water', 'kitkat', 'ramen', 'brands', 'about', 'wholesale', 'contact', 'privacy'];
-
 /** The walls of About and Contact in a build that has no series to show there. */
 export const BARE_WALLS = { about: wallByFamily('green').room, contact: wallByFamily('sky').room };
 
@@ -36,13 +33,12 @@ export function shownBrands({ series, products, brands }: Content, mode: BuildMo
   return visible(brands, mode).filter(({ name }) => named.has(name));
 }
 
-/** The pages this build has, among `existing`. */
-export function pagesBuilt(content: Content, mode: BuildMode, existing: readonly PageId[] = EXISTING): Set<PageId> {
-  const filled: PageId[] = [
+/** The pages this build has. */
+export function pagesBuilt(content: Content, mode: BuildMode): Set<PageId> {
+  return new Set<PageId>([
     'products', 'wholesale', 'contact',
     ...categoriesWithContent(content.series, content.products, mode).map(category => CATEGORY_PAGE[category]),
     ...(shownBrands(content, mode).length >= FEWEST_BRANDS ? ['brands' as const] : []),
     ...(['about', 'privacy'] as const).filter(page => pageTexts(content.texts, page, mode).length > 0),
-  ];
-  return new Set(filled.filter(page => existing.includes(page)));
+  ]);
 }

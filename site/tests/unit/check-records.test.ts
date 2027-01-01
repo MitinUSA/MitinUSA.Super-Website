@@ -219,6 +219,20 @@ test('check-content.mjs: a text has the id its file is named for, and no other h
   ]);
 });
 
+test('check-content.mjs: a series or a product whose brand names no brand record is refused, by file and brand', () => {
+  for (const file of [HANGYODON, 'products/ramen-04.json']) {
+    const { status, errors } = check('check-content.mjs', file, edit(record => { record.brand = 'Pladlo'; }));
+    assert.equal(status, 1);
+    assert.deepEqual(errors, [`content/${file}: "brand" is "Pladlo", and no record in content/brands/ has that name`]);
+  }
+});
+
+test('check-content.mjs: a brand record that cannot be read is named itself, not the records of its brand', () => {
+  const { status, errors } = check('check-content.mjs', 'brands/paldo.json', edit(record => { delete record.name; }));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, ['content/brands/paldo.json: "name" is missing']);
+});
+
 const cases: { name: string; tools: string[]; file?: string; change: (text: string) => string; says: RegExp }[] = [
   { name: 'a picture without "file"', tools: ['check-content.mjs'], change: edit(({ pictures }) => { delete pictures[0].file; }), says: /picture 1: "file" is missing/ },
   { name: 'a cut-out without "design"', tools: ['check-content.mjs'], change: edit(({ pictures }) => { delete pictures[1].design; }), says: /picture 2: a cut-out needs its "design"/ },

@@ -3,7 +3,7 @@
 // without a carton until the picture of one is cleared.
 import { Picture } from 'astro:assets';
 import { mode, type Series } from '../lib/catalog.ts';
-import { invitation } from '../lib/home-walls.ts';
+import { cartonAlt, invitation } from '../lib/home-walls.ts';
 import { FAIRE } from '../lib/nav.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
@@ -28,7 +28,7 @@ const { room, boxed } = invitation(Astro.props.series, mode());
     </div>
     {boxed && (
       <figure>
-        <Picture src={pictureFile(boxed.picture.file)} alt={`${boxed.series.brand} shipping carton, ${boxed.series.name}`} {...CARTON} loading="lazy" {...listPicture} quality={70} />
+        <Picture src={pictureFile(boxed.picture.file)} alt={cartonAlt(boxed.series)} {...CARTON} loading="lazy" {...listPicture} quality={70} />
         <figcaption>
           <strong>{boxed.series.brand} {boxed.series.name}</strong>
           {boxed.series.caseSize && <span>Case, {boxed.series.caseSize.value}</span>}

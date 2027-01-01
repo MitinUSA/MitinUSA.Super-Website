@@ -14,7 +14,7 @@ const entries = brandEntries(brands.map(({ data }) => data), series.map(({ data 
 // British English lists have no comma before "and".
 const names = new Intl.ListFormat('en-GB').format(entries.map(({ brand }) => brand.name));
 ---
-<Base title="Brands | MITIN" description={`Brands in MITIN's range: ${names}`}>
+<Base title="Brands | MITIN" description={`Brands in MITIN's range: ${names}.`}>
   <div class="on-white"><h1>Brands</h1></div>
   {entries.map(entry => <BrandWall entry={entry} />)}
 </Base>

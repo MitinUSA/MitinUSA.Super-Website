@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
-import { tooLow } from './pages.ts';
+import type { Product, Series } from '../../src/lib/catalog.ts';
+import { records, tooLow } from './pages.ts';
 
 const KEY = 'mitin.inquiry.v1';
-const NOT_SAVING = 'Your browser is not saving the list. It is kept until you leave this page.';
+const NOT_SAVING = 'Your browser is not saving the list. It is kept until you close or reload the site.';
 
 const count = (page: Page) => page.locator('header [data-inquiry-count]');
 const addButton = (page: Page, id: string) => page.locator(`[data-add="${id}"]`);
@@ -165,7 +166,7 @@ test('the drawer stands at the right, and is a sheet at the bottom on a phone', 
   expect(await tooLow(drawer(page))).toEqual([]);
   const mail = drawer(page).getByRole('link', { name: 'customerservice@mitinusa.com', exact: true });
   await expect(mail).toHaveAttribute('href', 'mailto:customerservice@mitinusa.com');
-  await expect(drawer(page).getByText('To send this list now, write to customerservice@mitinusa.com.')).toBeVisible();
+  await expect(drawer(page).getByText('Or write to us directly: customerservice@mitinusa.com.')).toBeVisible();
 });
 
 test('the count and the pressed state survive a page change, and one press still counts once', async ({ page }) => {
@@ -308,8 +309,10 @@ test('with reduced motion the drawer is there at once', async ({ page }) => {
   expect(y + height).toBeCloseTo(at.height, 0);
 });
 
-test('the public build lists nothing that is on hold', async () => {
+test('the public build lists what is confirmed, and nothing that is on hold', async () => {
   const html = await readFile(new URL('../../dist/site/index.html', import.meta.url), 'utf8');
-  expect(html).toMatch(/<script type="application\/json" id="inquiry-items"[^>]*>\[\]<\/script>/);
+  const [, island] = html.match(/<script type="application\/json" id="inquiry-items"[^>]*>(.*?)<\/script>/s)!;
+  const confirmed = [...records<Series>('series'), ...records<Product>('products')].filter(({ status }) => status === 'confirmed');
+  expect(JSON.parse(island!).map(({ id }: { id: string }) => id).sort()).toEqual(confirmed.map(({ id }) => id).sort());
   expect(html).not.toContain('to confirm');
 });

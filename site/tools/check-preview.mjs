@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addressesIn, baseOf, elements } from './page-links.mjs';
 
 const root = path.resolve(process.argv[2] ?? fileURLToPath(new URL('../dist/preview', import.meta.url)));
 const FAIRE = 'https://mitin.faire.com';
@@ -29,30 +30,6 @@ async function walk(folder) {
     }
   }
 }
-
-const decode = text => text
-  .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-  .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-
-/** Every element's start tag, with its attributes. Comments and the text of scripts and styles are skipped. */
-function elements(html) {
-  const markup = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/(<(script|style)\b(?:"[^"]*"|'[^']*'|[^'">])*>)[\s\S]*?<\/\2\s*>/gi, '$1');
-  return [...markup.matchAll(/<([a-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)].map(([, tag, text]) => {
-    const attributes = new Map();
-    for (const [, name, double, single, bare] of text.matchAll(/([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
-      const key = name.toLowerCase();
-      if (!attributes.has(key)) attributes.set(key, decode(double ?? single ?? bare ?? '').trim());
-    }
-    return { tag: tag.toLowerCase(), attributes };
-  });
-}
-
-/** The addresses in a srcset, split as a browser does: an address may itself contain a comma. */
-const srcsetAddresses = value =>
-  [...value.matchAll(/[\s,]*(\S*[^\s,])(?:,|\s[^,]*|$)/g)].map(match => match[1]);
 
 const SITE_FILE = /\.(?:webp|png|jpe?g|svg|json|js|css|woff2)$/i;
 
@@ -106,10 +83,7 @@ function checkAddresses(file, addresses, base) {
 
 function checkPage(page, html) {
   const all = elements(html);
-  const pageUrl = urlOf(page);
-  // Like a browser, resolve everything against the first <base>.
-  const baseHref = all.find(({ tag, attributes }) => tag === 'base' && attributes.has('href'))?.attributes.get('href');
-  const base = baseHref !== undefined && URL.canParse(baseHref, pageUrl) ? new URL(baseHref, pageUrl).href : pageUrl;
+  const base = baseOf(all, urlOf(page));
 
   const robots = all.filter(({ tag, attributes }) => tag === 'meta' && attributes.get('name')?.toLowerCase() === 'robots');
   if (!robots.some(({ attributes }) => attributes.get('content') === 'noindex, nofollow')) problem(page, 'does not ask search engines to stay out (<meta name="robots" content="noindex, nofollow">)');
@@ -121,9 +95,7 @@ function checkPage(page, html) {
       if (href.startsWith('/') || /^[a-z][a-z\d+.-]*:/i.test(href)) problem(page, `<base href="${href}"> is not relative`);
       continue;
     }
-    const addresses = ['href', 'src', 'poster', 'xlink:href'].filter(name => attributes.has(name)).map(name => [name, attributes.get(name)]);
-    for (const address of srcsetAddresses(attributes.get('srcset') ?? '')) addresses.push(['srcset', address]);
-    checkAddresses(page, [...addresses, ...cssAddresses(attributes.get('style') ?? '')], base);
+    checkAddresses(page, [...addressesIn(attributes), ...cssAddresses(attributes.get('style') ?? '')], base);
   }
   for (const { text } of blocks(html, 'style')) checkAddresses(page, cssAddresses(text), base);
 

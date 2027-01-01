@@ -89,7 +89,7 @@ test('with `compress`, text is sent as a web host sends it, and only to a browse
 test('with `hostFiles` it answers as a host that reads _redirects and _headers', async () => {
   const made = folder({
     'index.html': 'home', 'products/index.html': 'the catalog', '404.html': 'not here', 'assets/a.js': 'a()', 'assets-b/a.js': 'b()',
-    _redirects: '# old addresses\n/team-4 /products/ 301\n\n/coffee / 302\n',
+    _redirects: '# old addresses\n/team-4 /products/ 301\n\n/coffee / 302\n/tea/ / 301\n',
     _headers: "# all\n/*\n  X-One: 1\n  Policy: default-src 'self'; img-src data: blob:\n/assets/*\n  Cache-Control: public, max-age=60\n",
   });
   const host = await serve(made, '/', { hostFiles: true });
@@ -101,7 +101,9 @@ test('with `hostFiles` it answers as a host that reads _redirects and _headers',
   const ask = (address: string, headers = {}) => from(host.url, address, headers);
   try {
     for (const [address, status, location] of [
-      ['/team-4', 301, '/products/'], ['/team-4/', 301, '/products/'], ['/team-4?a=1', 301, '/products/'], ['/team-4/?a=/coffee', 301, '/products/'], ['/coffee', 302, '/'],
+      ['/team-4', 301, '/products/'], ['/team-4?a=/coffee', 301, '/products/'], ['/coffee', 302, '/'], ['/tea/', 301, '/'], ['/tea/?a=1', 301, '/'],
+      // Only an address the file names, to the letter: the other form gets what any unknown address gets.
+      ['/team-4/', 404, null], ['/team-4/?a=1', 404, null], ['/tea', 404, null],
     ] as const) {
       const answer = await ask(address);
       assert.deepEqual([answer.status, answer.location], [status, location], address);

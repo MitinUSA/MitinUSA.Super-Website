@@ -1,5 +1,5 @@
 // Checks the content records against the picture files and the can measurements, and the texts
-// against each other. Runs before every build.
+// against each other, and that the brand of every record is on record. Runs before every build.
 // Usage: node tools/check-content.mjs   (CONTENT_DIR names another records folder than src/content)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -32,12 +32,16 @@ const cutouts = new Set();
 const problem = text => problems.push(text);
 
 const records = [...await readRecords('series', problem), ...await readRecords('products', problem)];
-await readRecords('brands', problem);
+const before = problems.length;
+const brands = new Set([...(await readRecords('brands', problem)).values()].map(({ name }) => name));
+const brandsRead = problems.length === before;
 const texts = await readRecords('texts', problem);
 const allRead = problems.length === 0;
 
-for (const [name, { pictures: listed }] of records) {
+for (const [name, { brand, pictures: listed }] of records) {
   const record = `content/${name}`;
+  // A brand record that could not be read may be the one.
+  if (brandsRead && !brands.has(brand)) problem(`${record}: "brand" is "${brand}", and no record in content/brands/ has that name`);
   for (const { file, kind, width, height } of listed) {
     if (kind === 'cutout') {
       cutouts.add(file);

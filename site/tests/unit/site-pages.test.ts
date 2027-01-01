@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { Brand, Product, Series, Status } from '../../src/lib/catalog.ts';
 import { footItems, navItems } from '../../src/lib/nav.ts';
 import { wallOf } from '../../src/lib/palette.ts';
-import { ADDRESS, BARE_WALLS, EXISTING, pagesBuilt, shownBrands, type Content, type PageId } from '../../src/lib/site-pages.ts';
+import { ADDRESS, BARE_WALLS, pagesBuilt, shownBrands, type Content, type PageId } from '../../src/lib/site-pages.ts';
 import type { Text } from '../../src/lib/texts.ts';
 
 const ALL = Object.keys(ADDRESS) as PageId[];
@@ -24,11 +24,11 @@ const content = (change: Partial<Content> = {}): Content => ({
   texts: [text('about'), text('privacy')],
   ...change,
 });
-const built = (change?: Partial<Content>) => [...pagesBuilt(content(change), 'public', ALL)].sort();
+const built = (change?: Partial<Content>) => [...pagesBuilt(content(change), 'public')].sort();
 
 test('with nothing confirmed the public build has Products, Wholesale and Contact, and the preview has every page', () => {
   assert.deepEqual(built(), ALWAYS);
-  assert.deepEqual([...pagesBuilt(content(), 'preview', ALL)].sort(), [...ALL].sort());
+  assert.deepEqual([...pagesBuilt(content(), 'preview')].sort(), [...ALL].sort());
 });
 
 test('About and Privacy need one text that may be shown', () => {
@@ -54,12 +54,6 @@ test("the brands come in the order of the brand records, and one no record names
 test('a category has its page when one of its records may be shown', () => {
   assert.deepEqual(built({ products: [product('kitkat', 'KitKat'), product('ramen', 'Paldo', 'confirmed')] }), ['contact', 'products', 'ramen', 'wholesale']);
   assert.ok(built({ series: [series('High Up', 'confirmed')] }).includes('sparkling-water'));
-});
-
-test('without a list of its own it never names a page whose file does not exist yet', () => {
-  for (const mode of ['public', 'preview'] as const) {
-    assert.deepEqual([...pagesBuilt(content(), mode)].filter(id => !EXISTING.includes(id)), []);
-  }
 });
 
 test('the menu and the footer keep their order and leave out what is not built', () => {

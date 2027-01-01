@@ -50,8 +50,8 @@ const island = JSON.stringify(items).replaceAll('<', '\\u003c');
   <div class="dr-foot">
     {/* Shown only while something is on the list (scripts/inquiry-ui.ts). */}
     <a class="btn" href={`${ADDRESS.wholesale}#send`} data-send hidden>Send this list</a>
-    <p class="dr-notice" role="status" data-not-saving hidden>Your browser is not saving the list. It is kept until you leave this page.</p>
-    <p>To send this list now, write to <span class="dr-mail"><a class="tlink" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</span></p>
+    <p class="dr-notice" role="status" data-not-saving hidden>Your browser is not saving the list. It is kept until you close or reload the site.</p>
+    <p>Or write to us directly: <span class="dr-mail"><a class="tlink" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</span></p>
   </div>
   <template data-line>
     <li>

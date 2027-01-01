@@ -8,6 +8,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Brand, Product, Series } from '../../src/lib/catalog.ts';
+import { shownBrands } from '../../src/lib/site-pages.ts';
 import type { Text } from '../../src/lib/texts.ts';
 
 // An address set for a real build is not this test's.
@@ -54,14 +55,15 @@ function build(folder: string, out: string, env = {}): void {
 }
 
 // The small trial build: what the public site is with little confirmed. Of what the trial build confirms, one
-// series with a page, and so one category and one brand, are left. It is also the one that knows its own address.
+// series with a page, and so one category and one brand to show, are left: the brand records stay confirmed. It is
+// also the one that knows its own address.
 const ADDRESS = 'https://www.example.com';
 const small = { records: path.join(site, '.fixture/small'), built: path.join(site, 'dist/fixture-small') };
 const removeSmall = () => { for (const made of Object.values(small)) rmSync(made, { recursive: true, force: true }); };
 function buildSmall(): void {
   removeSmall();
   cpSync(records, small.records, { recursive: true });
-  const held = ['series/bunny-konbini', 'products/kitkat-10', 'products/ramen-04', 'brands/kitkat-japan', 'brands/paldo'];
+  const held = ['series/bunny-konbini', 'products/kitkat-10', 'products/ramen-04'];
   for (const name of held) change(path.join(small.records, `${name}.json`), record => { record.status = 'hold'; });
   const env = { SITE_URL: `${ADDRESS}/` };
   build(small.records, small.built, env);
@@ -134,6 +136,11 @@ test('with two series pages each has one door, to the other', () => {
   }
 });
 
+/** The brands a build from these records shows. */
+const shown = (from: string) => shownBrands({
+  series: confirmed<Series>('series', from), products: confirmed<Product>('products', from), brands: confirmed<Brand>('brands', from), texts: [],
+}, 'public');
+
 test('Home has the hero with the two full series, the showcase, the collection and the brands', () => {
   assert.deepEqual([...home.matchAll(/<button type="button" data-choose-series=[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name), FULL);
   assert.deepEqual(headings(home, 2), [...FULL, 'The collection', FULL[0], 'Brands', 'Bring the collection to your shelves.']);
@@ -148,8 +155,8 @@ test('Home has the hero with the two full series, the showcase, the collection a
   assert.equal(text(ramen!), `Ramen ${BARE_PRODUCT}`);
 
   const [brands] = pieces(home, /<section class="brands/g, '</section>');
-  assert.deepEqual(pieces(brands!, /<li\b/g, '</li>').map(text).sort(), confirmed<Brand>('brands').map(({ name }) => name).sort());
-  assert.deepEqual(confirmed<Brand>('brands').map(({ name }) => name).sort(), ['High Up', 'KitKat Japan', 'Paldo']);
+  assert.deepEqual(pieces(brands!, /<li\b/g, '</li>').map(text), shown(records).map(({ name }) => name));
+  assert.deepEqual(shown(records).map(({ name }) => name), ['High Up', 'KitKat Japan', 'Paldo']);
 });
 
 /** Every "Skip the exhibit" leads to something on its page. */
@@ -165,8 +172,9 @@ test('with little confirmed Home has its hero without a switcher, no collection 
   assert.doesNotMatch(one, /id="collection"/);
   assert.deepEqual(headings(one, 2), [FULL[0], FULL[0], 'Bring the collection to your shelves.']);
   assert.deepEqual(headings(one, 3), []);
-  // One brand is confirmed, and the section needs two.
-  assert.deepEqual(confirmed<Brand>('brands', small.records).map(({ name }) => name), ['High Up']);
+  // Three brand records are confirmed, but a confirmed record names only one of them, and the section needs two.
+  assert.deepEqual(confirmed<Brand>('brands', small.records).map(({ name }) => name), ['High Up', 'KitKat Japan', 'Paldo']);
+  assert.deepEqual(shown(small.records).map(({ name }) => name), ['High Up']);
   assert.doesNotMatch(one, /<section class="brands/);
   for (const html of [one, home]) assertSkipLeads(html);
 });
@@ -275,7 +283,7 @@ test('About is built with the one text that is confirmed, and its list of brands
 
 test('Brands is built with two confirmed brands or more: a wall for each, and one without a cleared picture in type', () => {
   const html = read('brands/index.html');
-  assert.match(html, /<meta name="description" content="Brands in MITIN(?:'|&#39;)s range: High Up, KitKat Japan and Paldo"/);
+  assert.match(html, /<meta name="description" content="Brands in MITIN(?:'|&#39;)s range: High Up, KitKat Japan and Paldo\."/);
   const walls = pieces(main(html), /<section class="brand-wall/g, '</section>');
   assert.deepEqual(walls.map(text), ['High Up 3 series See High Up', 'KitKat Japan 1 product See KitKat Japan', 'Paldo 1 product See Paldo']);
   assert.deepEqual(walls.map(wall => wall.match(/<img\b/g)?.length ?? 0), [4, 1, 0]);
@@ -353,7 +361,16 @@ test('a build stops when SITE_URL is not an https address, and says so', () => {
 });
 
 test('an old address leads to a page of the build, or to the catalog', () => {
-  const targets = (from: string) => read('_redirects', from).trim().split('\n').map(line => line.split(' ')[1]);
+  // Every old address has two lines, without and with its closing slash, and both lead to the same place.
+  const targets = (from: string) => {
+    const lines = read('_redirects', from).trim().split('\n').map(line => line.split(' '));
+    assert.equal(lines.length, 12);
+    return lines.flatMap(([address, target], i) => {
+      if (i % 2 === 0) return [target];
+      assert.deepEqual([address, target], [`${lines[i - 1]![0]}/`, lines[i - 1]![1]]);
+      return [];
+    });
+  };
   assert.deepEqual(targets(built), ['/', '/products/ramen/', '/products/kitkat/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/']);
   assert.deepEqual(targets(small.built), ['/', '/products/', '/products/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/']);
 });
@@ -424,12 +441,15 @@ test('a lineup photo whose number of designs is not known is shown whole', () =>
   }
 });
 
-test('nothing in it waits for the owner, and with the real records the gate says that it does', () => {
+test('nothing in it waits for the owner, no link in it or in the small trial build is dead, and with the real records the gate says that it does', t => {
   for (const file of readdirSync(built, { recursive: true, encoding: 'utf8' }).filter(file => /\.(html|js|css)$/.test(file))) {
     assert.doesNotMatch(read(file), /to confirm/, file);
   }
-  const right = tool(['tools/check-public.mjs', built, records]);
-  assert.equal(right.status, 0, right.output);
+  for (const one of [{ built, records }, small]) {
+    const right = tool(['tools/check-public.mjs', one.built, one.records]);
+    assert.equal(right.status, 0, right.output);
+  }
+  if (confirmed<Series>('series', path.join(site, 'src/content')).some(({ id }) => id === 'hangyodon')) return t.skip('Hangyodon is confirmed now');
   const wrong = tool(['tools/check-public.mjs', built]);
   assert.equal(wrong.status, 1);
   assert.match(wrong.output, /index\.html: names "Hangyodon", which is on hold/);

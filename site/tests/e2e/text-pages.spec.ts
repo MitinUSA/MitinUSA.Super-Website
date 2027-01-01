@@ -21,7 +21,7 @@ const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const brandWall = (page: Page, name: string) => page.locator('main').getByRole('region', { name, exact: true });
 
 for (const { address, title, h1, description } of [
-  { address: 'brands/index.html', title: 'Brands | MITIN', h1: 'Brands', description: "Brands in MITIN's range: High Up, KitKat Japan, OTOKI, Paldo and Nongshim" },
+  { address: 'brands/index.html', title: 'Brands | MITIN', h1: 'Brands', description: "Brands in MITIN's range: High Up, KitKat Japan, OTOKI, Paldo and Nongshim." },
   { address: 'about/index.html', title: 'About | MITIN', h1: 'About MITIN', description: SENTENCE },
   { address: 'privacy/index.html', title: 'Privacy | MITIN', h1: 'Privacy', description: 'What this site keeps, and what it does not.' },
   { address: '404.html', title: 'Page not found | MITIN', h1: 'This page is not here', description: undefined },

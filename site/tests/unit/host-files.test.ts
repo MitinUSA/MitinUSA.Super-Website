@@ -11,21 +11,26 @@ const SITE = 'https://www.example.com';
 const ALL = ['/', ...Object.values(ADDRESS)];
 const without = (...gone: string[]) => ALL.filter(address => !gone.includes(address));
 
-test('each address of the old site leads to its page', () => {
+test('each address of the old site leads to its page, without and with a closing slash', () => {
   assert.deepEqual(redirectLines(ALL), [
-    '/ramen / 301',
-    '/team-4 /products/ramen/ 301',
-    '/2nd-gallery /products/kitkat/ 301',
-    '/3rd-gallery /products/sparkling-water/ 301',
-    '/sparkling-water /products/sparkling-water/ 301',
-    '/bts-coffee /products/ 302',
+    '/ramen / 301', '/ramen/ / 301',
+    '/team-4 /products/ramen/ 301', '/team-4/ /products/ramen/ 301',
+    '/2nd-gallery /products/kitkat/ 301', '/2nd-gallery/ /products/kitkat/ 301',
+    '/3rd-gallery /products/sparkling-water/ 301', '/3rd-gallery/ /products/sparkling-water/ 301',
+    '/sparkling-water /products/sparkling-water/ 301', '/sparkling-water/ /products/sparkling-water/ 301',
+    '/bts-coffee /products/ 302', '/bts-coffee/ /products/ 302',
   ]);
 });
 
 test('an old address whose page is not built leads to the catalog, with the same code', () => {
   assert.ok(redirectLines(without(ADDRESS.ramen)).includes('/team-4 /products/ 301'));
   assert.deepEqual(redirectLines(without(ADDRESS.ramen, ADDRESS.kitkat, ADDRESS['sparkling-water'])), [
-    '/ramen / 301', '/team-4 /products/ 301', '/2nd-gallery /products/ 301', '/3rd-gallery /products/ 301', '/sparkling-water /products/ 301', '/bts-coffee /products/ 302',
+    '/ramen / 301', '/ramen/ / 301',
+    '/team-4 /products/ 301', '/team-4/ /products/ 301',
+    '/2nd-gallery /products/ 301', '/2nd-gallery/ /products/ 301',
+    '/3rd-gallery /products/ 301', '/3rd-gallery/ /products/ 301',
+    '/sparkling-water /products/ 301', '/sparkling-water/ /products/ 301',
+    '/bts-coffee /products/ 302', '/bts-coffee/ /products/ 302',
   ]);
 });
 
@@ -104,6 +109,26 @@ test('the tool reads the built pages: what is built, and the scripts in them tha
     // A sitemap of an earlier run does not stay behind.
     assert.equal(write(root).status, 0);
     assert.ok(!readdirSync(root).includes('sitemap.xml'));
+  } finally { remove(root); }
+});
+
+test('a script is hashed with the line ends a browser gives it: CRLF and a lone CR count as LF', () => {
+  const root = folder({ 'index.html': '<script>\r\n one()\r two()\r\n</script>' });
+  try {
+    assert.equal(write(root).status, 0);
+    assert.equal(readFileSync(path.join(root, '_headers'), 'utf8'), headersText([sha('\n one()\n two()\n')]));
+  } finally { remove(root); }
+});
+
+test('with --remove the files for a host are taken out again, the pages stay, and the build stops', () => {
+  const root = folder({ 'index.html': 'x', 'assets/a.js': 'a()' });
+  try {
+    assert.equal(write(root, SITE).status, 0);
+    assert.deepEqual(readdirSync(root).sort(), ['_headers', '_redirects', 'assets', 'index.html', 'robots.txt', 'sitemap.xml']);
+    const { status, errors } = run('write-host-files.mjs', root, '--remove');
+    assert.equal(status, 1);
+    assert.match(errors, /did not pass.*Do not upload/);
+    assert.deepEqual(readdirSync(root).sort(), ['assets', 'index.html']);
   } finally { remove(root); }
 });
 

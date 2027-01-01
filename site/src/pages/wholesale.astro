@@ -7,14 +7,14 @@ import SendByEmail from '../components/SendByEmail.astro';
 import WriteToUs from '../components/WriteToUs.astro';
 import Base from '../layouts/Base.astro';
 import { mode, visible } from '../lib/catalog.ts';
-import { invitation } from '../lib/home-walls.ts';
+import { cartonAlt, invitation } from '../lib/home-walls.ts';
 import { FAIRE } from '../lib/nav.ts';
 import { wallOf } from '../lib/palette.ts';
 import { ADDRESS } from '../lib/site-pages.ts';
 
 const series = visible((await getCollection('series')).map(({ data }) => data), mode()).toSorted((a, b) => a.order - b.order);
 const { room, boxed } = invitation(series, mode());
-const carton = boxed && { picture: boxed.picture, alt: `${boxed.series.brand} shipping carton, ${boxed.series.name}` };
+const carton = boxed && { picture: boxed.picture, alt: cartonAlt(boxed.series) };
 ---
 <Base title="Wholesale | MITIN" description="Two ways to order from MITIN: on Faire, or by sending an inquiry list by email."
   room={{ room, lettering: wallOf(room)!.deep }}>

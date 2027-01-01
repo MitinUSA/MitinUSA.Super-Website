@@ -13,10 +13,13 @@ const OLD_ADDRESSES = [
   ['/bts-coffee', CATALOG, 302],
 ];
 
-/** The lines of "_redirects" for the pages of this build (their addresses, as "/products/ramen/"). */
+/**
+ * The lines of "_redirects" for the pages of this build (their addresses, as "/products/ramen/"). Each old address
+ * is named without and with a closing slash, because a host may take only the form that is in the file.
+ */
 export function redirectLines(built) {
   const pages = new Set(built);
-  return OLD_ADDRESSES.map(([from, to, code]) => `${from} ${to === '/' || pages.has(to) ? to : CATALOG} ${code}`);
+  return OLD_ADDRESSES.flatMap(([from, to, code]) => [from, `${from}/`].map(address => `${address} ${to === '/' || pages.has(to) ? to : CATALOG} ${code}`));
 }
 
 /** A host takes no longer line in "_headers". */

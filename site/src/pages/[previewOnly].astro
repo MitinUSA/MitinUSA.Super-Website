@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro';
 import { oneCan } from '../lib/cans.ts';
 import { heroSeries, mode, visible } from '../lib/catalog.ts';
 import { checkRoom, contrastRatio } from '../lib/contrast.ts';
-import { invitation } from '../lib/home-walls.ts';
+import { cartonAlt, invitation } from '../lib/home-walls.ts';
 import { WALLS, wallStyle } from '../lib/palette.ts';
 import { BARE_WALLS } from '../lib/site-pages.ts';
 import { pageTexts } from '../lib/texts.ts';
@@ -163,7 +163,7 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
       <p>What Wholesale, About and Contact open on. The title is the page's main heading. With a can, with a carton, and alone.</p>
       <div class="openings">
         {hero && <div data-opening-sample="can"><OpeningWall title="About MITIN" room={hero.room!} cut={oneCan(hero, mode())} /></div>}
-        {boxed && <div data-opening-sample="carton"><OpeningWall title="Wholesale" room={cartonWall} carton={{ picture: boxed.picture, alt: `${boxed.series.brand} shipping carton, ${boxed.series.name}` }} /></div>}
+        {boxed && <div data-opening-sample="carton"><OpeningWall title="Wholesale" room={cartonWall} carton={{ picture: boxed.picture, alt: cartonAlt(boxed.series) }} /></div>}
         <div data-opening-sample="bare"><OpeningWall title="Contact" room={BARE_WALLS.contact} /></div>
       </div>
     </section>

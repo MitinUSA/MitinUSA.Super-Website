@@ -8,6 +8,9 @@ export const COLLECTION_WALLS = { kitkat: wallByFamily('yellow').room, ramen: wa
 /** The invitation's wall without a carton. */
 const BARE = wallByFamily('yellow').room;
 
+/** What the picture of a series' carton shows, for those who do not see it. */
+export const cartonAlt = ({ brand, name }: Series) => `${brand} shipping carton, ${name}`;
+
 /** The wholesale invitation: the first series with a picture of its carton, and the wall that carton stands out against. */
 export function invitation(series: Series[], mode: BuildMode): { room: string; boxed?: { series: Series; picture: Picture } } {
   const [boxed] = series.flatMap(series => {

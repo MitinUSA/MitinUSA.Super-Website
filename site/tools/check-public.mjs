@@ -1,12 +1,14 @@
 // Checks that the public build shows nothing that waits for the owner: no picture on hold, no record on
 // hold by name or id, no text on hold, no "to confirm", and nothing of the style guide. And that no page asks
-// search engines to stay out, as the preview's pages do.
+// search engines to stay out, as the preview's pages do. And that every address in a page that stays on the site
+// leads to a file of the build, and its "#" part to a part of that page. Runs at the end of "npm run build".
 // Usage: node tools/check-public.mjs [folder] [records folder]   (default: dist/site, src/content)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { addressesIn, baseOf, elements } from './page-links.mjs';
 import { contentFolder, readRecords } from './records.mjs';
 
 const root = path.resolve(process.argv[2] ?? fileURLToPath(new URL('../dist/site', import.meta.url)));
@@ -75,6 +77,44 @@ const heldTexts = texts.filter(({ status }) => status !== 'confirmed').map(({ id
 const files = (await readdir(root, { recursive: true, withFileTypes: true })).filter(entry => !entry.isDirectory())
   .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/')).sort();
 
+// A stand-in for the site's own address, which is not settled. An address with another start leaves the site.
+const SITE = 'http://site.invalid/';
+/** The address a host serves this file at: "products/index.html" is the page at "/products/". */
+const urlOf = file => SITE + file.replace(/(^|\/)index\.html$/, '$1').split('/').map(encodeURIComponent).join('/');
+const isFile = new Set(files);
+
+/** Every page's elements and the ids on it, by its file. */
+const pages = new Map();
+for (const file of files.filter(file => /\.html?$/i.test(file))) {
+  const all = elements(await readFile(path.join(root, file), 'utf8'));
+  pages.set(file, { all, ids: new Set(all.flatMap(({ attributes }) => attributes.get('id') ?? [])) });
+}
+
+/** Says what is wrong with an address of a page, or returns undefined when it is fine. */
+function fault(address, base) {
+  if (!URL.canParse(address, base)) return 'is not a valid address';
+  const url = new URL(address, base);
+  if (url.origin !== new URL(SITE).origin) return;
+  let pathname, part;
+  try { [pathname, part] = [decodeURIComponent(url.pathname), decodeURIComponent(url.hash.slice(1))]; } catch { return 'is not a valid address'; }
+  // An old address that only "_redirects" names is no file, so a link to it is dead too.
+  const file = pathname.slice(1).replace(/(^|\/)$/, '$1index.html');
+  if (!isFile.has(file)) return 'does not name a file';
+  if (part && pages.has(file) && !pages.get(file).ids.has(part)) return `names a part that is not on ${file}`;
+}
+
+function checkLinks(page) {
+  const { all } = pages.get(page);
+  const base = baseOf(all, urlOf(page));
+  for (const { tag, attributes } of all) {
+    if (tag === 'base') continue;   // it names a folder; the links prove it is right
+    for (const [name, address] of addressesIn(attributes)) {
+      const text = fault(address, base);
+      if (text) problem(page, `${name} "${address}" ${text}`);
+    }
+  }
+}
+
 for (const file of files) {
   if (/\.(webp|avif|png|jpe?g|gif|svg)$/i.test(file)) {
     const source = await heldSource(file);
@@ -86,6 +126,7 @@ for (const file of files) {
   if (/\.html?$/i.test(file)) {
     for (const word of WORDS) if (text.includes(word)) problem(file, `contains "${word}"`);
     if (STAY_OUT.test(text)) problem(file, 'asks search engines to stay out, which only the preview may');
+    checkLinks(file);
   }
   for (const name of new Set(text.match(anyName))) if (held.has(name)) problem(file, `names "${name}", which is on hold`);
   const line = inOneLine(text);

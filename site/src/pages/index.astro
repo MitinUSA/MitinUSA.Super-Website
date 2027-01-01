@@ -9,25 +9,27 @@ import HeroRoom from '../components/HeroRoom.astro';
 import Showcase from '../components/Showcase.astro';
 import WholesaleInvite from '../components/WholesaleInvite.astro';
 import Base from '../layouts/Base.astro';
-import { categoriesWithContent, heroSeries, homeRow, mode, showcaseSeries, visible, type Brand, type Product, type Series } from '../lib/catalog.ts';
+import { builtPages } from '../lib/built-pages.ts';
+import { categoriesWithContent, heroSeries, homeRow, mode, showcaseSeries, visible, type Product, type Series } from '../lib/catalog.ts';
 import { COLLECTION_WALLS, invitation } from '../lib/home-walls.ts';
 import { SENTENCE } from '../lib/nav.ts';
 import { companyData } from '../lib/search.ts';
+import { shownBrands } from '../lib/site-pages.ts';
 
 const COLLECTION = 'collection';
-const FEWEST_BRANDS = 2;
 
 const inOrder = <T extends Series | Product>(records: T[]) => visible(records, mode()).toSorted((a, b) => a.order - b.order);
 const series = inOrder<Series>((await getCollection('series')).map(({ data }) => data));
 const products = inOrder<Product>((await getCollection('products')).map(({ data }) => data));
-const brands = visible<Brand>((await getCollection('brands')).map(({ data }) => data), mode());
+// The brands of the Brands page, and only when the build has that page.
+const hasBrands = (await builtPages()).has('brands');
+const brands = shownBrands({ series, products, brands: (await getCollection('brands')).map(({ data }) => data), texts: [] }, mode());
 
 const heroes = heroSeries(series, mode());
 const categories = categoriesWithContent(series, products, mode());
 // A row of series the hero does not have, or a wall of another category.
 const hasCollection = homeRow(series, mode()).length > 0 || categories.some(category => category !== 'high-up');
 const showcase = showcaseSeries(series, mode(), heroes);
-const hasBrands = brands.length >= FEWEST_BRANDS;
 // "Skip the exhibit" leads to the first section there is below the room, or to its heading.
 const next = hasCollection ? COLLECTION : showcase ? 'showcase-title' : hasBrands ? 'brands-title' : 'wholesale-title';
 const [{ room, lettering } = {}] = heroes;

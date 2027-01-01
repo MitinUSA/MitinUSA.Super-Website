@@ -35,14 +35,14 @@ Run them in the `site` folder.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts the site for working on it |
-| `npm run build` | Checks the records and room colors, then makes the public build in `dist/site/`, with the files for a web host |
-| `npm run build:preview` | The same for the preview, in `dist/preview/` |
+| `npm run dev` | Starts the site for working on it. After a record's status is changed, the menus can stay as they were until it is stopped and started again |
+| `npm run build` | Checks the records and room colors, then makes the public build in `dist/site/`, with the files for a web host, and ends with `check:public`. If that finds something, the command fails and takes the files for a web host out again: do not upload the folder then |
+| `npm run build:preview` | Checks the records and room colors, then makes the preview in `dist/preview/` |
 | `npm run build:fixture` | A trial public build in `dist/fixture/`, from a copy of the records in which a few are confirmed. Shows what the public site will look like once products are confirmed. Never for publication |
 | `npm run check` | Looks for mistakes in the code |
 | `npm run check:preview` | Checks that the addresses in the preview's pages and style sheets are relative and lead to a file that is there. Email links and the link to Faire are let through. Also that every page asks search engines to stay out (`noindex, nofollow`), because the preview shows what is on hold |
 | `npm run check:weight` | Loads the four catalog pages, Brands, About, Wholesale, Contact, Privacy and Home from the preview in a browser, in a desktop and a phone window, and fails if one is over its limit: every page but Home as a whole, Home's first screen and Home as a whole. Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as they are. On Home it also fails if the 3D program did not load, because the measurement was then too early |
-| `npm run check:public` | Checks the public build for what is on hold. In pages, scripts, style sheets, `robots.txt` and the sitemap: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category), and no company text on hold. Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address, and no request to search engines to stay out, which only the preview makes. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
+| `npm run check:public` | Checks the public build for what is on hold. In pages, scripts, style sheets, `robots.txt` and the sitemap: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category), and no company text on hold. Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address, and no request to search engines to stay out, which only the preview makes. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product. It also refuses an address in a page (a link, a picture, a script or a style sheet) that stays on the site and leads to no file of the build, and one whose `#` part is not on the page it leads to. An old address that only `_redirects` names counts as no file. `npm run build` ends with this check |
 | `npm run test:unit` | Tests of the rules and tools |
 | `npm run test:fixture` | Makes the trial build and tests it |
 | `npm run test:e2e` | Builds both versions and the trial build and tests them in a browser: the preview in six window sizes, the public build and the trial build in two, as a web host serves them. Some tests need only one size |
@@ -59,7 +59,7 @@ Two more tools, after a build:
 
 Each series, product and brand is one file in `src/content/series/`, `products/` or `brands/`. They are edited by hand. A fact that is not known is left out, and the pages then leave it out too.
 
-What the site says about the company and about privacy is in `src/content/texts/`, one file for each paragraph, with the page it is for (`about` or `privacy`), its place there (`order`), an optional heading, and where it comes from (`source`). The preview shows the ones on hold with "to confirm". The public build shows only those whose `status` is `confirmed`. To confirm a text, read its `body` against its `source`, set `status` in its file from `hold` to `confirmed`, and run `npm run build` and `npm run check:public`. Nothing else is needed: its page is built with the first confirmed text.
+What the site says about the company and about privacy is in `src/content/texts/`, one file for each paragraph, with the page it is for (`about` or `privacy`), its place there (`order`), an optional heading, and where it comes from (`source`). The preview shows the ones on hold with "to confirm". The public build shows only those whose `status` is `confirmed`. To confirm a text, read its `body` against its `source`, set `status` in its file from `hold` to `confirmed`, and run `npm run build`. Nothing else is needed: its page is built with the first confirmed text.
 
 Which pages a build has follows from the records (`src/lib/site-pages.ts`), and the menus, the footer and the tabs of the catalog follow from the pages:
 
@@ -85,14 +85,14 @@ Every series and product also names its wall: `room` and `lettering` are the two
 
 The walls of the Brands page need no such care: a brand takes the wall of its first record that differs from the wall above it, and if none does, the partner of that wall in `src/lib/palette.ts`.
 
-`tools/check-rooms.mjs` makes these lists as the pages do, once with everything, as in the preview, and once with only what is confirmed, as in the public build. So two records can become neighbours when they are confirmed and those between them are not. Every build stops if one of these rules is broken, and names the record, or both neighbours and the place. To put it right, give one of the two neighbours another wall (both `room` and `lettering`, from the table in `src/lib/palette.ts`), or confirm a record that stands between them.
+`tools/check-rooms.mjs` makes these lists as the pages do, once with everything, as in the preview, and once with only what is confirmed, as in the public build. So two records can become neighbours when they are confirmed and those between them are not. Every build stops if one of these rules is broken, and names the record, or both neighbours and the place. To put it right, give one of the two neighbours another wall (both `room` and `lettering`, from the table in `src/lib/palette.ts`), or confirm a record that stands between them. Another wall always works. Confirming a record does not always help with "two series pages in a row", because the record between them needs a page too.
 
 To make something public:
 
 1. Set `status` in its file from `hold` to `confirmed`.
 2. In `pictures`, set the `status` of each picture that may be published to `cleared`.
-3. Confirm its brand in `src/content/brands/` as well. A product's page and its picture descriptions name the brand, so `check:public` fails until the brand is confirmed.
-4. Run `npm run build` and `npm run check:public`.
+3. Confirm its brand in `src/content/brands/` as well. A product's page and its picture descriptions name the brand, so the build stops until the brand is confirmed. The `brand` of a series or product must be the `name` of a brand record, letter for letter; every build checks that.
+4. Run `npm run build`. It stops if anything on hold would be published.
 
 A picture on `hold` stays out even when its product is confirmed.
 
@@ -126,12 +126,12 @@ The text of the email is made in `src/lib/inquiry-mail.ts`. Some email apps cut 
 
 `npm run build` ends with `tools/write-host-files.mjs`, which reads the finished pages and writes these files beside them in `dist/site/` (`build:fixture` does the same in `dist/fixture/`):
 
-- `_redirects` sends the addresses of the old site to their new pages, or to the catalog while a page is not built.
+- `_redirects` sends the addresses of the old site to their new pages, or to the catalog while a page is not built. It names each old address without and with a closing slash.
 - `_headers` holds the security headers, and lets browsers keep the files in `assets/`. Its Content-Security-Policy names each script that stands in a page by its hash, so a changed script needs a new build, never an edit by hand.
 - `robots.txt` lets every search engine in.
 - `sitemap.xml` lists the pages of the build, if the site's address is known.
 
-`_redirects` and `_headers` are in the form that Cloudflare Pages and Netlify read; a host that does not read them needs the same redirects and headers set its own way.
+`_redirects` and `_headers` are in the form that Cloudflare Pages and Netlify document. No host has read these files yet. A host that does not read such files needs the same redirects and headers set its own way.
 
 The site's address is not written anywhere. Set `SITE_URL` before the build, and the build adds the sitemap, a canonical link on every page and the address in the company's data for search engines. Only the `https://` and the host's name are used. Without it these three are left out. In PowerShell:
 
@@ -150,6 +150,9 @@ What search engines are told about the company (on Home) and about each series (
 
 - **The site's address.** The owner has not settled it. Nothing in the code assumes one. Once it is settled, build with `SITE_URL`.
 - **`Strict-Transport-Security` (HSTS).** The header is left out on purpose: it can affect other services on the same domain, and where the domain is managed is not settled. Decide on it then, in `tools/host-files.mjs`.
+- **The legal name in the privacy notice.** The notice does not have it yet, because the owner has not settled it.
+- **Where `/bts-coffee` finally leads.** For now it goes to the catalog, as a temporary redirect (`tools/host-files.mjs`).
+- **Host settings that change pages.** Some hosts can rewrite pages or add scripts or cookies. They must be off: the hashes in the Content-Security-Policy, the email address in plain text and the privacy texts all depend on the host sending the pages unchanged.
 
 ## Not checked yet
 
@@ -158,3 +161,6 @@ What search engines are told about the company (on Home) and about each series (
 - A screen reader.
 - How smoothly the 3D can moves on a computer with a graphics card. The test machine has none.
 - The commands on Windows.
+- A real email app, on a desktop and on a phone, and webmail with no email app set up. No test hands the `mailto:` link to an app.
+- Safari and Firefox opening the email app after the text was copied first, as happens with a long list.
+- A real host reading `_redirects` and `_headers`. They were tried only with the local stand-in, `tools/serve-preview.mjs`.

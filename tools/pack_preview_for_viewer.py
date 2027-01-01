@@ -134,7 +134,7 @@ for page in pages:
     text = TOKEN.sub(lambda m: final[m.group(0)] if m.group(0) in final else m.group(0), text)
     text = re.sub('\x00(\\d+)\x00', lambda m: marks[int(m.group(1))], text)
     if page == os.path.join(dst, 'index.html'):
-        line = '<meta name="claude:search" content="Private preview of the new MITIN website: Home, the product catalog and the High Up series pages. Wording and product facts are drafts.">'
+        line = '<meta name="claude:search" content="Private preview of the new MITIN website: Home, the product catalog with its category and series pages, Wholesale, Contact, Brands, About and Privacy. Wording and product facts are drafts.">'
         assert text.count('</title>') == 1 and 'claude:search' not in text
         text = text.replace('</title>', '</title>' + line, 1)
     with open(page, 'w', encoding='utf-8', newline='') as f:

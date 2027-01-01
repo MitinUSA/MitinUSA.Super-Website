@@ -47,9 +47,8 @@ const takesGzip = ({ headers }) => (headers['accept-encoding'] ?? '').split(',')
 
 /** The lines of a host file that say something. */
 const hostLines = name => hostFiles ? readFileSync(path.join(root, name), 'utf8').split('\n').filter(line => line.trim() && !line.trim().startsWith('#')) : [];
-const bare = pathname => pathname.replace(/\/$/, '');
-/** By the old address without its closing slash, because a host takes it with and without one. */
-const redirects = new Map(hostLines('_redirects').map(line => line.trim().split(/\s+/)).map(([from, location, code]) => [bare(from), { location, code: Number(code) }]));
+/** By the old address as the file names it. Some hosts also take it with or without a closing slash; not this one. */
+const redirects = new Map(hostLines('_redirects').map(line => line.trim().split(/\s+/)).map(([from, location, code]) => [from, { location, code: Number(code) }]));
 /** The blocks of _headers: the addresses each covers ("*" stands for anything), and its headers. */
 const blocks = [];
 for (const line of hostLines('_headers')) {
@@ -75,7 +74,7 @@ async function find(address) {
 
 const server = http.createServer(async (request, response) => {
   const pathname = request.url.split('?')[0];
-  const redirect = redirects.get(bare(pathname));
+  const redirect = redirects.get(pathname);
   if (redirect) {
     response.writeHead(redirect.code, { location: redirect.location }).end();
     return;
