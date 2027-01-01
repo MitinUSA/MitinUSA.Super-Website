@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
-import { brandEntries } from '../../src/lib/brands.ts';
+import { brandEntries, waits } from '../../src/lib/brands.ts';
 import { tileCans } from '../../src/lib/cans.ts';
 import { countText, heroSeries, smallPicture, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
 import { EMAIL, SENTENCE } from '../../src/lib/nav.ts';
 import { wallOf } from '../../src/lib/palette.ts';
 import type { Text } from '../../src/lib/texts.ts';
-import { lastLine, orderedRecords, records, rgb, scrollThrough, sideways, tile, tooSoft, sharpness } from './pages.ts';
+import { lastLine, orderedRecords, packEdges, records, rgb, scrollThrough, sideways, tile, tooSoft, sharpness } from './pages.ts';
 
 const SHARE = .62;
 const TITLE = 'MEETING HAPPINESS!';
@@ -94,7 +94,7 @@ test('Brands has a wall for each brand, with its name, its count and a link to a
     await expect(wall.getByRole('heading', { level: 2 })).toHaveCSS('color', rgb(wallOf(room)!.deep));
     const series = records.filter(({ category }) => category === 'high-up').length;
     await expect(wall.getByText(countText(series, records.length - series), { exact: true })).toHaveCSS('color', 'rgb(20, 19, 15)');
-    await expect(wall.getByText('to confirm', { exact: true })).toHaveCount(brand.status === 'hold' ? 1 : 0);
+    await expect(wall.getByText('to confirm', { exact: true })).toHaveCount(waits({ brand, records }) ? 1 : 0);
 
     const link = wall.getByRole('link');
     await expect(link).toHaveText(`See ${brand.name}`);
@@ -120,19 +120,20 @@ function picturesOf({ records }: (typeof ENTRIES)[number]) {
   throw new Error('no picture');
 }
 
-/** Whether the product of a wall covers any of the letters. */
-async function covered(wall: Locator): Promise<boolean> {
+/** Whether the product of a wall covers any of the letters. `pack`: the file of a pack, which is smaller than its picture. */
+async function covered(wall: Locator, pack?: string): Promise<boolean> {
   const title = wall.locator('.lettering');
   const { ink } = await lastLine(title);
-  return wall.evaluate((el, ink) => {
+  const edges = pack ? await packEdges(pack) : { left: 0, right: 1, top: 0 };
+  return wall.evaluate((el, { ink, edges }) => {
     const range = document.createRange();
     range.selectNodeContents(el.querySelector('.lettering')!);
     const letters = range.getBoundingClientRect();
     return [...el.querySelectorAll('.cut, img:not(.cut img)')].some(product => {
-      const { left, right, top } = product.getBoundingClientRect();
-      return left < letters.right && right > letters.left && top < ink;
+      const { left, top, width, height } = product.getBoundingClientRect();
+      return left + edges.left * width < letters.right && left + edges.right * width > letters.left && top + edges.top * height < ink;
     });
-  }, ink);
+  }, { ink, edges });
 }
 
 /** What holds for the walls of Brands in the window as it is. */
@@ -145,8 +146,7 @@ async function checkBrandWalls(page: Page, when: string): Promise<void> {
     expect(found.count, said).toBe(count);
     expect(found.least, said).toBeGreaterThanOrEqual(SHARE);
     expect(found.inside, said).toBe(true);
-    // A pack's picture has empty edges, and only these may reach behind the letters.
-    if (!packs.length) expect(await covered(wall), `${said}: lettering covered`).toBe(false);
+    expect(await covered(wall, packs[0]), `${said}: lettering covered`).toBe(false);
     const parts = await wall.evaluate(el => {
       const box = (part: Element) => { const { left, right, top, bottom } = part.getBoundingClientRect(); return { left, right, top, bottom }; };
       const words = (part: Element) => { const range = document.createRange(); range.selectNodeContents(part); return range.getBoundingClientRect(); };

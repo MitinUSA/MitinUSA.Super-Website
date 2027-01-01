@@ -133,15 +133,24 @@ export const tooSoft = (found: Sharpness, dots: number, least: number) =>
 export const excused = (found: Sharpness, dots: number) =>
   [...new Set(found.filter(picture => picture.dots < dots && picture.whole).map(({ name }) => name))].sort();
 
-const packs = new Map<string, Promise<number>>();
-/** How much of the height of a pack's picture is pack: these pictures have empty edges. */
-function packShare(file: string): Promise<number> {
+/** Where the pack is in its picture, in parts of the picture's width and height. */
+export interface PackEdges { left: number; right: number; top: number; bottom: number }
+const packs = new Map<string, Promise<PackEdges>>();
+/** The edges of the pack itself: these pictures have empty ones. */
+export function packEdges(file: string): Promise<PackEdges> {
   if (!packs.has(file)) {
     const picture = sharp(readFileSync(new URL(`../../src/pictures/${file}`, import.meta.url)));
-    packs.set(file, picture.metadata().then(async ({ height }) => (await picture.trim().toBuffer({ resolveWithObject: true })).info.height / height!));
+    packs.set(file, picture.metadata().then(async ({ width, height }) => {
+      const { info } = await picture.trim().toBuffer({ resolveWithObject: true });
+      // sharp counts what it cut off at the left and the top as negative.
+      const [left, top] = [-info.trimOffsetLeft!, -info.trimOffsetTop!];
+      return { left: left / width!, right: (left + info.width) / width!, top: top / height!, bottom: (top + info.height) / height! };
+    }));
   }
   return packs.get(file)!;
 }
+/** How much of the height of a pack's picture is pack. */
+const packShare = async (file: string) => { const { top, bottom } = await packEdges(file); return bottom - top; };
 
 /**
  * A tile's field: its wall, its band and how much of its height the tallest product fills, and the lowest (`least`). A can is cut out

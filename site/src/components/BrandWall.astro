@@ -5,7 +5,7 @@
 import '../styles/pages.css';
 import '../styles/wall.css';
 import { Picture } from 'astro:assets';
-import type { BrandEntry } from '../lib/brands.ts';
+import { waits, type BrandEntry } from '../lib/brands.ts';
 import { categoryPage } from '../lib/built-pages.ts';
 import { photoLabel, tileCans, type Cut } from '../lib/cans.ts';
 import { countText, mode, smallPicture, type Picture as PictureRecord } from '../lib/catalog.ts';
@@ -68,7 +68,7 @@ const pictured = cans.length > 0 || picture !== undefined;
     <div class="under">
       <div>
         <p>{countText(seriesCount, records.length - seriesCount)}</p>
-        {brand.status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+        {waits(Astro.props.entry) && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
       </div>
       {page && <a class="tlink" href={href}>See {brand.name}</a>}
     </div>

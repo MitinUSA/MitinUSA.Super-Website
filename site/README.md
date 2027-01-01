@@ -72,6 +72,8 @@ Every series and product also names its wall: `room` and `lettering` are the two
 - two series that follow each other in the High Up row on Home, which leaves out the series of the hero;
 - two series that follow each other in the series switcher in Home's hero.
 
+The walls of the Brands page need no such care: a brand takes the wall of its first record that differs from the wall above it, and if none does, the partner of that wall in `src/lib/palette.ts`.
+
 `tools/check-rooms.mjs` makes these lists as the pages do, once with everything, as in the preview, and once with only what is confirmed, as in the public build. So two records can become neighbours when they are confirmed and those between them are not. Every build stops if one of these rules is broken, and names the record, or both neighbours and the place. To put it right, give one of the two neighbours another wall (both `room` and `lettering`, from the table in `src/lib/palette.ts`), or confirm a record that stands between them.
 
 To make something public:
