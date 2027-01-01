@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import type { Series } from '../../src/lib/catalog.ts';
+import { wallFacts, type Series } from '../../src/lib/catalog.ts';
+import { partnerOf, wallOf } from '../../src/lib/palette.ts';
+import { seriesOf } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -19,10 +21,17 @@ const room = (page: Page) => page.locator('.room');
 const lettering = (page: Page) => page.getByRole('heading', { level: 1 });
 const stage = (page: Page) => page.locator('[data-stage]');
 const thumbs = (page: Page) => stage(page).locator('[data-design]');
-const placard = (page: Page) => page.locator('.placard');
+/** The can, or the lineup photo of a series without one. */
+const product = (page: Page) => room(page).locator('[data-still], .print img');
+/** The flavor and the brand at the lower left, and the other facts at the lower right. */
+const who = (page: Page) => room(page).locator('.who');
+const flavor = (page: Page) => who(page).getByRole('heading', { level: 2 });
+const facts = (page: Page) => room(page).locator('.facts');
 const fact = (page: Page, label: string) =>
-  placard(page).locator('dl > div').filter({ has: page.getByText(label, { exact: true }) }).locator('dd');
-const labels = (page: Page) => placard(page).locator('dt').allTextContents();
+  facts(page).locator('dl > div').filter({ has: page.getByText(label, { exact: true }) }).locator('dd');
+const labels = (page: Page) => facts(page).locator('dt').allTextContents();
+/** The one on the first screen. The section on White has another. */
+const addButton = (page: Page) => room(page).getByRole('button', { name: /^Add to inquiry list/ });
 const pager = (page: Page) => page.getByRole('navigation', { name: 'More series' });
 const box = async (target: Locator) => {
   const { x, y, width, height } = (await target.boundingBox())!;
@@ -47,6 +56,20 @@ async function expectNameInside(page: Page, id: string): Promise<void> {
   }
 }
 const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
+/** How many lines the name takes. */
+const linesOf = (page: Page) => lettering(page).evaluate(el => {
+  const tops = [...el.querySelectorAll('span')].flatMap(line => {
+    const range = document.createRange();
+    range.selectNodeContents(line);
+    return [...range.getClientRects()].map(({ top }) => Math.round(top));
+  });
+  return new Set(tops).size;
+});
+/** How much of the name's height the product stands in front of. */
+async function covered(page: Page): Promise<number> {
+  const name = await box(lettering(page)), object = await box(product(page));
+  return Math.max(0, name.bottom - object.top) / (name.bottom - name.top);
+}
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 /** "#FFB877" as the browser writes a computed color. */
@@ -60,25 +83,172 @@ test.beforeEach(({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-test('a series with every design cut out: its wall, four designs and the facts of its record', async ({ page }) => {
-  await open(page, 'hangyodon');
-  await expect(page).toHaveTitle('Hangyodon, High Up sparkling water | MITIN');
-  await expect(lettering(page)).toHaveText('Hangyodon');
-  expect(await roomColor(page)).toBe(rgb('#FFB877'));
-  await expect(thumbs(page)).toHaveCount(4);
-  expect(await labels(page)).toEqual(['Brand', 'Series', 'Flavor', 'Designs']);
-  await expect(fact(page, 'Brand')).toHaveText('High Up');
-  await expect(fact(page, 'Series')).toHaveText('Hangyodon');
-  await expect(fact(page, 'Flavor')).toHaveText(record('hangyodon').flavor!.value);
-  await expect(fact(page, 'Designs')).toHaveText('4');
-  // Once on the whole page, and that is on the placard.
-  await expect(page.locator('main').getByText('to confirm', { exact: true })).toHaveCount(1);
-  await expect(placard(page).getByText('to confirm', { exact: true })).toBeVisible();
+const STATES = ['full', 'partial', 'lineup'] as const;
+
+for (const state of STATES) {
+  test(`${state}: the name is the lettering of the series' own wall`, async ({ page }) => {
+    const series = seriesOf(state);
+    await open(page, series.id);
+    await expect(page).toHaveTitle(`${series.name}, High Up sparkling water | MITIN`);
+    expect(await roomColor(page)).toBe(rgb(series.room!));
+    await expect(lettering(page)).toHaveCount(1);
+    await expect(lettering(page)).toHaveText(series.name);
+    await expect(lettering(page)).toHaveCSS('color', rgb(wallOf(series.room)!.deep));
+    await expect(lettering(page)).toHaveCSS('font-weight', '800');
+  });
+
+  test(`${state}: the flavor and the brand, the other facts of the record, and the button, without a box`, async ({ page }) => {
+    const series = seriesOf(state);
+    await open(page, series.id);
+    await expect(flavor(page)).toContainText(series.flavor!.value);
+    await expect(who(page).locator('.maker')).toHaveText(series.brand);
+    const others = wallFacts(series).filter(({ label }) => label !== 'Flavor');
+    expect(await labels(page)).toEqual(others.map(({ label }) => label));
+    await expect(facts(page).locator('dd')).toHaveText(others.map(({ value }) => value));
+    // Once on the whole page, and that is with the facts.
+    await expect(page.locator('main').getByText('to confirm', { exact: true })).toHaveCount(1);
+    await expect(facts(page).getByText('to confirm', { exact: true })).toBeVisible();
+    const grounds = await room(page).locator('.who, .about, .facts, .facts dl').evaluateAll(all => all.map(el => {
+      const { backgroundColor, backgroundImage, borderStyle } = getComputedStyle(el);
+      return `${backgroundColor} ${backgroundImage} ${borderStyle}`;
+    }));
+    expect(grounds).toHaveLength(4);
+    expect([...new Set(grounds)]).toEqual(['rgba(0, 0, 0, 0) none none']);
+    await expect(addButton(page)).toHaveCSS('background-color', rgb('#14130F'));
+    await expect(addButton(page)).toHaveCSS('color', rgb('#FFFFFF'));
+    await expect(page.locator('main').locator('.plinth, .placard, .daylight')).toHaveCount(0);
+  });
+}
+
+test.describe('sizes', () => {
+  // These set the window themselves, and have no 3D, which would only slow them down.
+  test.beforeEach(async ({ page }, { project }) => {
+    test.skip(project.name !== 'desktop', 'it sets the window itself');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+  const at = async (page: Page, id: string, width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await open(page, id);
+    await page.evaluate(() => document.fonts.ready);
+  };
+
+  for (const state of ['full', 'partial'] as const) {
+    for (const [width, height, least, most] of [[1440, 900, .56, .2], [1280, 720, .56, .2], [390, 844, .42, 0]] as const) {
+      test(`${state}: the can is the largest thing at ${width}x${height}`, async ({ page }) => {
+        await at(page, seriesOf(state).id, width, height);
+        const can = await box(product(page));
+        expect((can.bottom - can.top) / height).toBeGreaterThanOrEqual(least);
+        expect(Math.abs((can.left + can.right) / 2 - width / 2)).toBeLessThan(2);
+        expect(await covered(page)).toBeLessThanOrEqual(most);
+      });
+    }
+  }
+
+  for (const id of [seriesOf('lineup').id, 'marvel-5gs']) {
+    test(`lineup: the photo of ${id} is as wide as the wall allows, and nothing chooses or turns a design`, async ({ page }) => {
+      for (const [width, height] of [[1440, 900], [1024, 768], [1024, 700], [390, 844]] as const) {
+        await at(page, id, width, height);
+        const { left, right } = await box(product(page));
+        expect(right - left, `${width}`).toBeGreaterThanOrEqual(.7 * width);
+        expect(right - left, `${width}`).toBeLessThanOrEqual(1100);
+        expect(Math.abs((left + right) / 2 - width / 2), `${width}`).toBeLessThan(2);
+        expect(await covered(page), `${width}`).toBeLessThanOrEqual(width >= 960 ? .2 : 0);
+        await expect(page.locator('[data-stage], [data-design], [data-turn]')).toHaveCount(0);
+      }
+    });
+  }
+
+  for (const id of ['hello-kitty-50th', 'transformers-bumblebee']) {
+    for (const [width, height, most] of [[1440, 900, 2], [1024, 700, 2], [390, 844, 3]] as const) {
+      test(`the long name of ${id} fits the wall at ${width}x${height}`, async ({ page }) => {
+        await at(page, id, width, height);
+        expect(await sideways(page)).toBeLessThanOrEqual(0);
+        await expectNameInside(page, id);
+        expect(await linesOf(page)).toBeLessThanOrEqual(most);
+        expect(await covered(page)).toBeLessThanOrEqual(.2);
+      });
+    }
+  }
+
+  test('in a narrow window the words stand clear of the designs and of each other, and so do the pager\'s', async ({ page }) => {
+    const apart = (a: Awaited<ReturnType<typeof box>>, b: typeof a) =>
+      a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+    for (const { id } of records) {
+      for (const width of [320, 390, 640, 768]) {
+        await at(page, id, width, 844);
+        const controls = stage(page).locator('.controls');
+        const parts = [who(page), room(page).locator('.about'), ...(await controls.count() ? [controls] : [])];
+        const boxes = await Promise.all(parts.map(box));
+        boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => expect(apart(a, b), `${id} at ${width}`).toBe(true)));
+        for (const door of await pager(page).getByRole('link').all()) {
+          expect(apart(await box(door.locator('b')), await box(door.locator('img'))), `${id} at ${width}: a door`).toBe(true);
+        }
+        expect(await sideways(page), `${id} at ${width}`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
+  test('at any wide window the first screen fits, and nothing on it covers another thing', async ({ page }) => {
+    test.setTimeout(300_000);
+    const faults: string[] = [];
+    for (const { id } of records) {
+      await at(page, id, 1440, 900);
+      for (const width of [960, 1024, 1200, 1280, 1366, 1440, 1920]) {
+        for (const height of [600, 610, 620, 700, 768, 900, 1080, 1366]) {
+          await page.setViewportSize({ width, height });
+          const found = await page.evaluate(() => {
+            const wrong: string[] = [];
+            const wall = document.querySelector('.room')!, bar = document.querySelector('header')!.getBoundingClientRect();
+            const part = (selector: string) => [...wall.querySelectorAll(selector)].map(el => {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              return { selector, box: el.matches('img, button') ? el.getBoundingClientRect() : range.getBoundingClientRect() };
+            });
+            const parts = ['h1', '.flavor', '.maker', '.about dl', '.to-confirm', '.about button', '.print img, [data-still]', '.controls'].flatMap(part);
+            const bottom = innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom);
+            for (const [i, { selector, box }] of parts.entries()) {
+              if (box.left < 0 || box.right > document.documentElement.clientWidth) wrong.push(`${selector} runs out at the side`);
+              if (selector !== 'h1' && (box.top < bar.bottom || box.bottom > bottom)) wrong.push(`${selector} runs out above or below`);
+              for (const other of parts.slice(i + 1)) {
+                const across = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left);
+                const down = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top);
+                if (across > 0 && down > 0 && selector !== 'h1') wrong.push(`${selector} and ${other.selector}`);
+              }
+            }
+            const name = wall.querySelector('h1')!.getBoundingClientRect(), object = wall.querySelector('[data-still], .print img')!.getBoundingClientRect();
+            const share = (name.bottom - object.top) / name.height;
+            if (share > .2) wrong.push(`${Math.round(share * 100)}% of the name is covered`);
+            // A word broken inside has a box on each of its lines.
+            for (const value of wall.querySelectorAll('dd, .flavor span:last-child')) {
+              const text = value.firstChild!;
+              for (const { 0: word, index } of text.textContent!.matchAll(/\S+/g)) {
+                const range = document.createRange();
+                range.setStart(text, index);
+                range.setEnd(text, index + word.length);
+                if (range.getClientRects().length > 1) wrong.push(`"${word}" is broken`);
+              }
+            }
+            return [...new Set(wrong)];
+          });
+          if (found.length) faults.push(`${id} ${width}x${height}: ${found.join(', ')}`);
+        }
+      }
+    }
+    expect(faults).toEqual([]);
+  });
 });
 
-test('a record with a size and a case size shows them, after the flavor', async ({ page }) => {
+test('a design is chosen and the can turned with the buttons', async ({ page }) => {
+  await open(page, 'hangyodon');
+  await expect(thumbs(page)).toHaveCount(4);
+  await thumbs(page).nth(1).click();
+  await expect(stage(page)).toHaveAttribute('data-can', 'hangyodon-2');
+  await expect(stage(page).locator('[data-turn]')).toHaveCount(2);
+});
+
+test('a record with a size and a case size shows them', async ({ page }) => {
   await open(page, 'kuromi-goth');
-  expect(await labels(page)).toEqual(['Brand', 'Series', 'Flavor', 'Size', 'Case', 'Designs']);
+  expect(await labels(page)).toEqual(['Size', 'Case', 'Designs']);
   await expect(fact(page, 'Size')).toHaveText(record('kuromi-goth').size!.value);
   await expect(fact(page, 'Case')).toHaveText(record('kuromi-goth').caseSize!.value);
 });
@@ -94,34 +264,75 @@ test('a design without a cut-out shows a still in place of the 3D can', async ({
   await expect.poll(() => page.locator('canvas:visible').count()).toBe(0);
 });
 
-test('a series with a lineup photo only: the photo on White on the plinth, no stage', async ({ page }) => {
+test('a series with a lineup photo only: the photo stands on the wall itself, and is not shown twice', async ({ page }) => {
   for (const id of ['marvel-5gs', 'marvel-low-calories', 'hello-kitty-50th']) {
     await open(page, id);
-    const print = page.locator('.plinth .print');
-    await expect(print.locator('img')).toBeVisible();
+    const print = room(page).locator('.print');
     await expect.poll(() => print.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    expect(await print.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(rgb('#FFFFFF'));
-    await expect(stage(page)).toHaveCount(0);
-    await expect(page.locator('[data-design]')).toHaveCount(0);
-    await expect(page.locator('.lineup'), 'the photo is not shown twice').toHaveCount(0);
+    await expect(print).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('.lineup')).toHaveCount(0);
   }
+});
+
+test('a series without a flavor on record has no heading for it', async ({ page }) => {
+  await open(page, records.find(({ flavor }) => !flavor)!.id);
+  await expect(flavor(page)).toHaveCount(0);
+  await expect(who(page).locator('.maker')).toBeVisible();
 });
 
 test('one cut-out and an unknown number of designs: one thumbnail at most, and no count', async ({ page }) => {
   await open(page, 'badtz-maru');
   await expect(stage(page)).toBeVisible();
   expect(await thumbs(page).count()).toBeLessThanOrEqual(1);
-  expect(await labels(page)).toEqual(['Brand', 'Series', 'Flavor']);
+  expect(await labels(page)).toEqual([]);
   await expect(page.locator('.lineup')).toHaveCount(0);
 });
 
-test('the carton shows only where there is a picture of it', async ({ page }) => {
+test('every design stands side by side on the same wall, on a floor band', async ({ page }) => {
+  for (const state of ['full', 'partial'] as const) {
+    const series = seriesOf(state);
+    await open(page, series.id);
+    const cans = page.locator('.lineup img');
+    await expect(cans).toHaveCount(series.designs!);
+    await cans.first().scrollIntoViewIfNeeded();
+    await expect.poll(() => cans.first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByRole('img', { name: `${series.name}, every design side by side` })).toBeVisible();
+    await expect(page.locator('.lineup')).toHaveCSS('background-color', rgb(series.room!));
+    // On a phone they stand two and two, each pair on its own band.
+    const band = page.locator(page.viewportSize()!.width < 640 ? '.lineup .can-box' : '.lineup .ledge').first();
+    expect(await band.evaluate(el => getComputedStyle(el).backgroundImage)).toContain(rgb(wallOf(series.room)!.floor));
+  }
+});
+
+test('the carton shows only where there is a picture of it, on a wall it stands out against', async ({ page }) => {
   await open(page, 'kuromi-goth');
   await page.locator('.carton img').scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator('.carton img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  const partner = partnerOf(record('kuromi-goth').room!);
+  await expect(page.locator('.carton-wall')).toHaveCSS('background-color', rgb(partner.room));
+  expect(await page.locator('.carton-wall').evaluate(el => getComputedStyle(el).backgroundImage)).toContain(rgb(partner.floor));
   await open(page, 'hangyodon');
-  await expect(page.locator('.lineup img')).toHaveCount(1);
+  await expect(page.locator('.lineup')).toHaveCount(1);
   await expect(page.locator('.carton')).toHaveCount(0);
+});
+
+test('the invitation to add the series stands on White', async ({ page }) => {
+  await open(page, 'kuromi-goth');
+  await expect(page.locator('.order')).toHaveCSS('background-color', rgb('#FFFFFF'));
+  await expect(page.locator('.order').getByRole('button', { name: 'Add to inquiry list: Kuromi Goth' })).toHaveCSS('background-color', rgb('#14130F'));
+});
+
+test('the pager is two walls, each in its own series\' colors', async ({ page }) => {
+  await open(page, records[1]!.id);
+  const doors = pager(page).getByRole('link');
+  await expect(doors).toHaveCount(2);
+  for (const [i, series] of [records[0]!, records[2]!].entries()) {
+    const wall = wallOf(series.room)!;
+    await expect(doors.nth(i)).toHaveCSS('background-color', rgb(wall.room));
+    expect(await doors.nth(i).evaluate(el => getComputedStyle(el).backgroundImage)).toContain(rgb(wall.floor));
+    await expect(doors.nth(i).getByText(series.name, { exact: true })).toHaveCSS('color', rgb(wall.deep));
+  }
+  expect(records[0]!.room).not.toBe(records[2]!.room);
 });
 
 test('long names stay inside the room', async ({ page }) => {
@@ -137,74 +348,33 @@ test('the first screen fits the window, below the top bar', async ({ page }) => 
   const { width, height } = page.viewportSize()!;
   for (const id of ['hangyodon', 'marvel-5gs']) {
     await open(page, id);
-    const object = await box(page.locator('.plinth > :is(.stage, .print)'));
-    const bar = await box(page.locator('header'));
-    expect(object.top, id).toBeGreaterThanOrEqual(bar.bottom);
+    const object = await box(product(page));
+    expect(object.top, id).toBeGreaterThanOrEqual((await box(page.locator('header'))).bottom);
     expect(object.left, id).toBeGreaterThanOrEqual(0);
     expect(object.right, id).toBeLessThanOrEqual(width);
-    // On a phone the placard may reach below the window. The can on its plinth may not.
-    const lowest = width >= 960 ? await box(room(page)) : object;
-    expect(lowest.bottom, id).toBeLessThanOrEqual(height);
+    // On a low phone the facts may reach below the window. The can may not.
+    expect((width >= 960 ? await box(room(page)) : object).bottom, id).toBeLessThanOrEqual(height);
   }
 });
 
-test('the placard stands beside the plinth on a wide window and under it on a phone', async ({ page }) => {
-  for (const id of ['hangyodon', 'marvel-5gs']) {
-    await open(page, id);
-    const label = await box(placard(page));
-    const object = await box(page.locator(id === 'hangyodon' ? '[data-still]' : '.print'));
-    if (page.viewportSize()!.width >= 960) expect(label.left).toBeGreaterThan(object.right);
-    else expect(label.top).toBeGreaterThanOrEqual((await box(page.locator('.plinth'))).bottom);
-    expect(label.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+test('the words stand on both sides of the can on a wide window and under it on a phone', async ({ page }) => {
+  await open(page, 'hangyodon');
+  const can = await box(product(page)), left = await box(who(page)), right = await box(addButton(page));
+  if (page.viewportSize()!.width >= 960) {
+    expect(left.right).toBeLessThan(can.left);
+    expect(right.left).toBeGreaterThan(can.right);
+  } else {
+    expect(left.top).toBeGreaterThanOrEqual((await box(stage(page).locator('.controls'))).bottom);
+    expect(right.top).toBeGreaterThanOrEqual(left.top);
   }
-});
-
-test('the placard is readable and covers no button at any wide window', async ({ page }) => {
-  test.skip(test.info().project.name !== 'desktop', 'it sets the window itself');
-  test.setTimeout(300_000);
-  await page.emulateMedia({ reducedMotion: 'reduce' });   // no 3D, which would only slow this down
-  const faults: string[] = [];
-  for (const id of ['kuromi-goth', 'transformers-bumblebee', 'bunny-konbini', 'hello-kitty-50th']) {
-    await open(page, id);
-    await page.evaluate(() => document.fonts.ready);
-    for (const width of [960, 1024, 1100, 1180, 1280]) {
-      for (const height of [600, 620, 700, 768, 900, 1080, 1366]) {
-        await page.setViewportSize({ width, height });
-        const found = await page.evaluate(() => {
-          const wrong: string[] = [];
-          const wall = document.querySelector('.room')!, label = wall.querySelector('.placard')!;
-          for (const value of label.querySelectorAll('dd')) {
-            const column = value.getBoundingClientRect().width;
-            if (column < 120) wrong.push(`value column ${Math.round(column)}px`);
-            const text = value.firstChild!;
-            for (const { 0: word, index } of text.textContent!.matchAll(/\S+/g)) {
-              const range = document.createRange();
-              range.setStart(text, index);
-              range.setEnd(text, index + word.length);
-              // A word broken inside has a box on each of its lines.
-              if (range.getClientRects().length > 1 || range.getBoundingClientRect().width > column) wrong.push(`"${word}" does not fit`);
-            }
-          }
-          const room = wall.getBoundingClientRect(), box = label.getBoundingClientRect();
-          if (box.left < room.left || box.right > room.right || box.top < room.top || box.bottom > room.bottom) wrong.push('placard outside the room');
-          for (const button of wall.querySelectorAll('button')) {
-            const { left, right, top, bottom } = button.getBoundingClientRect();
-            const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
-            if (!button.contains(hit)) wrong.push(`${button.ariaLabel} is covered`);
-          }
-          return [...new Set(wrong)];
-        });
-        if (found.length) faults.push(`${id} ${width}x${height}: ${found.join(', ')}`);
-      }
-    }
-  }
-  expect(faults).toEqual([]);
 });
 
 test('the series goes on the inquiry list', async ({ page }) => {
   await open(page, 'hangyodon');
-  await page.getByRole('button', { name: 'Add to inquiry list: Hangyodon' }).click();
+  await addButton(page).click();
   await expect(page.locator('header [data-inquiry-count]')).toHaveText('1');
+  // Both buttons of the page say so.
+  await expect(page.locator('main [data-add="hangyodon"]')).toHaveText(['On your list', 'On your list']);
 });
 
 test('previous and next go round, and the wall repaints without a page load', async ({ page }) => {

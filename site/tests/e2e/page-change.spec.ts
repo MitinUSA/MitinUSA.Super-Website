@@ -89,7 +89,7 @@ const SERIES: Kind = {
     await expect(stage(page)).toHaveAttribute('data-can', `${full.id}-2`);
     await expect(stage(page).locator('[data-still]')).toHaveAttribute('alt', altOf(full, 2));
   },
-  add: page => page.locator(`main [data-add="${full.id}"]`).click(),
+  add: page => page.locator(`.room [data-add="${full.id}"]`).click(),
 };
 const GUIDE: Kind = {
   name: 'the style guide', address: 'styleguide/index.html', heading: 'Style guide',

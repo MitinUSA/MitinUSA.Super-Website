@@ -1,16 +1,33 @@
 ---
-// The doors to the rooms on either side, each painted in the color of the room it leads to.
-import { mode, seriesPage, type Series } from '../lib/catalog.ts';
+// The doors to the rooms on either side: each a wall in the colors of the series it leads to, with its can.
+import { Image } from 'astro:assets';
+import { designNumbers, designView, mode, seriesPage, type Series } from '../lib/catalog.ts';
+import { widest } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
+import { pictureFile } from '../lib/picture-files.ts';
 
 interface Props { previous: Series; next: Series }
 const { previous, next } = Astro.props;
-const doors = [{ label: 'Previous', series: previous }, { label: 'Next', series: next }];
+
+/** A cut-out can if there is one, else the first can of the lineup photo. */
+function canOf(series: Series) {
+  const views = designNumbers(series, mode()).map(design => ({ design, ...designView(series, design, mode())! }));
+  return views.find(({ kind }) => kind === 'cutout') ?? views[0];
+}
+const doors = [{ label: 'Previous', series: previous }, { label: 'Next', series: next }]
+  .map(door => ({ ...door, can: canOf(door.series) }));
 ---
 <nav class="pager" aria-label="More series">
-  {doors.map(({ label, series }) => (
-    <a href={seriesPage(series, mode())} style={wallStyle(series.room)}>
-      <span>{label}</span> <b>{series.name}</b>
+  {doors.map(({ label, series, can }) => (
+    <a href={seriesPage(series, mode())} style={`${wallStyle(series.room)};--word:${widest(series.name.split(' ')).toFixed(2)}`}>
+      <span class="door"><span>{label}</span> <b>{series.name}</b></span>
+      {can && (
+        <span class="can-box">
+          <Image src={pictureFile(can.picture.file)} alt="" format="webp" height={Math.min(420, can.picture.height)} densities={[1, 2]}
+            class:list={[can.kind === 'lineup-crop' && 'one-of']}
+            style={can.kind === 'lineup-crop' ? `--at:${can.design - 1};--columns:${series.designs};--ratio:${can.picture.width / can.picture.height}` : undefined} />
+        </span>
+      )}
     </a>
   ))}
 </nav>

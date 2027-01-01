@@ -7,8 +7,10 @@ interface Props {
   id: string;
   /** The item's name, so that two buttons on one page are told apart by a screen reader. */
   label: string;
+  /** The main button of its place, in Ink. */
+  main?: boolean;
 }
-const { id, label } = Astro.props;
+const { id, label, main = false } = Astro.props;
 const text = addText(false);
 ---
-<button class="btn-line add" type="button" data-add={id} data-label={label} aria-pressed="false" aria-label={`${text}: ${label}`}>{text}</button>
+<button class:list={[main ? 'btn' : 'btn-line', 'add']} type="button" data-add={id} data-label={label} aria-pressed="false" aria-label={`${text}: ${label}`}>{text}</button>

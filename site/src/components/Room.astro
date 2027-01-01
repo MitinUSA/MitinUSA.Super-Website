@@ -1,41 +1,47 @@
 ---
-// The first screen of a series page: the name on the wall, the can (or the lineup photo, as a print)
-// on its plinth, and the placard. The page paints the wall through its layout.
+// The first screen of a series page, one wall like Home's: the series' name across the top, the can (or the
+// lineup photo) in the middle, the flavor and the brand at the lower left, and the other facts with the add
+// button at the lower right. The page paints the wall through its layout.
 import '../styles/room.css';
 import { Image } from 'astro:assets';
-import { mode, seriesFacts, seriesState, usable, type Series } from '../lib/catalog.ts';
+import { mode, seriesState, usable, wallFacts, type Series } from '../lib/catalog.ts';
 import { ems, evenLines, widest } from '../lib/lettering.ts';
 import { pictureFile } from '../lib/picture-files.ts';
+import AddButton from './AddButton.astro';
 import CanStage from './CanStage.astro';
-import Placard from './Placard.astro';
-import Plinth from './Plinth.astro';
-
-const PRINT_WIDTH = 600;   // the widest the print is shown (room.css)
+import Facts from './Facts.astro';
 
 interface Props { series: Series }
 const { series } = Astro.props;
-const { name, status } = series;
+const { id, brand, name, flavor, designs, status } = series;
 
 const print = seriesState(series, mode()) === 'lineup'
   ? usable(series.pictures, mode()).find(({ kind }) => kind === 'lineup') : undefined;
 
-const facts = seriesFacts(series);
+// The flavor is no row: it stands at the other side.
+const facts = wallFacts(series).filter(({ label }) => label !== 'Flavor');
 
 // Where the wall is narrow a name of several words takes two lines.
 const lines = evenLines(name);
-const sizes = `--one:${ems(name).toFixed(2)};--split:${widest(lines).toFixed(2)};--lines:${lines.length};--facts:${facts.length}`
-  + (print ? `;--ratio:${(print.width / print.height).toFixed(3)}` : '');
+const sizes = `--one:${ems(name).toFixed(2)};--split:${widest(lines).toFixed(2)};--lines:${lines.length}`
+  + (print ? `;--ratio:${(print.width / print.height).toFixed(3)};--columns:${designs ?? 1}` : /[gjpqy]/.test(lines.at(-1)!) ? ';--dip:.1' : '');
 ---
 <section class:list={['room', print && 'with-print']} aria-labelledby="series-name" style={sizes}>
-  <div class="daylight" aria-hidden="true">{Array.from({ length: 6 }, () => <i></i>)}</div>
   <h1 id="series-name">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h1>
-  <Plinth>
-    {print ? (
-      <div class="print">
-        <Image src={pictureFile(print.file)} alt={`High Up sparkling water cans, ${name}, the lineup photo`} format="webp"
-          loading="eager" width={Math.min(PRINT_WIDTH, print.width)} densities={[1, 2]} />
-      </div>
-    ) : <CanStage series={series} />}
-  </Plinth>
-  <Placard facts={facts} toConfirm={status === 'hold'} />
+  {print ? (
+    <div class="print">
+      <Image src={pictureFile(print.file)} alt={`High Up sparkling water cans, ${name}, the lineup photo`} format="webp"
+        loading="eager" fetchpriority="high" widths={[...new Set([800, 1100, print.width])].filter(width => width <= print.width)}
+        sizes="(min-width: 1490px) 1100px, (min-width: 960px) 74vw, 100vw" />
+    </div>
+  ) : <CanStage series={series} main />}
+  <div class="who">
+    {/* The label is for a screen reader: by sight the can says that this is a flavor. */}
+    {flavor && <h2 class="flavor"><span class="unseen">Flavor</span> <span>{flavor.value}</span></h2>}
+    <p class="maker">{brand}</p>
+  </div>
+  <div class="about">
+    <Facts facts={facts} toConfirm={status === 'hold'} />
+    <AddButton id={id} label={name} main />
+  </div>
 </section>
