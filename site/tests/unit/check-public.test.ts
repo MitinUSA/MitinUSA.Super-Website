@@ -71,6 +71,62 @@ for (const { name, files, says } of faults) {
   });
 }
 
+// A family of series has a heading on the High Up page, and it may have the same name as one of its series. Here
+// Tide Pool is confirmed, and the series Tide, of the family Tide, waits.
+const member = (id: string, name: string, status: string, file: string) => JSON.stringify({ ...JSON.parse(series(id, name, status, [picture(file, status === 'hold' ? 'hold' : 'cleared', 'cutout')])), family: 'Tide' });
+const TIDE: Files = {
+  'series/tide.json': member('tide', 'Tide', 'hold', 'cans/tide-1.webp'),
+  'series/tide-low.json': member('tide-low', 'Tide & Low', 'hold', 'cans/tide-low-1.webp'),
+  'series/tide-pool.json': member('tide-pool', 'Tide Pool', 'confirmed', 'cans/tide-pool-1.webp'),
+};
+const HIGH_UP = 'products/sparkling-water/index.html';
+/** The tags of a group as CatalogPage.astro writes them: among others with its heading, and alone with a label. */
+const HEADED = ['<section class="group" id="tide" aria-labelledby="group-tide"><h2 id="group-tide">Tide</h2>', '<table class="buyers" role="table" aria-labelledby="group-tide" data-view="rows">'] as const;
+const ALONE = ['<section class="group" id="tide" aria-label="Tide">', '<table class="buyers with-origin" role="table" aria-label="Tide" data-view="rows">'] as const;
+const group = ([start, table]: readonly [string, string], cards = '<h3>Tide Pool</h3>', rows = '<tr><th>Tide Pool</th></tr>') => `${start}<ul>${cards}</ul>${table}${rows}</table></section>`;
+
+test('the family of a confirmed series is let through as a heading, though a series of that name is on hold', () => {
+  for (const tags of [HEADED, ALONE]) assert.deepEqual(check({ [HIGH_UP]: group(tags) }, TIDE), { status: 0, out: 'public ok: 7 files', errors: '' });
+});
+
+test('a confirmed name in two lines is let through, though its first line is a name on hold', () => {
+  const html = '<h1><span>Tide</span> <span>Pool</span></h1><p><span><span data-a="b">Tide</span>\n<span data-a="b">Pool</span></span></p>';
+  assert.deepEqual(check({ 'a/index.html': html }, TIDE), { status: 0, out: 'public ok: 7 files', errors: '' });
+});
+
+// Beside the heading, or as part of it, the series on hold is still found.
+const NAMED = 'names "Tide", which is on hold';
+const hidden: { name: string; files: Files; says: string; records?: Files }[] = [
+  { name: 'as a card', files: { [HIGH_UP]: group(HEADED, '<li class="card"><h3>Tide</h3></li>') }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'as a card under a label', files: { [HIGH_UP]: group(ALONE, '<li class="card"><h2>Tide</h2></li>') }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'as a row', files: { [HIGH_UP]: group(HEADED, '', '<tr><th class="name" scope="row"><span>Tide</span></th></tr>') }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'as an entry of a list', files: { [HIGH_UP]: group(HEADED, '<li>Tide</li>') }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'as the text of a link', files: { [HIGH_UP]: group(HEADED, '<a href="/">Tide</a>') }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'in an alt', files: { [HIGH_UP]: group(HEADED, '<img src="/assets/moon-1.AbC_12.webp" alt="Tide, design 1">') }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'in a label of a button', files: { [HIGH_UP]: group(HEADED, '<button aria-label="Tide">x</button>') }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'as a link in the heading', files: { [HIGH_UP]: '<h2 id="group-tide"><a href="/">Tide</a></h2>' }, says: `${HIGH_UP}: names "tide", which is on hold\n${HIGH_UP}: ${NAMED}` },
+  { name: 'in a heading with more words', files: { [HIGH_UP]: '<h2 id="group-tide">Tide and more</h2>' }, says: `${HIGH_UP}: names "tide", which is on hold\n${HIGH_UP}: ${NAMED}` },
+  { name: 'in a heading that is not a group\'s', files: { [HIGH_UP]: '<h2>Tide</h2>' }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'in the same tags on another page', files: { 'a/index.html': '<section class="group" id="tide" aria-label="Tide"></section>' }, says: `a/index.html: names "tide", which is on hold\na/index.html: ${NAMED}` },
+  { name: 'by its id, in an address', files: { [HIGH_UP]: `${group(HEADED)}<a href="#tide">x</a>` }, says: `${HIGH_UP}: names "tide", which is on hold` },
+  { name: 'by its id, in a button', files: { [HIGH_UP]: group(HEADED, '<button data-add="tide">x</button>') }, says: `${HIGH_UP}: names "tide", which is on hold` },
+  { name: 'by its id, in a script', files: { 'assets/b.js': '{id:"tide"}' }, says: 'assets/b.js: names "tide", which is on hold' },
+  { name: 'by name, in a script that holds the tags of a group', files: { 'assets/b.js': `const html = '${HEADED[0]}'` }, says: `assets/b.js: names "tide", which is on hold\nassets/b.js: ${NAMED}` },
+  { name: 'with its picture', files: { [HIGH_UP]: group(HEADED), 'assets/tide-1.Zz_9.webp': 'x' }, says: 'assets/tide-1.Zz_9.webp: made from cans/tide-1.webp, which is on hold' },
+  { name: 'as the first of two lines that are no confirmed name', files: { 'a/index.html': '<h1><span>Tide</span> <span>Chart</span></h1>' }, says: `a/index.html: ${NAMED}` },
+  { name: 'beside a confirmed name, in tags that are not two lines', files: { 'a/index.html': '<li>Tide</li> <li>Pool</li>' }, says: `a/index.html: ${NAMED}` },
+  { name: 'by another held name, in two lines', files: { 'a/index.html': '<h1><span>Tide &amp;</span> <span>Low</span></h1>' }, says: 'a/index.html: names "Tide & Low", which is on hold' },
+  { name: 'as the heading of a family in which nothing is confirmed', records: { 'series/tide-pool.json': member('tide-pool', 'Tide Pool', 'hold', 'cans/tide-pool-1.webp') },
+    files: { [HIGH_UP]: '<h2 id="group-tide">Tide</h2>' }, says: `${HIGH_UP}: names "tide", which is on hold\n${HIGH_UP}: ${NAMED}` },
+  { name: 'when a held text stands under the heading', files: { [HIGH_UP]: group(HEADED, '<p>It sells the sky.</p>') }, says: `${HIGH_UP}: holds the text "about-01", which is on hold` },
+];
+for (const { name, files, says, records = {} } of hidden) {
+  test(`a held series with the name of a family is refused ${name}`, () => {
+    const { status, errors } = check(files, { ...TIDE, ...records });
+    assert.deepEqual({ status, errors }, { status: 1, errors: says });
+  });
+}
+
 const LINKS: Files = {
   'index.html': `<h1 id="top-title">Moon</h1><a href="#top-title">x</a> <a href="/a/#deep%20part">x</a> <a href="/a/?from=home#deep%20part">x</a>
     <a href="mailto:a@b.c">x</a> <a href="https://mitin.faire.com/gone#x">x</a> <!-- <a href="/gone/">x</a> --> <script>const html = '<a href="/gone/">'</script>

@@ -51,6 +51,7 @@ const label = ({ id, title }: { id: string; title: string }) => headed ? { 'aria
         {groups.map((group, at) => {
           const { id, title, items } = group;
           const first = (i: number) => at === 0 && i < FIRST_ROW[items[0]!.category];
+          // tools/check-public.mjs knows a family's heading by these tags, as they are written here.
           return (
             <section class="group" id={id} {...label(group)}>
               {headed && <h2 id={`group-${id}`}>{title}</h2>}

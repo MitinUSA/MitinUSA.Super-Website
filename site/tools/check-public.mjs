@@ -1,13 +1,17 @@
 // Checks that the public build shows nothing that waits for the owner: no picture on hold, no record on
 // hold by name or id, no text on hold, no "to confirm", and nothing of the style guide. And that no page asks
 // search engines to stay out, as the preview's pages do. And that every address in a page that stays on the site
-// leads to a file of the build, and its "#" part to a part of that page. Runs at the end of "npm run build".
+// leads to a file of the build, and its "#" part to a part of that page. One use of a held name is right, and let
+// through: the heading of a confirmed series' family on the High Up page (see "withoutFamilies" below).
+// Runs at the end of "npm run build".
 // Usage: node tools/check-public.mjs [folder] [records folder]   (default: dist/site, src/content)
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { groupId } from '../src/lib/catalog.ts';
+import { ADDRESS } from '../src/lib/site-pages.ts';
 import { addressesIn, baseOf, elements } from './page-links.mjs';
 import { contentFolder, readRecords } from './records.mjs';
 
@@ -70,6 +74,36 @@ const plain = text => text
   .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
   .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
+/** The High Up page, where each family of series has its heading. */
+const FAMILIES_PAGE = `${ADDRESS['sparkling-water'].slice(1)}index.html`;
+/** What the tags of a family's group say: its id, its heading's id and its name. Only of families with a confirmed series. */
+const familyWords = new Set(records.filter(({ family, status }) => family && status === 'confirmed')
+  .flatMap(({ family }) => [groupId(family), `group-${groupId(family)}`, family]));
+/** The tags of a group as CatalogPage.astro writes them, letter for letter: its section, its heading, its table. */
+const GROUP_TAGS = new RegExp([
+  '<section class="group" id="([^"]*)" aria-label(?:ledby)?="([^"]*)">',
+  '<h2 id="(group-[^"]*)">([^<]*)</h2>',
+  '<table class="buyers(?: with-origin)?" role="table" aria-label(?:ledby)?="([^"]*)" data-view="rows">',
+].join('|'), 'g');
+/**
+ * The High Up page without the headings of its families. "Transformers" and "Line Friends" are each the name of a
+ * family and of a series in it. Once another series of the family is confirmed, its family is too, and the heading
+ * is right while the series of that name still waits.
+ * What the check can no longer see: on this one page, a held series whose name is also its family's, if it stood
+ * exactly in these tags: as the heading of a group with another, confirmed series of the family, or as the label
+ * of that group and its table. Its card, its row, its link, its button, its address and its pictures have other
+ * tags and are still found. So is everything if the tags change: the check then stops a build that is right.
+ */
+const withoutFamilies = html => html.replace(GROUP_TAGS, (tag, ...groups) =>
+  groups.slice(0, 5).every(word => word === undefined || familyWords.has(plain(word))) ? '' : tag);
+
+/**
+ * A name that stands in two lines, each in its span, is one name: "Transformers" above "Ukiyoe" is not "Transformers".
+ * Only where the two lines together are exactly a name of a record, held or not. Anything else is read as it stands.
+ */
+const joinedNames = html => html.replace(/<span\b[^>]*>([^<]*)<\/span>\s*<span\b[^>]*>([^<]*)<\/span>/g, (spans, above, below) =>
+  names.includes(plain(`${above} ${below}`)) ? `${above} ${below}` : spans);
+
 const inOneLine = text => text.replace(/\s+/g, ' ').trim();
 /** Not the headings: they are everyday words, and no page shows one without its text. */
 const heldTexts = texts.filter(({ status }) => status !== 'confirmed').map(({ id, body }) => ({ id, body: inOneLine(body) }));
@@ -122,13 +156,16 @@ for (const file of files) {
   }
   if (/^assets\/previewOnly\..*\.css$/.test(file)) problem(file, "the style guide's style sheet");
   if (!/\.(html?|m?js|css|xml|txt)$/i.test(file)) continue;
-  const text = plain(await readFile(path.join(root, file), 'utf8'));
+  const written = await readFile(path.join(root, file), 'utf8');
+  const text = plain(written);
+  let named = text;
   if (/\.html?$/i.test(file)) {
+    named = plain(joinedNames(file === FAMILIES_PAGE ? withoutFamilies(written) : written));
     for (const word of WORDS) if (text.includes(word)) problem(file, `contains "${word}"`);
     if (STAY_OUT.test(text)) problem(file, 'asks search engines to stay out, which only the preview may');
     checkLinks(file);
   }
-  for (const name of new Set(text.match(anyName))) if (held.has(name)) problem(file, `names "${name}", which is on hold`);
+  for (const name of new Set(named.match(anyName))) if (held.has(name)) problem(file, `names "${name}", which is on hold`);
   const line = inOneLine(text);
   for (const { id, body } of heldTexts) {
     if (line.includes(body)) problem(file, `holds the text "${id}", which is on hold`);
