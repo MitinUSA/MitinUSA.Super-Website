@@ -19,12 +19,13 @@ export const listPicture: { formats: ImageOutputFormat[]; fallbackFormat: ImageO
 };
 
 /**
- * The end of a `sizes` list, for windows that no clause before it takes: every phone asks for the file of this
- * width, or a smaller one. By its own width and its two, three or four dots to a pixel a phone would ask for
- * up to twice as much, and the page would go over its limit (tools/weight-limits.mjs).
+ * The part of a `sizes` list for phones: every phone asks for the file of this width, or a smaller one. By its
+ * own width and its two, three or four dots to a pixel a phone would ask for up to twice as much, and the page
+ * would go over its limit (tools/weight-limits.mjs). A narrow window with one dot to a pixel is no phone: write
+ * the size it needs, in vw, after this.
  */
-export const onPhone = (width: number) =>
-  `(min-resolution:3.1dppx) ${Math.floor(width / 4)}px,(min-resolution:2.1dppx) ${Math.floor(width / 3)}px,${Math.floor(width / 2)}px`;
+export const onPhone = (width: number) => [[3.1, 4], [2.1, 3], [1.5, 2]]
+  .map(([from, dots]) => `(max-width:639px) and (min-resolution:${from}dppx) ${Math.floor(width / dots!)}px`).join();
 
 /** For Astro's <Picture> and <Image>. `file` is as written in a record, for example "cans/hangyodon-1.webp". */
 export function pictureFile(file: string): ImageMetadata {

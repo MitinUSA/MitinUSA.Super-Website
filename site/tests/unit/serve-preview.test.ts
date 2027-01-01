@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { get } from 'node:http';
 import { after, before, test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { serve } from '../../tools/local-server.mjs';
 import { folder, remove } from './folders.ts';
 
@@ -45,3 +46,42 @@ for (const [name, path] of [
 ] as const) {
   test(`${name} is not found, as in the private page viewer`, async () => assert.equal((await ask(path)).status, 404));
 }
+
+test('with `compress`, text is sent as a web host sends it, and only to a browser that takes gzip', async () => {
+  const style = 'a'.repeat(20_000);
+  const picture = Buffer.from('b'.repeat(20_000));
+  const made = folder({ 'a.css': style, 'a.webp': picture });
+  /** What comes over the wire, not unpacked. */
+  const wire = (base: string, file: string, headers = {}) => new Promise<{ encoding?: string; etag?: string; bytes: Buffer; status?: number }>((resolve, reject) => {
+    get(base + file, { headers }, response => {
+      const parts: Buffer[] = [];
+      response.on('data', part => parts.push(part));
+      response.on('end', () => resolve({ status: response.statusCode, encoding: response.headers['content-encoding'], etag: response.headers.etag, bytes: Buffer.concat(parts) }));
+    }).on('error', reject);
+  });
+  const gzip = { 'accept-encoding': 'gzip, deflate, br' };
+  const host = await serve(made, '/', { compress: true });
+  const plain = await serve(made, '/');
+  try {
+    const packed = await wire(host.url, 'a.css', gzip);
+    assert.equal(packed.encoding, 'gzip');
+    assert.ok(packed.bytes.length < 2000, `${packed.bytes.length} bytes`);
+    assert.equal(gunzipSync(packed.bytes).toString(), style);
+    assert.equal((await wire(host.url, 'a.css', { ...gzip, 'if-none-match': packed.etag })).status, 304);
+
+    const whole = await wire(host.url, 'a.webp', gzip);
+    assert.deepEqual([whole.encoding, whole.bytes.length], [undefined, picture.length]);
+    for (const headers of [{}, { 'accept-encoding': 'br' }, { 'accept-encoding': 'gzip;q=0' }]) {
+      const { encoding, bytes } = await wire(host.url, 'a.css', headers);
+      assert.deepEqual([encoding, bytes.toString()], [undefined, style]);
+    }
+    for (const file of ['a.css', 'a.webp']) {
+      const { encoding, bytes } = await wire(plain.url, file, gzip);
+      assert.deepEqual([encoding, bytes.length], [undefined, 20_000], file);
+    }
+  } finally {
+    host.stop();
+    plain.stop();
+    remove(made);
+  }
+});

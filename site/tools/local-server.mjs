@@ -14,10 +14,13 @@ async function freePort() {
   return port;
 }
 
-/** Serves a built folder. `url` ends in "/". Call `stop` when done. */
-export async function serve(folder, prefix = '/') {
+/**
+ * Serves a built folder. `url` ends in "/". Call `stop` when done. `compress`: text files go out packed with
+ * gzip, as a web host sends them.
+ */
+export async function serve(folder, prefix = '/', { compress = false } = {}) {
   const port = await freePort();
-  const server = spawn(process.execPath, [fileURLToPath(new URL('serve-preview.mjs', import.meta.url)), folder, String(port), prefix],
+  const server = spawn(process.execPath, [fileURLToPath(new URL('serve-preview.mjs', import.meta.url)), folder, String(port), prefix, ...(compress ? ['--compress'] : [])],
     { stdio: ['ignore', 'pipe', 'inherit'] });
   const early = once(server, 'exit').then(([code]) => { throw new Error(`The preview server stopped with code ${code}.`); });
   early.catch(() => {});   // stopping it later is no fault

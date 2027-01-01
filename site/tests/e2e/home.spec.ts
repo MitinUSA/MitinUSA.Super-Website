@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
 import { hasTail, widest } from '../../src/lib/lettering.ts';
 import { partnerOf, wallOf as wallOfRoom } from '../../src/lib/palette.ts';
-import { lastLine, records, rgb, roomColor, sideways, tile } from './pages.ts';
+import { NARROW_WINDOW, PHONES, lastLine, records, rgb, roomColor, scrollThrough, sharpness, sideways, tile, tooSoft } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -811,6 +811,27 @@ test.describe('the sections below', () => {
     for (const name of await collection(page).locator(':is(h3, h4)').all()) {
       await expect(name).toHaveCSS('color', rgb('#14130F'));
       expect(await name.evaluate(el => el.closest('.field') === null)).toBe(true);
+    }
+  });
+
+  test('list pictures have enough dots for each pixel, on a phone and in a narrow window', async ({ browser, baseURL }) => {
+    test.skip(test.info().project.name !== 'desktop', 'it sets the window itself');
+    for (const [inRow, onWalls, window] of [...PHONES.map(phone => [2, 1.5, phone] as const), [.95, .95, NARROW_WINDOW] as const]) {
+      const page = await browser.newPage({ baseURL, ...window });
+      await open(page);
+      // The pictures far along the row load only when it is moved, and `scrollThrough` waits for every picture.
+      for (const item of await rail(page).getByRole('listitem').all()) {
+        await item.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }));
+        await expect.poll(() => item.locator('img').evaluateAll(all => all.every(img => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+      }
+      await scrollThrough(page);
+      const name = `${window.viewport.width} px at ${window.deviceScaleFactor} dots`;
+      for (const [pictures, dots] of [[rail(page).locator('.field img'), inRow], [collection(page).locator('.wall .field img'), onWalls]] as const) {
+        const found = await sharpness(pictures);
+        expect(found.length).toBeGreaterThan(3);
+        expect(tooSoft(found, dots), name).toEqual([]);
+      }
+      await page.close();
     }
   });
 

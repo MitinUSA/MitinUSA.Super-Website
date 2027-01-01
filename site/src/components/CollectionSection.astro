@@ -14,8 +14,8 @@ const SHOWN = 3;
 const NEAR_SQUARE = .05;
 // One and two times the size shown in a 1440 px window (home.css), and between them the file for a phone,
 // which fetches some of them before the page scrolls (see SeriesCard.astro).
-const PRINT = { widths: [220, 310, 620], sizes: `(min-width:960px) 21.5vw,(min-width:640px) 30vw,${onPhone(310)}`, quality: 50 };
-const PACK = { widths: [250, 340, 680], sizes: `(min-width:960px) 23.5vw,(min-width:640px) 31vw,${onPhone(340)}`, quality: 50 };
+const PRINT = { widths: [220, 310, 620], sizes: `(min-width:960px) 21.5vw,(min-width:640px) 30vw,${onPhone(310)},45vw`, quality: 50 };
+const PACK = { widths: [250, 340, 680], sizes: `(min-width:960px) 23.5vw,(min-width:640px) 31vw,${onPhone(340)},49vw`, quality: 50 };
 
 interface Props {
   id: string;

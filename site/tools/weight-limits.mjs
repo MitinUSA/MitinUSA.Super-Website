@@ -1,4 +1,5 @@
-// How much a page of the preview may load (design document 4.10), and what is wrong with a measurement.
+// How much a page of the preview may load (design document 4.10), counted as a web host sends it, and what is
+// wrong with a measurement.
 
 /** Every limit there is, in bytes. */
 export const LIMITS = [

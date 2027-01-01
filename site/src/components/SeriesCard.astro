@@ -11,12 +11,12 @@ import CutCan from './CutCan.astro';
 
 // One and two times the size shown in a 1440 px window, and between them the file for a phone: as sharp as
 // the page's limit allows. The sizes follow the columns and the heights in catalog.css: of a tile's width, the
-// picture of a cut-out takes 29% and a lineup photo 143%.
-const CAN = { widths: [122, 170, 244], sizes: `(min-width:960px) 8.4vw,(min-width:640px) 13vw,${onPhone(170)}` };
-const LINEUP = { widths: [605, 800, 1210], sizes: `(min-width:960px) 42vw,(min-width:640px) 64vw,${onPhone(800)}` };
-// In the row on Home a phone gets a smaller file: it fetches these before the page scrolls, so they weigh on
-// the first screen, which has little to spare.
-const RAIL_LINEUP = { widths: [555, 1210], sizes: `(min-width:640px) 63vw,${onPhone(555)}`, quality: 45 };
+// picture of a cut-out takes 29%, or 34% where three or fewer stand there, and a lineup photo 143%.
+const CAN = { widths: [122, 190, 244], sizes: `(min-width:960px) 8.4vw,(min-width:640px) 13vw,${onPhone(190)},32vw` };
+const LINEUP = { widths: [605, 800, 1210], sizes: `(min-width:960px) 42vw,(min-width:640px) 64vw,${onPhone(800)},131vw` };
+// In the row on Home, which shows fewer, a phone gets two dots for each pixel, up to a phone 430 px wide.
+const RAIL_CAN = { widths: CAN.widths, sizes: `(min-width:960px) 8.4vw,(min-width:640px) 13vw,${onPhone(244)},28vw` };
+const RAIL_LINEUP = { widths: [555, 740, 1000, 1210], sizes: `(min-width:640px) 63vw,${onPhone(1000)},115vw`, quality: 45 };
 
 interface Props {
   series: Series;
@@ -31,7 +31,7 @@ const { id, brand, name, room, status } = series;
 const page = seriesPage(series, mode());
 const cans = tileCans(series, mode());
 const fromPhoto = cans[0]?.picture.kind === 'lineup';
-const size = !fromPhoto ? CAN : inRail ? RAIL_LINEUP : LINEUP;
+const size = inRail ? (fromPhoto ? RAIL_LINEUP : RAIL_CAN) : fromPhoto ? LINEUP : CAN;
 // The cans out of a photo are one picture to a screen reader, as they are in the photo.
 const asOne = fromPhoto && { role: 'img', 'aria-label': `${brand} sparkling water cans, ${name}, every design side by side` } as const;
 

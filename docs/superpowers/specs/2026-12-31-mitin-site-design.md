@@ -299,6 +299,8 @@ One motion moment: the repaint. Everything else is still or answers the visitor'
 | Layout shift | Below 0.1 |
 | Response to a tap | Within 200 ms |
 
+Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as they are.
+
 **Search**
 
 - A proper title and description on every page, a sitemap, structured data for the company and for products (without prices), and redirects from the old addresses.

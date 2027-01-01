@@ -74,6 +74,35 @@ export async function scrollThrough(page: Page): Promise<void> {
   });
 }
 
+/** The windows in which a list's pictures are checked for sharpness: a phone at both densities, and a narrow window that is no phone. */
+export const PHONES = [2, 3].map(ratio => ({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ratio, isMobile: true, hasTouch: true }));
+export const NARROW_WINDOW = { viewport: { width: 600, height: 800 }, deviceScaleFactor: 1 };
+
+/** Every picture there is on record, by its file's name without its ending, and its own width. */
+const ownWidths = new Map([...records<Series>('series'), ...records<Product>('products')]
+  .flatMap(({ pictures }) => pictures.map(({ file, width }) => [file.replace(/^.*\/|\.\w+$/g, ''), width])));
+
+/**
+ * How sharp these pictures are: the dots of the file the browser took for each CSS pixel the picture is
+ * painted at, which for one fitted inside its box is less than the box. `whole`: the file is as wide as the
+ * picture on record, so there is no sharper one. Scroll through the page first.
+ */
+export async function sharpness(pictures: Locator) {
+  const found = await pictures.evaluateAll(all => Promise.all((all as HTMLImageElement[]).map(async img => {
+    const file = new Image();
+    file.src = img.currentSrc;
+    await file.decode();
+    // Not the bounding box: a picture that is turned a little has a larger one.
+    const { width, height, objectFit } = getComputedStyle(img);
+    const [w, h] = [parseFloat(width), parseFloat(height)];
+    const painted = objectFit === 'contain' ? Math.min(w, h * file.naturalWidth / file.naturalHeight) : w;
+    return { name: new URL(img.currentSrc).pathname.split('/').at(-1)!.split('.')[0]!, width: file.naturalWidth, dots: file.naturalWidth / painted };
+  })));
+  return found.map(({ name, width, dots }) => ({ name, dots, whole: width === ownWidths.get(name) }));
+}
+/** Those with fewer dots than asked for, though there is a sharper file. */
+export const tooSoft = (found: Awaited<ReturnType<typeof sharpness>>, dots: number) => found.filter(picture => picture.dots < dots && !picture.whole);
+
 const packs = new Map<string, Promise<number>>();
 /** How much of the height of a pack's picture is pack: these pictures have empty edges. */
 function packShare(file: string): Promise<number> {

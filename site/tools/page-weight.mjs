@@ -1,7 +1,8 @@
 // Prints what a first visit to a page of the built preview loads: requests and bytes, by type.
 // It scrolls to the end, so that pictures that wait for the scroll are counted, and it waits until every
 // request has ended. On a page with a can stage it also waits for the 3D can, and fails if the 3D program did
-// not come. The preview server does not compress, so text weighs more here than on the real site.
+// not come. Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as
+// they are. Hosts often compress harder than this, so a page may weigh a little less on the real site.
 // Usage: node tools/page-weight.mjs <file address> [--phone] [--first-screen] [--max <bytes>]
 //        node tools/page-weight.mjs --all
 //   <file address>   for example products/index.html
@@ -91,7 +92,7 @@ async function measure(browser, url, { address, phone, ratio, firstScreen, max }
   return faults.length === 0;
 }
 
-const server = await serve(fileURLToPath(new URL('../dist/preview', import.meta.url)), '/preview/');
+const server = await serve(fileURLToPath(new URL('../dist/preview', import.meta.url)), '/preview/', { compress: true });
 let browser;
 try {
   browser = await chromium.launch({ args: SOFTWARE_WEBGL });
