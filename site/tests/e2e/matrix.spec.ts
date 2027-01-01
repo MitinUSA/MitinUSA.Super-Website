@@ -89,3 +89,21 @@ test.describe('the public build', () => {
     expect(words).toBeLessThanOrEqual(margin);
   });
 });
+
+test.describe('the trial build', () => {
+  let site: Awaited<ReturnType<typeof serve>>;
+  test.beforeAll(async () => { site = await serve(fileURLToPath(new URL('../../dist/fixture', import.meta.url))); });
+  test.afterAll(() => site.stop());
+
+  // Its one confirmed ramen product has no cleared picture (tools/make-fixture.mjs).
+  test("on Home a category's wall without a picture has its title as a link of 44 px or more", async ({ page }) => {
+    await page.goto(site.url + 'index.html');
+    await page.evaluate(() => document.fonts.ready);
+    const wall = page.locator('.wall.plain[data-category="ramen"]');
+    await expect(wall.locator('img')).toHaveCount(0);
+    const { width, height } = (await wall.getByRole('link', { name: 'Ramen', exact: true }).boundingBox())!;
+    expect(height).toBeGreaterThanOrEqual(44);
+    expect(width).toBeGreaterThanOrEqual(44);
+    expect(await tooLow(page.locator('body'))).toEqual([]);
+  });
+});

@@ -240,6 +240,8 @@
 .wall { --shape: 1.55; position: relative; }
 .wall h3 { margin-top: 10px; }
 .wall h3 a { display: inline-block; text-decoration-thickness: 1px; text-underline-offset: 7px; }
+/* Without a picture the title stands on the wall in lines of less than 44 px: the link reaches above and below them. */
+.wall.plain h3 a { margin-block: -2px; padding-block: 2px; }
 /* The pictures are part of the link. */
 .wall h3 a::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; aspect-ratio: var(--shape); }
 /* Three stand close, the middle one in front. */
