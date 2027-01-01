@@ -31,7 +31,7 @@
 
 1. A long inquiry list: the email link would be too long for some email apps. The page must still get the whole text to the visitor. Pinned in Task 5.
 2. An empty inquiry list on Wholesale, and a list whose every item has been removed while the page is open: the page says so and still lets the visitor write. Pinned in Task 5.
-3. A public build with little confirmed: no About text, fewer than two brands, one category. The pages and menu entries that have nothing are left out, and nothing links to them. Pinned in Tasks 3, 4 and 6 on the trial build.
+3. A public build with little confirmed: no About text, fewer than two brands, one category. The pages and menu entries that have nothing are left out, and nothing links to them. Pinned in Tasks 2, 3, 4 and 6 on the small trial build (see Task 2) and on the public build.
 4. A name, business or message with characters that mean something in an address or in markup (`&`, `?`, `#`, `%`, `<`, a line break, an emoji): the email text carries them unchanged. Pinned in Task 5.
 5. The copy button where the browser refuses the clipboard, and both buttons with scripts off: the visitor is told, and the text or the address is there to copy by hand. Pinned in Task 5.
 
@@ -78,7 +78,7 @@ The weight check counts every file at its full size, but a web host sends text f
 
 **Files:**
 - Create: `site/src/styles/wall.css`
-- Modify: `site/src/styles/home.css`, `stage.css`, `room.css`, `site/src/components/HeroRoom.astro`, `Room.astro`, `CollectionSection.astro`, `CanStage.astro`, `site/src/pages/products/sparkling-water/[series].astro`, `site/src/pages/index.astro`, `site/src/lib/catalog.ts`, `site/tools/check-rooms.mjs`, `site/tools/make-fixture.mjs`, `site/README.md`, `site/tests/e2e/can-stage.spec.ts`, `matrix.spec.ts`
+- Modify: `site/src/styles/home.css`, `stage.css`, `room.css`, `site/src/components/HeroRoom.astro`, `Room.astro`, `CollectionSection.astro`, `CanStage.astro`, `site/src/pages/products/sparkling-water/[series].astro`, `site/src/pages/index.astro`, `site/src/lib/catalog.ts`, `site/tools/check-rooms.mjs`, `site/README.md`, `site/tests/e2e/can-stage.spec.ts`, `matrix.spec.ts`
 - Test: `site/tests/unit/catalog.test.ts`, `check-records.test.ts`, `site/tests/fixture/confirmed.test.ts`, `site/tests/e2e/home.spec.ts`
 
 **Interfaces:**
@@ -94,16 +94,15 @@ export function designsHeading(designs: number | undefined): string;
 - [ ] **Step 1: Write the failing tests.**
   - `catalog.test.ts`: the three cases of `designsHeading` above.
   - `check-records.test.ts`: (a) with three series confirmed of which the first and the last share a wall and none has a page in the public build, `check-rooms` reports no "the last and the first" fault for the public build; with pages it still does. (b) Two hero series in a row with the same wall are reported as `"<a> and <b>: neighbours on the same wall, <family>, in the series switcher on Home of the <public|preview> build"`.
-  - `confirmed.test.ts`: the trial build confirms no ramen product (see Step 4), and the test "names only the categories shown" now asserts that neither the tabs, the menu nor Home names Ramen.
-  - `home.spec.ts` on the public build: with nothing confirmed, Home has no collection section at all; on the trial build, when every series with a page is in the hero, there is no "High Up" heading without tiles.
+  - `confirmed.test.ts`: the trial build itself (`tools/make-fixture.mjs`) stays as it is. The second, small build that the test "with one series to show Home has its hero and no switcher" already makes becomes the **small trial build**, used by later tasks too: besides Bunny Konbini it also puts KitKat Cookies & Cream and Paldo Kokomen on hold, so that one series page, one category and one brand are left. It is built once for the file, not once for a test. Assert on it: Home has its hero and no switcher; Home has no collection section at all (no "The collection" heading, no "High Up" heading without tiles); Home's Brands section names High Up alone; Products has the one group "High Up" and no tab for KitKat Japan or Ramen.
+  - `confirmed.test.ts`, on the public build with the real records (`dist/site`, which the test builds with `npm run build` if the gate lets it, as its test "nothing in it waits for the owner" already runs the gate): with nothing confirmed, Home has no collection section.
 - [ ] **Step 2: Run them and see them fail.**
 - [ ] **Step 3: Move the shared wall rules into `wall.css`.** No rule changes its values. The browser tests that measure the first screen, the lettering and the facts stay green without edits.
 - [ ] **Step 4: The rest.**
   - The brand name "High Up" is read from the record (`series.brand`) wherever a page or a label prints it; it stays typed only in comments.
   - `designsHeading` replaces the heading text on the series page.
   - `check-rooms.mjs`: the last-and-first rule looks only at series that have a page in that build; the hero switcher's series, in their order, are one more list of neighbours.
-  - `make-fixture.mjs`: replace `'products/ramen-04.json': { pictures: [] }` by `'products/kitkat-01.json': { pictures: [] }`, so that the trial build has a category with nothing confirmed and still has a product without a cleared picture. Move the assertions that named Paldo Kokomen to KitKat Strawberry Gateau.
-  - `CollectionSection.astro`: the High Up block (heading, row and link) is left out when the row is empty, and `index.astro` leaves the whole section out when no category has content.
+  - `CollectionSection.astro`: the High Up block (heading, row and link) is left out when the row is empty, and `index.astro` leaves the whole section out when it would hold neither that row nor a wall.
   - The two tests that write the sideways-scroll expression inline use `sideways` from `tests/e2e/pages.ts`.
   - `README.md`: the sentence that lists "the small scripts of the can stage" among files no public page loads is corrected (the public Home loads the can stage), and the list of checked neighbours gains the switcher.
 - [ ] **Step 5: Run `npm test`. Commit.**
@@ -128,9 +127,13 @@ export function pageTexts(all: Text[], page: Text['page'], mode: BuildMode): Tex
 // site/src/lib/site-pages.ts
 export type PageId = 'products' | 'sparkling-water' | 'kitkat' | 'ramen' | 'brands' | 'about' | 'wholesale' | 'contact' | 'privacy';
 export interface Content { series: Series[]; products: Product[]; brands: Brand[]; texts: Text[] }
-/** The pages this build has. Products, Wholesale and Contact always. A category page when the category has content.
- *  Brands with two or more brands to show. About and Privacy with at least one text to show. */
-export function pagesBuilt(content: Content, mode: BuildMode): Set<PageId>;
+/** The brands this build shows: visible, and named by at least one record it shows. In the brand records' order. */
+export function shownBrands(content: Content, mode: BuildMode): Brand[];
+/** The page files that exist so far. Each later task adds its ids here. */
+export const EXISTING: readonly PageId[];
+/** The pages this build has, among `existing`. Products, Wholesale and Contact always. A category page when the category has content.
+ *  Brands with two or more of `shownBrands`. About and Privacy with at least one text to show. */
+export function pagesBuilt(content: Content, mode: BuildMode, existing: readonly PageId[] = EXISTING): Set<PageId>;
 export const ADDRESS: Record<PageId, string>;
 // products '/products/', sparkling-water '/products/sparkling-water/', kitkat '/products/kitkat/', ramen '/products/ramen/',
 // brands '/brands/', about '/about/', wholesale '/wholesale/', contact '/contact/', privacy '/privacy/'
@@ -142,9 +145,10 @@ export function navItems(built: ReadonlySet<PageId>): NavItem[];
 export function footItems(built: ReadonlySet<PageId>): NavItem[];
 ```
 
-- Produces: `OpeningWall.astro` with props `{ title: string; room: string; cut?: Cut; carton?: Picture }`. A wall of that color under the top bar, at least 420 px and at most 62% of the window's height. The title is the page's `h1`, set as wall lettering in `--deep`. The product (a single can cut by `CutCan`, or the carton) fills at least 70% of the wall's height and stands on its shadow. From 960 px the lettering is at the left and the product at the right; below, the lettering is above the product. The product never overlaps the lettering. Without a picture the lettering stands alone.
+- Produces: `OpeningWall.astro` with props `{ title: string; room: string; cut?: Cut; carton?: Picture }`. A wall of that color under the top bar, at least 420 px and at most 62% of the window's height. The title is the page's `h1`, set as wall lettering in `--deep`. The product (a single can cut by `CutCan`, or the carton) fills at least 70% of the wall's height and stands on its shadow. From 960 px the lettering is at the left and the product at the right; below, the lettering is above the product. The product never overlaps the lettering. Without a picture the lettering stands alone. Also in `site-pages.ts`: `export const BARE_WALLS = { about: wallByFamily('green').room, contact: wallByFamily('sky').room }`, the walls of About and Contact when the build has no series to show there.
 - Produces: `PageTexts.astro` with props `{ texts: Text[] }`: each text as its optional `h2` and a paragraph on White, measure at most 68 characters, a "to confirm" tag after a `hold` text in the preview.
-- The pages a task has not built yet are not in `pagesBuilt` until that task adds them: this task returns `products`, `wholesale` and `contact` only when their page files exist. Write `pagesBuilt` so that each later task only adds its ids to one list, `EXISTING`, exported from `site-pages.ts`.
+- After this task `EXISTING` is `['products']`. The unit tests pass the whole list of ids as `existing`, so that they test every rule from now on.
+- Wholesale, About and Contact hand their wall to `Base` as its `room` (with the wall's `deep` as `lettering`), so that the top bar stands on the wall and the color moves between pages as on a series page. Everything below the opening wall is on White.
 
 **The eight texts.** All `status: "hold"`.
 
@@ -157,22 +161,22 @@ export function footItems(built: ReadonlySet<PageId>): NavItem[];
 | privacy-01 | What this site keeps | This site sets no cookies and has no analytics, advertising or social media scripts. | How this site is built |
 | privacy-02 | | Your inquiry list and your choice of catalog view are kept in your own browser, on your device. They are not sent to MITIN or to anyone else. Removing the items empties the list, and clearing this site's data in your browser removes both. | How this site is built |
 | privacy-03 | When you write to us | An inquiry or a message is sent by your own email app, through your own email provider, to customerservice@mitinusa.com. This site does not send it and does not see it. | How this site is built |
-| privacy-04 | Questions | Write to customerservice@mitinusa.com. | The owner's answer on inquiries, 31 December 2026 |
+| privacy-04 | Questions | For any question about this notice, write to customerservice@mitinusa.com. | The owner's answer on inquiries, 31 December 2026 |
 
 A paragraph that names the hosting company, and the company's legal name, are added as records when the owner has settled them (spec section 7, open points 5 and 6). They are not written now.
 
 - [ ] **Step 1: Write the failing tests.**
   - `texts.test.ts`: `pageTexts` returns only `confirmed` texts for `'public'`, all for `'preview'`, sorted by `order`, and only those of the page asked for.
-  - `site-pages.test.ts`: with nothing confirmed, `pagesBuilt(content, 'public')` is exactly the ids of `EXISTING` among `products`, `wholesale`, `contact`; with one About text confirmed it gains `about` once `about` is in `EXISTING`; with one brand confirmed it has no `brands`, with two it has; `navItems` and `footItems` keep the order Products, Brands, About, Wholesale (, Contact, Privacy) and leave out what is not built.
-  - `check-public.test.ts`: a public build whose page contains the body of a `hold` text is refused, naming the text's id.
+  - `site-pages.test.ts`, each with every id passed as `existing`: with nothing confirmed, `pagesBuilt(content, 'public', all)` is exactly `products`, `wholesale`, `contact`; with one About text confirmed it gains `about`; with two brands confirmed of which one has no confirmed record it has no `brands`, with two that each have one it has; with one ramen product confirmed it gains `ramen` and not `kitkat`; with the default `existing` it never holds an id that is not in `EXISTING`; `navItems` and `footItems` keep the order Products, Brands, About, Wholesale (, Contact, Privacy) and leave out what is not built.
+  - `check-public.test.ts`: a public build whose page contains the body of a `hold` text is refused, naming the text's id; the heading of a `hold` text alone is not refused.
   - `shell.spec.ts`: "Start an inquiry" in the top bar and in the phone menu is a link to Wholesale once that page exists (until Task 5 it still opens the list); the footer's links are those of `footItems`; every menu entry leads to a file that exists.
   - `inquiry.spec.ts`: with items on the list, the drawer shows a link "Send this list" to `/wholesale/#send` once Wholesale exists, and never without items.
 - [ ] **Step 2: Run them and see them fail.**
-- [ ] **Step 3: Add the collection, the eight records and `texts.ts`.** `tools/records.mjs` and `check-content.mjs` read and check texts as they do the other records; `make-fixture.mjs` confirms `texts/about-01.json` only.
+- [ ] **Step 3: Add the collection, the eight records and `texts.ts`.** `tools/records.mjs` and `check-content.mjs` read and check texts as they do the other records; `make-fixture.mjs` confirms `texts/about-01.json` only, and the small trial build keeps it confirmed.
 - [ ] **Step 4: `site-pages.ts` and the menu.** `TopBar.astro`, `PhoneMenu.astro` and `Footer.astro` take their links from `navItems` and `footItems`.
 - [ ] **Step 5: `OpeningWall.astro` and `PageTexts.astro`,** with one sample of each on the style guide page.
 - [ ] **Step 6: The links that Task 5 will switch on.** `TopBar.astro`, `PhoneMenu.astro`, `HeroRoom.astro` and `WholesaleInvite.astro` render "Start an inquiry" as a link to `ADDRESS.wholesale` when `wholesale` is built and as today's button otherwise; `InquiryDrawer.astro` gains "Send this list" under the same condition.
-- [ ] **Step 7: `check-public.mjs`** also looks for the body and the heading of every `hold` text.
+- [ ] **Step 7: `check-public.mjs`** also looks for the body of every `hold` text. Not for the headings: they are everyday words, and no page that shows them is built without its text.
 - [ ] **Step 8: Run `npm test`. Commit.**
 
 ### Task 4: The category pages
@@ -208,7 +212,7 @@ export function catalogGroups(series: Series[], products: Product[], page: 'all'
   - `catalog.test.ts`: `catalogGroups` for `'high-up'` gives the families in order (Sanrio, Peanuts, SpongeBob, Marvel, Transformers, Line Friends, Other series) with 8, 2, 2, 3, 4, 4 and 1 series in the preview; for `'ramen'` the groups OTOKI, Paldo, Nongshim with 3, 4 and 1; for `'all'` today's three groups; a category or group with nothing to show is left out.
   - `check-records.test.ts`: two neighbours with one wall inside a family group, or inside a brand group, are reported with the place "in the group <title> of <page>".
   - `products.spec.ts`: the tabs are links (All, High Up, KitKat Japan, Ramen) with `aria-current="page"` on the current one; each category page shows exactly its records in both views, its count, and its group headings as `h2`; "Explore" and "Buyer list" work on each and the choice carries from page to page; an old address with a hash, `/products/#kitkat`, still scrolls to that group; with scripts off the tabs still lead to the pages.
-  - `confirmed.test.ts`: the trial build has no `/products/ramen/` page, no Ramen tab and no link to it.
+  - `confirmed.test.ts`: the trial build has all three category pages. The small trial build has `/products/sparkling-water/` and neither `/products/kitkat/` nor `/products/ramen/`, no tab for either and no link to either anywhere.
 - [ ] **Step 2: Run them and see them fail.**
 - [ ] **Step 3: `catalogGroups` and `CatalogPage.astro`;** the four pages are one line each. The in-page filter in `catalog-ui.ts` goes; the choice of view stays.
 - [ ] **Step 4: Links.** On Home, the collection's High Up link and the two category walls lead to the category pages. `check-rooms.mjs` checks the groups of the category pages as lists of neighbours.
@@ -264,7 +268,7 @@ Please send your case prices.
 | The browser refused to copy | This browser did not allow copying. The text is shown below, so you can copy it yourself. (The text appears in a read-only box, selected.) |
 | The list is too long for a link (`whole` is false) | Your list is too long for some email apps to take over. The text was copied: paste it into the email that opens. (If copying was refused as well: the line above, and the email app is not opened.) |
 
-With scripts off the form is not there. In its place: "To send your inquiry, write to customerservice@mitinusa.com and name the series and products that interest you." on Wholesale, and "Write to customerservice@mitinusa.com." on Contact. What a visitor types is kept nowhere: not in storage, not in the address.
+With scripts off the form is not there, and neither is the section "Your inquiry list", because the list lives in the browser and needs scripts. In the form's place: "To send your inquiry, write to customerservice@mitinusa.com and name the series and products that interest you." on Wholesale, and "Write to customerservice@mitinusa.com." on Contact. What a visitor types is kept nowhere: not in storage, not in the address.
 
 **Wholesale** (`/wholesale/`, title "Wholesale | MITIN", description "Two ways to order from MITIN: on Faire, or by sending an inquiry list by email."):
 1. `OpeningWall`, title "Wholesale", with the wall and the carton of `invitation()`.
@@ -274,7 +278,7 @@ With scripts off the form is not there. In its place: "To send your inquiry, wri
 5. `WriteToUs`.
 
 **Contact** (`/contact/`, title "Contact | MITIN", description "Write to MITIN at customerservice@mitinusa.com."):
-1. `OpeningWall`, title "Contact", with the wall and the first can of the second hero series (of the first when there is one; alone when there is none).
+1. `OpeningWall`, title "Contact", with the wall and the first can of the second hero series (of the first when there is only one; on `BARE_WALLS.contact` with the lettering alone when there is none).
 2. `WriteToUs`.
 3. `h2` "Send a message": `SendByEmail use="message"`.
 4. `h2` "Wholesale ordering": the link "MITIN on Faire", and "To send an inquiry list, go to Wholesale." with a link.
@@ -299,17 +303,17 @@ With scripts off the form is not there. In its place: "To send your inquiry, wri
 ```ts
 // site/src/lib/brands.ts
 export interface BrandEntry { brand: Brand; records: (Series | Product)[]; room: string; href: string }
-/** Each brand this build shows that has a record to show, in the order High Up, KitKat Japan, then ramen brands as the catalog lists them.
+/** One entry for each of `shownBrands` (Task 3), in the order High Up, KitKat Japan, then ramen brands as the catalog lists them.
  *  `room`: the wall of the brand's first record whose wall is not the brand before's; of its first record when all are.
  *  `href`: its category page, for a ramen brand with "#" and `groupId` of its name (Task 4). */
 export function brandEntries(brands: Brand[], series: Series[], products: Product[], mode: BuildMode): BrandEntry[];
 ```
 
-- Produces: `BrandWall.astro` with props `{ entry: BrandEntry }`: a full-width wall in `room` with a floor band; the brand's name as lettering in `--deep`; the pictures of its first record with a picture, as that record's tile shows them (`tileCans` for a series, the pack picture for a product), filling at least 62% of the wall's height; below on the wall, in Ink, the count ("24 series", "4 products") and a link "See <brand name>". A `hold` brand has the "to confirm" tag in the preview.
+- Produces: `BrandWall.astro` with props `{ entry: BrandEntry }`: a full-width wall in `room` with a floor band; the brand's name as lettering in `--deep`; the pictures of its first record with a picture, as that record's tile shows them (`tileCans` for a series, the pack picture for a product), filling at least 62% of the wall's height; below on the wall, in Ink, the count ("24 series", "4 products", "1 product") and a link "See <brand name>". A `hold` brand has the "to confirm" tag in the preview. A brand with no picture to show has its name, count and link alone.
 
 **Brands** (`/brands/`, title "Brands | MITIN", description "Brands in MITIN's range: " and the names, as a list with "and"): a White page, `h1` "Brands", then one `BrandWall` per entry. Built with two or more brands to show (Task 3).
 
-**About** (`/about/`, title "About | MITIN", description: the first text shown): `OpeningWall`, title "About MITIN", with the wall and the first can of the first hero series; `PageTexts` with the About texts; when the Brands page is not built and at least one brand may be shown, `BrandsSection`; the tagline `MEETING HAPPINESS!` set large in Ink on White (a paragraph, not a heading); `WriteToUs`. Built with at least one About text to show.
+**About** (`/about/`, title "About | MITIN", description: the first text shown): `OpeningWall`, title "About MITIN", with the wall and the first can of the first hero series (on `BARE_WALLS.about` with the lettering alone when there is none); `PageTexts` with the About texts; when the Brands page is not built and at least one brand may be shown, `BrandsSection`; the tagline `MEETING HAPPINESS!` set large in Ink on White (a paragraph, not a heading); `WriteToUs`. Built with at least one About text to show.
 
 **Privacy** (`/privacy/`, title "Privacy | MITIN", description "What this site keeps, and what it does not."): a White page, `h1` "Privacy", `PageTexts`. Built with at least one privacy text to show.
 
@@ -318,7 +322,7 @@ export function brandEntries(brands: Brand[], series: Series[], products: Produc
 - [ ] **Step 1: Write the failing tests.**
   - `brands.test.ts`: in the preview the entries are High Up (24 series), KitKat Japan (10 products), OTOKI (3), Paldo (4), Nongshim (1), with the `href`s `/products/sparkling-water/`, `/products/kitkat/`, `/products/ramen/#otoki`, `#paldo`, `#nongshim`; no two entries in a row share a `room`; a brand with no record to show is left out; in `'public'` with nothing confirmed the list is empty.
   - `text-pages.spec.ts` on the preview: each of the four pages has its `h1` and title; About shows four texts, each with "to confirm", and the tagline; Privacy shows four; Brands shows five walls, each product at least 62% of its wall's height, and each link leads to a group that exists; on every opening wall the product does not overlap the lettering, at 1440, 1024, 768, 390 and 360 px wide; Not found has its two links and the address.
-  - `confirmed.test.ts` on the trial build: About is built and shows exactly one text with no "to confirm"; Privacy and Brands are not built, and nothing links to them; About names the confirmed brands when there are any; the public build with nothing confirmed has none of About, Privacy and Brands, and `404.html` exists.
+  - `confirmed.test.ts`. On the trial build: About is built and shows exactly one text with no "to confirm" and no Brands section; Brands is built with three walls (High Up, KitKat Japan, Paldo), Paldo's without a picture; Privacy is not built and nothing links to it. On the small trial build: About is built and its Brands section names High Up alone; Brands and Privacy are not built and nothing links to either. On the public build with the real records: none of About, Privacy and Brands, nothing links to them, and `404.html` exists.
 - [ ] **Step 2: Run them and see them fail.**
 - [ ] **Step 3: Build `brands.ts` and `BrandWall.astro`, then the four pages.** Add `brands`, `about` and `privacy` to `EXISTING`.
 - [ ] **Step 4: Gates.** The three pages into `PAGES` (Not found into the matrix by its file, `404.html`); the catalog weight limits for Brands, About and Privacy.
@@ -370,10 +374,10 @@ export function seriesData(series: Series): object;
 
 **Headers.** For every address: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, and `Content-Security-Policy: default-src 'self'; script-src 'self' <hashes>; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'`. For `/assets/*`: `Cache-Control: public, max-age=31536000, immutable`. No `Strict-Transport-Security` yet: it can affect other services on the domain, and where the domain is managed is an open point.
 
-- [ ] **Step 1: Write the failing unit tests.** `host-files.test.ts`: with every page built, the six lines above exactly, in that form (`/team-4 /products/ramen/ 301`); without the ramen page, `/team-4 /products/ 301`; `headersText(['abc='])` holds `'sha256-abc='` in `script-src` and no `'unsafe-inline'` there; `sitemapXml(undefined, …)` is nothing; with a site every address is absolute and Not found is not listed; `robotsTxt` with and without a site. `search.test.ts`: `companyData()` has no `url`, `companyData('https://www.example.com')` has; `seriesData` of Hangyodon has its name, brand and category and no key named `offers`, `price`, `aggregateRating` or `review`.
+- [ ] **Step 1: Write the failing unit tests.** `host-files.test.ts`: with every page built, the six lines above exactly, in that form (`/team-4 /products/ramen/ 301`); without the ramen page, `/team-4 /products/ 301`; `headersText(['abc='])` holds `'sha256-abc='` in `script-src` and no `'unsafe-inline'` there; with forty hashes of 44 characters it throws an error that names the longest line, because a host takes no line longer than 2,000 characters; `sitemapXml(undefined, …)` is nothing; with a site every address is absolute and Not found is not listed; `robotsTxt` with and without a site. `search.test.ts`: `companyData()` has no `url`, `companyData('https://www.example.com')` has; `seriesData` of Hangyodon has its name, brand and category and no key named `offers`, `price`, `aggregateRating` or `review`.
 - [ ] **Step 2: Write the failing browser test** `host.spec.ts`, on the public build and on the trial build, each served with its host files (see Step 4): every kind of page loads with no Content-Security-Policy report in the console, with the 3D can turning on a series page of the trial build and the scroll scene run on Home; each old address answers with its code and target; an address that does not exist gets the Not found page with status 404.
 - [ ] **Step 3: Run them and see them fail.**
-- [ ] **Step 4: Build.** `host-files.mjs` and `write-host-files.mjs` (it reads the built pages to find the inline scripts and the addresses). `serve-preview.mjs` and `local-server.mjs` gain `{ hostFiles: true }`: the server then applies `_headers` and `_redirects` as a host would and answers unknown addresses with `404.html` and status 404. Check first whether the installed Astro can write the script hashes itself (look in `node_modules/astro` for its own Content-Security-Policy support); use it if it can, and say which way was taken in the report.
+- [ ] **Step 4: Build.** `host-files.mjs` and `write-host-files.mjs` (it reads the built pages to find the inline scripts and the addresses). `serve-preview.mjs` and `local-server.mjs` gain `{ hostFiles: true }`: the server then applies `_headers` and `_redirects` as a host would and answers unknown addresses with `404.html` and status 404. Check first whether the installed Astro can write the script hashes itself (look in `node_modules/astro` for its own Content-Security-Policy support); use it if it can, and say which way was taken in the report. If the hashes of the real build do not fit in a line of 2,000 characters, have the build write those scripts as files instead of inline, so that `'self'` covers them.
 - [ ] **Step 5: Search basics in the pages.** `Base.astro` takes an optional `data` prop and writes it as `application/ld+json`; with a site it also writes the canonical link. Home gets `companyData`, each series page `seriesData`. `check-public.mjs` finds a held name inside a JSON-LD block too, also where the JSON writes a character as an escape (a unit test in `check-public.test.ts`). Every page has its own title and description (Tasks 4 to 6 set them; assert in `text-pages.spec.ts` that no two pages of the preview share a title).
 - [ ] **Step 6: The private preview holds 512 files.** `tools/pack_preview_for_viewer.py` works out by itself how many pictures it may keep: 509 less the files that are not pictures. Its fourth argument stays as an override.
 - [ ] **Step 7: `README.md`:** the pages and when each is built, how texts are confirmed, the host files and `SITE_URL`, and the two open points (HSTS; the site's address).
