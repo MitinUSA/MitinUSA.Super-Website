@@ -2,7 +2,7 @@
 // The texts of a page, one after the other: a heading where the record has one, and a paragraph. For White
 // ground. The page gives them their place.
 import '../styles/wall.css';
-import { mode } from '../lib/catalog.ts';
+import { mode, toConfirm } from '../lib/catalog.ts';
 import type { Text } from '../lib/texts.ts';
 
 interface Props {
@@ -12,11 +12,11 @@ interface Props {
 const { texts } = Astro.props;
 ---
 <div class="texts">
-  {texts.map(({ id, heading, body, status }) => (
-    <div data-text={id}>
-      {heading && <h2>{heading}</h2>}
-      <p>{body}</p>
-      {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+  {texts.map(text => (
+    <div data-text={text.id}>
+      {text.heading && <h2>{text.heading}</h2>}
+      <p>{text.body}</p>
+      {toConfirm([text], mode()) && <p class="to-confirm">to confirm</p>}
     </div>
   ))}
 </div>

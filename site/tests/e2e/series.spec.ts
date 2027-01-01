@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { wallFacts, type Series } from '../../src/lib/catalog.ts';
+import { toConfirm, wallFacts, type Series } from '../../src/lib/catalog.ts';
 import { partnerOf, wallOf } from '../../src/lib/palette.ts';
 import { hasTail } from '../../src/lib/lettering.ts';
 import { lastLine, orderedRecords, rgb, roomColor, seriesOf, sideways } from './pages.ts';
@@ -438,7 +438,7 @@ test('every series has a page that opens clean and fits a small phone', async ({
     expect(await sideways(page), series.id).toBeLessThanOrEqual(0);
     // The room cuts off what runs out of it, so a name that is too long would not make the page wider.
     await expectNameInside(page, series.id);
-    await expect(page.locator('main').getByText('to confirm', { exact: true }), series.id).toHaveCount(series.status === 'hold' ? 1 : 0);
+    await expect(page.locator('main').getByText('to confirm', { exact: true }), series.id).toHaveCount(toConfirm([series, ...series.pictures], 'preview') ? 1 : 0);
     expect(errors, series.id).toEqual([]);
   }
 });

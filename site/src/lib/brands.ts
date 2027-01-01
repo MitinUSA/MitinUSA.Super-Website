@@ -36,7 +36,3 @@ export function brandEntries(brands: Brand[], series: Series[], products: Produc
   }
   return entries;
 }
-
-/** Whether something on the brand's wall waits for the owner: the brand itself, or a record it counts or shows. */
-export const waits = ({ brand, records }: Pick<BrandEntry, 'brand' | 'records'>): boolean =>
-  [brand, ...records].some(({ status }) => status === 'hold');

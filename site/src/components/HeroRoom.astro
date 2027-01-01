@@ -7,7 +7,7 @@ import '../styles/stage.css';
 import '../styles/wall.css';
 import '../styles/room.css';
 import '../styles/home.css';
-import { mode, seriesPage, wallFacts, type Series } from '../lib/catalog.ts';
+import { designPictures, mode, seriesPage, toConfirm, wallFacts, type Series } from '../lib/catalog.ts';
 import { widest } from '../lib/lettering.ts';
 import { wallOf } from '../lib/palette.ts';
 import CanStage from './CanStage.astro';
@@ -49,7 +49,7 @@ const sizes = series.length > 0
               <div class="label" data-of={item.id} hidden={i > 0}>
                 <h2 class="series-name">{item.name}</h2>
                 <p class="maker">{item.brand}</p>
-                <Facts facts={wallFacts(item)} toConfirm={item.status === 'hold'}>
+                <Facts facts={wallFacts(item)} toConfirm={toConfirm([item, ...designPictures(item, mode())], mode())}>
                   <a class="tlink more" href={seriesPage(item, mode())}>See this series</a>
                 </Facts>
               </div>

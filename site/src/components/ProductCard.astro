@@ -2,7 +2,7 @@
 // One KitKat or ramen product as a tile: its wall with a floor and its picture large on it. A KitKat picture
 // is shown whole, as it is. It has no page of its own, so its name is not a link.
 import { Picture } from 'astro:assets';
-import { cardFacts, mode, smallPicture, type Product } from '../lib/catalog.ts';
+import { cardFacts, mode, smallPicture, toConfirm, type Product } from '../lib/catalog.ts';
 import { widest } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, onPhone, pictureFile } from '../lib/picture-files.ts';
@@ -23,7 +23,7 @@ interface Props {
   level: 2 | 3;
 }
 const { product, first, level } = Astro.props;
-const { id, brand, name, room, status } = product;
+const { id, brand, name, room } = product;
 
 const picture = smallPicture(product, mode());
 const kind = picture && (picture.width / picture.height > WIDE ? 'photo' : picture.kind);
@@ -42,7 +42,7 @@ const Name = `h${level}` as const;
   <div class="words">
     {picture && <Name>{name}</Name>}
     {cardFacts(product).map(fact => <p class="fact">{fact}</p>)}
-    {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+    {toConfirm(picture ? [product, picture] : [product], mode()) && <p class="to-confirm">to confirm</p>}
   </div>
   <AddButton id={id} label={name} />
 </li>

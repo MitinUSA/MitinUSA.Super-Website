@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { brandEntries, waits } from '../../src/lib/brands.ts';
+import { brandEntries } from '../../src/lib/brands.ts';
 import type { Brand, Product, Series, Status } from '../../src/lib/catalog.ts';
 import { partnerOf, wallByFamily } from '../../src/lib/palette.ts';
 
@@ -63,13 +63,6 @@ test('with every record on one wall each brand still differs from the wall the b
   // The third brand has only the partner's wall, which the second got.
   const last = brandEntries(brands, [series(1, 'yellow')], [product('ramen', 'Star', 2, 'yellow'), product('ramen', 'Sun', 3, 'violet')], 'public');
   assert.deepEqual(last.map(({ room }) => room), [wall('yellow'), wall('violet'), partnerOf(wall('violet')).room]);
-});
-
-test('a brand waits for the owner when it is on hold, or when any record of it that is shown is', () => {
-  const [moon, star] = [brand('Moon'), brand('Star', 'hold')];
-  assert.equal(waits({ brand: moon, records: [series(1, 'sky'), series(2, 'lime')] }), false);
-  assert.equal(waits({ brand: moon, records: [series(1, 'sky'), series(2, 'lime', { status: 'hold' })] }), true);
-  assert.equal(waits({ brand: star, records: [series(1, 'sky')] }), true);
 });
 
 test('High Up comes first, then KitKat, then the ramen brands by their first product, whatever the order of the brand records and the numbers', () => {

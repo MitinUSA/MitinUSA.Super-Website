@@ -4,9 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
-import { brandEntries, waits } from '../../src/lib/brands.ts';
+import { brandEntries } from '../../src/lib/brands.ts';
 import { tileCans } from '../../src/lib/cans.ts';
-import { countText, heroSeries, smallPicture, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
+import { countText, heroSeries, smallPicture, toConfirm, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
 import { EMAIL, SENTENCE } from '../../src/lib/nav.ts';
 import { wallOf } from '../../src/lib/palette.ts';
 import type { Text } from '../../src/lib/texts.ts';
@@ -15,6 +15,10 @@ import { lastLine, orderedRecords, packEdges, records, rgb, scrollThrough, sidew
 const SHARE = .62;
 const TITLE = 'MEETING HAPPINESS!';
 const ENTRIES = brandEntries(records<Brand>('brands'), orderedRecords<Series>('series'), orderedRecords<Product>('products'), 'preview');
+/** What stands on a brand's wall: the pictures on the tile of its first record that has one. */
+const wallPictures = (items: (Series | Product)[]) => items
+  .map(item => item.category === 'high-up' ? tileCans(item, 'preview').map(({ picture }) => picture) : [smallPicture(item, 'preview')].filter(picture => picture !== undefined))
+  .find(pictures => pictures.length > 0) ?? [];
 const textsOf = (name: Text['page']) => records<Text>('texts').filter(({ page }) => page === name).sort((a, b) => a.order - b.order);
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -104,7 +108,7 @@ test('Brands has a wall for each brand, with its name, its count and a link to a
     await expect(wall.getByRole('heading', { level: 2 })).toHaveCSS('color', rgb(wallOf(room)!.deep));
     const series = records.filter(({ category }) => category === 'high-up').length;
     await expect(wall.getByText(countText(series, records.length - series), { exact: true })).toHaveCSS('color', 'rgb(20, 19, 15)');
-    await expect(wall.getByText('to confirm', { exact: true })).toHaveCount(waits({ brand, records }) ? 1 : 0);
+    await expect(wall.getByText('to confirm', { exact: true })).toHaveCount(toConfirm([brand, ...records, ...wallPictures(records)], 'preview') ? 1 : 0);
 
     const link = wall.getByRole('link');
     await expect(link).toHaveText(`See ${brand.name}`);

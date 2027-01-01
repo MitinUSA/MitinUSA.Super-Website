@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
   seriesPage,
-  cardFacts, catalogGroups, categoriesWithContent, countText, designNumbers, designsHeading, designView, exhibitCaptions, groupId, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
+  cardFacts, catalogGroups, categoriesWithContent, countText, designNumbers, designsHeading, designView, exhibitCaptions, groupId, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, toConfirm, usable, visible, wallFacts,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -58,6 +58,23 @@ test('the public build shows confirmed records and cleared pictures', () => {
   assert.equal(showcaseSeries([s], 'public'), null);               // three of four designs are not the series
   assert.deepEqual(heroSeries([{ ...s, designs: 3 }], 'public').map(({ id }) => id), ['test']);
   assert.deepEqual(heroSeries([{ ...s, designs: 3, status: 'hold' }], 'public'), []);
+});
+
+test('the preview says "to confirm" where a record, or a picture of it that the place shows, is on hold', () => {
+  const [cleared, held] = (['cleared', 'hold'] as const).map(status => picture('cutout', `cans/${status}.webp`, 1, status)) as [Picture, Picture];
+  const [confirmed, waiting] = [series({ status: 'confirmed', pictures: [cleared, held] }), series({ pictures: [cleared] })];
+  assert.equal(toConfirm([waiting, cleared], 'preview'), true);
+  assert.equal(toConfirm([waiting], 'preview'), true);
+  assert.equal(toConfirm([confirmed, cleared, held], 'preview'), true);
+  assert.equal(toConfirm([confirmed, cleared], 'preview'), false, 'the record has a held picture, but the place does not show it');
+  assert.equal(toConfirm([confirmed], 'preview'), false);
+  assert.equal(toConfirm([], 'preview'), false);
+  // A brand's wall: the brand, and every record it counts.
+  const brand = { id: 'moon', name: 'Moon' };
+  assert.equal(toConfirm([{ ...brand, status: 'confirmed' }, confirmed, confirmed], 'preview'), false);
+  assert.equal(toConfirm([{ ...brand, status: 'confirmed' }, confirmed, waiting], 'preview'), true);
+  assert.equal(toConfirm([{ ...brand, status: 'hold' }, confirmed], 'preview'), true);
+  for (const shown of [[waiting, held], [confirmed, held]]) assert.equal(toConfirm(shown, 'public'), false, 'the public build never says it');
 });
 
 test('a design without a cut-out falls back to the lineup', () => {

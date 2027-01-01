@@ -5,7 +5,7 @@
 import '../styles/catalog.css';
 import { Picture } from 'astro:assets';
 import { categoryPage } from '../lib/built-pages.ts';
-import { homeRow, mode, smallPicture, type Category, type Product, type Series } from '../lib/catalog.ts';
+import { homeRow, mode, smallPicture, toConfirm, type Category, type Picture as PictureRecord, type Product, type Series } from '../lib/catalog.ts';
 import { COLLECTION_WALLS } from '../lib/home-walls.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, onPhone, pictureFile } from '../lib/picture-files.ts';
@@ -52,7 +52,8 @@ const walls = await Promise.all(([
   ...wall,
   href: await categoryPage(wall.category),
   // Without any picture the wall carries its title, and its names stand under it.
-  names: wall.shown.length ? wall.shown.map(({ product }) => product) : products.filter(({ category }) => category === wall.category).slice(0, SHOWN),
+  names: wall.shown.length ? wall.shown
+    : products.filter(({ category }) => category === wall.category).slice(0, SHOWN).map((product): { product: Product; picture?: PictureRecord } => ({ product })),
 })));
 ---
 <section id={id} class="collection" tabindex="-1" aria-labelledby="collection-title">
@@ -88,8 +89,8 @@ const walls = await Promise.all(([
           </div>
           {shown.length > 0 && <h3>{href ? <a href={href}>{title}</a> : title}</h3>}
           <ul class="names" role="list">
-            {names.map(({ name, status }) => (
-              <li>{name}{status === 'hold' && mode() === 'preview' && <> <span class="to-confirm">to confirm</span></>}</li>
+            {names.map(({ product, picture }) => (
+              <li>{product.name}{toConfirm(picture ? [product, picture] : [product], mode()) && <> <span class="to-confirm">to confirm</span></>}</li>
             ))}
           </ul>
         </div>

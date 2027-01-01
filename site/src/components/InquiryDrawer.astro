@@ -2,7 +2,7 @@
 // The inquiry list: the drawer, and the names and pictures its script needs. Mounted once, in Base.
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
-import { mode, smallPicture, visible, type Product, type Series } from '../lib/catalog.ts';
+import { mode, smallPicture, toConfirm, visible, type Product, type Series } from '../lib/catalog.ts';
 import { EMAIL } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import { portable } from '../lib/portable.ts';
@@ -23,7 +23,7 @@ const records = [
 ];
 
 const items = await Promise.all(records.map(async (record): Promise<ListItem> => {
-  const { id, name, category, status } = record;
+  const { id, name, category } = record;
   const found = smallPicture(record, mode());
   const small = found && await getImage({ src: pictureFile(found.file), width: PICTURE_WIDTH, format: 'webp' });
   return {
@@ -32,7 +32,7 @@ const items = await Promise.all(records.map(async (record): Promise<ListItem> =>
     kind: KIND[category],
     // The middleware makes addresses in attributes relative, but not these.
     ...(small && { picture: import.meta.env.PORTABLE ? portable(small.src, '') : small.src }),
-    toConfirm: status === 'hold',
+    toConfirm: toConfirm(found ? [record, found] : [record], mode()),
   };
 }));
 // "<" is written as an escape, so that no text in a record can end the script element.

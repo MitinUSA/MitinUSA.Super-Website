@@ -4,7 +4,7 @@
 // no longer tell a screen reader that it is a table row.
 import { Picture } from 'astro:assets';
 import { oneCan } from '../lib/cans.ts';
-import { mode, seriesPage, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { mode, seriesPage, smallPicture, toConfirm, type Product, type Series } from '../lib/catalog.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
@@ -20,11 +20,12 @@ interface Props {
   withOrigin: boolean;
 }
 const { item, withOrigin } = Astro.props;
-const { id, name, flavor, size, origin, caseSize, status } = item;
+const { id, name, flavor, size, origin, caseSize } = item;
 
 const can = item.category === 'high-up' ? oneCan(item, mode()) : undefined;
 const picture = item.category === 'high-up' ? undefined : smallPicture(item, mode());
 const page = item.category === 'high-up' ? seriesPage(item, mode()) : undefined;
+const shown = can?.picture ?? picture;
 ---
 <tr role="row">
   <td class="tile" role="cell">
@@ -35,7 +36,7 @@ const page = item.category === 'high-up' ? seriesPage(item, mode()) : undefined;
   </td>
   <th class="name" scope="row" role="rowheader">
     {page ? <a href={page}>{name}</a> : <span>{name}</span>}
-    {status === 'hold' && mode() === 'preview' && <span class="to-confirm">to confirm</span>}
+    {toConfirm(shown ? [item, shown] : [item], mode()) && <span class="to-confirm">to confirm</span>}
   </th>
   <td role="cell">{flavor?.value}</td>
   <td role="cell">{size?.value}</td>

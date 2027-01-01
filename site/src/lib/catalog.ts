@@ -72,6 +72,14 @@ export function usable(pictures: Picture[], mode: BuildMode): Picture[] {
   return pictures.filter(picture => mode === 'preview' || picture.status === 'cleared');
 }
 
+/**
+ * Whether a place says "to confirm". `shown`: what stands there, each with its own status: the record, and the
+ * pictures of it that this place shows, not those it only has. The public build never says so.
+ */
+export function toConfirm(shown: { status: Status | PictureStatus }[], mode: BuildMode): boolean {
+  return mode === 'preview' && shown.some(({ status }) => status === 'hold');
+}
+
 const cutouts = (s: Series, mode: BuildMode) => usable(s.pictures, mode).filter(({ kind }) => kind === 'cutout');
 /** 1..designs, or nothing when the number of designs is unknown. */
 const knownDesigns = (s: Series) => Array.from({ length: s.designs ?? 0 }, (_, i) => i + 1);
@@ -107,6 +115,11 @@ export function designNumbers(s: Series, mode: BuildMode): number[] {
   return [...new Set([...knownDesigns(s), ...pictured])]
     .filter(design => designView(s, design, mode))
     .sort((a, b) => a - b);
+}
+
+/** The pictures a series' designs are shown with, one for each design that has a view. */
+export function designPictures(s: Series, mode: BuildMode): Picture[] {
+  return designNumbers(s, mode).map(design => designView(s, design, mode)!.picture);
 }
 
 /** The series the hero can switch between: every design cut out, and a room to stand in. */

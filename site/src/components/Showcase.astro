@@ -4,7 +4,7 @@
 // button lies over each can, so that without scripts the cans are still there and no dead button is.
 import { Picture } from 'astro:assets';
 import { showcaseWalls } from '../lib/cans.ts';
-import { designNumbers, designView, mode, seriesPage, wallFacts, type Series } from '../lib/catalog.ts';
+import { designNumbers, designView, mode, seriesPage, toConfirm, wallFacts, type Series } from '../lib/catalog.ts';
 import { evenLines, widest } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
@@ -19,7 +19,7 @@ interface Props {
   neighbours: string[];
 }
 const { series, neighbours } = Astro.props;
-const { id, brand, name, status } = series;
+const { id, brand, name } = series;
 
 const walls = showcaseWalls(series, mode(), neighbours);
 const designs = designNumbers(series, mode()).map((design, i) => ({
@@ -34,7 +34,7 @@ const lines = evenLines(name);
     <h2 id="showcase-title" class="lettering">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h2>
     <div class="show-side">
       <p class="maker">{brand}</p>
-      <Facts facts={wallFacts(series)} toConfirm={status === 'hold'}>
+      <Facts facts={wallFacts(series)} toConfirm={toConfirm([series, ...designs.map(({ picture }) => picture)], mode())}>
         <a class="tlink more" href={seriesPage(series, mode())}>See this series</a>
       </Facts>
       <AddButton id={id} label={name} />

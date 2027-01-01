@@ -2,7 +2,7 @@
 // The names of the brands, and nothing more. Home has it when the build has the Brands page. About has it as
 // long as the brands have no page of their own.
 import '../styles/pages.css';
-import { mode, type Brand } from '../lib/catalog.ts';
+import { mode, toConfirm, type Brand } from '../lib/catalog.ts';
 
 interface Props { brands: Brand[] }
 const { brands } = Astro.props;
@@ -10,8 +10,8 @@ const { brands } = Astro.props;
 <section class="brands" aria-labelledby="brands-title">
   <h2 id="brands-title">Brands</h2>
   <ul role="list">
-    {brands.map(({ name, status }) => (
-      <li><span>{name}</span>{status === 'hold' && mode() === 'preview' && <> <span class="to-confirm">to confirm</span></>}</li>
+    {brands.map(brand => (
+      <li><span>{brand.name}</span>{toConfirm([brand], mode()) && <> <span class="to-confirm">to confirm</span></>}</li>
     ))}
   </ul>
 </section>

@@ -2,7 +2,7 @@
 // The invitation at the end of Home, on a wall the carton stands out against. In the public build it stands
 // without a carton until the picture of one is cleared.
 import { Picture } from 'astro:assets';
-import { mode, type Series } from '../lib/catalog.ts';
+import { mode, toConfirm, type Series } from '../lib/catalog.ts';
 import { cartonAlt, invitation } from '../lib/home-walls.ts';
 import { FAIRE } from '../lib/nav.ts';
 import { wallStyle } from '../lib/palette.ts';
@@ -32,7 +32,7 @@ const { room, boxed } = invitation(Astro.props.series, mode());
         <figcaption>
           <strong>{boxed.series.brand} {boxed.series.name}</strong>
           {boxed.series.caseSize && <span>Case, {boxed.series.caseSize.value}</span>}
-          {boxed.series.status === 'hold' && mode() === 'preview' && <span class="to-confirm">to confirm</span>}
+          {toConfirm([boxed.series, boxed.picture], mode()) && <span class="to-confirm">to confirm</span>}
         </figcaption>
       </figure>
     )}

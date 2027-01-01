@@ -1,11 +1,9 @@
 ---
 // What a record holds, as plain rows of text on the wall: no box and no ground (styles/wall.css). The slot
 // is for what belongs under them, a link or a button.
-import { mode } from '../lib/catalog.ts';
-
 interface Props {
   facts: { label: string; value: string }[];
-  /** Whether the record still waits for the owner. The public build never says so. */
+  /** Whether the record, or a picture shown with it, still waits for the owner (toConfirm in lib/catalog.ts). */
   toConfirm?: boolean;
 }
 const { facts, toConfirm = false } = Astro.props;
@@ -17,5 +15,5 @@ const { facts, toConfirm = false } = Astro.props;
     </dl>
   )}
   <slot />
-  {toConfirm && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+  {toConfirm && <p class="to-confirm">to confirm</p>}
 </div>

@@ -5,10 +5,10 @@
 import '../styles/pages.css';
 import '../styles/wall.css';
 import { Picture } from 'astro:assets';
-import { waits, type BrandEntry } from '../lib/brands.ts';
+import type { BrandEntry } from '../lib/brands.ts';
 import { categoryPage } from '../lib/built-pages.ts';
 import { photoLabel, tileCans, type Cut } from '../lib/cans.ts';
-import { countText, mode, smallPicture, type Picture as PictureRecord } from '../lib/catalog.ts';
+import { countText, mode, smallPicture, toConfirm, type Picture as PictureRecord } from '../lib/catalog.ts';
 import { letteringStyle } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
@@ -53,7 +53,8 @@ function size({ kind, width }: PictureRecord, height: number) {
 
 const page = await categoryPage(records[0]!.category);
 const seriesCount = records.filter(({ category }) => category === 'high-up').length;
-const pictured = cans.length > 0 || picture !== undefined;
+const pictures = picture ? [picture] : cans.map(({ picture }) => picture);
+const pictured = pictures.length > 0;
 ---
 <section class:list={['brand-wall', picture?.kind, !pictured && 'in-type']} aria-labelledby={`brand-${brand.id}`}
   style={`${wallStyle(room)};${letteringStyle(brand.name)}${pictured ? `;--sum:${sum.toFixed(4)};--laps:${laps}` : ''}`}>
@@ -68,7 +69,7 @@ const pictured = cans.length > 0 || picture !== undefined;
     <div class="under">
       <div>
         <p>{countText(seriesCount, records.length - seriesCount)}</p>
-        {waits(Astro.props.entry) && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+        {toConfirm([brand, ...records, ...pictures], mode()) && <p class="to-confirm">to confirm</p>}
       </div>
       {page && <a class="tlink" href={href}>See {brand.name}</a>}
     </div>

@@ -441,6 +441,68 @@ test('a lineup photo whose number of designs is not known is shown whole', () =>
   }
 });
 
+test('the preview says "to confirm" once wherever it shows a held picture of a confirmed record, and nowhere else', () => {
+  const [folder, out] = [path.join(site, '.fixture/held'), path.join(site, 'dist/fixture-held')];
+  /** The records whose design, or whose picture of a kind, is on hold here. Everything else is confirmed and cleared. */
+  const HELD: Record<string, number | string> = {
+    'series/kuromi-goth': 'carton', 'series/hangyodon': 3, 'series/pochacco': 'lineup', 'series/transformers-autobots': 2, 'series/line-city': 1, 'products/ramen-04': 'pack',
+  };
+  // On hold itself, with its picture: still one tag.
+  const WAITS = 'products/ramen-08';
+  try {
+    cpSync(records, folder, { recursive: true });
+    for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.json'))) {
+      const name = file.split(path.sep).join('/').slice(0, -'.json'.length);
+      change(path.join(folder, file), record => {
+        record.status = name === WAITS ? 'hold' : 'confirmed';
+        for (const picture of record.pictures ?? []) picture.status = name === WAITS || (name in HELD && [picture.design, picture.kind].includes(HELD[name])) ? 'hold' : 'cleared';
+        if (name in HELD) assert.equal(record.pictures.filter(({ status }: { status: string }) => status === 'hold').length, 1, name);
+      });
+    }
+    build(folder, out, { PORTABLE: '1' });
+    const page = (file: string) => main(read(file, out));
+    const tags = (html: string) => html.match(/class="to-confirm"[^>]*>to confirm</g)?.length ?? 0;
+    /** The names of the pieces that have a tag, and never more than one. */
+    const tagged = (all: string[], name: (html: string) => string) => all.filter(tags).map(html => {
+      assert.equal(tags(html), 1);
+      return name(html);
+    });
+    const [KOKOMEN, SHIN] = ['Paldo Kokomen', 'Nongshim Shin Ramyun Toomba Stir Fry'];
+
+    const start = page('index.html');
+    const part = (open: RegExp, end: string) => pieces(start, open, end);
+    // One label for each series of the hero, each up to the next.
+    assert.deepEqual(tagged(start.split(/(?=<div class="label" data-of=)/).slice(1).map(html => html.split('<div class="lead"')[0]!), html => headings(html, 2)[0]!), ['Hangyodon']);
+    assert.deepEqual(tagged(part(/<li class="card/g, '</li>'), html => headings(html, 4)[0]!), ['Pochacco']);
+    assert.deepEqual(tagged(part(/<ul class="names"/g, '</ul>').flatMap(list => pieces(list, /<li\b/g, '</li>')), text), [`${KOKOMEN} to confirm`, `${SHIN} to confirm`]);
+    assert.deepEqual(tagged(part(/<section class="show"/g, '</section>'), html => headings(html, 2)[0]!), ['Transformers Autobots']);
+    assert.deepEqual(tagged(part(/<section class="wholesale"/g, '</section>'), html => text(pieces(html, /<strong\b/g, '</strong>')[0]!)), ['High Up Kuromi Goth']);
+    assert.equal(tags(start), 6);
+
+    const catalog = page('products/index.html');
+    // A card shows every design, or the lineup photo. A row shows one can: the first.
+    assert.deepEqual(tagged(pieces(catalog, /<li class="card/g, '</li>'), html => headings(html, 3)[0]!), ['Pochacco', 'Hangyodon', 'Transformers Autobots', 'Line City', KOKOMEN, SHIN]);
+    assert.deepEqual(tagged(pieces(catalog, /<tr role="row"/g, '</tr>'), html => text(pieces(html, /<span>|<a\b/g, html.includes('<a ') ? '</a>' : '</span>')[0]!)), ['Line City', KOKOMEN, SHIN]);
+    assert.equal(tags(catalog), 9);
+
+    assert.deepEqual(tagged(pieces(page('brands/index.html'), /<section class="brand-wall/g, '</section>'), html => headings(html, 2)[0]!), ['Paldo', 'Nongshim']);
+
+    // A series page says it once for all its pictures, the lineup photo and the carton below the first screen too.
+    const rooms = readdirSync(path.join(out, 'products/sparkling-water')).filter(name => !name.endsWith('.html'));
+    assert.equal(rooms.length, 24);
+    assert.deepEqual(tagged(rooms.map(id => page(`products/sparkling-water/${id}/index.html`)), html => headings(html, 1)[0]!).sort(),
+      ['Hangyodon', 'Kuromi Goth', 'Line City', 'Pochacco', 'Transformers Autobots']);
+    for (const file of ['about', 'privacy', 'wholesale', 'contact']) assert.equal(tags(page(`${file}/index.html`)), 0, file);
+
+    // The inquiry list shows the picture that a row shows.
+    const [, island] = read('index.html', out).match(/id="inquiry-items">(.*?)<\/script>/s)!;
+    const listed = JSON.parse(island!) as { id: string; toConfirm: boolean }[];
+    assert.deepEqual(listed.filter(({ toConfirm }) => toConfirm).map(({ id }) => id), ['line-city', 'ramen-04', 'ramen-08']);
+  } finally {
+    for (const made of [folder, out]) rmSync(made, { recursive: true, force: true });
+  }
+});
+
 test('nothing in it waits for the owner, no link in it or in the small trial build is dead, and with the real records the gate says that it does', t => {
   for (const file of readdirSync(built, { recursive: true, encoding: 'utf8' }).filter(file => /\.(html|js|css)$/.test(file))) {
     assert.doesNotMatch(read(file), /to confirm/, file);

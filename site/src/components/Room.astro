@@ -6,19 +6,24 @@ import '../styles/stage.css';
 import '../styles/wall.css';
 import '../styles/room.css';
 import { Image } from 'astro:assets';
-import { mode, seriesState, usable, wallFacts, type Series } from '../lib/catalog.ts';
+import { designPictures, mode, seriesState, toConfirm, usable, wallFacts, type Picture, type Series } from '../lib/catalog.ts';
 import { evenLines, letteringStyle } from '../lib/lettering.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 import CanStage from './CanStage.astro';
 import Facts from './Facts.astro';
 
-interface Props { series: Series }
-const { series } = Astro.props;
-const { id, brand, name, flavor, designs, status } = series;
+interface Props {
+  series: Series;
+  /** The series' pictures further down the page. The page says "to confirm" once, here, for them too. */
+  below: Picture[];
+}
+const { series, below } = Astro.props;
+const { id, brand, name, flavor, designs } = series;
 
 const print = seriesState(series, mode()) === 'lineup'
   ? usable(series.pictures, mode()).find(({ kind }) => kind === 'lineup') : undefined;
+const shown = [...(print ? [print] : designPictures(series, mode())), ...below];
 
 // The flavor is no row: it stands at the other side.
 const facts = wallFacts(series).filter(({ label }) => label !== 'Flavor');
@@ -43,7 +48,7 @@ const sizes = letteringStyle(name)
     <p class="maker">{brand}</p>
   </div>
   <div class="about">
-    <Facts facts={facts} toConfirm={status === 'hold'} />
+    <Facts facts={facts} toConfirm={toConfirm([series, ...shown], mode())} />
     <AddButton id={id} label={name} main />
   </div>
 </section>

@@ -36,7 +36,7 @@ const description = [`${brand} sparkling water, ${name} series`, flavor && `${fl
   .filter(Boolean).join(', ');
 ---
 <Base title={`${name}, ${brand} sparkling water | MITIN`} description={`${description}.`} room={room && lettering ? { room, lettering } : undefined} data={seriesData(series)}>
-  <Room series={series} />
+  <Room series={series} below={[lineup, carton].filter(picture => picture !== undefined)} />
 
   {lineup && (
     <section class="lineup">

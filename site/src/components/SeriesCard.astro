@@ -1,7 +1,7 @@
 ---
 // One High Up series as a tile: its wall with a floor, every design large on it, then its name and the
 // facts the record holds. Without a picture the wall carries the brand and the name.
-import { cardFacts, mode, seriesPage, type Series } from '../lib/catalog.ts';
+import { cardFacts, mode, seriesPage, toConfirm, type Series } from '../lib/catalog.ts';
 import { photoLabel, tileCans } from '../lib/cans.ts';
 import { widest } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
@@ -28,7 +28,7 @@ interface Props {
   level?: 2 | 3 | 4;
 }
 const { series, first, inRail = false, level = 3 } = Astro.props;
-const { id, brand, name, room, status } = series;
+const { id, brand, name, room } = series;
 
 const page = seriesPage(series, mode());
 const cans = tileCans(series, mode());
@@ -49,7 +49,7 @@ const Name = `h${level}` as const;
   <div class="words">
     {cans.length > 0 && <Name>{page ? <a href={page}>{name}</a> : name}</Name>}
     {cardFacts(series).map(fact => <p class="fact">{fact}</p>)}
-    {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+    {toConfirm([series, ...cans.map(({ picture }) => picture)], mode()) && <p class="to-confirm">to confirm</p>}
   </div>
   {!inRail && <AddButton id={id} label={name} />}
 </li>
