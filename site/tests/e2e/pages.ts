@@ -2,14 +2,27 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import sharp from 'sharp';
-import { seriesState, type SeriesState, type Series } from '../../src/lib/catalog.ts';
+import { seriesState, type Product, type SeriesState, type Series } from '../../src/lib/catalog.ts';
 
 // The first 3D frame is slow here: these machines draw WebGL without a graphics card.
 export const FIRST_FRAME = 45_000;
 
-const folder = new URL('../../src/content/series/', import.meta.url);
-const series: Series[] = readdirSync(folder)
-  .map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as Series).sort((a, b) => a.order - b.order);
+/** The records of one kind: "series", "products" or "brands". */
+export function records<T>(name: string): T[] {
+  const folder = new URL(`../../src/content/${name}/`, import.meta.url);
+  return readdirSync(folder).map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T);
+}
+/** The same in the order the site lists them. Brands have none. */
+export const orderedRecords = <T extends Series | Product>(name: string) => records<T>(name).sort((a, b) => a.order - b.order);
+
+/** "#FFB877" as the browser writes a computed color. */
+export const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
+/** The wall of the page as it is at this moment. */
+export const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
+/** How far the page can be scrolled sideways. */
+export const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+const series = orderedRecords<Series>('series');
 /** The first series of a state: every design cut out, only some, or a lineup photo alone. */
 export const seriesOf = (state: SeriesState) => series.find(item => seriesState(item, 'preview') === state)!;
 

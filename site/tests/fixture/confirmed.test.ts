@@ -63,7 +63,7 @@ test('Products lists exactly the confirmed records, and its words say so', () =>
   assert.ok(text(products).includes('High Up sparkling water, KitKat Japan and ramen. Collect what interests you, then send one inquiry.'));
 });
 
-test('a confirmed record without a cleared picture is a placard: brand, name and facts in type', () => {
+test('a confirmed record without a cleared picture is a card in type: brand, name and facts', () => {
   for (const record of [series.find(({ name }) => name === BARE_SERIES)!, items.find(({ name }) => name === BARE_PRODUCT)!]) {
     const html = card(record.name);
     assert.match(html, /^<li class="card plain"/);
@@ -86,6 +86,16 @@ test('a series page exists for each confirmed series with a picture, and for no 
   }
   const links = [...(home + products).matchAll(/href="(\/products\/sparkling-water\/[^"]*)"/g)].map(([, href]) => href);
   assert.deepEqual([...new Set(links)].sort(), ['/products/sparkling-water/bunny-konbini/', '/products/sparkling-water/hangyodon/']);
+});
+
+test('with two series pages each has one door, to the other', () => {
+  const pair = [['hangyodon', 'bunny-konbini', 'Bunny Konbini'], ['bunny-konbini', 'hangyodon', 'Hangyodon']] as const;
+  for (const [id, other, name] of pair) {
+    const [pager] = pieces(main(read(`products/sparkling-water/${id}/index.html`)), /<nav class="pager"/g, '</nav>');
+    const doors = pieces(pager!, /<a\b/g, '</a>');
+    assert.deepEqual(doors.map(text), [`Next ${name}`], id);
+    assert.match(doors[0]!, new RegExp(`^<a href="/products/sparkling-water/${other}/"`));
+  }
 });
 
 test('Home has the hero with the two full series, the showcase, the collection and the brands', () => {

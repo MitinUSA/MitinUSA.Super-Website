@@ -59,6 +59,7 @@ export interface Brand { id: string; name: string; status: Status }
 
 const HERO_LIMIT = 6;
 const SHOWCASE_DESIGNS = 3;
+const ROW_LIMIT = 6;
 
 /** The records this build may show. */
 export function visible<T extends { status: Status }>(items: T[], mode: BuildMode): T[] {
@@ -114,6 +115,14 @@ export function heroSeries(all: Series[], mode: BuildMode): Series[] {
     .slice(0, HERO_LIMIT);
 }
 
+/** The row of High Up tiles on Home: the first series with a page that the hero does not have already. */
+export function homeRow(all: Series[], mode: BuildMode): Series[] {
+  const heroes = heroSeries(all, mode);
+  return byOrder(visible(all, mode))
+    .filter(s => seriesPage(s, mode) && !heroes.includes(s))
+    .slice(0, ROW_LIMIT);
+}
+
 /**
  * The series whose cans stand side by side on Home: the first with every design cut out, and enough of
  * them. One in `except` (the hero's) is taken only when there is no other.
@@ -124,11 +133,12 @@ export function showcaseSeries(all: Series[], mode: BuildMode, except: Series[] 
   return fit.find(({ id }) => !except.some(other => other.id === id)) ?? fit[0] ?? null;
 }
 
-/** What is said about a series: the facts its record holds, and nothing for the ones it lacks. */
-export function seriesFacts({ brand, name, flavor, size, origin, caseSize, designs }: Series): { label: string; value: string }[] {
+/**
+ * The facts as rows on the wall: those the record holds, and nothing for the ones it lacks. The series'
+ * name and brand are no rows: they stand above.
+ */
+export function wallFacts({ flavor, size, origin, caseSize, designs }: Series): { label: string; value: string }[] {
   return [
-    { label: 'Brand', value: brand },
-    { label: 'Series', value: name },
     { label: 'Flavor', value: flavor?.value },
     { label: 'Size', value: size?.value },
     { label: 'Origin', value: origin?.value },
@@ -136,9 +146,6 @@ export function seriesFacts({ brand, name, flavor, size, origin, caseSize, desig
     { label: 'Designs', value: designs?.toString() },
   ].flatMap(({ label, value }) => value === undefined ? [] : [{ label, value }]);
 }
-
-/** The facts as rows on the wall. The series' name and brand are no rows: they stand above. */
-export const wallFacts = (series: Series) => seriesFacts(series).filter(({ label }) => label !== 'Brand' && label !== 'Series');
 
 /** The lines under the name on a card: the facts the record holds, and nothing for the ones it lacks. */
 export function cardFacts({ flavor, size, origin, caseSize }: Series | Product): string[] {

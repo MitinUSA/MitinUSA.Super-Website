@@ -1,21 +1,17 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
 import { hasTail, widest } from '../../src/lib/lettering.ts';
 import { partnerOf, wallOf as wallOfRoom } from '../../src/lib/palette.ts';
-import { lastLine, tile } from './pages.ts';
+import { lastLine, records, rgb, roomColor, sideways, tile } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
 test.describe.configure({ timeout: 120_000 });
 
 // The records themselves say what the page must show, so that a corrected fact breaks no test.
-function records<T>(name: string): T[] {
-  const folder = new URL(`../../src/content/${name}/`, import.meta.url);
-  return readdirSync(folder).map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T);
-}
 const series = records<Series>('series').sort((a, b) => a.order - b.order);
 const heroes = heroSeries(series, 'preview');
 const [first, second] = heroes as [Series, Series];
@@ -34,10 +30,6 @@ const choice = (page: Page, { name }: Series) => switcher(page).getByRole('butto
 /** The shown series' name, brand, facts and link, on the wall. */
 const label = (page: Page) => page.locator('.hero .label:visible');
 const thumbs = (page: Page) => stage(page).locator('[data-design]:visible');
-const rootRoom = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
-const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-/** "#FFB877" as the browser writes a computed color. */
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 const box = async (target: Locator) => {
   const { x, y, width, height } = (await target.boundingBox())!;
   return { left: x, top: y, right: x + width, bottom: y + height };
@@ -67,7 +59,7 @@ test.describe('the hero', () => {
     // On a phone the sentence follows in the exhibit.
     await expect(page.locator('main').getByText(SENTENCE).filter({ visible: true })).toHaveCount(1);
     await expect(page.locator('.lead p')).toBeVisible({ visible: page.viewportSize()!.width >= 960 });
-    expect(await rootRoom(page)).toBe(rgb(first.room!));
+    expect(await roomColor(page)).toBe(rgb(first.room!));
     await expect(stage(page)).toHaveAttribute('data-series', first.id);
     await expect(still(page)).toHaveAttribute('fetchpriority', 'high');
     await expect(thumbs(page)).toHaveCount(first.designs!);
@@ -223,7 +215,7 @@ test.describe('the hero', () => {
       }
     }, [heroes[1]!.id, heroes[2]!.id, heroes[3]!.id, heroes[1]!.id, last.id]);
     await expect(label(page)).toContainText(last.name);
-    await expect.poll(() => rootRoom(page)).toBe(rgb(last.room!));
+    await expect.poll(() => roomColor(page)).toBe(rgb(last.room!));
     await expect(stage(page)).toHaveAttribute('data-can', `${last.id}-1`);
     const canvas = page.locator('canvas');
     await expect(stage(page).locator('canvas[role="img"]')).toHaveAccessibleName(`High Up sparkling water can, ${last.name}, design 1`, { timeout: FIRST_FRAME });
@@ -429,7 +421,7 @@ test.describe('the exhibit', () => {
     // The link is on the page but out of sight in the middle of the scene, so it is followed by script.
     await page.locator('.hero .more').first().evaluate((link: HTMLElement) => link.click());
     await expect(headline(page)).toHaveText(first.name);
-    await expect.poll(() => rootRoom(page)).toBe(rgb(first.room!));
+    await expect.poll(() => roomColor(page)).toBe(rgb(first.room!));
     await expect(page.locator('.pin-spacer')).toHaveCount(0);
     const bar = page.locator('.bar');
     await expect(bar).not.toHaveAttribute('data-white');
@@ -444,7 +436,7 @@ test.describe('the exhibit', () => {
     await scrollTo(page, 0);
     await expect(headline(page)).toBeVisible();
     await expect(headline(page)).toHaveCSS('opacity', '1');
-    await expect.poll(() => rootRoom(page)).toBe(rgb(first.room!));
+    await expect.poll(() => roomColor(page)).toBe(rgb(first.room!));
     await expect(page.locator('.pin-spacer')).toHaveCount(0);
   });
 
@@ -828,7 +820,9 @@ test.describe('the sections below', () => {
     await expect(cans).toHaveCount(shownCans.designs!);
     for (const [i, can] of (await cans.all()).entries()) await expect(can).toHaveAccessibleName(`Design ${i + 1}`);
     await expect(cans.first()).toHaveAttribute('aria-pressed', 'true');
-    const root = await rootRoom(page);
+    // All four properties move together.
+    expect(await showcase(page).evaluate(el => getComputedStyle(el).transitionProperty.split(', ').sort())).toEqual(['--deep', '--floor', '--room', '--soft']);
+    const root = await roomColor(page);
     const walls: string[] = [];
     for (const can of await cans.all()) {
       await can.click();
@@ -838,7 +832,7 @@ test.describe('the sections below', () => {
       await expect.poll(() => wallOf(page)).toBe(rgb(room));
       await expect(showcase(page).getByRole('heading', { level: 2 })).toHaveCSS('color', rgb(deep));
       await expect.poll(() => showcase(page).evaluate(el => getComputedStyle(el).getPropertyValue('--floor'))).toBe(rgb(floor));
-      expect(await rootRoom(page)).toBe(root);
+      expect(await roomColor(page)).toBe(root);
       walls.push(room);
     }
     expect(new Set(walls).size, 'every design has a wall of its own').toBe(walls.length);

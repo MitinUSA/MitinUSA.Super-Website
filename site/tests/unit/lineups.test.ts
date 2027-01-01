@@ -28,3 +28,19 @@ test('every entry has as many cans as its series has designs, side by side from 
     for (const [i, edge] of edges.entries()) if (i > 0) assert.ok(edge > edges[i - 1]!, `${file}: ${edges[i - 1]}, ${edge}`);
   }
 });
+
+// Where the page cuts a photo into equal columns (styles/room.css, .can-box .one-of; styles/stage.css,
+// lineup-crop) instead of using these edges, its numbers fit cans that stand like this.
+test('every can stands near the middle of its equal column and fills most of it', () => {
+  for (const { file, width, cans } of lineups) {
+    const column = width / cans.length;
+    for (const [i, [left, right]] of cans.entries()) {
+      const can = `${file}, can ${i + 1}`;
+      assert.ok(left >= i * column && right <= (i + 1) * column, `${can} reaches out of its column`);
+      const off = Math.abs((left + right) / 2 - (i + .5) * column) / column;
+      assert.ok(off <= .08, `${can} is ${(off * 100).toFixed(1)}% of a column from the middle`);
+      const share = (right - left) / column;
+      assert.ok(share >= .7 && share <= .9, `${can} fills ${(share * 100).toFixed(1)}% of its column`);
+    }
+  }
+});

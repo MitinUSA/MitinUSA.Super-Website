@@ -1,37 +1,29 @@
 // From one page with scripts to another by a link, without a full page load. What is loaded already waits
 // for the new page, and what is new starts at once, so a page can work when it is opened by its address and
 // not when it is reached this way.
-import { readdirSync, readFileSync } from 'node:fs';
 import { test, expect as base, type Page } from '@playwright/test';
 import { heroSeries, type Product, type Series } from '../../src/lib/catalog.ts';
-import { FIRST_FRAME, seriesOf } from './pages.ts';
+import { FIRST_FRAME, orderedRecords, rgb, roomColor, seriesOf } from './pages.ts';
 
 test.describe.configure({ timeout: 120_000 });
 const expect = base.configure({ timeout: 15_000 });
 
 // The records themselves say what a page must show, so that a corrected fact breaks no test.
-function records<T extends Series | Product>(name: string): T[] {
-  const folder = new URL(`../../src/content/${name}/`, import.meta.url);
-  return readdirSync(folder).map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T).sort((a, b) => a.order - b.order);
-}
-const [, other] = heroSeries(records<Series>('series'), 'preview') as [Series, Series];
+const [, other] = heroSeries(orderedRecords<Series>('series'), 'preview') as [Series, Series];
 const full = seriesOf('full');
-const kitkat = records<Product>('products').filter(({ category }) => category === 'kitkat');
+const kitkat = orderedRecords<Product>('products').filter(({ category }) => category === 'kitkat');
 /** A series with a stage on the style guide. */
-const staged = records<Series>('series').find(({ id }) => id === 'hangyodon')!;
+const staged = orderedRecords<Series>('series').find(({ id }) => id === 'hangyodon')!;
 
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const count = (page: Page) => page.locator('header [data-inquiry-count]');
-const room = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const stage = (page: Page) => page.locator('[data-stage]');
 const choose = (page: Page, { name }: Series) => page.getByRole('group', { name: 'Choose a series' }).getByRole('button', { name, exact: true }).click();
-/** "#FFB877" as the browser writes a computed color. */
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 const altOf = (series: Series, design: number) => series.pictures.find(picture => picture.kind === 'cutout' && picture.design === design)!.alt;
 
 /** Everything of Home's first screen is the same series', its first design. */
 async function expectSeries(page: Page, series: Series): Promise<void> {
-  await expect.poll(() => room(page)).toBe(rgb(series.room!));
+  await expect.poll(() => roomColor(page)).toBe(rgb(series.room!));
   await expect(page.locator('.hero .label:visible')).toContainText(series.name);
   await expect(stage(page)).toHaveAttribute('data-series', series.id);
   await expect(stage(page)).toHaveAttribute('data-can', `${series.id}-1`);

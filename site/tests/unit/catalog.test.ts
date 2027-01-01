@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   seriesPage,
-  cardFacts, categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesFacts, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
+  cardFacts, categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -105,9 +105,8 @@ test('the showcase is the first full series outside the hero with three designs 
 
 const fact = (value: string) => ({ value, source: 'test' });
 
-test('the placard has the facts of the record, in a fixed order, and nothing for the others', () => {
-  assert.deepEqual(seriesFacts(series({})), [{ label: 'Brand', value: 'High Up' }, { label: 'Series', value: 'Test' }]);
-  assert.deepEqual(seriesFacts(series({ designs: 4, caseSize: fact('24 x 330 ml'), size: fact('330 ml'), flavor: fact('Grape') })).slice(2), [
+test('a wall has the facts of the record, in a fixed order, and nothing for the others', () => {
+  assert.deepEqual(wallFacts(series({ designs: 4, caseSize: fact('24 x 330 ml'), size: fact('330 ml'), flavor: fact('Grape') })), [
     { label: 'Flavor', value: 'Grape' }, { label: 'Size', value: '330 ml' },
     { label: 'Case', value: '24 x 330 ml' }, { label: 'Designs', value: '4' },
   ]);
@@ -119,9 +118,9 @@ test('on a wall the brand and the series are no rows, for they stand above the f
   assert.deepEqual(wallFacts(series(facts)).map(({ label }) => label), ['Flavor', 'Size', 'Origin', 'Case', 'Designs']);
 });
 
-test('an origin on record is on the placard and the cards, between the size and the case', () => {
+test('an origin on record is on the wall and the cards, between the size and the case', () => {
   const facts = { flavor: fact('Grape'), size: fact('330 ml'), origin: fact('Moon'), caseSize: fact('24 x 330 ml') };
-  assert.deepEqual(seriesFacts(series(facts)).slice(2), [
+  assert.deepEqual(wallFacts(series(facts)), [
     { label: 'Flavor', value: 'Grape' }, { label: 'Size', value: '330 ml' },
     { label: 'Origin', value: 'Moon' }, { label: 'Case', value: '24 x 330 ml' },
   ]);

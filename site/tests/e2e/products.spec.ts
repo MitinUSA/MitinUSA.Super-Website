@@ -1,21 +1,15 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
 import { seriesState, type Product, type Series } from '../../src/lib/catalog.ts';
 import cans from '../../src/data/cans.json' with { type: 'json' };
 import lineups from '../../src/data/lineups.json' with { type: 'json' };
 import { wallOf } from '../../src/lib/palette.ts';
-import { seriesOf, tile } from './pages.ts';
+import { orderedRecords, rgb, roomColor, seriesOf, sideways, tile } from './pages.ts';
 
 // The records themselves say what the page must show, so that a corrected fact breaks no test.
-function records<T extends Series | Product>(name: string): T[] {
-  const folder = new URL(`../../src/content/${name}/`, import.meta.url);
-  return readdirSync(folder)
-    .map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T)
-    .sort((a, b) => a.order - b.order);
-}
-const series = records<Series>('series');
-const products = records<Product>('products');
+const series = orderedRecords<Series>('series');
+const products = orderedRecords<Product>('products');
 const kitkat = products.filter(({ category }) => category === 'kitkat');
 const ramen = products.filter(({ category }) => category === 'ramen');
 const has = (item: Series | Product, kind: string) => item.pictures.some(picture => picture.kind === kind);
@@ -30,10 +24,6 @@ const rows = (page: Page) => page.locator('.buyers tbody tr');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('rowheader', { name }) });
 const count = (page: Page) => page.locator('main').getByRole('status');
 const pressed = (page: Page, group: string) => page.getByRole('group', { name: group }).locator('[aria-pressed="true"]');
-const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
-/** "#FFB877" as the browser writes a computed color. */
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
 let errors: string[];
 test.beforeEach(({ page }) => {

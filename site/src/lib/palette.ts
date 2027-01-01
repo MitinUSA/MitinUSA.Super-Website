@@ -41,6 +41,13 @@ export function wallOf(room: string | undefined): Wall | undefined {
   return WALLS.find(wall => wall.room === room?.toUpperCase());
 }
 
+/** The wall of this family. */
+export function wallByFamily(family: string): Wall {
+  const wall = WALLS.find(wall => wall.family === family);
+  if (!wall) throw new Error(`"${family}" is not the family of one of the ten walls in lib/palette.ts`);
+  return wall;
+}
+
 function knownWall(room: string): Wall {
   const wall = wallOf(room);
   if (!wall) throw new Error(`${room} is not one of the ten walls in lib/palette.ts`);
@@ -55,6 +62,5 @@ export function wallStyle(room?: string): string {
 
 /** The wall a picture of this wall's product stands out against: for cartons. */
 export function partnerOf(room: string): Wall {
-  const { family } = knownWall(room);
-  return WALLS.find(wall => wall.family === PARTNERS[family])!;
+  return wallByFamily(PARTNERS[knownWall(room).family]!);
 }

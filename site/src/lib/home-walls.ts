@@ -1,12 +1,12 @@
 // The walls Home sets side by side below the room. They are here together because the showcase between
 // them may take none of them.
 import { usable, type BuildMode, type Picture, type Series } from './catalog.ts';
-import { partnerOf } from './palette.ts';
+import { partnerOf, wallByFamily } from './palette.ts';
 
 /** The two walls of the collection. Yellow and violet belong to no single product. */
-export const COLLECTION_WALLS = { kitkat: '#FFE25C', ramen: '#D2ACFF' } as const;
+export const COLLECTION_WALLS = { kitkat: wallByFamily('yellow').room, ramen: wallByFamily('violet').room };
 /** The invitation's wall without a carton. */
-const BARE = '#FFE25C';
+const BARE = wallByFamily('yellow').room;
 
 /** The wholesale invitation: the first series with a picture of its carton, and the wall that carton stands out against. */
 export function invitation(series: Series[], mode: BuildMode): { room: string; boxed?: { series: Series; picture: Picture } } {

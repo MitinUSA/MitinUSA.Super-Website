@@ -59,7 +59,13 @@ Two more tools, after a build:
 
 Each series, product and brand is one file in `src/content/series/`, `products/` or `brands/`. They are edited by hand. A fact that is not known is left out, and the pages then leave it out too.
 
-Every series and product also names its wall: `room` and `lettering` are the two colors of one of the ten walls in `src/lib/palette.ts`. Two that follow each other in a list may not have the same wall. `npm run build` stops and names the record if one of these rules is broken.
+Every series and product also names its wall: `room` and `lettering` are the two colors of one of the ten walls in `src/lib/palette.ts`. Two neighbours may not have the same wall. Neighbours are:
+
+- two series, or two products of one category, that follow each other on Products, and the last series and the first;
+- the two series in the pager at the foot of a series page;
+- two series that follow each other in the High Up row on Home, which leaves out the series of the hero.
+
+`tools/check-rooms.mjs` makes these lists as the pages do, once with everything, as in the preview, and once with only what is confirmed, as in the public build. So two records can become neighbours when they are confirmed and those between them are not. Every build stops if one of these rules is broken, and names the record, or both neighbours and the place.
 
 To make something public:
 

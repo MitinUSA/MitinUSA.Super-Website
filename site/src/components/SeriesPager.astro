@@ -1,12 +1,13 @@
 ---
 // The doors to the rooms on either side: each a wall in the colors of the series it leads to, with its can.
+// Without a previous series the next one has the whole width.
 import { Image } from 'astro:assets';
 import { designNumbers, designView, mode, seriesPage, type Series } from '../lib/catalog.ts';
 import { widest } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 
-interface Props { previous: Series; next: Series }
+interface Props { previous?: Series; next: Series }
 const { previous, next } = Astro.props;
 
 /** A cut-out can if there is one, else the first can of the lineup photo. */
@@ -14,7 +15,7 @@ function canOf(series: Series) {
   const views = designNumbers(series, mode()).map(design => ({ design, ...designView(series, design, mode())! }));
   return views.find(({ kind }) => kind === 'cutout') ?? views[0];
 }
-const doors = [{ label: 'Previous', series: previous }, { label: 'Next', series: next }]
+const doors = [...(previous ? [{ label: 'Previous', series: previous }] : []), { label: 'Next', series: next }]
   .map(door => ({ ...door, can: canOf(door.series) }));
 ---
 <nav class="pager" aria-label="More series">

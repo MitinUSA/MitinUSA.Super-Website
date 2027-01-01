@@ -30,7 +30,7 @@ const [{ room, lettering } = {}] = heroes;
   <HeroRoom series={heroes} sentence={SENTENCE}>
     {heroes.length > 0 && <ExhibitScene series={heroes} sentence={SENTENCE} next={COLLECTION} />}
   </HeroRoom>
-  {categories.length > 0 && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} except={heroes} />}
+  {categories.length > 0 && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} />}
   {showcase && <Showcase series={showcase} neighbours={[...Object.values(COLLECTION_WALLS), invitation(series, mode()).room]} />}
   {brands.length >= FEWEST_BRANDS && <BrandsSection brands={brands} />}
   <WholesaleInvite series={series} />

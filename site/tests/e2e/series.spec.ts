@@ -1,19 +1,16 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { wallFacts, type Series } from '../../src/lib/catalog.ts';
 import { partnerOf, wallOf } from '../../src/lib/palette.ts';
 import { hasTail } from '../../src/lib/lettering.ts';
-import { lastLine, seriesOf } from './pages.ts';
+import { lastLine, orderedRecords, rgb, roomColor, seriesOf, sideways } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
 test.describe.configure({ timeout: 120_000 });
 
 // The records themselves say what a page must show, so that a corrected fact breaks no test.
-const folder = new URL('../../src/content/series/', import.meta.url);
-const records: Series[] = readdirSync(folder)
-  .map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as Series)
-  .sort((a, b) => a.order - b.order);
+const records = orderedRecords<Series>('series');
 const record = (id: string) => records.find(series => series.id === id)!;
 const pictured = (series: Series, kind: string) => series.pictures.some(picture => picture.kind === kind);
 
@@ -56,7 +53,6 @@ async function expectNameInside(page: Page, id: string): Promise<void> {
     expect(words.bottom, id).toBeLessThanOrEqual(wall.bottom);
   }
 }
-const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 /** How many lines the name takes. */
 const linesOf = (page: Page) => lettering(page).evaluate(el => {
   const tops = [...el.querySelectorAll('span')].flatMap(line => {
@@ -71,10 +67,7 @@ async function covered(page: Page): Promise<number> {
   const name = await box(lettering(page)), object = await box(product(page));
   return Math.max(0, name.bottom - object.top) / (name.bottom - name.top);
 }
-const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/** "#FFB877" as the browser writes a computed color. */
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
 let errors: string[];
 test.beforeEach(({ page }) => {

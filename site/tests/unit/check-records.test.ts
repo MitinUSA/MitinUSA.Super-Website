@@ -72,21 +72,25 @@ test('check-rooms.mjs: two series side by side may not have the same wall', () =
   const [, { record: one }, { file, record: two }] = listed('series') as [any, any, any];
   const { status, errors } = check('check-rooms.mjs', file, paint(one.room, one.lettering));
   assert.equal(status, 1);
-  assert.deepEqual(errors, [`${one.id} and ${two.id}: neighbours on the same wall, yellow`]);
+  // The two also follow each other in Home's row.
+  assert.deepEqual(errors, [
+    `${one.id} and ${two.id}: neighbours on the same wall, yellow, in the list of series`,
+    `${one.id} and ${two.id}: neighbours on the same wall, yellow, in Home's row`,
+  ]);
 });
 
-test('check-rooms.mjs: the last series and the first are neighbours in the series pager', () => {
+test('check-rooms.mjs: the last series and the first are neighbours too', () => {
   const all = listed('series');
   const first = all[0]!.record, last = all.at(-1)!;
   const { status, errors } = check('check-rooms.mjs', last.file, paint(first.room, first.lettering));
   assert.equal(status, 1);
-  assert.deepEqual(errors, [`${last.record.id} and ${first.id}: neighbours on the same wall, violet`]);
+  assert.deepEqual(errors, [`${last.record.id} and ${first.id}: neighbours on the same wall, violet, as the last and the first series`]);
 });
 
 test('check-rooms.mjs: two products of one category side by side may not have the same wall', () => {
   const { status, errors } = check('check-rooms.mjs', 'products/ramen-02.json', paint('#8FD0FF', '#015885'));
   assert.equal(status, 1);
-  assert.deepEqual(errors, ['ramen-01 and ramen-02: neighbours on the same wall, sky']);
+  assert.deepEqual(errors, ['ramen-01 and ramen-02: neighbours on the same wall, sky, in the list of ramen']);
 });
 
 test('check-rooms.mjs: products of two categories are no neighbours, nor are the last and the first of one', () => {
@@ -95,6 +99,34 @@ test('check-rooms.mjs: products of two categories are no neighbours, nor are the
     'products/ramen-08.json': paint('#8FD0FF', '#015885'),
   });
   assert.equal(status, 0, errors.join('\n'));
+});
+
+test('check-rooms.mjs: the two series in the pager of a page may not have the same wall', () => {
+  const [, { record: previous }, { record: shown }, next] = listed('series') as [any, any, any, any];
+  const { status, errors } = check('check-rooms.mjs', next.file, paint(previous.room, previous.lettering));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [`${previous.id} and ${next.record.id}: neighbours on the same wall, yellow, in the pager of ${shown.id}`]);
+});
+
+test("check-rooms.mjs: two series that only the hero's stands between are neighbours in Home's row", () => {
+  // Hangyodon is in the hero, so the row goes from Pompompurin to Badtz-Maru.
+  const { status, errors } = check('check-rooms.mjs', 'series/badtz-maru.json', paint('#86E9A6', '#036A37'));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [
+    'pompompurin and badtz-maru: neighbours on the same wall, green, in the pager of hangyodon',
+    "pompompurin and badtz-maru: neighbours on the same wall, green, in Home's row",
+  ]);
+});
+
+test('check-rooms.mjs: two confirmed records are neighbours in the public build when those between them are on hold', () => {
+  // Everything else waits, so that the test stays the same when the owner confirms the real records.
+  const confirmed = (...ids: string[]) => checkAll('check-rooms.mjs', Object.fromEntries(listed('series').map(({ file }) =>
+    [file, edit(record => { record.status = ids.includes(record.id) ? 'confirmed' : 'hold'; })])));
+  const { status, errors } = confirmed('kuromi-goth', 'sanrio-cups');   // both violet
+  assert.equal(status, 1);
+  assert.deepEqual(errors, ['kuromi-goth and sanrio-cups: neighbours on the same wall, violet, in the list of series of the public build']);
+  assert.equal(confirmed('kuromi-goth', 'pochacco', 'sanrio-cups').status, 1, 'the last and the first');
+  assert.equal(confirmed('kuromi-goth', 'pochacco').status, 0);
 });
 
 const cases: { name: string; tools: string[]; file?: string; change: (text: string) => string; says: RegExp }[] = [

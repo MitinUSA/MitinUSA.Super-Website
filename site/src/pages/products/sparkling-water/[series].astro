@@ -10,7 +10,7 @@ import { mode, seriesPage, seriesState, usable, visible, type Series } from '../
 import { partnerOf, wallStyle } from '../../../lib/palette.ts';
 import { pictureFile } from '../../../lib/picture-files.ts';
 
-interface Props { series: Series; previous: Series; next: Series }
+interface Props { series: Series; previous?: Series; next: Series }
 
 export async function getStaticPaths() {
   const shown: Series[] = visible((await getCollection('series')).map(({ data }) => data), mode())
@@ -18,7 +18,8 @@ export async function getStaticPaths() {
     .sort((a, b) => a.order - b.order);
   return shown.map((series, i) => ({
     params: { series: series.id },
-    props: { series, previous: shown.at(i - 1)!, next: shown[(i + 1) % shown.length]! },
+    // With two series both ways lead to the same one.
+    props: { series, previous: shown.length > 2 ? shown.at(i - 1) : undefined, next: shown[(i + 1) % shown.length]! },
   }));
 }
 

@@ -6,7 +6,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { WALLS } from '../src/lib/palette.ts';
+import { wallByFamily } from '../src/lib/palette.ts';
 
 const design = fileURLToPath(new URL('../../design/', import.meta.url));
 const content = fileURLToPath(new URL('../src/content/', import.meta.url));
@@ -67,8 +67,10 @@ const picture = (item, alt = item.title) =>
   ({ file: item.file, kind: KINDS[item.kind], status: 'hold', width: item.width, height: item.height, alt });
 
 function wall(id) {
-  const { room, deep } = WALLS.find(({ family }) => family === FAMILY_OF_WALL[id]) ?? {};
-  return room && { room, lettering: deep };
+  const family = FAMILY_OF_WALL[id];
+  if (!family) return undefined;
+  const { room, deep } = wallByFamily(family);
+  return { room, lettering: deep };
 }
 
 function flavor(items) {

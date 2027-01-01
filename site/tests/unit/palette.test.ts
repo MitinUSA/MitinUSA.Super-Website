@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contrastRatio } from '../../src/lib/contrast.ts';
-import { WALLS, partnerOf, wallOf, wallStyle } from '../../src/lib/palette.ts';
+import { WALLS, partnerOf, wallByFamily, wallOf, wallStyle } from '../../src/lib/palette.ts';
 
 const INK = '#14130F';
 
@@ -36,6 +36,11 @@ test('a wall is found by its color in any letter case, and no other color is a w
   assert.equal(wallOf('#D2ACFF')?.family, 'violet');
   assert.equal(wallOf('#D3C5DF'), undefined);
   assert.equal(wallOf(undefined), undefined);
+});
+
+test('a wall is found by its family, and a family that is not there is refused by name', () => {
+  for (const wall of WALLS) assert.equal(wallByFamily(wall.family), wall);
+  assert.throws(() => wallByFamily('mauve'), /mauve/);
 });
 
 test('a wall color gives all four properties, and none gives the White page', () => {

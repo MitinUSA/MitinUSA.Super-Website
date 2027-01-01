@@ -3,13 +3,12 @@
 // are a wall each, with their products large on it. Each leads on to Products.
 import '../styles/catalog.css';
 import { Picture } from 'astro:assets';
-import { mode, seriesPage, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { homeRow, mode, smallPicture, type Product, type Series } from '../lib/catalog.ts';
 import { COLLECTION_WALLS } from '../lib/home-walls.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, onPhone, pictureFile } from '../lib/picture-files.ts';
 import SeriesCard from './SeriesCard.astro';
 
-const TILES = 6;
 const SHOWN = 3;
 /** Pictures this near to square stand together best. */
 const NEAR_SQUARE = .05;
@@ -24,14 +23,10 @@ interface Props {
   /** What this build shows, in order. */
   series: Series[];
   products: Product[];
-  /** The series the hero has already. */
-  except: Series[];
 }
-const { id, categories, series, products, except } = Astro.props;
+const { id, categories, series, products } = Astro.props;
 
-const tiles = series
-  .filter(item => seriesPage(item, mode()) && !except.some(other => other.id === item.id))
-  .slice(0, TILES);
+const tiles = homeRow(series, mode());
 
 const pictured = (category: Product['category']) => products
   .filter(product => product.category === category)

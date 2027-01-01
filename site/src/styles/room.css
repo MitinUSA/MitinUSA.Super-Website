@@ -125,7 +125,11 @@
 /* The rooms next door */
 .pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pager a { --can-h: clamp(230px, 28vw, 470px); display: flex; justify-content: space-between; align-items: end; gap: var(--s-5); min-height: clamp(300px, 33vw, 540px); overflow-x: clip; padding: var(--s-6) var(--margin) 1.4vw; background: linear-gradient(to top, var(--floor) 20%, transparent 0) var(--room); text-decoration: none; }
-.pager a:last-child { flex-direction: row-reverse; text-align: right; }
+.pager:has(> a:only-child) { grid-template-columns: minmax(0, 1fr); }
+.pager a:last-child:not(:only-child) { flex-direction: row-reverse; text-align: right; }
+/* One door alone: as much wall after the can as the name has before it, so the can stands in the middle and
+   not a whole wall away from its name. */
+@media (min-width: 640px) { .pager a:only-child::after { content: ''; flex: 1; } }
 /* Beside the can. --word is the longest word of the name in em, which must not run into it. */
 .door { container-type: inline-size; flex: 1; align-self: start; }
 .door span { display: block; font-size: 16px; line-height: 24px; }

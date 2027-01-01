@@ -260,7 +260,7 @@
 .names .to-confirm, .brands .to-confirm { display: inline-block; margin-left: 2px; }
 
 /* The showcase: a wall of its own, which takes the colors of the chosen can's. */
-.show { --ledge: 150px; --can-h: clamp(300px, 39.5vw, 700px); padding-top: clamp(64px, 7vw, 120px); background: linear-gradient(to top, var(--floor) var(--ledge), transparent 0) var(--room); transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move), --floor var(--t-repaint) var(--ease-move); }
+.show { --ledge: 150px; --can-h: clamp(300px, 39.5vw, 700px); padding-top: clamp(64px, 7vw, 120px); background: linear-gradient(to top, var(--floor) var(--ledge), transparent 0) var(--room); transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move), --soft var(--t-repaint) var(--ease-move), --floor var(--t-repaint) var(--ease-move); }
 .show-top { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); }
 .show h2 { flex: 1; font-size: min(14vw, 62vw / var(--split), 240px); line-height: .86; }
 .show h2 span { display: block; width: max-content; }

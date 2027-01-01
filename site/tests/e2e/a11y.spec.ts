@@ -3,7 +3,7 @@
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import { heroSeries, seriesFacts } from '../../src/lib/catalog.ts';
+import { heroSeries, wallFacts, type Series } from '../../src/lib/catalog.ts';
 import { serve } from '../../tools/local-server.mjs';
 import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, scrollThrough, seriesOf, tooLow } from './pages.ts';
 
@@ -92,10 +92,11 @@ test.describe('scripts off', () => {
 
   const full = seriesOf('full');
   const [hero] = heroSeries([full], 'preview');
+  const factsOf = (series: Series) => [series.brand, series.name, ...wallFacts(series).map(({ value }) => value)];
   const cases = [
-    { name: 'Home', address: 'index.html', heading: 'MEETING HAPPINESS!', facts: seriesFacts(hero!).map(({ value }) => value), pictures: 15 },
+    { name: 'Home', address: 'index.html', heading: 'MEETING HAPPINESS!', facts: factsOf(hero!), pictures: 15 },
     { name: 'Products', address: 'products/index.html', heading: 'The catalog', facts: [full.name, full.flavor!.value], pictures: 80 },
-    { name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name, facts: seriesFacts(full).map(({ value }) => value), pictures: 3 },
+    { name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name, facts: factsOf(full), pictures: 3 },
   ];
   for (const { name, address, heading, facts, pictures } of cases) {
     test(`${name} shows its words, facts and pictures, and has no dead control`, async ({ page }) => {

@@ -1,8 +1,13 @@
 // Checks that every series and every product has a room, that the room is one of the ten walls with its own
-// lettering, and that no two neighbours have the same wall. Neighbours are two series, or two products of
-// one category, that follow each other. The last series and the first are neighbours too: a series page
-// leads round from one to the other. Runs before every build.
+// lettering, and that no two neighbours have the same wall. Neighbours are, in the preview and in the public
+// build, each with the records it shows:
+// - two series, or two products of one category, that follow each other on Products;
+// - the last series and the first, for the series pages lead round from one to the other;
+// - the two series in the pager of a series page;
+// - two series that follow each other in Home's row, which leaves out the hero's.
+// Runs before every build.
 // Usage: node tools/check-rooms.mjs   (CONTENT_DIR names another records folder than src/content)
+import { homeRow, seriesPage, visible } from '../src/lib/catalog.ts';
 import { checkRoom } from '../src/lib/contrast.ts';
 import { wallOf } from '../src/lib/palette.ts';
 import { readRecords } from './records.mjs';
@@ -26,9 +31,29 @@ function checkOne({ id, room, lettering }) {
   }
 }
 
-function checkNeighbours(a, b) {
+function checkNeighbours(a, b, place, mode) {
   const wall = wallOf(a.room);
-  if (wall && wall === wallOf(b.room)) problems.push(`${a.id} and ${b.id}: neighbours on the same wall, ${wall.family}`);
+  if (!wall || wall !== wallOf(b.room)) return;
+  const problem = `${a.id} and ${b.id}: neighbours on the same wall, ${wall.family}, ${place}`;
+  // The preview is checked first. What is wrong there already is not said again for the public build.
+  if (!problems.includes(problem)) problems.push(mode === 'public' ? `${problem} of the public build` : problem);
+}
+
+/** Each record of a list and the next one. */
+const checkList = (list, place, mode) => list.slice(1).forEach((record, i) => checkNeighbours(list[i], record, place, mode));
+
+/** The lists one build shows, made as its pages make them. */
+function checkBuild(mode) {
+  const shown = visible(series, mode);
+  checkList(shown, 'in the list of series', mode);
+  if (shown.length > 2) checkNeighbours(shown.at(-1), shown[0], 'as the last and the first series', mode);
+  for (const [category, list] of Map.groupBy(visible(products, mode), ({ category }) => category)) checkList(list, `in the list of ${category}`, mode);
+
+  // With two pages the pager has one door (pages/products/sparkling-water/[series].astro).
+  const paged = shown.filter(item => seriesPage(item, mode));
+  if (paged.length > 2) paged.forEach(({ id }, i) => checkNeighbours(paged.at(i - 1), paged[(i + 1) % paged.length], `in the pager of ${id}`, mode));
+
+  checkList(homeRow(series, mode), "in Home's row", mode);
 }
 
 const series = await inOrder('series');
@@ -36,10 +61,7 @@ const products = await inOrder('products');
 if (!series.length) problems.push('content/series/ has no records');
 
 for (const record of [...series, ...products]) checkOne(record);
-for (const list of [series, ...Map.groupBy(products, ({ category }) => category).values()]) {
-  list.slice(1).forEach((record, i) => checkNeighbours(list[i], record));
-}
-if (series.length > 2) checkNeighbours(series.at(-1), series[0]);
+for (const mode of ['preview', 'public']) checkBuild(mode);
 
 if (problems.length) {
   console.error(problems.join('\n'));

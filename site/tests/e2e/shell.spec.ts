@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { WALLS } from '../../src/lib/palette.ts';
+import { rgb, roomColor, seriesOf } from './pages.ts';
 
 // Home starts in the first hero series' room, Kuromi Goth. The style guide is Hangyodon.
 const HOME_ROOM = 'rgb(210, 172, 255)';
@@ -10,15 +11,14 @@ const GUIDE_ROOM = 'rgb(255, 184, 119)';
 const WHITE = 'rgb(255, 255, 255)';
 const INK = 'rgb(20, 19, 15)';
 const GREEN = 'rgb(7, 85, 67)';
+const GRAPHITE = 'rgb(91, 88, 79)';
+const LINE = 'rgb(228, 225, 216)';
 // The grounds of the look before this one. Nothing may bring them back.
 const PAPER = 'rgb(244, 241, 234)';
 const CHALK = 'rgb(251, 250, 246)';
 const SERIES = 'products/sparkling-water/hangyodon/index.html';
 const EMAIL = 'customerservice@mitinusa.com';
 
-/** "#D2ACFF" as the browser writes a computed color. */
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
-const room = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--room'));
 const guideLink = (page: Page) => page.getByRole('link', { name: 'Style guide' });
 const guideTitle = (page: Page) => page.getByRole('heading', { level: 1, name: 'Style guide' });
 
@@ -30,7 +30,7 @@ test.beforeEach(({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-test('Tab reaches every control of the top bar, footer and preview strip, each with an outline and 44 px tall', async ({ page }) => {
+test('Tab reaches every control of the top bar, footer and preview strip, each with an outline that shows on its ground, 44 px tall and wide', async ({ page }) => {
   await page.goto('index.html');
   const expected = await page.evaluate(() => {
     const controls = [...document.querySelectorAll<HTMLElement>(':is(header, footer, .tag) :is(a, button)')].filter(el => el.checkVisibility());
@@ -46,13 +46,14 @@ test('Tab reaches every control of the top bar, footer and preview strip, each w
     await page.keyboard.press('Tab');
     const focus = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement;
-      const { outlineStyle, outlineWidth } = getComputedStyle(el);
-      return { stop: el.dataset.testStop, text: el.textContent?.trim(), outlineStyle, outlineWidth, height: el.getBoundingClientRect().height };
+      const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(el);
+      const { width, height } = el.getBoundingClientRect();
+      return { stop: el.dataset.testStop, text: el.textContent?.trim(), outlineStyle, outlineWidth, outlineColor, dark: Boolean(el.closest('footer, .tag')), width, height };
     });
     if (focus.stop === undefined) continue;
     reached.add(focus.stop);
-    expect(focus, focus.text).toMatchObject({ outlineStyle: 'solid', outlineWidth: '3px' });
-    expect(focus.height, focus.text).toBeGreaterThanOrEqual(44);
+    expect(focus, focus.text).toMatchObject({ outlineStyle: 'solid', outlineWidth: '3px', outlineColor: focus.dark ? WHITE : INK });
+    expect(Math.min(focus.width, focus.height), focus.text).toBeGreaterThanOrEqual(44);
   }
   expect(expected.filter(({ stop }) => !reached.has(stop))).toEqual([]);
 });
@@ -154,10 +155,10 @@ test('the first stops of the bar have an Ink focus ring', async ({ page }) => {
 
 test('leaving a series page for Products turns the room White', async ({ page }) => {
   await page.goto(SERIES);
-  expect(await room(page)).toBe(GUIDE_ROOM);
+  expect(await roomColor(page)).toBe(GUIDE_ROOM);
   await page.locator('footer').getByRole('link', { name: 'Products' }).click();
   await expect(page).toHaveTitle('The catalog | MITIN');
-  await expect.poll(() => room(page)).toBe(WHITE);
+  await expect.poll(() => roomColor(page)).toBe(WHITE);
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--room'))).toBe('#FFFFFF');
 });
 
@@ -189,6 +190,40 @@ test('nothing is Paper or Chalk any more', async ({ page }) => {
       })), [PAPER, CHALK]);
     expect(old, address).toEqual([]);
   }
+});
+
+test('Graphite and Line are on White only', async ({ page }) => {
+  let seen = 0;
+  const sweep = async (name: string) => {
+    const found = await page.evaluate(([graphite, line]) => [...document.body.querySelectorAll('*')].flatMap(el => {
+      if (!el.checkVisibility({ visibilityProperty: true })) return [];
+      const style = getComputedStyle(el);
+      const words = style.color === graphite && [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent!.trim());
+      const border = (['Top', 'Right', 'Bottom', 'Left'] as const)
+        .some(side => parseFloat(style[`border${side}Width`]) > 0 && [graphite, line].includes(style[`border${side}Color`]));
+      if (!words && !border) return [];
+      let ground = 'none';
+      for (let at: Element | null = el; at && ground === 'none'; at = at.parentElement) {
+        const { backgroundColor } = getComputedStyle(at);
+        if (backgroundColor !== 'rgba(0, 0, 0, 0)') ground = backgroundColor;
+      }
+      return [{ el: `${el.tagName}.${el.className}: ${el.textContent!.trim().slice(0, 40)}`, ground }];
+    }), [GRAPHITE, LINE]);
+    seen += found.length;
+    expect(found.filter(({ ground }) => ground !== WHITE), name).toEqual([]);
+  };
+  await page.goto('index.html');
+  await sweep('Home');
+  await page.goto('products/index.html');
+  await sweep('Products, Explore');
+  await page.getByRole('button', { name: 'Buyer list', exact: true }).click();
+  await expect(page.locator('.buyers').first()).toBeVisible();
+  await sweep('Products, Buyer list');
+  for (const state of ['full', 'partial', 'lineup'] as const) {
+    await page.goto(`products/sparkling-water/${seriesOf(state).id}/index.html`);
+    await sweep(`a series page, ${state}`);
+  }
+  expect(seen, 'the sweep finds what it looks for').toBeGreaterThan(0);
 });
 
 test('the address in the footer stays on one line', async ({ page }) => {
@@ -270,7 +305,7 @@ test('the link to the page being read is marked, also after a page change', asyn
 test('the room carries over to the next page with no white frame', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('index.html');
-  expect(await room(page)).toBe(HOME_ROOM);
+  expect(await roomColor(page)).toBe(HOME_ROOM);
   // Without a graphics card the 3D can's first frame holds the page for seconds, longer than the browser
   // lets a page change wait. The fade is what is filmed here, so the can is drawn first.
   await expect(page.locator('canvas[role="img"]')).toBeVisible({ timeout: 45_000 });
@@ -295,7 +330,7 @@ test('the room carries over to the next page with no white frame', async ({ page
   expect(frames.filter(color => color !== HOME_ROOM && color !== GUIDE_ROOM).length, 'frames between the two rooms').toBeGreaterThan(0);
 
   await expect(guideTitle(page)).toBeVisible();
-  expect(await room(page)).toBe(GUIDE_ROOM);
+  expect(await roomColor(page)).toBe(GUIDE_ROOM);
   await expect(page.locator('header')).toHaveAttribute('data-test-kept', 'yes');
 });
 
