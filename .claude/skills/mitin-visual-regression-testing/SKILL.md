@@ -38,7 +38,7 @@ Two things guard the look today: layout measurements inside the browser tests, a
    Every such run first builds all three versions again. Port 8860 must be free.
 6. For each difference you did not expect, find the cause. Fix it, or name it in the hand-over.
 7. If a fault got past the tests and can be measured, add a measurement for it to the test of that page.
-8. Run `npm test` in the background into a log file. It takes about 25 minutes and must end with exit code 0.
+8. Run `npm test` in the background into a log file. It takes about 27 minutes and must end with exit code 0.
 
 ## Pass or fail
 

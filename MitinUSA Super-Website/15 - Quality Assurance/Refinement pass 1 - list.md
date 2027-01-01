@@ -46,6 +46,17 @@ Already repaired on 2027-01-01, outside the site itself: the shared ignore list 
 | K | Only a rule keeps the preview and the trial build off a public address | Security 3 | When a host is chosen: connect it to the public build only |
 | L | No sitemap, no official address on the pages | Search 9 | The site's address (Q-F2) |
 
+## Waits for real devices and other browsers
+
+Nothing here can be tested on the building machine, which has one browser. These are the places to look at first when Safari, Firefox and real phones can be tried (the owner's approval is needed to install other browsers).
+
+| What | Where | What a visitor would see if it is wrong |
+|---|---|---|
+| The first screen of Home and of every series page is laid out in a new way since the accessibility repair | Safari first | The can or the words of the first screen stand in the wrong place |
+| The names in the "next series" doors use a newer way to keep their line breaks | Safari before 16.4, Firefox before 120 | A worse line break. No text is lost |
+| A phone without the font Arial, while the lettering font is still loading | Android phones | The tagline on Home may take one line more for a moment. Needs a real phone to see |
+| Home changes from scene to stills when spacing is widened while the visitor is further down the page | Safari | The page may move under the finger |
+
 ## Not for this pass
 
 - Five known weak packages are all in the chain of one building tool and not in what a visitor receives. The offered repair would put an old version of that tool in place and is not taken (Security 7).

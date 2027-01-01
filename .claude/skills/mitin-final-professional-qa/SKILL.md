@@ -17,7 +17,7 @@ Nothing here puts the site online.
 
 ## Steps
 
-1. Run everything, in the background. It takes about 25 minutes, and a foreground command is cut off after
+1. Run everything, in the background. It takes about 27 minutes, and a foreground command is cut off after
    10. Do not build or start other browser tests meanwhile: they use the same folders and port.
 
    ```bash

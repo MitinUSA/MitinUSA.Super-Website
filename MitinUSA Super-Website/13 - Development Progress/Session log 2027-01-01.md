@@ -166,3 +166,11 @@ The full test run passed: 257 tests of the rules and tools, 27 on trial builds, 
 - Everything else the reviews found is in [[Refinement pass 1 - list]], split into what can be repaired without the owner and what waits for the owner.
 - In work: the repair of text lost with widened letter spacing (accessibility).
 
+## Widened letter spacing: measured, repaired, reviewed, repaired again
+
+- Measuring every page with the wider letter, word and line spacing some visitors set showed text lost on nearly every page, not only in four series names. Two rules repair it: what stands below large letters makes way, and a word too wide for its place breaks. Without the spacing no page looks different; this was proved by comparing pictures and the place of every word with the version before. See [[Text spacing - results]].
+- The independent review found one fault the repair had caused: on a small phone Home changed from stills to scene while its fonts loaded. It also found text still lost at window sizes between the six tested ones. Both went back to the builder in one round, with the review's seven small points.
+- The full test run of that round failed once: the public Home page jumped when its fonts came late, also caused by the repair. Repaired, with a test over every public page. The last full run passed: 259 unit tests, 27 trial-build tests, 2,266 browser tests, none failed.
+- The session's worker was restarted during the second review. Nothing was lost: the commits were on disk and were saved to GitHub straight after, once the checks before a save had printed nothing.
+- The second review of the fixes is running.
+
