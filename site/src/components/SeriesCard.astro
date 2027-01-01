@@ -5,17 +5,18 @@ import { cardFacts, mode, seriesPage, type Series } from '../lib/catalog.ts';
 import { tileCans } from '../lib/cans.ts';
 import { widest } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
+import { onPhone } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 import CutCan from './CutCan.astro';
 
-// One and two times the size shown in a 1440 px window, and between them what a phone needs. The sizes
-// follow the columns and the heights in catalog.css: of a tile's width, the picture of a cut-out takes 29%
-// and a lineup photo 143%. A screen with three dots to a pixel is told less: nearly twice the size is enough.
-const CAN = { widths: [122, 170, 244], sizes: '(min-width: 960px) 8.4vw, (min-width: 640px) 13vw, (min-resolution: 2.5dppx) 14vw, 26vw' };
-const LINEUP = { widths: [605, 800, 1210], sizes: '(min-width: 960px) 42vw, (min-width: 640px) 64vw, (min-resolution: 2.5dppx) 66vw, 129vw' };
+// One and two times the size shown in a 1440 px window, and between them the file for a phone: as sharp as
+// the page's limit allows. The sizes follow the columns and the heights in catalog.css: of a tile's width, the
+// picture of a cut-out takes 29% and a lineup photo 143%.
+const CAN = { widths: [122, 170, 244], sizes: `(min-width:960px) 8.4vw,(min-width:640px) 13vw,${onPhone(170)}` };
+const LINEUP = { widths: [605, 800, 1210], sizes: `(min-width:960px) 42vw,(min-width:640px) 64vw,${onPhone(800)}` };
 // In the row on Home a phone gets a smaller file: it fetches these before the page scrolls, so they weigh on
-// the first screen, which has little to spare. Written short, because every can repeats it.
-const RAIL_LINEUP = { widths: [555, 1210], sizes: '(min-width:640px) 63vw,43vw', quality: 45 };
+// the first screen, which has little to spare.
+const RAIL_LINEUP = { widths: [555, 1210], sizes: `(min-width:640px) 63vw,${onPhone(555)}`, quality: 45 };
 
 interface Props {
   series: Series;

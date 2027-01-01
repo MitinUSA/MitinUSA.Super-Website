@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIMITS, weightFaults } from '../../tools/weight-limits.mjs';
+import { LIMITS, measurements, weightFaults } from '../../tools/weight-limits.mjs';
 
 const file = (url: string, bytes: number, more = {}) => ({ url, type: 'Script', bytes, ended: true, failed: false, ...more });
 const PROGRAM = 'http://site.test/assets/three-parts.Ab_1.js';
@@ -13,6 +13,11 @@ test('the limits are the six of the design document', () => {
     ['index.html', 'desktop', 'first screen', 2_000_000], ['index.html', 'phone', 'first screen', 1_200_000],
     ['index.html', 'desktop', 'whole', 8_000_000], ['index.html', 'phone', 'whole', 4_000_000],
   ]);
+});
+
+test('a phone is measured with two and with three dots to a pixel, against the same limit', () => {
+  const [desktop, phone] = LIMITS as [typeof LIMITS[number], typeof LIMITS[number]];
+  assert.deepEqual(measurements([desktop, phone]), [{ ...desktop, ratio: 1 }, { ...phone, ratio: 2 }, { ...phone, ratio: 3 }]);
 });
 
 test('a page passes up to its limit and fails one byte above it', () => {

@@ -277,6 +277,8 @@
 .show-cans .can > span { display: flex; align-items: center; justify-content: center; height: 84px; font-size: 18px; font-weight: 500; line-height: 1; }
 .show-cans .can:has([aria-pressed='true']) > span { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .show-cans button { position: absolute; inset: 0; width: 100%; outline-offset: -4px; }
+/* More cans than fit at that height become narrower together, each standing on the floor in its own shape. */
+@media (min-width: 640px) { .show-cans img { object-fit: contain; object-position: 50% 100%; } }
 @media (hover: hover) { .show-cans .can:hover:has([aria-pressed='false']) img { scale: .91; } }
 
 .brands { display: grid; grid-template-columns: 1fr 4fr; gap: 20px; padding-block: clamp(80px, 9vw, 144px); }

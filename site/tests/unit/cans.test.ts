@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { showcaseWalls, tileCans } from '../../src/lib/cans.ts';
+import { measuredCan, showcaseWalls, tileCans } from '../../src/lib/cans.ts';
 import { seriesState, type Picture, type Series } from '../../src/lib/catalog.ts';
-import { wallOf } from '../../src/lib/palette.ts';
+import { colorDistance } from '../../src/lib/contrast.ts';
+import { WALLS, wallOf } from '../../src/lib/palette.ts';
 
 const src = new URL('../../src/', import.meta.url);
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, src), 'utf8'));
@@ -21,12 +22,42 @@ test('every series that can be the showcase has one wall for each design, all di
   }
 });
 
-test("a design's wall is the one farthest from its can, and a design without measurements takes the wall of its series", () => {
-  const can = (design: number, file: string): Picture => ({ file, design, kind: 'cutout', status: 'hold', width: 380, height: 690, alt: '' });
-  const made = (...files: string[]): Series => ({ ...named('hangyodon'), designs: files.length, pictures: files.map((file, i) => can(i + 1, file)) });
-  // The can of Badtz-Maru has a gray edge: yellow is far from it, and a second can of it takes another wall.
-  const [first, second] = showcaseWalls(made('cans/badtz-maru-2.webp', 'cans/badtz-maru-2.webp'), 'preview');
-  assert.notEqual(first, second);
+/** A series with these cut-outs, one a design. */
+const made = (...files: string[]): Series => ({
+  ...named('hangyodon'), designs: files.length,
+  pictures: files.map((file, i): Picture => ({ file, design: i + 1, kind: 'cutout', status: 'hold', width: 380, height: 690, alt: '' })),
+});
+
+test("a design's wall is the one farthest from its can among those it may take", () => {
+  const rooms = WALLS.map(({ room }) => room);
+  // A gray, a yellow and a pink edge: each is far from other walls.
+  for (const file of ['cans/badtz-maru-2.webp', 'cans/bikini-bottom-1.webp', 'cans/bikini-bottom-2.webp']) {
+    const edge = measuredCan(file)!.edge_color;
+    const farthest = (among: string[]) => Math.max(...among.map(room => colorDistance(room, edge)));
+    for (const leaveOut of [[], ['#FFE25C', '#D2ACFF', '#6FE3EC']]) {
+      // The same can twice: the second takes the farthest of what the first has left.
+      const [first, second] = showcaseWalls(made(file, file), 'preview', leaveOut) as [string, string];
+      const may = rooms.filter(room => !leaveOut.includes(room));
+      assert.ok(may.includes(first) && may.includes(second), file);
+      assert.equal(colorDistance(first, edge), farthest(may), `${file}: the first`);
+      assert.equal(colorDistance(second, edge), farthest(may.filter(room => room !== first)), `${file}: the second`);
+    }
+  }
+});
+
+test('walls to leave out are never taken, measured or not', () => {
+  for (const series of all.filter(series => seriesState(series, 'preview') === 'full')) {
+    const free = showcaseWalls(series, 'preview');
+    // Those it would take, so that leaving them out must change each one.
+    const walls = showcaseWalls(series, 'preview', free.slice(0, 3));
+    assert.equal(new Set(walls).size, series.designs, series.id);
+    for (const wall of free.slice(0, 3)) assert.ok(!walls.includes(wall), `${series.id}: ${wall}`);
+  }
+  const own = named('hangyodon').room!;
+  assert.deepEqual(showcaseWalls(made('cans/none-1.webp', 'cans/none-2.webp'), 'preview', [own.toLowerCase(), '#FFA094']), ['#FFE25C', '#CDEE58']);
+});
+
+test('a design without measurements takes the wall of its series, else the first that is left', () => {
   const own = named('hangyodon').room;
   // None measured: its own wall, then the first ones of the table that are left.
   assert.deepEqual(showcaseWalls(made('cans/none-1.webp', 'cans/none-2.webp', 'cans/none-3.webp'), 'preview'), [own, '#FFA094', '#FFE25C']);

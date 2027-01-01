@@ -5,13 +5,13 @@ import { Picture } from 'astro:assets';
 import { cardFacts, mode, smallPicture, type Product } from '../lib/catalog.ts';
 import { widest } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
-import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import { listPicture, onPhone, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 
-// One and two times the size shown in a 1440 px window, and between them what a phone needs. The sizes
+// One and two times the size shown in a 1440 px window, and between them the file for a phone. The sizes
 // follow the columns and the heights in catalog.css: four fifths of a tile's width, and nearly all of it.
-const PRINT = { widths: [245, 275, 490], sizes: '(min-width: 960px) 17vw, (min-width: 640px) 24vw, (min-resolution: 2.5dppx) 23vw, 35vw' };
-const PACK = { widths: [290, 320, 580], sizes: '(min-width: 960px) 20vw, (min-width: 640px) 28vw, (min-resolution: 2.5dppx) 27vw, 41vw' };
+const PRINT = { widths: [245, 275, 490], sizes: `(min-width:960px) 17vw,(min-width:640px) 24vw,${onPhone(275)}` };
+const PACK = { widths: [290, 320, 580], sizes: `(min-width:960px) 20vw,(min-width:640px) 28vw,${onPhone(320)}` };
 /** A picture this much wider than high is set by its width. */
 const WIDE = 1.3;
 

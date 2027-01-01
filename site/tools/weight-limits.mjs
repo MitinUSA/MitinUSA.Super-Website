@@ -10,6 +10,12 @@ export const LIMITS = [
   { address: 'index.html', phone: true, firstScreen: false, max: 4_000_000 },
 ];
 
+/** A phone's screen has two or three dots to a pixel, and picks its pictures by that. The limits hold for both. */
+const PHONE_RATIOS = [2, 3];
+
+/** What to measure for these limits: a desktop once, a phone at each ratio. */
+export const measurements = limits => limits.flatMap(limit => (limit.phone ? PHONE_RATIOS : [1]).map(ratio => ({ ...limit, ratio })));
+
 export const sum = requests => requests.reduce((total, { bytes }) => total + bytes, 0);
 
 /** The request that brought the 3D program (three.js, src/scripts/three-parts.js), once it has come whole. */

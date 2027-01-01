@@ -52,7 +52,7 @@ The browser tests need Chromium. If Playwright does not find it, it says how to 
 
 Two more tools, after a build:
 
-- `node tools/page-weight.mjs index.html --phone --first-screen --max 1200000` says how much a page of the preview loads, and fails above the limit you give. The limits of the site itself are in `tools/weight-limits.mjs`, and `npm run check:weight` measures all of them. Leave out `--phone` for a desktop and `--first-screen` for the whole page. It counts bytes as a server without compression sends them; a real host sends text at about a quarter of that.
+- `node tools/page-weight.mjs index.html --phone --first-screen --max 1200000` says how much a page of the preview loads, and fails above the limit you give. The limits of the site itself are in `tools/weight-limits.mjs`, and `npm run check:weight` measures all of them. `--phone` measures a phone twice, with two and with three dots to a pixel, and the limit holds for both. Leave it out for a desktop, and leave out `--first-screen` for the whole page. It counts bytes as a server without compression sends them; a real host sends text at about a quarter of that.
 - `node tools/screens.mjs` takes pictures of every page type in every window size and puts them in `shots/pages/`.
 
 ## The content

@@ -10,6 +10,7 @@ import Showcase from '../components/Showcase.astro';
 import WholesaleInvite from '../components/WholesaleInvite.astro';
 import Base from '../layouts/Base.astro';
 import { categoriesWithContent, heroSeries, mode, showcaseSeries, visible, type Brand, type Product, type Series } from '../lib/catalog.ts';
+import { COLLECTION_WALLS, invitation } from '../lib/home-walls.ts';
 
 const SENTENCE = 'MITIN imports snacks and drinks and supplies stores across the United States and Canada.';
 const COLLECTION = 'collection';
@@ -30,7 +31,7 @@ const [{ room, lettering } = {}] = heroes;
     {heroes.length > 0 && <ExhibitScene series={heroes} sentence={SENTENCE} next={COLLECTION} />}
   </HeroRoom>
   {categories.length > 0 && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} except={heroes} />}
-  {showcase && <Showcase series={showcase} />}
+  {showcase && <Showcase series={showcase} neighbours={[...Object.values(COLLECTION_WALLS), invitation(series, mode()).room]} />}
   {brands.length >= FEWEST_BRANDS && <BrandsSection brands={brands} />}
   <WholesaleInvite series={series} />
 </Base>

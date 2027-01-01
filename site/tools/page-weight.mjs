@@ -5,7 +5,7 @@
 // Usage: node tools/page-weight.mjs <file address> [--phone] [--first-screen] [--max <bytes>]
 //        node tools/page-weight.mjs --all
 //   <file address>   for example products/index.html
-//   --phone          a 390x844 phone with a dense screen, instead of a 1440x900 window
+//   --phone          a 390x844 phone, once with two and once with three dots to a pixel, instead of a 1440x900 window
 //   --first-screen   count only what loads before any scrolling
 //   --max <bytes>    exit with 1 when the page weighs more
 //   --all            measure everything that has a limit (weight-limits.mjs), and exit with 1 when one is broken
@@ -15,7 +15,7 @@ import { chromium } from '@playwright/test';
 import { serve } from './local-server.mjs';
 import { networkLog } from './network-log.mjs';
 import { SOFTWARE_WEBGL } from './software-webgl.mjs';
-import { LIMITS, sum, viewerProgram, weightFaults } from './weight-limits.mjs';
+import { LIMITS, measurements, sum, viewerProgram, weightFaults } from './weight-limits.mjs';
 
 /** The first 3D frame is slow on a computer without a graphics card. */
 const FIRST_FRAME = 60_000;
@@ -30,12 +30,14 @@ if (options.all ? single : !address || rest.length || !(max > 0)) {
   console.error('Usage: node tools/page-weight.mjs <file address> [--phone] [--first-screen] [--max <bytes>]\n       node tools/page-weight.mjs --all');
   process.exit(1);
 }
-const wanted = options.all ? LIMITS : [{ address, phone: options.phone, firstScreen: options['first-screen'], max }];
+const limits = options.all ? LIMITS : [{ address, phone: options.phone, firstScreen: options['first-screen'], max }];
+const wanted = measurements(limits);
 
 /** Loads the page in a browser that has nothing yet, and prints what came. Says whether it is within its limit. */
-async function measure(browser, url, { address, phone, firstScreen, max }) {
+async function measure(browser, url, { address, phone, ratio, firstScreen, max }) {
+  const where = phone ? `phone at ${ratio}x` : 'desktop';
   const page = await browser.newPage(phone
-    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
+    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: ratio, isMobile: true, hasTouch: true }
     : { viewport: { width: 1440, height: 900 } });
 
   const network = await page.context().newCDPSession(page);
@@ -75,7 +77,7 @@ async function measure(browser, url, { address, phone, firstScreen, max }) {
   const requests = [...log.requests.values()];
   const line = (name, list) =>
     console.log(`${name.padEnd(12)}${String(list.length).padStart(5)}${sum(list).toLocaleString('en-US').padStart(12)}`);
-  console.log(`${address}, ${phone ? 'phone' : 'desktop'}${firstScreen ? ', first screen' : ''}`);
+  console.log(`${address}, ${where}${firstScreen ? ', first screen' : ''}`);
   console.log(`${'type'.padEnd(12)}${'files'.padStart(5)}${'bytes'.padStart(12)}`);
   const types = Map.groupBy(requests, ({ type }) => type);
   for (const [type, list] of [...types].sort(([, a], [, b]) => sum(b) - sum(a))) line(type, list);
@@ -85,7 +87,7 @@ async function measure(browser, url, { address, phone, firstScreen, max }) {
   console.log(program ? `3D program loaded: ${program.bytes.toLocaleString('en-US')} bytes` : hasStage ? '3D program NOT loaded' : 'no can stage on this page');
 
   const faults = weightFaults({ requests, hasStage, max });
-  for (const fault of faults) console.error(`${address}, ${phone ? 'phone' : 'desktop'}: ${fault}`);
+  for (const fault of faults) console.error(`${address}, ${where}: ${fault}`);
   return faults.length === 0;
 }
 
@@ -96,10 +98,10 @@ try {
   let good = true;
   for (const one of wanted) {
     good = await measure(browser, server.url, one) && good;
-    if (options.all) console.log('');
+    if (wanted.length > 1) console.log('');
   }
   if (!good) process.exitCode = 1;
-  else if (options.all) console.log(`weight ok: ${wanted.length} limits`);
+  else if (options.all) console.log(`weight ok: ${limits.length} limits, ${wanted.length} measurements`);
 } finally {
   await browser?.close();
   server.stop();

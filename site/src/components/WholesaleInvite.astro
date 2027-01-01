@@ -2,24 +2,19 @@
 // The invitation at the end of Home, on a wall the carton stands out against. In the public build it stands
 // without a carton until the picture of one is cleared.
 import { Picture } from 'astro:assets';
-import { mode, usable, type Series } from '../lib/catalog.ts';
+import { mode, type Series } from '../lib/catalog.ts';
+import { invitation } from '../lib/home-walls.ts';
 import { FAIRE } from '../lib/nav.ts';
-import { partnerOf, wallStyle } from '../lib/palette.ts';
+import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 
 const CARTON = { widths: [480, 740, 1100], sizes: '(min-width: 960px) 52vw, 90vw' };
-/** The wall without a carton: yellow, which belongs to no product here. */
-const BARE = '#FFE25C';
 
 interface Props {
   /** What this build shows, in order. The first with a picture of its carton brings it. */
   series: Series[];
 }
-const [boxed] = Astro.props.series.flatMap(series => {
-  const picture = usable(series.pictures, mode()).find(({ kind }) => kind === 'carton');
-  return picture ? [{ series, picture }] : [];
-});
-const room = boxed?.series.room ? partnerOf(boxed.series.room).room : BARE;
+const { room, boxed } = invitation(Astro.props.series, mode());
 ---
 <section class="wholesale" aria-labelledby="wholesale-title" style={wallStyle(room)}>
   <div class:list={['wrap', boxed && 'with-carton']}>

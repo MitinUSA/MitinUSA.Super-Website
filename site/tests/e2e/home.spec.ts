@@ -858,6 +858,42 @@ test.describe('the sections below', () => {
     for (const can of await showcase(page).locator('.can img').all()) expect((await box(can)).top).toBeGreaterThanOrEqual(ink);
   });
 
+  test('the showcase never has the wall of KitKat Japan, of Ramen or of the invitation', async ({ page }) => {
+    await open(page);
+    const color = (part: Locator) => part.evaluate(el => getComputedStyle(el).backgroundColor);
+    const neighbours = [...await Promise.all(['kitkat', 'ramen'].map(id => color(collection(page).locator(`[data-category="${id}"] .field`)))), await color(wholesale(page))];
+    expect(neighbours).not.toContain(await wallOf(page));
+    for (const can of await showcase(page).getByRole('group').getByRole('button').all()) {
+      await can.click();
+      const room = rgb(await can.evaluate(el => el.style.getPropertyValue('--room')));
+      await expect.poll(() => wallOf(page)).toBe(room);
+      expect(neighbours).not.toContain(room);
+    }
+  });
+
+  test('a showcase with seven designs stays inside the window', async ({ page }) => {
+    await open(page);
+    // No series has more than four today, so the last one is repeated.
+    await showcase(page).locator('.show-cans').evaluate(row => { for (let i = 0; i < 3; i++) row.append(row.lastElementChild!.cloneNode(true)); });
+    await expect(showcase(page).locator('.can')).toHaveCount(shownCans.designs! + 3);
+    const { width } = page.viewportSize()!;
+    const cans = await Promise.all((await showcase(page).locator('.can').all()).map(box));
+    for (const { left, right } of cans) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(width);
+    }
+    for (const [i, a] of cans.entries()) for (const b of cans.slice(i + 1)) expect(cross(a, b)).toBe(false);
+    for (const one of await showcase(page).locator('.can').all()) {
+      const [can, picture] = [await box(one), await box(one.locator('img'))];
+      expect(picture.left).toBeGreaterThanOrEqual(can.left - 1);
+      expect(picture.right).toBeLessThanOrEqual(can.right + 1);
+      // Narrower, but not squeezed.
+      expect(await one.locator('img').evaluate((el: HTMLImageElement) => getComputedStyle(el).objectFit === 'contain'
+        || Math.abs(el.offsetWidth / el.offsetHeight - Number(el.getAttribute('width')) / Number(el.getAttribute('height'))) < .01)).toBe(true);
+    }
+    expect(await sideways(page)).toBe(0);
+  });
+
   test('the wholesale invitation is a wall its carton stands out against, with the carton large on it', async ({ page }) => {
     await open(page);
     const boxed = series.find(item => item.pictures.some(({ kind }) => kind === 'carton'))!;

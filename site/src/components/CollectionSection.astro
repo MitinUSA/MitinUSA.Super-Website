@@ -4,18 +4,19 @@
 import '../styles/catalog.css';
 import { Picture } from 'astro:assets';
 import { mode, seriesPage, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { COLLECTION_WALLS } from '../lib/home-walls.ts';
 import { wallStyle } from '../lib/palette.ts';
-import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import { listPicture, onPhone, pictureFile } from '../lib/picture-files.ts';
 import SeriesCard from './SeriesCard.astro';
 
 const TILES = 6;
 const SHOWN = 3;
 /** Pictures this near to square stand together best. */
 const NEAR_SQUARE = .05;
-// One and two times the size shown in a 1440 px window (home.css), and between them what a phone needs. A
-// phone fetches some of them before the page scrolls, so it gets a smaller file (see SeriesCard.astro).
-const PRINT = { widths: [220, 310, 620], sizes: '(min-width: 960px) 21.5vw, (min-resolution: 2.5dppx) 18vw, 30vw', quality: 50 };
-const PACK = { widths: [250, 340, 680], sizes: '(min-width: 960px) 23.5vw, (min-resolution: 2.5dppx) 21vw, 31vw', quality: 50 };
+// One and two times the size shown in a 1440 px window (home.css), and between them the file for a phone,
+// which fetches some of them before the page scrolls (see SeriesCard.astro).
+const PRINT = { widths: [220, 310, 620], sizes: `(min-width:960px) 21.5vw,(min-width:640px) 30vw,${onPhone(310)}`, quality: 50 };
+const PACK = { widths: [250, 340, 680], sizes: `(min-width:960px) 23.5vw,(min-width:640px) 31vw,${onPhone(340)}`, quality: 50 };
 
 interface Props {
   id: string;
@@ -46,9 +47,8 @@ const newBrand = packs.filter(({ product }, i) => packs.findIndex(other => other
 const shelf = [...new Set([...newBrand, ...packs])].slice(0, SHOWN);
 
 const walls = ([
-  // Yellow and violet: these two walls belong to no single product.
-  { category: 'kitkat', title: 'KitKat Japan', room: '#FFE25C', shown: prints },
-  { category: 'ramen', title: 'Ramen', room: '#D2ACFF', shown: shelf },
+  { category: 'kitkat', title: 'KitKat Japan', room: COLLECTION_WALLS.kitkat, shown: prints },
+  { category: 'ramen', title: 'Ramen', room: COLLECTION_WALLS.ramen, shown: shelf },
 ] as const).filter(({ category }) => categories.includes(category)).map(wall => ({
   ...wall,
   // Without any picture the wall carries its title, and its names stand under it.

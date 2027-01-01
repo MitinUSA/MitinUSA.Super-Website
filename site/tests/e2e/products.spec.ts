@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
 import { seriesState, type Product, type Series } from '../../src/lib/catalog.ts';
+import cans from '../../src/data/cans.json' with { type: 'json' };
+import lineups from '../../src/data/lineups.json' with { type: 'json' };
 import { wallOf } from '../../src/lib/palette.ts';
 import { seriesOf, tile } from './pages.ts';
 
@@ -122,6 +124,33 @@ test('fields are equally large, and the cans of a field stand inside it from its
   });
   expect(fields.map(sizes => sizes.length)).toEqual([1, 1, 1]);
   expect(outside).toBe(0);
+});
+
+test('the first and the last can of a tile are cut out of their picture at the edges that were measured', async ({ page }) => {
+  await open(page);
+  // One tile out of a lineup photo, one of cut-outs.
+  const photo = lineups.lineups.find(({ file }) => file === 'lineups/pochacco.webp')!;
+  const ends = ([left, right]: number[]) => ({ ...photo, left: left!, right: right! });
+  const cutOut = (file: string) => {
+    const { width, height, cx, max_radius_px: radius, top_row: top, bottom_row: bottom } = cans.cans.find(can => can.file === file)!;
+    return { width, height, top, bottom, left: Math.max(0, cx - radius), right: Math.min(width, cx + radius) };
+  };
+  for (const [name, first, last] of [
+    ['Pochacco', ends(photo.cans[0]!), ends(photo.cans.at(-1)!)],
+    ['Kuromi Goth', cutOut('kuromi-goth-1.webp'), cutOut('kuromi-goth-4.webp')],
+  ] as const) {
+    const cuts = card(page, name).locator('.field .cut');
+    await expect(cuts).toHaveCount(4);
+    for (const [where, cut, { width, height, left, right, top, bottom }] of [['first', cuts.first(), first], ['last', cuts.last(), last]] as const) {
+      const [can, picture] = await cut.evaluate(el => [el, el.querySelector('img')!].map(part => part.getBoundingClientRect().toJSON() as DOMRect)) as [DOMRect, DOMRect];
+      // How large a pixel of the picture is drawn.
+      const scale = can.height / (bottom - top);
+      for (const [what, is, wanted] of [
+        ['width of the can', can.width, (right - left) * scale], ['width', picture.width, width * scale], ['height', picture.height, height * scale],
+        ['left', picture.x, can.x - left * scale], ['top', picture.y, can.y - top * scale],
+      ] as const) expect(Math.abs(is - wanted), `${name}, ${where} can: ${what}, ${is} for ${wanted}`).toBeLessThanOrEqual(1);
+    }
+  }
 });
 
 test('the swatch of a row in the buyer list is the wall of its record', async ({ page }) => {
@@ -358,6 +387,27 @@ test('every picture loads, has its size written down, and waits for the scroll b
   for (const picture of await page.locator('main .field img').all()) {
     await picture.scrollIntoViewIfNeeded();
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test('no phone takes larger pictures than the one that is weighed, whatever its width and its dots to a pixel', async ({ browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop', 'it sets the window itself');
+  // check:weight measures a phone of 390 px only.
+  for (const address of ['products/index.html', 'index.html']) {
+    const taken: number[][] = [];
+    for (const [width, ratio] of [[390, 3], [390, 2], [430, 3], [412, 2.625], [412, 3.5], [360, 4]] as const) {
+      const page = await browser.newPage({ baseURL, viewport: { width, height: 844 }, deviceScaleFactor: ratio, isMobile: true, hasTouch: true });
+      await page.goto(address);
+      taken.push(await page.locator('.field img').evaluateAll(all => Promise.all((all as HTMLImageElement[]).map(async img => {
+        img.loading = 'eager';
+        await img.decode();
+        const [, width] = img.srcset.split(', ').map(one => one.split(' ')).find(([file]) => new URL(file!, document.baseURI).href === img.currentSrc)!;
+        return parseInt(width!);
+      }))));
+      await page.close();
+    }
+    expect(taken[0]!.length).toBeGreaterThan(20);
+    for (const widths of taken) expect(widths.filter((width, i) => !(width <= taken[0]![i]!))).toEqual([]);
   }
 });
 

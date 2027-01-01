@@ -53,10 +53,11 @@ export function oneCan(series: Series, mode: BuildMode): Cut | undefined {
 /**
  * One wall color for each design the showcase shows, in order: clearly different from each other. A design
  * takes the wall farthest from the edge of its can among those that are left; one without measurements
- * takes the series' own wall, or the first that is left.
+ * takes the series' own wall, or the first that is left. None takes a wall of `leaveOut`.
  */
-export function showcaseWalls(series: Series, mode: BuildMode): string[] {
-  const left = WALLS.map(({ room }) => room);
+export function showcaseWalls(series: Series, mode: BuildMode, leaveOut: string[] = []): string[] {
+  const out = leaveOut.map(wallOf);
+  const left = WALLS.filter(wall => !out.includes(wall)).map(({ room }) => room);
   return designNumbers(series, mode).map(design => {
     const view = designView(series, design, mode);
     const edge = view?.kind === 'cutout' ? measuredCan(view.picture.file)?.edge_color : undefined;

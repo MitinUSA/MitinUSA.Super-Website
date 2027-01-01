@@ -13,11 +13,15 @@ import Facts from './Facts.astro';
 
 const CAN = { widths: [320, 380, 640], sizes: '(min-width: 640px) 22vw, 44vw' };
 
-interface Props { series: Series }
-const { series } = Astro.props;
+interface Props {
+  series: Series;
+  /** The walls near it on the page: it takes none of them. */
+  neighbours: string[];
+}
+const { series, neighbours } = Astro.props;
 const { id, brand, name, status } = series;
 
-const walls = showcaseWalls(series, mode());
+const walls = showcaseWalls(series, mode(), neighbours);
 const designs = designNumbers(series, mode()).map((design, i) => ({
   design,
   picture: designView(series, design, mode())!.picture,
