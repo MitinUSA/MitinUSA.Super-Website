@@ -148,15 +148,16 @@ const assertSkipLeads = (html: string) => {
   assert.match(html, new RegExp(` id="${id}"`));
 };
 
-test('with little confirmed Home has its hero without a switcher, no collection, and its one brand', () => {
+test('with little confirmed Home has its hero without a switcher, no collection and no list of brands', () => {
   const one = main(read('index.html', small.built));
   assert.match(one, /data-stage data-series="hangyodon"/);
   assert.doesNotMatch(one, /data-choose-series|class="switcher"/);
   assert.doesNotMatch(one, /id="collection"/);
-  assert.deepEqual(headings(one, 2), [FULL[0], FULL[0], 'Brands', 'Bring the collection to your shelves.']);
+  assert.deepEqual(headings(one, 2), [FULL[0], FULL[0], 'Bring the collection to your shelves.']);
   assert.deepEqual(headings(one, 3), []);
-  const [brands] = pieces(one, /<section class="brands/g, '</section>');
-  assert.deepEqual(pieces(brands!, /<li\b/g, '</li>').map(text), ['High Up']);
+  // One brand is confirmed, and the section needs two.
+  assert.deepEqual(confirmed<Brand>('brands', small.records).map(({ name }) => name), ['High Up']);
+  assert.doesNotMatch(one, /<section class="brands/);
   for (const html of [one, home]) assertSkipLeads(html);
 });
 

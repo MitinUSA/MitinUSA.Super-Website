@@ -1,5 +1,5 @@
 ---
-// The names of the brands, and nothing more. index.astro leaves it out when there is none.
+// The names of the brands, and nothing more. index.astro leaves it out when there are fewer than two.
 import { mode, type Brand } from '../lib/catalog.ts';
 
 interface Props { brands: Brand[] }

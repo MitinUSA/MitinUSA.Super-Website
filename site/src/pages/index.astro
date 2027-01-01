@@ -14,6 +14,7 @@ import { COLLECTION_WALLS, invitation } from '../lib/home-walls.ts';
 
 const SENTENCE = 'MITIN imports snacks and drinks and supplies stores across the United States and Canada.';
 const COLLECTION = 'collection';
+const FEWEST_BRANDS = 2;
 
 const inOrder = <T extends Series | Product>(records: T[]) => visible(records, mode()).toSorted((a, b) => a.order - b.order);
 const series = inOrder<Series>((await getCollection('series')).map(({ data }) => data));
@@ -25,8 +26,9 @@ const categories = categoriesWithContent(series, products, mode());
 // A row of series the hero does not have, or a wall of another category.
 const hasCollection = homeRow(series, mode()).length > 0 || categories.some(category => category !== 'high-up');
 const showcase = showcaseSeries(series, mode(), heroes);
+const hasBrands = brands.length >= FEWEST_BRANDS;
 // "Skip the exhibit" leads to the first section there is below the room, or to its heading.
-const next = hasCollection ? COLLECTION : showcase ? 'showcase-title' : brands.length > 0 ? 'brands-title' : 'wholesale-title';
+const next = hasCollection ? COLLECTION : showcase ? 'showcase-title' : hasBrands ? 'brands-title' : 'wholesale-title';
 const [{ room, lettering } = {}] = heroes;
 ---
 <Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined}>
@@ -35,6 +37,6 @@ const [{ room, lettering } = {}] = heroes;
   </HeroRoom>
   {hasCollection && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} />}
   {showcase && <Showcase series={showcase} neighbours={[...Object.values(COLLECTION_WALLS), invitation(series, mode()).room]} />}
-  {brands.length > 0 && <BrandsSection brands={brands} />}
+  {hasBrands && <BrandsSection brands={brands} />}
   <WholesaleInvite series={series} />
 </Base>
