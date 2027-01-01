@@ -65,7 +65,7 @@ Every series and product also names its wall: `room` and `lettering` are the two
 - the two series in the pager at the foot of a series page;
 - two series that follow each other in the High Up row on Home, which leaves out the series of the hero.
 
-`tools/check-rooms.mjs` makes these lists as the pages do, once with everything, as in the preview, and once with only what is confirmed, as in the public build. So two records can become neighbours when they are confirmed and those between them are not. Every build stops if one of these rules is broken, and names the record, or both neighbours and the place.
+`tools/check-rooms.mjs` makes these lists as the pages do, once with everything, as in the preview, and once with only what is confirmed, as in the public build. So two records can become neighbours when they are confirmed and those between them are not. Every build stops if one of these rules is broken, and names the record, or both neighbours and the place. To put it right, give one of the two neighbours another wall (both `room` and `lettering`, from the table in `src/lib/palette.ts`), or confirm a record that stands between them.
 
 To make something public:
 
