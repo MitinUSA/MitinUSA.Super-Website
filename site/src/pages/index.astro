@@ -10,7 +10,7 @@ import Showcase from '../components/Showcase.astro';
 import WholesaleInvite from '../components/WholesaleInvite.astro';
 import Base from '../layouts/Base.astro';
 import { builtPages } from '../lib/built-pages.ts';
-import { categoriesWithContent, heroSeries, homeRow, mode, showcaseSeries, visible, type Product, type Series } from '../lib/catalog.ts';
+import { categoriesWithContent, hasCollection, heroSeries, mode, showcaseSeries, visible, type Product, type Series } from '../lib/catalog.ts';
 import { COLLECTION_WALLS, invitation } from '../lib/home-walls.ts';
 import { SENTENCE } from '../lib/nav.ts';
 import { companyData } from '../lib/search.ts';
@@ -27,18 +27,17 @@ const brands = shownBrands({ series, products, brands: (await getCollection('bra
 
 const heroes = heroSeries(series, mode());
 const categories = categoriesWithContent(series, products, mode());
-// A row of series the hero does not have, or a wall of another category.
-const hasCollection = homeRow(series, mode()).length > 0 || categories.some(category => category !== 'high-up');
+const withCollection = hasCollection(series, products, mode());
 const showcase = showcaseSeries(series, mode(), heroes);
 // "Skip the exhibit" leads to the first section there is below the room, or to its heading.
-const next = hasCollection ? COLLECTION : showcase ? 'showcase-title' : hasBrands ? 'brands-title' : 'wholesale-title';
+const next = withCollection ? COLLECTION : showcase ? 'showcase-title' : hasBrands ? 'brands-title' : 'wholesale-title';
 const [{ room, lettering } = {}] = heroes;
 ---
 <Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined} data={companyData(Astro.site?.href)}>
   <HeroRoom series={heroes} sentence={SENTENCE}>
     {heroes.length > 0 && <ExhibitScene series={heroes} sentence={SENTENCE} next={next} />}
   </HeroRoom>
-  {hasCollection && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} />}
+  {withCollection && <CollectionSection id={COLLECTION} categories={categories} series={series} products={products} />}
   {showcase && <Showcase series={showcase} neighbours={[...Object.values(COLLECTION_WALLS), invitation(series, mode()).room]} />}
   {hasBrands && <BrandsSection brands={brands} />}
   <WholesaleInvite series={series} />

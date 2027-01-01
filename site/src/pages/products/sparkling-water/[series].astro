@@ -6,7 +6,7 @@ import AddButton from '../../../components/AddButton.astro';
 import Room from '../../../components/Room.astro';
 import SeriesPager from '../../../components/SeriesPager.astro';
 import Base from '../../../layouts/Base.astro';
-import { designsHeading, mode, seriesPage, seriesState, usable, visible, type Series } from '../../../lib/catalog.ts';
+import { designsHeading, mode, pagePictures, seriesPage, visible, type Series } from '../../../lib/catalog.ts';
 import { partnerOf, wallStyle } from '../../../lib/palette.ts';
 import { pictureFile } from '../../../lib/picture-files.ts';
 import { seriesData } from '../../../lib/search.ts';
@@ -27,16 +27,14 @@ export async function getStaticPaths() {
 const { series, previous, next } = Astro.props;
 const { id, brand, name, designs, flavor, size, caseSize, room, lettering } = series;
 
-const pictures = usable(series.pictures, mode());
 // Without a stage the lineup photo is already on the first screen.
-const lineup = seriesState(series, mode()) === 'lineup' ? undefined : pictures.find(({ kind }) => kind === 'lineup');
-const carton = pictures.find(({ kind }) => kind === 'carton');
+const { lineup, carton } = pagePictures(series, mode());
 
 const description = [`${brand} sparkling water, ${name} series`, flavor && `${flavor.value} flavor`, size?.value]
   .filter(Boolean).join(', ');
 ---
 <Base title={`${name}, ${brand} sparkling water | MITIN`} description={`${description}.`} room={room && lettering ? { room, lettering } : undefined} data={seriesData(series)}>
-  <Room series={series} below={[lineup, carton].filter(picture => picture !== undefined)} />
+  <Room series={series} />
 
   {lineup && (
     <section class="lineup">

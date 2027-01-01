@@ -1,13 +1,18 @@
 // The page types the matrix and accessibility tests go through, and how a test looks at a whole page.
 import { readdirSync, readFileSync } from 'node:fs';
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { seriesState, type Product, type SeriesState, type Series } from '../../src/lib/catalog.ts';
+import { tileCans } from '../../src/lib/cans.ts';
+import {
+  heroSeries, seriesPage as seriesAddress, seriesState, smallPicture, toConfirm, visible, type Brand, type Picture, type Product, type SeriesState, type Series,
+} from '../../src/lib/catalog.ts';
+import { ADDRESS, pagesBuilt, type Content } from '../../src/lib/site-pages.ts';
+import type { Text } from '../../src/lib/texts.ts';
 
 // The first 3D frame is slow here: these machines draw WebGL without a graphics card.
 export const FIRST_FRAME = 45_000;
 
-/** The records of one kind: "series", "products" or "brands". */
+/** The records of one kind: "series", "products", "brands" or "texts". */
 export function records<T>(name: string): T[] {
   const folder = new URL(`../../src/content/${name}/`, import.meta.url);
   return readdirSync(folder).map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T);
@@ -22,7 +27,11 @@ export const roomColor = (page: Page) => page.evaluate(() => getComputedStyle(do
 /** How far the page can be scrolled sideways. */
 export const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-const series = orderedRecords<Series>('series');
+/** All of them, as site-pages.ts asks for them. */
+export const CONTENT: Content = {
+  series: orderedRecords<Series>('series'), products: orderedRecords<Product>('products'), brands: records<Brand>('brands'), texts: records<Text>('texts'),
+};
+const { series } = CONTENT;
 /** The first series of a state: every design cut out, only some, or a lineup photo alone. */
 export const seriesOf = (state: SeriesState) => series.find(item => seriesState(item, 'preview') === state)!;
 
@@ -55,12 +64,35 @@ export const PAGES: PageType[] = [
   seriesPage('lineup', false),
   { name: 'the style guide', address: 'styleguide/index.html' },
 ];
-/** The public build has these as long as no record is confirmed. */
+/**
+ * Every page the public build must have for the records as they are, and no other (design document 4.11). Each
+ * is named by its address.
+ */
 export const PUBLIC_PAGES: PageType[] = [
-  { name: 'Home', address: 'index.html' }, { name: 'Products', address: 'products/index.html' },
-  { name: 'Wholesale', address: 'wholesale/index.html' }, { name: 'Contact', address: 'contact/index.html' },
-  { name: 'Not found', address: '404.html' },
-];
+  { name: '/', can: heroSeries(series, 'public').length > 0 },
+  ...[...pagesBuilt(CONTENT, 'public')].map(page => ({ name: ADDRESS[page] })),
+  ...visible(series, 'public').flatMap(item => {
+    const name = seriesAddress(item, 'public');
+    return name ? [{ name, can: seriesState(item, 'public') !== 'lineup' }] : [];
+  }),
+  { name: '/404.html' },
+].map(page => ({ ...page, address: page.name.slice(1).replace(/(^|\/)$/, '$1index.html') }));
+
+/** Whether the preview says "to confirm" where these stand. */
+export const waits = (shown: Parameters<typeof toConfirm>[0]) => toConfirm(shown, 'preview');
+/** The pictures on the card of a series or a product in the preview. */
+export const cardPictures = (item: Series | Product): Picture[] => item.category === 'high-up'
+  ? tileCans(item, 'preview').map(({ picture }) => picture) : [smallPicture(item, 'preview')].filter(picture => picture !== undefined);
+const TAG = 'to confirm';
+/** This place says "to confirm" once, where it can be seen, when something that stands there waits, and else not at all. */
+export async function expectTag(place: Locator, shown: Parameters<typeof toConfirm>[0]): Promise<void> {
+  const tag = place.getByText(TAG, { exact: true });
+  await expect(tag).toHaveCount(waits(shown) ? 1 : 0);
+  if (waits(shown)) await expect(tag).toBeVisible();
+}
+/** How often each of these places says it where it can be seen. */
+export const tagsIn = (places: Locator) => places.evaluateAll((all, words) => all.map(place =>
+  [...place.querySelectorAll('.to-confirm')].filter(tag => tag.checkVisibility() && tag.textContent === words).length), TAG);
 
 export async function open(page: Page, { address, buyers }: PageType, base = ''): Promise<void> {
   if (buyers) await page.addInitScript(() => sessionStorage.setItem('mitin.catalog-view', 'rows'));

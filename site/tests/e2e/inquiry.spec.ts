@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
-import type { Product, Series } from '../../src/lib/catalog.ts';
-import { records, tooLow } from './pages.ts';
+import { smallPicture, type Product, type Series } from '../../src/lib/catalog.ts';
+import { expectTag, records, tooLow } from './pages.ts';
 
 const KEY = 'mitin.inquiry.v1';
 const NOT_SAVING = 'Your browser is not saving the list. It is kept until you close or reload the site.';
@@ -49,7 +49,8 @@ test('an added series is counted on another page and after a reload, and Remove 
   await expect(lines(page)).toHaveCount(1);
   await expect(lines(page)).toContainText('Hangyodon');
   await expect(lines(page)).toContainText('Sparkling water series');
-  await expect(lines(page).getByText('to confirm', { exact: true })).toBeVisible();
+  const hangyodon = records<Series>('series').find(({ id }) => id === 'hangyodon')!;
+  await expectTag(lines(page), [hangyodon, smallPicture(hangyodon, 'preview')!]);
   await drawer(page).getByRole('button', { name: 'Remove Hangyodon' }).click();
   await expect(count(page)).toHaveText('0');
   await expect(drawer(page).getByText('Nothing collected yet.', { exact: true })).toBeVisible();

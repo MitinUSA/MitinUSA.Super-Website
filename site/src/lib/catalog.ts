@@ -122,6 +122,20 @@ export function designPictures(s: Series, mode: BuildMode): Picture[] {
   return designNumbers(s, mode).map(design => designView(s, design, mode)!.picture);
 }
 
+/**
+ * What a series' own page shows. `photo`: the lineup photo on the first screen of a series without a cut-out.
+ * `lineup` and `carton`: the pictures further down. `all`: every picture on the page, those of the designs too.
+ */
+export function pagePictures(s: Series, mode: BuildMode): { photo?: Picture; lineup?: Picture; carton?: Picture; all: Picture[] } {
+  const first = (wanted: PictureKind) => usable(s.pictures, mode).find(({ kind }) => kind === wanted);
+  const [lineup, carton] = [first('lineup'), first('carton')];
+  return {
+    ...(seriesState(s, mode) === 'lineup' ? { photo: lineup } : { lineup }),
+    carton,
+    all: [...new Set([...designPictures(s, mode), lineup, carton])].filter(picture => picture !== undefined),
+  };
+}
+
 /** The series the hero can switch between: every design cut out, and a room to stand in. */
 export function heroSeries(all: Series[], mode: BuildMode): Series[] {
   return byOrder(visible(all, mode))
@@ -208,6 +222,10 @@ export function categoriesWithContent(series: Series[], products: Product[], mod
   const shown = new Set(visible([...series, ...products], mode).map(({ category }) => category));
   return (['high-up', 'kitkat', 'ramen'] as const).filter(category => shown.has(category));
 }
+
+/** Whether Home has its collection: a row of series the hero does not have, or a wall of another category. */
+export const hasCollection = (series: Series[], products: Product[], mode: BuildMode): boolean =>
+  homeRow(series, mode).length > 0 || categoriesWithContent(series, products, mode).some(category => category !== 'high-up');
 
 export interface Group { id: string; title: string; items: (Series | Product)[] }
 

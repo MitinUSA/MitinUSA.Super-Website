@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
+import { designPictures, hasCollection, heroSeries, seriesState, showcaseSeries, smallPicture, visible, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
+import { invitation } from '../../src/lib/home-walls.ts';
 import { hasTail, widest } from '../../src/lib/lettering.ts';
 import { partnerOf, wallOf as wallOfRoom } from '../../src/lib/palette.ts';
-import { LEAST_DOTS, NARROW_WINDOW, PHONES, excused, lastLine, records, rgb, roomColor, scrollThrough, sharpness, sideways, tile, tooSoft } from './pages.ts';
+import { pagesBuilt } from '../../src/lib/site-pages.ts';
+import { CONTENT, LEAST_DOTS, NARROW_WINDOW, PHONES, cardPictures, excused, expectTag, lastLine, records, rgb, roomColor, scrollThrough, sharpness, sideways, tagsIn, tile, tooSoft, waits } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -20,6 +22,9 @@ const products = records<Product>('products').sort((a, b) => a.order - b.order);
 const brands = records<Brand>('brands');
 const shownCans = showcaseSeries(series, 'preview', heroes)!;
 const tiles = series.filter(item => !heroes.includes(item) && seriesState(item, 'preview') !== 'none').slice(0, 6);
+
+/** What the label of a series in the hero, and the showcase, stand for: the series and the picture of each design. */
+const withDesigns = (item: Series) => [item, ...designPictures(item, 'preview')];
 
 const open = (page: Page) => page.goto('index.html');
 const headline = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -64,7 +69,7 @@ test.describe('the hero', () => {
     await expect(still(page)).toHaveAttribute('fetchpriority', 'high');
     await expect(thumbs(page)).toHaveCount(first.designs!);
     await expect(label(page)).toContainText(first.flavor!.value);
-    await expect(label(page).getByText('to confirm', { exact: true })).toBeVisible();
+    await expectTag(label(page), withDesigns(first));
   });
 
   test('the facts are the ones on record, without the brand and the series, which stand above them', async ({ page }) => {
@@ -678,12 +683,13 @@ test.describe('the first screen', () => {
       await page.setViewportSize({ width, height });
       await open(page);
       await page.evaluate(() => document.fonts.ready);
-      const apart = async (name: string) => {
+      const apart = async (item: Series, name = item.name) => {
         const [title, link, flavor] = [label(page).locator('.series-name'), label(page).getByRole('link', { name: 'See this series' }), label(page).locator('[data-fact="flavor"] dd')];
         const [letters, linked] = [await words(title), await words(link)];
         expect(cross(letters, linked), `${name} and the link`).toBe(false);
         expect(letters.right, name).toBeLessThanOrEqual(width);
-        for (const below of [flavor, label(page).getByText('to confirm', { exact: true })]) {
+        await expectTag(label(page), withDesigns(item));
+        for (const below of [flavor, ...(waits(withDesigns(item)) ? [label(page).getByText('to confirm', { exact: true })] : [])]) {
           expect((await box(below)).top, `${name}: the flavor's line is under the link`).toBeGreaterThanOrEqual(linked.bottom - 1);
         }
         expect(cross(await box(label(page)), await box(switcher(page))), `${name}: the label and the dots`).toBe(false);
@@ -692,13 +698,13 @@ test.describe('the first screen', () => {
       for (const item of heroes) {
         await choice(page, item).click();
         await expect(label(page)).toContainText(item.name);
-        await apart(item.name);
+        await apart(item);
       }
       expect(longest).toBe('Hello Kitty 50th Anniversary');
       // As the build writes it when this series is in the hero.
       await label(page).locator('.series-name').evaluate((el, name) => { el.textContent = name; }, longest);
       await page.locator('[data-home]').evaluate((el: HTMLElement, value) => el.style.setProperty('--widest', value), widest([longest]).toFixed(2));
-      await apart(longest);
+      await apart(last, longest);
       const parts = [await box(still(page)), await box(stage(page).locator('.controls')), await box(switcher(page)), await box(label(page)), await box(actions(page))];
       for (const [i, part] of parts.entries()) if (i > 0) expect(part.top, `part ${i + 1} is below the one before`).toBeGreaterThanOrEqual(parts[i - 1]!.bottom - 1);
       expect(parts.at(-1)!.bottom).toBeLessThanOrEqual((await box(page.locator('[data-pin]'))).bottom + .5);
@@ -757,7 +763,7 @@ test.describe('the sections below', () => {
     for (const { id, name } of tiles) {
       await expect(rail(page).getByRole('link', { name, exact: true })).toHaveAttribute('href', new RegExp(`products/sparkling-water/${id}/`));
     }
-    await expect(rail(page).getByText('to confirm', { exact: true })).toHaveCount(tiles.length);
+    expect(await tagsIn(rail(page).getByRole('listitem'))).toEqual(tiles.map(item => Number(waits([item, ...cardPictures(item)]))));
     const at = () => rail(page).evaluate(el => el.scrollLeft);
     const previous = collection(page).getByRole('button', { name: 'Previous series' });
     const next = collection(page).getByRole('button', { name: 'Next series' });
@@ -790,9 +796,12 @@ test.describe('the sections below', () => {
       expect(count).toBeGreaterThanOrEqual(2);
       expect(count).toBeLessThanOrEqual(3);
       const names = await pictures.evaluateAll(all => all.map(img => (img as HTMLImageElement).alt));
-      await expect(wall.locator('.names li')).toContainText(names);
-      for (const shown of names) expect(products.some(product => product.name === shown && product.category === id), shown).toBe(true);
-      await expect(wall.getByText('to confirm', { exact: true })).toHaveCount(count);
+      // Each name stands there alone, or with "to confirm".
+      await expect(wall.locator('.names li')).toHaveText(names.map(shown => {
+        const product = products.find(product => product.name === shown && product.category === id)!;
+        expect(product, shown).toBeDefined();
+        return waits([product, smallPicture(product, 'preview')!]) ? `${shown} to confirm` : shown;
+      }));
     }
     await collection(page).getByRole('link', { name: 'Ramen' }).click();
     await expect(headline(page)).toHaveText('Ramen');
@@ -872,7 +881,7 @@ test.describe('the sections below', () => {
     }
     expect(new Set(walls).size, 'every design has a wall of its own').toBe(walls.length);
     for (const { label, value } of wallFacts(shownCans)) await expect(showcase(page).locator(`[data-fact="${label.toLowerCase()}"] dd`)).toHaveText(value);
-    await expect(showcase(page).getByText('to confirm', { exact: true })).toHaveCount(1);
+    await expectTag(showcase(page), withDesigns(shownCans));
     await expect(showcase(page).getByRole('link', { name: 'See this series' })).toHaveAttribute('href', new RegExp(shownCans.id));
     await showcase(page).getByRole('button', { name: `Add to inquiry list: ${shownCans.name}` }).click();
     await expect(page.locator('header [data-inquiry-count]')).toHaveText('1');
@@ -936,8 +945,11 @@ test.describe('the sections below', () => {
   test('brands and the wholesale invitation say what their records say', async ({ page }) => {
     await open(page);
     await expect(brandsSection(page).getByRole('listitem')).toHaveCount(brands.length);
-    for (const { name } of brands) await expect(brandsSection(page).getByText(name, { exact: true })).toBeVisible();
-    await expect(brandsSection(page).getByText('to confirm', { exact: true })).toHaveCount(brands.length);
+    for (const brand of brands) {
+      const entry = brandsSection(page).getByRole('listitem').filter({ has: page.getByText(brand.name, { exact: true }) });
+      await expect(entry).toBeVisible();
+      await expectTag(entry, [brand]);
+    }
     const boxed = series.find(item => item.pictures.some(({ kind }) => kind === 'carton'))!;
     const caption = wholesale(page).locator('figcaption');
     await expect(caption).toContainText([boxed.brand, boxed.name].join(' '));
@@ -992,7 +1004,7 @@ test.describe('the sections below', () => {
   });
 });
 
-test('the public Home has its words and the invitation, and nothing that waits for the owner', async () => {
+test('the public Home has its words and the invitation, each section the records call for, and nothing that waits for the owner', async () => {
   const html = readFileSync(new URL('../../dist/site/index.html', import.meta.url), 'utf8');
   expect(html).toMatch(/<h1[^>]*>\s*<span[^>]*>MEETING<\/span>\s*<span[^>]*>HAPPINESS!<\/span>/);
   const [hero] = html.match(/<section[^>]*data-home[\s\S]*?<\/section>/)!;
@@ -1000,10 +1012,23 @@ test('the public Home has its words and the invitation, and nothing that waits f
   expect(hero).toMatch(/<a[^>]*href="[^"]*products\/[^"]*"[^>]*>Browse the range<\/a>/);
   expect(html).toContain('Bring the collection to your shelves.');
   expect(html).not.toContain('to confirm');
-  test.skip([...series, ...products].some(({ status }) => status === 'confirmed'), 'a record is confirmed now');
-  expect(html).toMatch(/<html[^>]*style="--room:#FFFFFF;/);
-  for (const part of ['data-choose-series', 'data-stage', 'data-exhibit', 'data-skip-scene', 'id="collection"', 'data-showcase', '>Brands<', '<figure']) expect(html, part).not.toContain(part);
-  for (const { name } of [...series, ...products]) expect(html, name).not.toContain(name);
+  const shown = heroSeries(series, 'public');
+  expect(html).toMatch(new RegExp(`<html[^>]*style="--room:${shown[0]?.room ?? '#FFFFFF'};`));
+  for (const [part, there] of [
+    ['data-stage', shown.length > 0], ['data-exhibit', shown.length > 0], ['data-skip-scene', shown.length > 0],
+    // One series needs no switcher.
+    ['data-choose-series', shown.length > 1],
+    ['id="collection"', hasCollection(series, products, 'public')],
+    ['data-showcase', showcaseSeries(series, 'public', shown) !== null],
+    // The section and the entry in the menus.
+    ['>Brands<', pagesBuilt(CONTENT, 'public').has('brands')],
+    ['<figure', invitation(visible(series, 'public'), 'public').boxed !== undefined],
+  ] as const) expect(html.includes(part), part).toBe(there);
+  // The longest first: "Transformers Ukiyoe" is not the series "Transformers".
+  const all = [...series, ...products].sort((a, b) => b.name.length - a.name.length);
+  const inOneLine = html.replace(/<\/span>\s*<span[^>]*>/g, ' ');   // a long name stands in two
+  const named = new Set(inOneLine.match(new RegExp(all.map(({ name }) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')));
+  expect(all.filter(({ name, status }) => status === 'hold' && named.has(name)).map(({ name }) => name)).toEqual([]);
 });
 
 test.describe('without scripts', () => {

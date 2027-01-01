@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
   seriesPage,
-  cardFacts, catalogGroups, categoriesWithContent, countText, designNumbers, designsHeading, designView, exhibitCaptions, groupId, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, toConfirm, usable, visible, wallFacts,
-  type Picture, type PictureKind, type PictureStatus, type Product, type Series,
+  cardFacts, catalogGroups, categoriesWithContent, countText, designNumbers, designsHeading, designView, exhibitCaptions, groupId, hasCollection, heroSeries, mode, pagePictures, seriesState, showcaseSeries, showsOrigin, smallPicture, toConfirm, usable, visible, wallFacts,
+  type BuildMode, type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
 const picture = (kind: PictureKind, file: string, design?: number, status: PictureStatus = 'hold'): Picture =>
   ({ file, kind, status, width: 380, height: 690, alt: file, design });
 
-/** A High Up series with everything on hold, as in the real records today. */
+/** A High Up series with everything on hold. */
 function series({ cutouts = [], lineup = false, ...fields }: Partial<Series> & { cutouts?: number[]; lineup?: boolean }): Series {
   const id = fields.id ?? 'test';
   const pictures = cutouts.map(design => picture('cutout', `cans/${id}-${design}.webp`, design));
@@ -176,6 +176,31 @@ test('the heading above all designs says how many there are, when that is known'
   assert.equal(designsHeading(undefined), 'All designs');
   assert.equal(designsHeading(1), 'The design');
   assert.deepEqual([2, 3, 4].map(designsHeading), ['All two designs', 'All three designs', 'All four designs']);
+});
+
+test('a series page shows its designs, the lineup photo and the carton, and without a cut-out the photo comes first', () => {
+  const carton = picture('carton', 'cartons/a.webp');
+  const shown = (s: Series, mode: BuildMode = 'preview') => {
+    const { photo, lineup, carton, all } = pagePictures(s, mode);
+    return { photo: photo?.file, lineup: lineup?.file, carton: carton?.file, all: all.map(({ file }) => file) };
+  };
+  // Design 2 is a part of the lineup photo, which is counted once.
+  const some = series({ designs: 2, cutouts: [1], lineup: true });
+  assert.deepEqual(shown({ ...some, pictures: [...some.pictures, carton] }),
+    { photo: undefined, lineup: 'lineups/test.webp', carton: 'cartons/a.webp', all: ['cans/test-1.webp', 'lineups/test.webp', 'cartons/a.webp'] });
+  assert.deepEqual(shown(series({ lineup: true })), { photo: 'lineups/test.webp', lineup: undefined, carton: undefined, all: ['lineups/test.webp'] });
+  // A cut-out nobody may see is not on the page.
+  assert.deepEqual(shown({ ...some, pictures: [...some.pictures.map(one => one.kind === 'lineup' ? { ...one, status: 'cleared' as const } : one), carton] }, 'public'),
+    { photo: 'lineups/test.webp', lineup: undefined, carton: undefined, all: ['lineups/test.webp'] });
+});
+
+test('Home has its collection with a product to show, or with a series the hero does not have', () => {
+  const full = series({ designs: 1, cutouts: [1], ...colors });
+  assert.equal(hasCollection([], [], 'preview'), false);
+  assert.equal(hasCollection([full], [], 'preview'), false, 'the hero has it');
+  assert.equal(hasCollection([full, series({ id: 'b', lineup: true })], [], 'preview'), true);
+  assert.equal(hasCollection([full], [product('ramen')], 'preview'), true);
+  assert.equal(hasCollection([full], [product('ramen')], 'public'), false);
 });
 
 test('categories with content come in a fixed order', () => {

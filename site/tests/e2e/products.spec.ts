@@ -1,17 +1,21 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import { catalogGroups, countText, seriesState, type Product, type Series } from '../../src/lib/catalog.ts';
+import { catalogGroups, countText, seriesState, smallPicture, visible, type Product, type Series } from '../../src/lib/catalog.ts';
 import cans from '../../src/data/cans.json' with { type: 'json' };
 import lineups from '../../src/data/lineups.json' with { type: 'json' };
 import { wallOf } from '../../src/lib/palette.ts';
-import { LEAST_DOTS, NARROW_WINDOW, PHONES, excused, orderedRecords, rgb, roomColor, scrollThrough, seriesOf, sharpness, sideways, tile, tooSoft } from './pages.ts';
+import { LEAST_DOTS, NARROW_WINDOW, PHONES, cardPictures, excused, orderedRecords, rgb, roomColor, scrollThrough, seriesOf, sharpness, sideways, tagsIn, tile, tooSoft, waits } from './pages.ts';
 
 // The records themselves say what the page must show, so that a corrected fact breaks no test.
 const series = orderedRecords<Series>('series');
 const products = orderedRecords<Product>('products');
 const kitkat = products.filter(({ category }) => category === 'kitkat');
 const ramen = products.filter(({ category }) => category === 'ramen');
+/** What the preview lists, in the order of the page. */
+const listed = [...series, ...kitkat, ...ramen];
+/** Whether the row of an item says "to confirm": it shows one small picture. */
+const rowWaits = (item: Series | Product) => waits([item, smallPicture(item, 'preview')!]);
 const has = (item: Series | Product, kind: string) => item.pictures.some(picture => picture.kind === kind);
 
 const open = (page: Page, hash = '') => page.goto(`products/index.html${hash}`);
@@ -328,15 +332,13 @@ test('Back from a series returns to the same page and view, at the same place', 
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, -1);
 });
 
-test('every card and row says once that it is to be confirmed', async ({ page }) => {
+test('a card and a row say "to confirm" once when the record or a picture they show waits, and else not at all', async ({ page }) => {
   await open(page);
   for (const name of ['Explore', 'Buyer list']) {
     await view(page, name).click();
     const items = (name === 'Explore' ? cards(page) : rows(page)).filter({ visible: true });
-    await expect(items).toHaveCount(series.length + products.length);
-    const tags = await items.evaluateAll(all => all.map(item =>
-      [...item.querySelectorAll<HTMLElement>('.to-confirm')].filter(tag => tag.checkVisibility() && tag.textContent === 'to confirm').length));
-    expect(tags).toEqual(tags.map(() => 1));
+    await expect(items).toHaveCount(listed.length);
+    expect(await tagsIn(items)).toEqual(listed.map(item => Number(name === 'Explore' ? waits([item, ...cardPictures(item)]) : rowWaits(item))));
   }
 });
 
@@ -359,11 +361,15 @@ for (const address of ADDRESSES) test(`nothing is wider than the window on ${add
   }
 });
 
-test('in the buyer list no text lies on other text', async ({ page }) => {
+test('in the buyer list "to confirm" does not lie on the name', async ({ page }) => {
+  const count = listed.filter(rowWaits).length;
+  test.skip(count === 0, 'no row says "to confirm" with these records; the trial preview has rows that do (tests/fixture/confirmed.test.ts)');
   await open(page);
   await view(page, 'Buyer list').click();
   await page.evaluate(() => document.fonts.ready);
-  expect(await rows(page).evaluateAll(all => all.filter(row => {
+  const tagged = rows(page).filter({ has: page.locator('.to-confirm') });
+  await expect(tagged).toHaveCount(count);
+  expect(await tagged.evaluateAll(all => all.filter(row => {
     const range = document.createRange();
     range.selectNodeContents(row.querySelector('.name > :first-child')!);
     const tag = row.querySelector('.to-confirm')!.getBoundingClientRect();
@@ -518,15 +524,20 @@ test.describe('scripts off', () => {
   });
 });
 
-test('the public build shows only what is confirmed: today a sentence and how to write to us', () => {
+test('the public catalog lists exactly what is confirmed, and with nothing confirmed it is a sentence and how to write to us', () => {
   test.skip(test.info().project.name !== 'desktop', 'about files, not a window');
   const html = readFileSync(new URL('../../dist/site/products/index.html', import.meta.url), 'utf8');
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   expect(html).toContain('<title>The catalog | MITIN</title>');
   expect(html).not.toContain('to confirm');
-  test.skip([...series, ...products].some(({ status }) => status === 'confirmed'), 'a record is confirmed now');
-  expect(main).toContain('The catalog is being prepared. Write to us to ask about the current range.');
-  expect(main).toContain('Write to us</h2>');
-  expect(main).not.toMatch(/role="group"|data-shown|class="tabs"|class="card|<table|<img/);
-  expect(main).not.toMatch(/High Up|KitKat|[Rr]amen/);
+  const shown = visible<Series | Product>(listed, 'public');
+  const says = (words: string | RegExp, when: boolean) => when ? expect(main).toMatch(words) : expect(main).not.toMatch(words);
+  says('The catalog is being prepared. Write to us to ask about the current range.', shown.length === 0);
+  says('Write to us</h2>', shown.length === 0);
+  for (const part of ['role="group"', 'data-shown', 'class="tabs"', 'class="card', '<table']) says(part, shown.length > 0);
+  says('<img', shown.some(item => smallPicture(item, 'public')));
+  for (const [words, category] of [[/High Up/, 'high-up'], [/KitKat/, 'kitkat'], [/[Rr]amen/, 'ramen']] as const) says(words, shown.some(item => item.category === category));
+  // Each once as a card and once as a row.
+  const buttons = [...main.matchAll(/data-add="([^"]*)"/g)].map(([, id]) => id);
+  expect(buttons.sort()).toEqual(shown.flatMap(({ id }) => [id, id]).sort());
 });

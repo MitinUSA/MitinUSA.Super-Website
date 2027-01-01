@@ -10,21 +10,31 @@ const site = fileURLToPath(new URL('../../', import.meta.url));
 
 type Change = (text: string) => string;
 
-/** Runs a check on a copy of the real records in which one file has been changed. */
+/**
+ * Runs a check on a copy of the real records in which one file has been changed. Everything else waits, so that
+ * the public build has no neighbours of its own and the test stays the same when the owner confirms something.
+ */
 const check = (tool: string, file: string, change: Change) => checkAll(tool, { [file]: change });
 /** The same with a change for each file named. */
 function checkAll(tool: string, changes: Record<string, Change>) {
   const folder = mkdtempSync(path.join(tmpdir(), 'mitin-records-'));
   try {
     cpSync(path.join(site, 'src/content'), folder, { recursive: true });
+    for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.json'))) {
+      writeFileSync(path.join(folder, file), wait(readFileSync(path.join(folder, file), 'utf8')));
+    }
     for (const [file, change] of Object.entries(changes)) {
       writeFileSync(path.join(folder, file), change(readFileSync(path.join(folder, file), 'utf8')));
     }
-    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(site, 'tools', tool)], { encoding: 'utf8', env: { ...process.env, CONTENT_DIR: folder } });
-    return { status, stdout, errors: stderr.trim().split('\n') };
+    return run(tool, folder);
   } finally {
     rmSync(folder, { recursive: true });
   }
+}
+/** Runs a check on a folder of records. */
+function run(tool: string, folder: string) {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(site, 'tools', tool)], { encoding: 'utf8', env: { ...process.env, CONTENT_DIR: folder } });
+  return { status, stdout, errors: stderr.trim().split('\n') };
 }
 /** Changes the record itself. */
 const edit = (change: (record: any) => void) => (text: string) => {
@@ -32,11 +42,17 @@ const edit = (change: (record: any) => void) => (text: string) => {
   change(record);
   return JSON.stringify(record);
 };
+const wait = edit(record => {
+  record.status = 'hold';
+  for (const picture of record.pictures ?? []) picture.status = 'hold';
+});
 const HANGYODON = 'series/hangyodon.json';
 
 test('the records as they are pass both checks', () => {
-  assert.equal(check('check-content.mjs', HANGYODON, text => text).stdout.trim(), 'content ok');
-  assert.equal(check('check-rooms.mjs', HANGYODON, text => text).stdout.trim(), 'rooms ok');
+  for (const [tool, says] of [['check-content.mjs', 'content ok'], ['check-rooms.mjs', 'rooms ok']] as const) {
+    const { stdout, errors } = run(tool, path.join(site, 'src/content'));
+    assert.equal(stdout.trim(), says, errors.join('\n'));
+  }
 });
 
 /** The records of one kind in the order the site lists them, with their files. */
@@ -144,12 +160,11 @@ test("check-rooms.mjs: two series that only the hero's stands between are neighb
 
 /**
  * Runs check-rooms.mjs with only the series named confirmed, each with the kinds of its pictures that are
- * cleared. Everything else waits, so that the test stays the same when the owner confirms the real records.
+ * cleared.
  */
-const roomsWith = (confirmed: Record<string, string[]>) => checkAll('check-rooms.mjs', Object.fromEntries(listed('series').map(({ file }) => [file, edit(record => {
-  const cleared = confirmed[record.id];
-  record.status = cleared ? 'confirmed' : 'hold';
-  for (const picture of record.pictures) picture.status = cleared?.includes(picture.kind) ? 'cleared' : 'hold';
+const roomsWith = (confirmed: Record<string, string[]>) => checkAll('check-rooms.mjs', Object.fromEntries(Object.entries(confirmed).map(([id, cleared]) => [`series/${id}.json`, edit(record => {
+  record.status = 'confirmed';
+  for (const picture of record.pictures) if (cleared.includes(picture.kind)) picture.status = 'cleared';
 })])));
 
 test('check-rooms.mjs: two confirmed records are neighbours in the public build when those between them are on hold', () => {

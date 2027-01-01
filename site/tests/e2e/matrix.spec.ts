@@ -1,5 +1,7 @@
 // Every page type in every window size: nothing breaks, nothing leaves the site, nothing is wider than the
 // window or too low to press, and nothing jumps.
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
@@ -69,9 +71,16 @@ for (const type of PAGES) {
 
 test.describe('the public build', () => {
   let site: Awaited<ReturnType<typeof serve>>;
-  test.beforeAll(async () => { site = await serve(fileURLToPath(new URL('../../dist/site', import.meta.url))); });
+  const folder = fileURLToPath(new URL('../../dist/site', import.meta.url));
+  test.beforeAll(async () => { site = await serve(folder); });
   test.afterAll(() => site.stop());
   test.beforeEach(({}, { project }) => test.skip(!['desktop', 'phone'].includes(project.name), 'desktop and phone are enough'));
+
+  test('has exactly the pages that the records call for', ({}, { project }) => {
+    test.skip(project.name !== 'desktop', 'about files, not a window');
+    const written = readdirSync(folder, { recursive: true, encoding: 'utf8' }).map(file => file.split(path.sep).join('/')).filter(file => file.endsWith('.html'));
+    expect(written.sort()).toEqual(PUBLIC_PAGES.map(({ address }) => address).sort());
+  });
 
   for (const type of PUBLIC_PAGES) {
     test(`${type.name} is sound`, ({ page }) => check(page, type, site.url));

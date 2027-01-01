@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { toConfirm, wallFacts, type Series } from '../../src/lib/catalog.ts';
+import { pagePictures, seriesPage, visible, wallFacts, type Series } from '../../src/lib/catalog.ts';
 import { partnerOf, wallOf } from '../../src/lib/palette.ts';
 import { hasTail } from '../../src/lib/lettering.ts';
-import { lastLine, orderedRecords, rgb, roomColor, seriesOf, sideways } from './pages.ts';
+import { expectTag, lastLine, orderedRecords, rgb, roomColor, seriesOf, sideways } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -99,9 +99,8 @@ for (const state of STATES) {
     const others = wallFacts(series).filter(({ label }) => label !== 'Flavor');
     expect(await labels(page)).toEqual(others.map(({ label }) => label));
     await expect(facts(page).locator('dd')).toHaveText(others.map(({ value }) => value));
-    // Once on the whole page, and that is with the facts.
-    await expect(page.locator('main').getByText('to confirm', { exact: true })).toHaveCount(1);
-    await expect(facts(page).getByText('to confirm', { exact: true })).toBeVisible();
+    // At most once on the whole page, and that is with the facts.
+    for (const place of [page.locator('main'), facts(page)]) await expectTag(place, [series, ...pagePictures(series, 'preview').all]);
     const grounds = await room(page).locator('.who, .about, .facts, .facts dl').evaluateAll(all => all.map(el => {
       const { backgroundColor, backgroundImage, borderStyle } = getComputedStyle(el);
       return `${backgroundColor} ${backgroundImage} ${borderStyle}`;
@@ -438,18 +437,18 @@ test('every series has a page that opens clean and fits a small phone', async ({
     expect(await sideways(page), series.id).toBeLessThanOrEqual(0);
     // The room cuts off what runs out of it, so a name that is too long would not make the page wider.
     await expectNameInside(page, series.id);
-    await expect(page.locator('main').getByText('to confirm', { exact: true }), series.id).toHaveCount(toConfirm([series, ...series.pictures], 'preview') ? 1 : 0);
+    await expectTag(page.locator('main'), [series, ...pagePictures(series, 'preview').all]);
     expect(errors, series.id).toEqual([]);
   }
 });
 
-test('the public build has no page for a series on hold', () => {
+test('the public build has a page for each confirmed series with a cleared picture, and none for a series on hold', () => {
   test.skip(test.info().project.name !== 'desktop', 'about files, not a window');
-  for (const { id, status } of records) {
-    const file = new URL(`../../dist/site/products/sparkling-water/${id}/index.html`, import.meta.url);
-    if (status === 'hold') expect(existsSync(file), id).toBe(false);
+  const shown = visible(records, 'public');
+  for (const series of records) {
+    const file = new URL(`../../dist/site/products/sparkling-water/${series.id}/index.html`, import.meta.url);
+    expect(existsSync(file), series.id).toBe(shown.includes(series) && seriesPage(series, 'public') !== undefined);
   }
-  if (records.every(({ status }) => status === 'hold')) {
-    expect(existsSync(new URL('../../dist/site/products/sparkling-water', import.meta.url))).toBe(false);
-  }
+  // Not even an empty folder.
+  expect(existsSync(new URL('../../dist/site/products/sparkling-water', import.meta.url))).toBe(shown.length > 0);
 });
