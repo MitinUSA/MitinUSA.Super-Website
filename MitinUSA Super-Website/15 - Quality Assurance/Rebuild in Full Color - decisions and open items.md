@@ -48,6 +48,7 @@ This note has three lists:
 - A test now checks the color of the keyboard outline on the footer and the preview strip.
 - A test now fails if a new group photo does not suit the equal columns that the series pages cut it into.
 - Leftovers of the old label box in the code and in test names were removed, and color values written twice now come from the one table.
+- Noted early and gone by the end: at 960 px wide in a tall window the can on Home was a little smaller than aimed for (54.8% of the height against 56%). The reviewer of the whole rebuild found it put right by the later tasks.
 
 **Still open, on purpose**
 
