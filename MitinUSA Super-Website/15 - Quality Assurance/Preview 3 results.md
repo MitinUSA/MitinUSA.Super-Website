@@ -82,3 +82,10 @@ The limits listed for previews 1 and 2 still hold. Every decision the director t
 - **A visitor without an email app** gets nothing from "Open in my email app". "Copy the text" and the written address are there for that case.
 - "Products" is not marked in the top bar while a category or series page is open.
 - The two group photos of the Marvel series look soft, and the KitKat pictures are advertising squares, not clean pack pictures.
+
+## Since preview 3 was handed over
+
+The pages of preview 3 are unchanged for the owner, with one exception: on ten combinations of series page and window size the series name used to jump while the page loaded, and no longer does. The loaded pages are identical, pixel for pixel.
+
+The tests have grown since: 257 tests of the rules and tools, 27 on trial builds, 1,958 in a browser, and the whole run takes about 25 minutes. What was done and why: [[Rehearsal of the first confirmation]].
+

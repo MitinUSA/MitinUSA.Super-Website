@@ -22,7 +22,7 @@ Read first: `site/README.md`, section "The content"; `docs/superpowers/specs/202
 
 1. Find the record. All are JSON files in `site/src/content/`: `series/`, `products/`, `brands/`, `texts/`. `site/src/content.config.ts` lists the allowed fields and refuses unknown ones.
 2. Check the source. In series and products each of `flavor`, `size`, `caseSize` and `origin` is a pair of `value` and `source`. A text has its own `source`. No source, no fact: leave the field out. Keep every spelling as it is until it is verified, for example "Vita Jalkton".
-3. Before a first confirmation, read "To do before the owner confirms the first product" in `MitinUSA Super-Website/15 - Quality Assurance/Stage 2 - decisions and open items.md`, and do what it lists: some tests are written for a site with nothing confirmed and must follow the first confirmation. Read `03 - Product Catalog/Products on hold.md` and `04 - Brand Assets/Permissions and red flags.md` in the vault too (only on the project machine, not in git).
+3. Before a first confirmation, read `MitinUSA Super-Website/15 - Quality Assurance/Rehearsal of the first confirmation.md`: that day was rehearsed, and the note says what it showed. Read `03 - Product Catalog/Products on hold.md` and `04 - Brand Assets/Permissions and red flags.md` in the vault too (only on the project machine, not in git).
 4. Write the owner's exact words, with the date and what they cover, in `MitinUSA Super-Website/14 - Decisions and Questions/Decision log.md` (not in git). Do this before you change a status.
 5. Change only what those words cover. These are separate switches:
    - the record: `status` from `hold` to `confirmed`;
@@ -45,7 +45,7 @@ Read first: `site/README.md`, section "The content"; `docs/superpowers/specs/202
    ```
 
    Then open `http://localhost:8871/`.
-8. If the public build now has a new page, add it to `PUBLIC_PAGES` in `site/tests/e2e/pages.ts`. Then run `npm test` in the background. It must end with exit code 0.
+8. Run `npm test` in the background. It must end with exit code 0. The tests work out what they expect from the records, so a change of status alone needs no test to be edited. If one fails, look for the fault in the site or the record, not in the test.
 
 ## Pass or fail
 

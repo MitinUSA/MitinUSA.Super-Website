@@ -100,6 +100,16 @@ In the order they were taken. "If wrong" says what it would cost to change.
 33. **Four places in the preview still show a picture without a tag, also when it is on hold:** the doors to the neighbouring series at the foot of a series page, the opening walls of Wholesale, About and Contact, and the style guide. They had no tag before either, and a place for one would have to be designed. Left for the refinement passes. If wrong: in the preview, a picture without a tag in one of these places could be taken for a cleared one. The public site is not affected: it never shows a picture on hold, and its last check refuses one.
 34. **Twelve project skills were written, each name starting with `mitin-`, and three wait** (D-023). If wrong: a folder is renamed.
 35. **The folders held back from GitHub are now named in the shared ignore list** of the repository, not only on this one machine. If wrong: nothing; the list can be changed.
+36. **The tests were made to follow the records now,** and not on the day of the first confirmation. Six kinds of test took for granted that everything is on hold. Each now works out what it expects from the records. It was proved by rehearsals: [[Rehearsal of the first confirmation]]. If wrong: nothing for a visitor; the test run takes a few minutes longer.
+37. **The public tests now open every public page,** not one of each kind. That is what found the loading jump on four series pages. If wrong: a longer test run when much is confirmed (13 minutes in two windows with everything confirmed, against 10.5).
+38. **For the rehearsals, records were set to "confirmed" on the building machine for a short time,** and put back from a saved copy. Nothing was saved in that state, and a check before every save to GitHub proves that no record is part of it. If wrong: had a changed record been saved by mistake, the public build could have shown an unconfirmed product; the check and two comparisons with the saved copy rule that out for this day.
+39. **The two faults the rehearsals found were repaired at once:** the loading jump on series pages, and the false alarm that stopped six series from being confirmed alone. Both are described in [[Rehearsal of the first confirmation]]. If wrong: nothing; the loaded pages are identical, pixel for pixel.
+40. **The last check of the public build was loosened in two named places,** so that it stops raising those false alarms. What it can no longer see is written out in [[Rehearsal of the first confirmation]]. If wrong: the name of a series on hold could stand as a family's heading on the public High Up page, or the name of a brand on hold as the first line of a confirmed product's name; in both places a reader reads a confirmed fact, and the held record's own card, page, picture and address are still refused.
+41. **The test for the jump holds the font back on purpose,** as on a slow connection. Left to chance the fault hides. If wrong: nothing for a visitor; the test is stricter than real life.
+42. **One more wrong expectation in a test was repaired without being asked for** (it took any picture frame on the public Home for the carton of the invitation). If wrong: nothing; the page was right and the test wrong.
+43. **The first repair of the jump was refused and replaced.** It made the name's box too wide to break, and measuring showed that visitors who widen letter spacing would have lost letters on 15 pages. The accessibility standard the design is bound to (WCAG 2.2 AA) weighs more than a jump while loading. If wrong: on computers without Arial a name can still jump in a wide window, which the first repair had covered.
+44. **While the lettering font is on its way, series names are drawn in the computer's own Arial at 89%.** It is a loading detail, not a change of the design: no file is loaded, and the loaded page is identical. If wrong: for a fraction of a second a visitor sees the name in a slightly smaller stand-in letter than before; and if the owner counts this as a change of font, it can be taken out in one line.
+45. **The four names that lose letters with wider letter spacing were not repaired in this batch.** They are older than it, and the repair touches how a long word may break. If wrong: until the accessibility pass, a visitor who widens letter spacing cannot read the whole name on those four pages in some window sizes.
 
 ## Small findings set aside
 
@@ -109,12 +119,18 @@ None of these is wrong for a visitor today. They are listed so that nothing is d
 
 - Fixed on 2027-01-01 (decisions 30 and 31): a confirmed product whose picture is still on hold is tagged in the preview.
 - Fixed on 2027-01-01 (decision 30): the category title on Home that was 41.8 px high is now 45.8 px.
-- Found while fixing, and in work: several browser tests are written for a site in which everything is on hold. They expect a "to confirm" tag on every item, and a fixed list of public pages. They would fail, wrongly, on the day a product and its pictures are confirmed. See the end of this note for how it ended.
+- Fixed on 2027-01-01 (decision 36): the tests that took for granted that everything is on hold.
+- Fixed on 2027-01-01 (decisions 39 and 40): series pages that jumped while loading in a wide window, and the false alarm that stopped six series from being confirmed alone. See [[Rehearsal of the first confirmation]].
+- Nothing known is left to do before the first confirmation. What the owner needs for it is in the confirmation sheet, kept with the questions.
 
 **For the refinement passes**
 
 - "Products" is not marked in the top bar while a category or series page is open.
 - In the preview, four places show a picture without a "to confirm" tag (decision 33).
+- **Accessibility, to repair in the accessibility pass:** with the letter spacing of WCAG 1.4.12, four series names lose letters at the window's edge: Hello Kitty 50th Anniversary in five of six window sizes; Marvel Low Calories, Pompompurin and Transformers at 768 px. Found on 2027-01-01, older than that day's work.
+- While a font is on its way, a line of facts on a series page can still take one line more or less for a moment (highest shift 0.059 on Transformers at 360 px). It is inside the limit.
+- The repair of the jump was measured in one browser with this machine's fonts. On a computer with neither Arial nor a font of its widths, a series name can still jump while loading in a wide window.
+- The style guide of the preview prints the list of fonts as text, and now shows one name more.
 - On Products, cans are drawn 190 px wide where 180 would be sharp enough. It costs a few bytes inside the limit.
 - Picture sharpness on phones is tested in a 390 px window only. By calculation it is about 1.42 dots per pixel on a 430 px phone, a little under the target of 1.5.
 - The style guide (a preview-only page) has four main headings and scrolls sideways in windows about 640 to 700 px wide.

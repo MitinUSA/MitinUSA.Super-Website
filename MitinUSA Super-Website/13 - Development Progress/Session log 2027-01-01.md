@@ -117,3 +117,43 @@ The director's calls here are D-023 in the decision log: the `mitin-` prefix on 
 
 One thing is not known: whether a new session lists the skills by itself. The session that wrote them does not.
 
+## Three small faults fixed after preview 3
+
+The review of stage 2 had left two faults that no build shows today, and one untrue sentence in the setup instructions. They were fixed while the owner looks at preview 3 (D-024):
+
+1. In the preview, a confirmed product whose picture is still on hold now carries the "to confirm" tag. One rule decides it for every place that shows the tag.
+2. The category title on Home that would have been 41.8 px high is now 45.8 px. Nothing about its look changed: screenshots before and after are the same, pixel for pixel.
+3. The setup instructions now say correctly how the public build ends.
+
+The full test run passed: 225 tests of the rules and tools, 25 on trial builds, 1,807 in a browser, every page under its weight limit. A separate reviewer compared the work with what was asked and found nothing important. Preview 3 was made before these fixes. With today's records the pages look the same, so no new preview was made.
+
+What the builder and the reviewer pointed out is written down in [[Stage 2 - decisions and open items]], decisions 30 to 33: above all that four places in the preview still show a picture without a tag.
+
+## Other things done after preview 3
+
+- [[Design system]] now describes the parts that stage 2 added: the opening wall, the brand walls, the inquiry form, the catalog's two views, the "to confirm" tag and the Not found page. Six of its values were checked against the style files.
+- [[Deliverables status]] is new: where each of the brief's 22 deliverables stands.
+- A confirmation sheet for the owner lists every series, product, brand and draft statement that waits, as the site has it on record, with the three questions to answer for each. It is kept with the questions, off GitHub.
+- The owner's backup was checked against the site: one picture had changed since the last picture backup. A new backup file holds exactly the pictures the site needs, and restoring from it was tried: all 114 pictures came back identical.
+
+## The first confirmation was rehearsed
+
+The reviewer of the three fixes pointed out that other tests would fail, wrongly, on the day the owner confirms the first product: they took for granted that everything is on hold. So the tests were changed to work out what they expect from the records, and the day was rehearsed three times with records set to "confirmed" on the building machine. The records were put back exactly each time, and nothing was saved in that state. Full account: [[Rehearsal of the first confirmation]].
+
+What it showed:
+
+- With everything confirmed the public site has 35 pages, and every page that has a weight limit fits it. The closest is Products on a phone, at 88% of its limit.
+- Four series pages jump while they load in a wide window. Preview 3 has this jump too.
+- Six series could not be confirmed alone, because the last check of the public build mistook a family heading for the name of a series on hold.
+
+The full test run on the real records passed after the change: 227 tests of the rules and tools, 26 on trial builds, 1,808 in a browser. A separate reviewer found nothing important.
+
+## The two faults from the rehearsal were repaired
+
+Both are described, with their causes and numbers, at the foot of [[Rehearsal of the first confirmation]].
+
+- The jump: a series name broke into two lines until its font had arrived. A new test opens all 24 series pages in all six window sizes; it caught ten cases where four were known. The first repair was refused after review, because it would have cost letters for visitors who widen letter spacing. The repair that stayed draws the name in the computer's own Arial at 89% until the lettering font is there. The loaded pages are identical, pixel for pixel.
+- The false alarm: the last check of the public build now knows a family's heading from a product, and reads a name in two lines as one. Each of the 24 series was confirmed alone in a trial, and each held back alone: 48 builds, all passed. The review found two holes in the first version of this change; both were closed, with tests.
+- Found on the way and not repaired: four series names lose letters when a visitor widens letter spacing. It is older than this work and goes to the accessibility pass.
+
+The full test run passed: 257 tests of the rules and tools, 27 on trial builds, 1,958 in a browser. It now takes about 25 minutes.

@@ -58,3 +58,9 @@ So the skills do not depend on being listed. `CLAUDE.md` names each one with its
 ## Checked against the repository
 
 A separate checker compared about 400 statements in the twelve skills and `CLAUDE.md` with the files. It found nine that were wrong or too loose, none of them harmful: a section of the design cited for something it does not say (three times), a search described as complete that covers only the main held folders, a sentence that said the ignore list covers every picture when it covers folders, and small matters of wording. All nine are corrected.
+
+## Changed after the tests were reworked (2027-01-01)
+
+- `mitin-product-content-verification`, steps 3 and 8: they used to say that some tests must be edited after a first confirmation. The tests now follow the records, so the steps point to [[Rehearsal of the first confirmation]] and say that a change of status needs no test edited. This is a correction of facts and was not tried again with a fresh agent.
+- `CLAUDE.md` and two skills: the full test run takes about 25 minutes now, not 22.
+

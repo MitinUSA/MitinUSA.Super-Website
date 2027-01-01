@@ -49,7 +49,7 @@ from the owner's backup.
 - Work on the branch `claude/sweet-bell-yaddwa`. No pull request unless the owner asks. Never force-push.
 - Commit by path, and only files you changed yourself. Never `git add -A` or `git add .`.
 - Before every push, run the two checks in the skill `mitin-security-review`.
-- `cd site && npm test` takes about 22 minutes. Run it in the background into a log file. Nothing is shown
+- `cd site && npm test` takes about 25 minutes. Run it in the background into a log file. Nothing is shown
   to the owner, and nothing is called done, before it has ended with exit code 0.
 - Tell the owner what was tested and what was not. Never tested so far: Safari, Firefox, real phones, a
   screen reader, a computer with a graphics card, Windows, a real email app, a real web host.

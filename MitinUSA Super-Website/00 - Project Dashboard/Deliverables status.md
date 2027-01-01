@@ -23,8 +23,8 @@ The brief lists 22 things the project must hand over (section 23). This page say
 | 11 | Custom project skills | 12 of 15 written and tested. Three wait for the motion and Blender work | `.claude/skills/`; [[Custom MITIN skills plan]] |
 | 12 | MCP configuration documentation | A proposal only. Nothing is configured | [[MCP configuration (proposal)]] |
 | 13 | Responsive test results | Six window sizes, by automatic tests. No real phone or tablet | [[Preview 3 results]] |
-| 14 | Accessibility results | Automatic scan, keyboard, focus, target sizes, reduced motion, scripts off. No screen reader | [[Preview 3 results]] |
-| 15 | Performance results | Every page is under its weight limit. Speed on a real phone or host was never measured | [[Preview 3 results]] |
+| 14 | Accessibility results | Automatic scan, keyboard, focus, target sizes, reduced motion, scripts off. No screen reader. One open finding: four series names lose letters with widened letter spacing | [[Preview 3 results]]; [[Rehearsal of the first confirmation]] |
+| 15 | Performance results | Every page is under its weight limit, also in a rehearsal with everything confirmed. No series page jumps while loading. Speed on a real phone or host was never measured | [[Preview 3 results]]; [[Rehearsal of the first confirmation]] |
 | 16 | SEO review | The basics are built and tested (titles, descriptions, old addresses, robots file). A written review is not done. The site has no address yet, so there is no sitemap | `site/README.md`, "For the web host" |
 | 17 | Security review | Security headers are built and tested, and two checks run before every save to GitHub. A written review is not done | `site/README.md`; skill `mitin-security-review` |
 | 18 | Screenshots of every important page | Made by a tool whenever needed. Not stored on GitHub | `site/tools/screens.mjs` |
