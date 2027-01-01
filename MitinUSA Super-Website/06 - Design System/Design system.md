@@ -66,7 +66,11 @@ Rules:
 - Text on a wall is Ink. There is no gray text on a wall.
 - The lettering color is for the large name on the wall only, never for running text or buttons.
 - Every High Up series and every KitKat and ramen product has one wall: the one its pictures stand out against, not the product's own color.
-- Neighbours in a list never have the same wall. For series, the last and the first count as neighbours too. The build stops if this is broken, or if a record has no wall.
+- Neighbours never have the same wall. The build stops if this is broken, or if a record has no wall. It is checked in every place where walls stand side by side, in the preview and in the public site:
+  - the series tiles in the catalog, where the last and the first count as neighbours too;
+  - the products of each category;
+  - the two walls at the foot of a series page, which lead to the previous and the next series;
+  - the row of series on Home.
 - A carton is shown on its series' partner wall, a color chosen to contrast with the series' own.
 - These are the "Bright" values. The stronger "Bold" values of the mock-up are kept in `design/concepts/round-3/full-color/palette.json` and are not used.
 
@@ -122,7 +126,7 @@ How small text may be:
 - **Text that is read in sentences** is 16 px or larger.
 - **Small print** may be 15 px, and no less: facts, captions, short notes, the notice in the footer, and the labels of controls.
 - **Nothing on the public site is smaller than 15 px.**
-- Two things are smaller, and only the preview has them: the "to confirm" tag and the strip at the bottom of the window.
+- One thing is smaller, and only the preview has it: the strip at the bottom of the window on phones (12 px). The "to confirm" tag is 15 px.
 
 Rules for wall lettering:
 
