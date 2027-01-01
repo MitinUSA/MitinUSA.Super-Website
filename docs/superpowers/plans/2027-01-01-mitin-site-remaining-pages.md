@@ -304,12 +304,12 @@ With scripts off the form is not there, and neither is the section "Your inquiry
 // site/src/lib/brands.ts
 export interface BrandEntry { brand: Brand; records: (Series | Product)[]; room: string; href: string }
 /** One entry for each of `shownBrands` (Task 3), in the order High Up, KitKat Japan, then ramen brands as the catalog lists them.
- *  `room`: the wall of the brand's first record whose wall is not the brand before's; of its first record when all are.
+ *  `room`: the wall of the brand's first record whose wall is not the brand before's; when every record of the brand has that wall, its partner (`partnerOf` in lib/palette.ts), so that two walls in a row always differ.
  *  `href`: its category page, for a ramen brand with "#" and `groupId` of its name (Task 4). */
 export function brandEntries(brands: Brand[], series: Series[], products: Product[], mode: BuildMode): BrandEntry[];
 ```
 
-- Produces: `BrandWall.astro` with props `{ entry: BrandEntry }`: a full-width wall in `room` with a floor band; the brand's name as lettering in `--deep`; the pictures of its first record with a picture, as that record's tile shows them (`tileCans` for a series, the pack picture for a product), filling at least 62% of the wall's height; below on the wall, in Ink, the count ("24 series", "4 products", "1 product") and a link "See <brand name>". A `hold` brand has the "to confirm" tag in the preview. A brand with no picture to show has its name, count and link alone.
+- Produces: `BrandWall.astro` with props `{ entry: BrandEntry }`: a full-width wall in `room` with a floor band; the brand's name as lettering in `--deep`; the pictures of its first record with a picture, as that record's tile shows them (`tileCans` for a series, the pack picture for a product), filling at least 62% of the wall's height; below on the wall, in Ink, the count ("24 series", "4 products", "1 product") and a link "See <brand name>". In the preview the wall has the "to confirm" tag when the brand is on hold, or when a record it counts or shows is. A brand with no picture to show has its name, count and link alone.
 
 **Brands** (`/brands/`, title "Brands | MITIN", description "Brands in MITIN's range: " and the names, as a list with "and"): a White page, `h1` "Brands", then one `BrandWall` per entry. Built with two or more brands to show (Task 3).
 
