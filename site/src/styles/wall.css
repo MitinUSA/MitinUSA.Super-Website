@@ -3,7 +3,10 @@
    The build does not keep the order of the style sheets, so a rule here that overrides one of stage.css is
    the more specific of the two. */
 
-/* The large letters on a wall. The page gives them their size. */
+/* The large letters on a wall. The page gives them their size. They are sized to fit, so none of this is seen until
+   a visitor sets wider letters or lines (WCAG 2.2, 1.4.12): then a word too wide for its wall breaks, and what
+   stands below the letters makes way for them. */
+.lettering, .first-screen h1 { overflow-wrap: anywhere; }
 .lettering { color: var(--deep); font-family: var(--display); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
 
 /* A first screen with a can on its wall, on Home (home.css) and on a series page (room.css): what the two
@@ -33,6 +36,13 @@
 .first-screen .stage { --light: calc(1.7 * var(--can)); --can: inherit; --lip: inherit; isolation: auto; }
 .first-screen .stage .controls { height: var(--thumbs); padding-top: 0; }
 @media (min-width: 960px) {
+  /* All but the heading has its place in the second row. The first has no height: the heading gives back the height
+     it is meant to have, --name-h. Only what it is higher than that moves the second row down. */
+  .room, .home:not(.bare) .hero { display: grid; grid-template: auto var(--tall) / minmax(0, 1fr); }
+  .first-screen h1 { position: relative; grid-area: 1 / 1; align-self: start; margin: var(--name-top) var(--name-side, 0px) calc(-1 * (var(--name-top) + var(--name-h)) - 2px); }
+  .first-screen :is(.stage, .print, .who, .about, .lead) { grid-area: 2 / 1; }
+  /* A line of the name stays whole, and breaks only where it alone is too wide. */
+  .first-screen h1 span { display: inline-block; }
   .first-screen :is(.stage, .print) { position: absolute; top: calc(var(--top) + var(--over) - var(--lip)); left: calc(50cqi - var(--stage-w) / 2); width: var(--stage-w); }
   .first-screen .stage .controls { width: max-content; margin-inline: auto; }
 }
@@ -42,6 +52,8 @@
   .first-screen .stage .designs button img { height: 54px; }
 }
 @media (max-width: 959px) {
+  /* A line may reach a little into the margin, and breaks only where it is wider than that. */
+  .first-screen h1 span { display: block; width: max-content; max-width: calc(100% + .8 * var(--margin)); }
   :where(.first-screen) {
     --lip: 6px;
     --gap: clamp(4px, 1.4svh, 14px);            /* from the can's foot to the designs */
@@ -87,7 +99,7 @@ main > .opening { --room: inherit !important; --deep: inherit !important; --soft
   display: flex;
   align-items: end;
   justify-content: space-between;
-  height: var(--tall);
+  min-height: var(--tall);
   padding: var(--bar) var(--margin) var(--foot);
 }
 .opening h1 { max-width: var(--beside); font-size: var(--fs); line-height: .88; }

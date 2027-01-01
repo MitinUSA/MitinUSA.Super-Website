@@ -24,6 +24,7 @@ onPage(() => {
   const skip = home?.querySelector<HTMLAnchorElement>('[data-skip-scene]');
   if (!home || !skip) return;
   const pin = home.querySelector<HTMLElement>('[data-pin]')!;
+  const hero = home.querySelector<HTMLElement>('.hero')!;
   const element = home.querySelector<HTMLElement>('[data-stage]');
   const stage = element ? stageOf(element) : undefined;
   const wanted = matchMedia(SCENE);
@@ -34,6 +35,8 @@ onPage(() => {
   let restart: (() => void) | undefined;
   let failed = false;
   let judged = 0;
+  let high = 0;
+  let small = false;
 
   skip.addEventListener('click', event => {
     const next = document.getElementById(skip.hash.slice(1));
@@ -48,14 +51,21 @@ onPage(() => {
    * Shows the stills in a phone window too small for the scene. Asked again only when the width changes:
    * the browser's bars come and go while the page scrolls, and the page must not change under the finger.
    * The room's own height follows the window with the bars showing.
+   * And it shows them where the first screen's words are higher than the room, as with the wider lines a visitor may
+   * set: held in place, its lower end could never be reached. This is asked again when their height changes.
    */
   function judge(): void {
-    if (innerWidth === judged) return;
-    judged = innerWidth;
+    if (innerWidth === judged && hero.offsetHeight === high) return;
+    high = hero.offsetHeight;
     const before = 'stills' in home!.dataset;
     delete home!.dataset.stills;
-    const small = matchMedia(NARROW).matches && (innerWidth < LEAST.width || pin.offsetHeight < LEAST.height);
-    if (failed || small) home!.dataset.stills = '';
+    if (innerWidth !== judged) {
+      judged = innerWidth;
+      small = matchMedia(NARROW).matches && (innerWidth < LEAST.width || pin.offsetHeight < LEAST.height);
+    }
+    // The room below the words, for the way past the exhibit, they may take up a little.
+    const crowded = wanted.matches && hero.offsetHeight - parseFloat(getComputedStyle(hero).paddingBottom) > pin.offsetHeight + 1;
+    if (failed || small || crowded) home!.dataset.stills = '';
     if (before !== ('stills' in home!.dataset)) restart?.();
     start();
   }
@@ -125,8 +135,11 @@ onPage(() => {
   wanted.addEventListener('change', start, { signal });
   addEventListener('resize', judge, { signal });
   judge();
+  const grown = new ResizeObserver(judge);
+  grown.observe(hero);
 
   return () => {
+    grown.disconnect();
     stop.abort();
     end?.();
   };

@@ -7,6 +7,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
 import { seriesPage, seriesState, type Series } from '../../src/lib/catalog.ts';
 import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, orderedRecords, scrollThrough, sideways, tooLow, type PageType } from './pages.ts';
+import { TEXT_SPACING } from './text-spacing.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -96,19 +97,6 @@ for (const series of orderedRecords<Series>('series').filter(series => seriesPag
   });
 }
 
-/** What a visitor may set for easier reading, and no text may be lost by it (WCAG 2.2, 1.4.12). */
-const TEXT_SPACING = '* { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; } p { margin-bottom: 2em !important; }';
-/**
- * The last letters of a name that this spacing pushes out of the window, by window and series: names with a part
- * too long for one line even so. They were lost before the substitute letters came (tokens.css). No other may be.
- */
-const LOST: Record<string, Record<string, string>> = {
-  desktop: { 'hello-kitty-50th': 'h' },
-  'tablet-wide': { 'hello-kitty-50th': '0th' },
-  tablet: { 'hello-kitty-50th': '0th', 'marvel-low-calories': 'w', pompompurin: 'n', transformers: 's' },
-  phone: { 'hello-kitty-50th': 'h' },
-  'phone-small': { 'hello-kitty-50th': 'h' },
-};
 /** On how many lines the name on the wall stands, and its letters that are not wholly inside the window. */
 const nameOf = (page: Page) => page.locator('.room h1').evaluate(heading => {
   const lines = new Set<number>();
@@ -129,12 +117,17 @@ const nameOf = (page: Page) => page.locator('.room h1').evaluate(heading => {
   return { lines: lines.size, outside };
 });
 
-test('no letter of a series name is cut off without the lettering font or with wider spacing, and the name keeps its lines', async ({ page, context }, { project }) => {
+test('no letter of a series name is cut off without the lettering font or with wider spacing, and the name keeps its lines', async ({ page, context }) => {
   const bare = await context.newPage();
-  await bare.route('**/bricolage*.woff2', route => route.abort());
+  const refused: string[] = [];
+  await bare.route('**/bricolage*.woff2', route => {
+    refused.push(route.request().url());
+    return route.abort();
+  });
   const wrong: string[] = [];
   for (const series of orderedRecords<Series>('series').filter(series => seriesPage(series, 'preview'))) {
     const found: Awaited<ReturnType<typeof nameOf>>[] = [];
+    refused.length = 0;
     for (const [one, which] of [[page, 'with the font'], [bare, 'without the font']] as const) {
       await open(one, { name: series.name, address: `products/sparkling-water/${series.id}/index.html` });
       await one.evaluate(() => document.fonts.ready);
@@ -142,9 +135,11 @@ test('no letter of a series name is cut off without the lettering font or with w
       if (asIs.outside) wrong.push(`${series.id} ${which}: ${asIs.outside}`);
       await one.addStyleTag({ content: TEXT_SPACING });
       const { outside } = await nameOf(one);
-      if (!(LOST[project.name]?.[series.id] ?? '').endsWith(outside)) wrong.push(`${series.id} ${which}, wider spacing: ${outside}`);
+      if (outside) wrong.push(`${series.id} ${which}, wider spacing: ${outside}`);
       found.push(asIs);
     }
+    // Or both looks would have been with the font.
+    expect(refused.length, `${series.id}: lettering fonts refused`).toBeGreaterThan(0);
     if (found[0]!.lines !== found[1]!.lines) wrong.push(`${series.id}: ${found[0]!.lines} lines with the font, ${found[1]!.lines} without`);
   }
   expect(wrong).toEqual([]);

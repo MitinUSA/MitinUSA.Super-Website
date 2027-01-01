@@ -30,7 +30,6 @@
   --cap-two: 10svh;
 }
 .room h1 { font-size: var(--fs); text-wrap: wrap; }
-.room h1 span { white-space: nowrap; }
 
 .room .flavor { font: 700 clamp(30px, 2.7cqi, 42px)/1 var(--display); letter-spacing: -.035em; }
 .room .maker { font-size: 16px; line-height: 22px; }
@@ -45,8 +44,13 @@
 .print::after { content: ''; position: absolute; inset: auto -1.7% .6%; height: 9%; --shade: color-mix(in oklab, var(--floor), var(--ink) 62%); background: radial-gradient(closest-side, var(--shade), color-mix(in oklab, var(--shade) 55%, transparent) 45%, transparent) 0 0 / calc(100% / var(--columns)) 100%; }
 
 @media (min-width: 960px) {
-  .room { height: var(--tall); }
-  .room h1 { position: absolute; inset: calc(var(--top) + .1 * var(--fs) - clamp(0px, var(--second), .09 * var(--fs))) calc(var(--margin) + clamp(-.8 * var(--margin), var(--second), (var(--wall-w) - var(--split) * var(--fs)) / 2)) auto; line-height: calc(.7 * var(--fs) + clamp(0px, var(--second), .18 * var(--fs))); text-align: center; }
+  .room {
+    --name-top: calc(var(--top) + .1 * var(--fs) - clamp(0px, var(--second), .09 * var(--fs)));
+    --name-side: calc(var(--margin) + clamp(-.8 * var(--margin), var(--second), (var(--wall-w) - var(--split) * var(--fs)) / 2));
+    --name-line: calc(.7 * var(--fs) + clamp(0px, var(--second), .18 * var(--fs)));
+    --name-h: calc(var(--name-line) + var(--more));
+  }
+  .room h1 { line-height: var(--name-line); text-align: center; }
   .room :is(.who, .about) { position: absolute; z-index: 2; bottom: var(--foot); }
   .room .who { left: var(--margin); width: var(--col); }
   .room .about { right: var(--margin); width: min(270px, var(--col)); }
@@ -89,7 +93,6 @@
     padding: calc(var(--bar) + 2px) var(--margin) 20px;
   }
   .room h1 { margin: 0 0 var(--hang) -.045em; line-height: .88; }
-  .room h1 span { display: block; width: max-content; }
   .room .who { margin-top: auto; padding-top: 8px; }
   .room .flavor { font-size: clamp(26px, 6.6cqi, 38px); }
   .room .flavor + .maker { margin-top: 4px; }
@@ -103,9 +106,12 @@
   .print { margin: 20px calc(2px - var(--margin)) 28px; }
 }
 @media (min-width: 640px) and (max-width: 959px) {
-  .room { --words: 176px; }
-  .room .who { position: absolute; bottom: 24px; width: calc(52cqi - 20px); }
-  .room .about { align-self: end; width: min(350px, 48cqi); margin-top: auto; }
+  /* The words share the last row, which is as high as the higher of the two. A flavor of two lines may reach
+     a little above it, beside the designs. */
+  .room { --words: 176px; display: grid; grid-template: auto auto 1fr / minmax(0, 1fr); }
+  .room :is(.who, .about) { grid-area: 3 / 1; align-self: end; }
+  .room .who { width: calc(52cqi - 20px); margin-block: -24px 4px; }
+  .room .about { justify-self: end; width: min(350px, 48cqi); margin-top: 0; }
 }
 
 /* The rooms next door */
@@ -120,6 +126,22 @@
 .door { container-type: inline-size; flex: 1; align-self: start; }
 .door span { display: block; font-size: 16px; line-height: 24px; }
 .pager b { display: block; margin-top: var(--s-2); font: 800 min(clamp(34px, 4.8vw, 84px), 100cqi / var(--word))/.92 var(--display); letter-spacing: -.045em; color: var(--deep); text-wrap: balance; }
+/* A word may be a little wider than its place, and breaks only where it would touch the can, which takes wider letters
+   than ours. The name's box is then as wide as that word, and the piece on the right keeps the name's other lines to
+   the place they have: --lines is how many there are, --above how many stand above the word. */
+.pager b { width: min-content; min-width: 100%; max-width: calc(100% + 16px); overflow-wrap: break-word; }
+/* The windows where a name of several words has such a word. Lines beside a float are not balanced, so not in others. */
+@media (max-width: 359px) { .pager .long { --piece: ''; } }
+@media (min-width: 640px) and (max-width: 1080px) { .pager .several { --piece: ''; } }
+.pager .several::before {
+  --from: calc(var(--above) * 1lh - 2px);
+  --to: min((var(--above) + 1) * 1lh + 2px, 100%);
+  content: var(--piece, none);
+  float: right;
+  width: calc(100% - 100cqi);
+  padding-top: min((100% - 100cqi) * 9999, var(--lines) * 1lh);
+  shape-outside: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 var(--to), 100% var(--to), 100% var(--from), 0 var(--from));
+}
 .pager a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
 .pager a:focus-visible { outline-offset: -6px; }
 @media (max-width: 639px) {

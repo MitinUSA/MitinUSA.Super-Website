@@ -12,7 +12,7 @@
 .company { max-width: 1776px; margin-inline: auto; padding: clamp(56px, 7vw, 120px) var(--margin) clamp(72px, 8vw, 136px); }
 .company .does { max-width: 21em; font: 600 clamp(28px, 3.9vw, 62px)/1.08 var(--display); letter-spacing: -.03em; text-wrap: balance; }
 .company .texts { margin: clamp(40px, 5vw, 80px) 0 0 calc((100% - var(--s-7)) * 5 / 12 + var(--s-7)); }
-.tagline { padding-inline: var(--margin); font: 800 min(10.2vw, 184px)/.9 var(--display); letter-spacing: -.045em; text-align: center; white-space: nowrap; }
+.tagline { padding-inline: var(--margin); overflow-wrap: anywhere; font: 800 min(10.2vw, 184px)/.9 var(--display); letter-spacing: -.045em; text-align: center; }
 
 /* The names of the brands (BrandsSection.astro), on Home and on About. */
 .brands { display: grid; grid-template-columns: 1fr 4fr; gap: 20px; padding: clamp(80px, 9vw, 144px) var(--margin); }
@@ -46,7 +46,9 @@
   --fs: max(min(var(--beside) / var(--one), .36 * var(--tall), 220px), min(var(--beside) / var(--split), .27 * var(--tall), 160px));
   position: relative;
   isolation: isolate;
-  height: var(--tall);
+  display: flex;
+  flex-direction: column;
+  min-height: var(--tall);
   padding: clamp(24px, 3cqi, 52px) var(--margin) 0;
 }
 .brand-wall h2 { max-width: var(--beside); margin-left: -.03em; font-size: var(--fs); line-height: .88; }
@@ -61,17 +63,20 @@
 .brand-wall .products::before { content: ''; position: absolute; z-index: -1; inset: auto -3% calc(-.05 * var(--product)); height: calc(.16 * var(--product)); background: radial-gradient(closest-side, color-mix(in oklab, var(--floor), var(--ink) 45%), transparent); }
 /* A pack ends above its picture's lower edge. */
 .brand-wall.pack .products::before { inset: auto 5% calc(-.02 * var(--product)); }
-.brand-wall .under { position: absolute; inset: auto auto 0 var(--margin); display: flex; align-items: center; gap: 0 var(--s-5); max-width: var(--beside); height: var(--band); }
+.brand-wall .under { position: relative; display: flex; flex: none; align-items: center; align-self: start; gap: 0 var(--s-5); max-width: var(--beside); min-height: var(--band); margin-top: auto; }
 .brand-wall .under > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); }
 .brand-wall .under p, .brand-wall .tlink { white-space: nowrap; }
 .brand-wall .to-confirm { border-color: currentcolor; color: var(--ink); }
 /* The name, the count and the link alone: no more bare wall than they need. */
 .brand-wall.in-type > div { --tall: clamp(250px, 24cqi, 380px); --band: max(64px, .21 * var(--tall)); --beside: var(--inside); --fs: min(var(--inside) / var(--one), .5 * var(--tall), 220px); }
 
+/* One line in any font, as in the footer. */
+@media (min-width: 960px) { .tagline { padding-inline: calc(.2 * var(--margin)); } }
+
 @media (max-width: 959px) {
   .company .texts { margin-left: 0; }
   .tagline { font-size: min(17.2vw, 150px); line-height: .88; text-align: left; }
-  .tagline span { display: block; }
+  .tagline span { display: block; width: max-content; max-width: calc(100% + .8 * var(--margin)); }
   .brands { grid-template-columns: minmax(0, 1fr); }
   .brands ul { display: block; margin-top: 0; font-size: clamp(42px, 12vw, 80px); line-height: 1.06; }
 
@@ -86,8 +91,9 @@
     padding-top: 10px;
   }
   .brand-wall:not(.in-type) h2 { max-width: none; }
-  .brand-wall .products { right: 50%; bottom: var(--band); translate: 50% 0; }
-  .brand-wall .under { right: var(--margin); justify-content: space-between; max-width: none; }
+  .brand-wall .products { position: relative; right: auto; bottom: auto; flex: none; align-self: end; margin: auto 50% 0 0; translate: 50% 0; }
+  .brand-wall .under { align-self: stretch; justify-content: space-between; max-width: none; }
+  .brand-wall .products + .under { margin-top: 0; }
   /* The count and the tag have a line each, together as high as the link. */
   .brand-wall .under > div { display: block; line-height: 22px; }
 }

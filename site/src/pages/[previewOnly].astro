@@ -209,7 +209,7 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
   .types > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--s-2) var(--s-6); align-items: baseline; padding: var(--s-5) 0; border-top: 1px solid var(--line); }
   dd { margin: 0; }
   .display { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; line-height: .95; }
-  .lettering { font-weight: 800; letter-spacing: -.045em; }
+  .lettering { margin-right: calc(-1 * var(--margin)); font-weight: 800; letter-spacing: -.045em; }
 
   .spaces li { display: grid; grid-template-columns: 64px 64px 1fr; align-items: center; padding: var(--s-1) 0; }
   .spaces i { height: 16px; background: var(--ink); }

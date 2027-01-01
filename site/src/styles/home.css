@@ -19,7 +19,7 @@
 .pin { container-type: inline-size; position: relative; isolation: isolate; overflow: clip; }
 .hero { position: relative; }
 
-.home h1 { font-size: var(--fs-hero); white-space: nowrap; }
+.home h1 { font-size: var(--fs-hero); text-wrap: wrap; }
 .lead .acts, .invite .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
 
 .switcher { display: flex; margin-left: -8px; }
@@ -30,7 +30,7 @@
 @media (hover: hover) { .switcher button:hover i { scale: 1.12; } }
 
 /* Read out during the exhibit as well, when its label is out of sight, and never in the way of the dots. */
-.series-name { visibility: visible; pointer-events: none; font: 700 var(--fs-name)/1 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+.series-name { visibility: visible; pointer-events: none; font: 700 var(--fs-name)/1 var(--display); letter-spacing: -.035em; }
 .maker { margin-top: 6px; font-size: 16px; line-height: 22px; }
 .label .facts { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; margin-top: 10px; line-height: var(--row); }
 .label .facts dl { flex: 0 0 100%; }
@@ -42,8 +42,8 @@
 .bar[data-white] { border-bottom-color: rgb(20 19 15 / .14); }
 
 @media (min-width: 960px) {
-  .hero { height: var(--tall); }
-  .home h1 { position: absolute; inset: calc(var(--top) + .1 * var(--fs-hero)) 0 auto; line-height: .7; text-align: center; }
+  .home { --name-top: calc(var(--top) + .1 * var(--fs-hero)); --name-h: calc(.7 * var(--fs-hero)); }
+  .home h1 { line-height: .7; text-align: center; }
   .who, .lead { position: absolute; z-index: 2; bottom: 52px; width: var(--col); }
   .who { bottom: var(--foot); left: var(--margin); }
   .lead { right: var(--margin); }
@@ -85,12 +85,11 @@
   }
   .hero { display: flex; flex-direction: column; justify-content: space-between; min-height: var(--tall); padding: calc(var(--bar) + 2px) var(--margin) var(--skip); }
   .home h1 { margin-left: -.045em; line-height: .88; }
-  .home h1 span { display: block; width: max-content; }
   .home .stage { margin-top: calc(var(--air) - var(--lip)); }
   .switcher button { width: 44px; height: 44px; }
   .labels { min-height: calc(50px + var(--more-name)); }
   .label { position: relative; padding-top: 4px; }
-  .series-name { padding-right: 114px; white-space: normal; }
+  .series-name { padding-right: 114px; }
   .label .facts { margin-top: 2px; column-gap: 8px; line-height: 22px; }
   .label .facts dl { flex: none; }
   /* The other facts, the brand and the sentence follow in the exhibit. */
@@ -98,8 +97,9 @@
   .label [data-fact='flavor'] { display: block; }
   .label [data-fact='flavor'] dd { font-weight: 400; }
   .label dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* Its words are on the name's line, so that the flavor has its own. The rest of its height is for the finger. */
-  .label .more { position: absolute; right: 0; top: 4px; align-items: start; line-height: 20px; text-underline-offset: 3px; }
+  /* Its words are on the name's line, so that the flavor has its own. The rest of its height is for the finger.
+     Wider letters take two lines in the same place, at the right. */
+  .label .more { position: absolute; right: 0; top: 4px; max-width: 108px; text-align: right; align-items: start; line-height: 20px; text-underline-offset: 3px; }
   .lead { padding-top: 6px; }
   .lead .acts { gap: 8px 20px; min-height: 48px; }
   .lead .btn { min-height: 48px; padding-inline: 20px; }
@@ -132,7 +132,8 @@
 .skip-scene { font-size: 16px; }
 
 @media (min-width: 960px) {
-  .skip-scene { position: absolute; z-index: 3; top: calc(var(--tall) - 48px); right: var(--margin); }
+  /* Its place is where the first screen ends. */
+  .skip-scene { position: absolute; z-index: 3; right: var(--margin); margin-top: -48px; }
   [data-caption='sentence'] { display: none; }
 }
 @media (max-width: 959px) {
@@ -201,7 +202,7 @@
 
 /* Home without a series to show: White, the tagline as wide as the page, and the words under it. */
 .bare .hero { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-8); height: auto; min-height: min(var(--tall), 48cqi); padding: calc(var(--bar) + clamp(24px, 6svh, 72px)) var(--margin) clamp(40px, 7svh, 72px); }
-.home.bare h1 { position: static; font-size: 10.2vw; }
+.home.bare h1 { align-self: stretch; margin-block: 0; font-size: 10.2vw; }
 .bare .lead { position: static; width: auto; padding: 0; }
 @media (min-width: 960px) {
   .bare .lead { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); }
@@ -263,8 +264,8 @@
 /* The showcase: a wall of its own, which takes the colors of the chosen can's. */
 .show { --ledge: 150px; --can-h: clamp(300px, 39.5vw, 700px); padding-top: clamp(64px, 7vw, 120px); background: linear-gradient(to top, var(--floor) var(--ledge), transparent 0) var(--room); transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move), --soft var(--t-repaint) var(--ease-move), --floor var(--t-repaint) var(--ease-move); }
 .show-top { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); }
-.show h2 { flex: 1; font-size: min(14vw, 62vw / var(--split), 240px); line-height: .86; }
-.show h2 span { display: block; width: max-content; }
+.show h2 { flex: 1; min-width: 0; font-size: min(14vw, 62vw / var(--split), 240px); line-height: .86; }
+.show h2 span { display: block; width: max-content; max-width: calc(100% + .8 * var(--margin)); }
 .show-side { flex: none; width: 270px; }
 .show .facts { margin-top: var(--s-3); }
 .show .more { display: flex; width: max-content; }

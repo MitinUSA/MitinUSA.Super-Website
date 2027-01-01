@@ -73,9 +73,10 @@
 .card:has(:is(h2, h3, h4) a:hover) .field :is(.cut, .field > picture > img) { translate: 0 -5px; }
 .card:has(:is(h2, h3, h4) a:active) .field :is(.cut, .field > picture > img) { translate: 0 -2px; }
 
-/* A tile without a picture: its wall with the brand and the name. --word is the name's longest word in em. */
+/* A tile without a picture: its wall with the brand and the name. --word is the name's longest word in em. Only a
+   word that would reach the tile's edge breaks, which takes wider letters than ours. */
 .plain .field { flex-direction: column; align-items: start; justify-content: start; padding: 20px; font-size: 16px; line-height: 24px; }
-.plain .field :is(h2, h3, h4) { margin-top: var(--s-1); color: var(--deep); font: 800 min(44px, (100cqw - 40px) / var(--word, 1))/.95 var(--display); letter-spacing: -.045em; }
+.plain .field :is(h2, h3, h4) { margin-top: var(--s-1); color: var(--deep); font: 800 min(44px, (100cqw - 40px) / var(--word, 1))/.95 var(--display); letter-spacing: -.045em; max-width: calc(100% + 16px); overflow-wrap: break-word; }
 .plain .words { margin-top: 14px; }
 
 /* The buyer list */
