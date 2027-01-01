@@ -1,8 +1,9 @@
 // Checks that the public build shows nothing that waits for the owner: no picture on hold, no record on
 // hold by name or id, no text on hold, no "to confirm", and nothing of the style guide. And that no page asks
 // search engines to stay out, as the preview's pages do. And that every address in a page that stays on the site
-// leads to a file of the build, and its "#" part to a part of that page. One use of a held name is right, and let
-// through: the heading of a confirmed series' family on the High Up page (see "withoutFamilies" below).
+// leads to a file of the build, and its "#" part to a part of that page. Two uses of a held name or id are let
+// through: in the tags of a confirmed series' family on the High Up page ("withoutFamilies" below), and as the
+// first of two lines that together are a name of a record ("joinedNames" below). Each says what it cannot see.
 // Runs at the end of "npm run build".
 // Usage: node tools/check-public.mjs [folder] [records folder]   (default: dist/site, src/content)
 import { existsSync } from 'node:fs';
@@ -89,20 +90,25 @@ const GROUP_TAGS = new RegExp([
  * The High Up page without the headings of its families. "Transformers" and "Line Friends" are each the name of a
  * family and of a series in it. Once another series of the family is confirmed, its family is too, and the heading
  * is right while the series of that name still waits.
- * What the check can no longer see: on this one page, a held series whose name is also its family's, if it stood
- * exactly in these tags: as the heading of a group with another, confirmed series of the family, or as the label
- * of that group and its table. Its card, its row, its link, its button, its address and its pictures have other
- * tags and are still found. So is everything if the tags change: the check then stops a build that is right.
+ * What the check cannot see because of this: on this one page, the name and the id of a held series whose name is
+ * also its family's, where they stand exactly in these tags, while another series of the family is confirmed. The
+ * check looks at the tags alone: not at what is in the group, nor how often the tags are there. Everywhere else on
+ * the page both are found: in a card, a row, a link, a button or an address. So is everything if the tags change:
+ * the check then stops a build that is right. What takes their place keeps the words before and after them apart.
  */
 const withoutFamilies = html => html.replace(GROUP_TAGS, (tag, ...groups) =>
-  groups.slice(0, 5).every(word => word === undefined || familyWords.has(plain(word))) ? '' : tag);
+  groups.slice(0, 5).every(word => word === undefined || familyWords.has(plain(word))) ? '<>' : tag);
 
 /**
  * A name that stands in two lines, each in its span, is one name: "Transformers" above "Ukiyoe" is not "Transformers".
- * Only where the two lines together are exactly a name of a record, held or not. Anything else is read as it stands.
+ * Only for spans without attributes, as the lettering has them, and only where the two together are exactly a name
+ * of a record. If that one is held, it is found here. The second line is looked at once more, alone.
+ * What the check cannot see because of this, on any page: a held name in the first of two such neighbours that
+ * together spell another record's confirmed name, also where they were not meant as one. That can be a series
+ * ("Transformers", "Ukiyoe") or a brand ("Paldo", "Kokomen").
  */
-const joinedNames = html => html.replace(/<span\b[^>]*>([^<]*)<\/span>\s*<span\b[^>]*>([^<]*)<\/span>/g, (spans, above, below) =>
-  names.includes(plain(`${above} ${below}`)) ? `${above} ${below}` : spans);
+const joinedNames = html => html.replace(/<span>([^<]*)<\/span>(?=\s*<span>([^<]*)<\/span>)/g, (span, above, below) =>
+  names.includes(plain(`${above} ${below}`)) ? `<>${above} ${below}<>` : span);
 
 const inOneLine = text => text.replace(/\s+/g, ' ').trim();
 /** Not the headings: they are everyday words, and no page shows one without its text. */

@@ -90,7 +90,7 @@ test('the family of a confirmed series is let through as a heading, though a ser
 });
 
 test('a confirmed name in two lines is let through, though its first line is a name on hold', () => {
-  const html = '<h1><span>Tide</span> <span>Pool</span></h1><p><span><span data-a="b">Tide</span>\n<span data-a="b">Pool</span></span></p>';
+  const html = '<h1><span>Tide</span> <span>Pool</span></h1><p><span><span>Tide</span>\n<span>Pool</span></span></p><p><span>x</span> <span>Tide</span> <span>Pool</span> <span>x</span></p>';
   assert.deepEqual(check({ 'a/index.html': html }, TIDE), { status: 0, out: 'public ok: 7 files', errors: '' });
 });
 
@@ -116,6 +116,14 @@ const hidden: { name: string; files: Files; says: string; records?: Files }[] = 
   { name: 'as the first of two lines that are no confirmed name', files: { 'a/index.html': '<h1><span>Tide</span> <span>Chart</span></h1>' }, says: `a/index.html: ${NAMED}` },
   { name: 'beside a confirmed name, in tags that are not two lines', files: { 'a/index.html': '<li>Tide</li> <li>Pool</li>' }, says: `a/index.html: ${NAMED}` },
   { name: 'by another held name, in two lines', files: { 'a/index.html': '<h1><span>Tide &amp;</span> <span>Low</span></h1>' }, says: 'a/index.html: names "Tide & Low", which is on hold' },
+  { name: 'by its id, in a tag of a confirmed name in two lines', files: { 'a/index.html': '<h1><span data-id="tide">Tide</span> <span>Pool</span></h1>' }, says: `a/index.html: names "tide", which is on hold\na/index.html: ${NAMED}` },
+  { name: 'by id and name, in the second tag of a confirmed name in two lines', files: { 'a/index.html': '<h1><span>Tide</span> <span data-add="tide" title="Tide, design 1">Pool</span></h1>' }, says: `a/index.html: ${NAMED}\na/index.html: names "tide", which is on hold` },
+  { name: 'by another held record, in a tag of a confirmed name in two lines', files: { 'a/index.html': '<h1><span data-next="tide-low" aria-label="Tide &amp; Low">Tide</span> <span>Pool</span></h1>' },
+    says: `a/index.html: names "tide-low", which is on hold\na/index.html: names "Tide & Low", which is on hold\na/index.html: ${NAMED}` },
+  { name: 'around a group\'s heading, where the words without it spell a confirmed name', files: { [HIGH_UP]: '<b>Tide <h2 id="group-tide">Tide</h2>Pool</b>' }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'around a group\'s heading, in two spans', files: { [HIGH_UP]: '<span>Tide</span><h2 id="group-tide">Tide</h2><span>Pool</span>' }, says: `${HIGH_UP}: ${NAMED}` },
+  { name: 'before a name in two lines, where the words together spell a confirmed name', files: { 'a/index.html': '<h1>Tide <span>Pool</span> <span>Tide</span> <span>Pool</span></h1>' }, says: `a/index.html: ${NAMED}` },
+  { name: 'by another held name, in two lines after another span', files: { 'a/index.html': '<h1><span>x</span> <span>Tide &amp;</span> <span>Low</span></h1>' }, says: 'a/index.html: names "Tide & Low", which is on hold' },
   { name: 'as the heading of a family in which nothing is confirmed', records: { 'series/tide-pool.json': member('tide-pool', 'Tide Pool', 'hold', 'cans/tide-pool-1.webp') },
     files: { [HIGH_UP]: '<h2 id="group-tide">Tide</h2>' }, says: `${HIGH_UP}: names "tide", which is on hold\n${HIGH_UP}: ${NAMED}` },
   { name: 'when a held text stands under the heading', files: { [HIGH_UP]: group(HEADED, '<p>It sells the sky.</p>') }, says: `${HIGH_UP}: holds the text "about-01", which is on hold` },
