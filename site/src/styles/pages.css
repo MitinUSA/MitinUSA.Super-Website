@@ -97,3 +97,7 @@
   /* The count and the tag have a line each, together as high as the link. */
   .brand-wall .under > div { display: block; line-height: 22px; }
 }
+@media (max-width: 359px) {
+  /* The link goes under the count where wider letters leave it no room beside it. */
+  .brand-wall .under { flex-wrap: wrap; }
+}

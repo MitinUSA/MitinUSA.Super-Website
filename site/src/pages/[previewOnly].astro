@@ -86,7 +86,7 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
 
     <section>
       <h2>Type</h2>
-      <dl class="types">
+      <dl class="types" style="overflow-wrap: break-word">
         {starting('--fs-').map(({ name, value }) => (
           <div>
             <dt><b>{name}</b><span>{value}</span></dt>
@@ -178,7 +178,7 @@ const tangerine = WALLS.find(({ family }) => family === 'tangerine')!;
       <p>The ten families of the design. A wall is always one of them, and brings its four colors with it. Contrast needed: Ink 7 on the wall and on the floor, lettering 4.5 on the wall.</p>
       <div class="walls">
         {walls.map(({ family, style, roles, contrasts }) => (
-          <article style={style} data-wall-sample>
+          <article style={`${style};overflow-wrap:break-word`} data-wall-sample>
             <h3>{family}</h3>
             <ul class="roles">
               {roles.map(({ role, use, value }) => <li><i style={`background: var(${role})`}></i><b>{use}</b><span>{role}</span><span>{value}</span></li>)}

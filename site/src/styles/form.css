@@ -35,6 +35,7 @@
 .by-email-acts { display: flex; flex-wrap: wrap; gap: var(--s-4); }
 .by-email-acts .btn-line { min-height: 54px; padding-inline: 26px; font-size: 17px; }
 /* It takes no room before it says something, but is there, so that a screen reader hears it speak. */
+.by-email .said { overflow-wrap: anywhere; }
 .by-email .said:empty { margin-top: calc(-1 * var(--s-5)); }
 
 /* The form and the list need scripts. */

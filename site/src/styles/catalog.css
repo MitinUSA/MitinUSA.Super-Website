@@ -92,7 +92,7 @@
 .buyers thead .act { width: 176px; }
 .buyers .act { padding-right: 0; color: var(--ink); text-align: right; }
 .buyers tbody .name { color: var(--ink); font-weight: 600; }
-.buyers .name > :first-child { margin-right: var(--s-2); }
+.buyers .name > :first-child { max-width: 100%; margin-right: var(--s-2); }
 .buyers .to-confirm { display: inline-block; font-weight: 400; }
 .buyers tbody tr:hover td { color: var(--ink); }
 .swatch { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; background: var(--room); overflow: hidden; }
@@ -110,6 +110,15 @@
   .buyers { margin-top: var(--s-7); }
 }
 
+@media (min-width: 640px) {
+  /* In a row too narrow for all, one gives way after the other, which the steps between these numbers see to. First the
+     count takes more lines. Then the views reach up to 8px out of the row: the empty piece after them allows it. Only
+     wider letters than ours need the rest: the views one under the other, and last the tabs. */
+  .shown { flex-shrink: 1e16; }
+  .tools::after { content: ''; flex: 0 1e12 8px; margin: 0 -8px 0 -28px; }
+  .views { flex-shrink: 1e6; }
+  .tabs, .views { flex-wrap: wrap; row-gap: 0; }
+}
 @media (min-width: 960px) {
   .catalog .group[id] { scroll-margin-top: calc(var(--bar) + 53px); }
   /* A control with the keyboard focus stays clear of the tabs as well as the bar. */
@@ -139,7 +148,7 @@
 }
 @media (max-width: 639px) {
   .tools { display: grid; grid-template-columns: 1fr auto; gap: 0; border: 0; }
-  .tabs { grid-column: 1 / -1; justify-content: space-between; gap: var(--s-3); border-bottom: 1px solid var(--line); }
+  .tabs { grid-column: 1 / -1; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-3); border-bottom: 1px solid var(--line); }
   .shown { grid-area: 2 / 2; }
   .views { grid-area: 2 / 1; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -148,6 +157,12 @@
   .cards:not(.wide) .plain .field { padding: var(--s-3); }
   /* The button's words take two lines, so that the name keeps its room. */
   .buyers .add { width: 104px; min-width: 0; padding-inline: 6px; font-size: var(--fs-small); line-height: 17px; }
+}
+@media (max-width: 359px) {
+  /* The longest name is 25px wider than its column here, and stays whole. In wider letters it breaks there. */
+  .buyers .name > :first-child { max-width: calc(100% + 26px); }
+  /* It may reach a little into the room before the button, and takes two lines where wider letters need more. */
+  .buyers .to-confirm { max-width: calc(100% + 10px); white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tools :is(a, button), .field .cut, .field img { transition: none; }

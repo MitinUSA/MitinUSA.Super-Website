@@ -133,7 +133,7 @@ main > .opening { --room: inherit !important; --deep: inherit !important; --soft
 
 /* The texts of a page (PageTexts.astro), on the White below an opening wall. At most 68 characters to a line: counted in a browser, for
    letters are narrower than the 0 that "ch" goes by. */
-.texts { display: grid; gap: var(--s-5); max-width: 29em; }
+.texts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); max-width: 29em; overflow-wrap: break-word; }
 .texts h2 { margin-bottom: var(--s-4); font-size: var(--fs-h3); }
 /* A heading begins a new part. */
 .texts > div + div:has(h2) { margin-top: var(--s-5); }
