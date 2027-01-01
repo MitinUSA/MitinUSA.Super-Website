@@ -181,6 +181,27 @@ test.describe('the public build', () => {
     test(`${type.name} is sound`, ({ page }) => check(page, type, site.url));
   }
 
+  // Its Home has another first screen than the preview's, and its headline must stand on as many lines before the fonts come.
+  test('no page jumps when the fonts come late', async ({ context }, { project }) => {
+    test.skip(project.name !== 'desktop', 'it sets its own windows');
+    const jumps: string[] = [];
+    for (const [width, height] of [[1440, 900], [1366, 620], [1024, 768], [390, 844]] as const) {
+      for (const type of PUBLIC_PAGES) {
+        const page = await context.newPage();
+        await page.setViewportSize({ width, height });
+        const held = await lateFonts(page);
+        await watchShifts(page);
+        await open(page, type, site.url);
+        await settled(page, type);
+        expect(held.length, 'fonts that came late').toBeGreaterThan(0);
+        // Well under what a browser calls good, so that it does not hang on the moment the fonts come.
+        if (await moved(page) >= 0.05) jumps.push(await told(page, `${type.name} at ${width}`));
+        await page.close();
+      }
+    }
+    expect(jumps).toEqual([]);
+  });
+
   test('the headline keeps the margin on the right', async ({ page }) => {
     await page.goto(site.url + 'index.html');
     await page.evaluate(() => document.fonts.ready);
