@@ -70,3 +70,28 @@ export const tooLow = (within: Locator) => within.locator('a, button').evaluateA
   .map(el => ({ words: el.ariaLabel ?? el.textContent!.trim(), height: el.getBoundingClientRect().height }))
   // Heights of 44 px come out a hair under when the page is drawn at a fraction of a pixel.
   .filter(({ height }) => height < 43.99));
+
+/**
+ * The line of a lettering that stands directly above the product, and how low its letters reach on the
+ * page: the tails of letters like y are measured, not the line's box.
+ */
+export const lastLine = (lettering: Locator) => lettering.evaluate(el => {
+  const context = document.createElement('canvas').getContext('2d')!;
+  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const pieces: { text: string; bottom: number; ink: number }[] = [];
+  while (texts.nextNode()) {
+    const node = texts.currentNode, text = node.textContent!.trim();
+    if (!text) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const { bottom } = range.getBoundingClientRect();
+    const { fontWeight, fontSize, fontFamily } = getComputedStyle(node.parentElement!);
+    context.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+    // The box of a text reaches from the font's ascent to its descent, whatever the line height is.
+    const { fontBoundingBoxDescent, actualBoundingBoxDescent } = context.measureText(text);
+    pieces.push({ text, bottom, ink: bottom - fontBoundingBoxDescent + actualBoundingBoxDescent });
+  }
+  const lowest = Math.max(...pieces.map(({ bottom }) => bottom));
+  const last = pieces.filter(({ bottom }) => lowest - bottom < 2);
+  return { text: last.map(({ text }) => text).join(' '), ink: Math.max(...last.map(({ ink }) => ink)) };
+});

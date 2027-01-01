@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { wallFacts, type Series } from '../../src/lib/catalog.ts';
 import { partnerOf, wallOf } from '../../src/lib/palette.ts';
-import { seriesOf } from './pages.ts';
+import { hasTail } from '../../src/lib/lettering.ts';
+import { lastLine, seriesOf } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -158,6 +159,27 @@ test.describe('sizes', () => {
     });
   }
 
+  for (const id of ['hangyodon', 'snoopy-pastel', 'pompompurin', 'bunny-konbini', 'hello-kitty-50th']) {
+    for (const [width, height, least] of [[1440, 900, .56], [1280, 720, .56], [1024, 700, .48], [390, 844, .42]] as const) {
+      test(`the product hides no tail of a letter in the name of ${id} at ${width}x${height}`, async ({ page }) => {
+        await at(page, id, width, height);
+        const object = await box(product(page));
+        expect(object.top).toBeGreaterThanOrEqual((await lastLine(lettering(page))).ink);
+        if (id !== 'hello-kitty-50th') expect((object.bottom - object.top) / height).toBeGreaterThanOrEqual(least);
+      });
+    }
+  }
+
+  for (const id of ['kuromi-goth', 'transformers']) {
+    for (const [width, height] of [[1440, 900], [1024, 700], [390, 844]] as const) {
+      test(`the can covers a fifth of the name of ${id} at most, and some of it on a wide wall, at ${width}x${height}`, async ({ page }) => {
+        await at(page, id, width, height);
+        expect(await covered(page)).toBeLessThanOrEqual(width >= 960 ? .2 : 0);
+        if (width >= 960) expect(await covered(page)).toBeGreaterThan(.1);
+      });
+    }
+  }
+
   for (const id of ['hello-kitty-50th', 'transformers-bumblebee']) {
     for (const [width, height, most] of [[1440, 900, 2], [1024, 700, 2], [390, 844, 3]] as const) {
       test(`the long name of ${id} fits the wall at ${width}x${height}`, async ({ page }) => {
@@ -230,6 +252,8 @@ test.describe('sizes', () => {
             }
             return [...new Set(wrong)];
           });
+          const line = await lastLine(lettering(page)), { top } = await box(product(page));
+          if (hasTail(line.text) && top < line.ink) found.push(`${Math.round(line.ink - top)}px of a tail in "${line.text}" are hidden`);
           if (found.length) faults.push(`${id} ${width}x${height}: ${found.join(', ')}`);
         }
       }
@@ -244,6 +268,11 @@ test('a design is chosen and the can turned with the buttons', async ({ page }) 
   await thumbs(page).nth(1).click();
   await expect(stage(page)).toHaveAttribute('data-can', 'hangyodon-2');
   await expect(stage(page).locator('[data-turn]')).toHaveCount(2);
+  const right = stage(page).getByRole('button', { name: 'Turn right' });
+  await expect(right).toBeEnabled({ timeout: FIRST_FRAME });
+  const before = await stage(page).getAttribute('data-yaw');
+  await right.click();
+  await expect(stage(page)).not.toHaveAttribute('data-yaw', before!);
 });
 
 test('a record with a size and a case size shows them', async ({ page }) => {
@@ -271,6 +300,8 @@ test('a series with a lineup photo only: the photo stands on the wall itself, an
     await expect.poll(() => print.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(print).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(page.locator('.lineup')).toHaveCount(0);
+    await expect(stage(page)).toHaveCount(0);
+    await expect(page.locator('[data-design], [data-turn]')).toHaveCount(0);
   }
 });
 

@@ -3,8 +3,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
-import { widest } from '../../src/lib/lettering.ts';
+import { hasTail, widest } from '../../src/lib/lettering.ts';
 import { wallOf as wallOfRoom } from '../../src/lib/palette.ts';
+import { lastLine } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -336,6 +337,29 @@ test.describe('the exhibit', () => {
         expect(letters.right, `${where}: the lettering fits`).toBeLessThanOrEqual(page.viewportSize()!.width);
         expect(name.top, `${where}: the lettering is under the bar`).toBeGreaterThanOrEqual((await box(page.locator('.bar'))).bottom - 1);
       }
+    }
+  });
+
+  test.describe('at a size of its own', () => {
+    test.beforeEach(({}, { project }) => test.skip(project.name !== 'desktop', 'it sets the window itself'));
+    for (const [width, height] of [[1440, 900], [1280, 720], [1024, 700], [390, 844]] as const) {
+      test(`the can hides no tail of a letter in the lettering, and a fifth of the others at most, at ${width}x${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await open(page);
+        await page.evaluate(() => document.fonts.ready);
+        await sceneReady(page);
+        await scrollTo(page, await travel(page) / 2);
+        // The dots change the series in the middle of the scene.
+        for (const item of heroes) {
+          await choice(page, item).click();
+          await expect(lettering(page)).toHaveText(item.name);
+          await expect(lettering(page).locator(':scope > span')).toHaveCSS('opacity', '1');
+          const line = await lastLine(lettering(page)), name = await box(lettering(page)), can = await box(still(page));
+          if (width < 960 || hasTail(line.text)) expect(can.top, item.name).toBeGreaterThanOrEqual(line.ink);
+          else expect(name.bottom - can.top, item.name).toBeLessThanOrEqual(.2 * (name.bottom - name.top) + .5);
+        }
+        expect(heroes.filter(({ name }) => hasTail(name)).map(({ id }) => id)).toEqual(expect.arrayContaining(['hangyodon', 'snoopy-pastel']));
+      });
     }
   });
 

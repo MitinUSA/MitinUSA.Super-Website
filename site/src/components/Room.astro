@@ -2,10 +2,11 @@
 // The first screen of a series page, one wall like Home's: the series' name across the top, the can (or the
 // lineup photo) in the middle, the flavor and the brand at the lower left, and the other facts with the add
 // button at the lower right. The page paints the wall through its layout.
+import '../styles/stage.css';
 import '../styles/room.css';
 import { Image } from 'astro:assets';
 import { mode, seriesState, usable, wallFacts, type Series } from '../lib/catalog.ts';
-import { ems, evenLines, widest } from '../lib/lettering.ts';
+import { evenLines, letteringStyle } from '../lib/lettering.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 import CanStage from './CanStage.astro';
@@ -23,10 +24,10 @@ const facts = wallFacts(series).filter(({ label }) => label !== 'Flavor');
 
 // Where the wall is narrow a name of several words takes two lines.
 const lines = evenLines(name);
-const sizes = `--one:${ems(name).toFixed(2)};--split:${widest(lines).toFixed(2)};--lines:${lines.length}`
-  + (print ? `;--ratio:${(print.width / print.height).toFixed(3)};--columns:${designs ?? 1}` : /[gjpqy]/.test(lines.at(-1)!) ? ';--dip:.1' : '');
+const sizes = letteringStyle(name)
+  + (print ? `;--ratio:${(print.width / print.height).toFixed(3)};--columns:${designs ?? 1}` : '');
 ---
-<section class:list={['room', print && 'with-print']} aria-labelledby="series-name" style={sizes}>
+<section class:list={['first-screen', 'room', print && 'with-print']} aria-labelledby="series-name" style={sizes}>
   <h1 id="series-name">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h1>
   {print ? (
     <div class="print">

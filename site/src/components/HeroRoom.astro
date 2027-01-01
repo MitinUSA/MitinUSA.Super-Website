@@ -3,6 +3,7 @@
 // under it, the shown series at the lower left, and what MITIN does at the lower right. The slot is the
 // exhibit, which goes on from here on the same wall. Without a series to show, the words stand alone on
 // White. The series change is scripts/hero.ts.
+import '../styles/stage.css';
 import '../styles/room.css';
 import '../styles/home.css';
 import { mode, seriesPage, wallFacts, type Series } from '../lib/catalog.ts';
@@ -32,7 +33,7 @@ const island = JSON.stringify(walls).replaceAll('<', '\\u003c');
 const sizes = series.length > 0
   ? `--rows:${Math.max(...series.map(item => wallFacts(item).length))};--widest:${widest(series.map(({ name }) => name)).toFixed(2)}` : undefined;
 ---
-<section class:list={['home', series.length === 0 && 'bare']} data-home style={sizes}>
+<section class:list={['first-screen', 'home', series.length === 0 && 'bare']} data-home style={sizes}>
   <div class="pin" data-pin>
     <div class="hero">
       <h1 data-leaves><span>MEETING</span> <span>HAPPINESS!</span></h1>

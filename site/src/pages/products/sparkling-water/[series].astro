@@ -40,14 +40,18 @@ const description = [`High Up sparkling water, ${name} series`, flavor && `${fla
   {lineup && (
     <section class="lineup">
       <h2>{count ? `All ${count} designs` : 'All designs'}</h2>
-      {/* The one photo, cut into its cans, so that they stand closer and larger than in it. */}
-      <div class="ledge" role="img" aria-label={`High Up sparkling water cans, ${name}, every design side by side`} style={`--columns:${designs ?? 1};--ratio:${lineup.width / lineup.height}`}>
-        {Array.from({ length: designs ?? 1 }, (_, i) => (
+      {/* The one photo, cut into its cans, so that they stand closer and larger than in it. Without a
+          count nobody knows where to cut, and the photo is shown whole. */}
+      <div class="ledge" role="img" aria-label={`High Up sparkling water cans, ${name}, every design side by side`} style={designs && `--columns:${designs};--ratio:${lineup.width / lineup.height}`}>
+        {designs ? Array.from({ length: designs }, (_, i) => (
           <span class="can-box" style={`--at:${i}`}>
             <Image src={pictureFile(lineup.file)} alt="" format="webp" class="one-of"
               widths={[800, 1200, lineup.width]} sizes="(min-width: 640px) 104vw, 200vw" />
           </span>
-        ))}
+        )) : (
+          <Image src={pictureFile(lineup.file)} alt="" format="webp" class="whole"
+            widths={[800, 1200, lineup.width]} sizes="(min-width: 1250px) 1100px, 88vw" />
+        )}
       </div>
     </section>
   )}
@@ -82,6 +86,8 @@ const description = [`High Up sparkling water, ${name} series`, flavor && `${fla
     background: linear-gradient(to top, var(--floor) 24%, transparent 0);
   }
 
+  .ledge .whole { width: 100%; max-width: 1100px; }
+
   .order { display: grid; gap: var(--s-7) 6vw; align-items: center; padding: clamp(72px, 9vw, 144px) var(--margin); background: var(--white); }
   .order h2 { font-size: clamp(40px, 4.6vw, 76px); }
   .carton { margin: 0; }
@@ -99,6 +105,7 @@ const description = [`High Up sparkling water, ${name} series`, flavor && `${fla
   /* On a phone two and two. */
   @media (max-width: 639px) {
     .ledge { --can-h: 86vw; flex-wrap: wrap; gap: 0; overflow-x: clip; padding: 0; background: none; }
+    .ledge .whole { padding: 0 var(--margin) 12px; }
     .ledge .can-box { flex: 0 0 50%; padding-bottom: 14px; background: linear-gradient(to top, var(--floor) 21%, transparent 0); }
   }
 </style>

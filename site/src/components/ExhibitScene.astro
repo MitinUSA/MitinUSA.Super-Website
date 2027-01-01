@@ -6,7 +6,7 @@
 // On a phone the first screen has no room for the sentence about MITIN, so it stands here, before them.
 import { Image } from 'astro:assets';
 import { designNumbers, designView, exhibitCaptions, mode, type Series } from '../lib/catalog.ts';
-import { ems, evenLines, widest } from '../lib/lettering.ts';
+import { evenLines, letteringStyle } from '../lib/lettering.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 
 const STILL_HEIGHT = 420;   // the tallest a still is shown (home.css)
@@ -28,7 +28,7 @@ const exhibits = series.map((item, i) => {
   return {
     id: item.id,
     lines,
-    sizes: `--one:${ems(item.name).toFixed(2)};--split:${widest(lines).toFixed(2)};--lines:${lines.length};--stops:${captions.length}`,
+    sizes: `${letteringStyle(item.name)};--stops:${captions.length}`,
     hidden: i > 0,
     // Where each hangs in a wide room: the flavor at the upper right, and the others so that both sides have one.
     stops: captions.map((caption, at) => ({

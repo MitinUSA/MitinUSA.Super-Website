@@ -122,6 +122,30 @@ test('with one series to show Home has its hero and no switcher', () => {
   }
 });
 
+test('a lineup photo whose number of designs is not known is shown whole', () => {
+  const [folder, out] = [path.join(site, '.fixture/no-count'), path.join(site, 'dist/fixture-no-count')];
+  try {
+    cpSync(records, folder, { recursive: true });
+    const file = path.join(folder, 'series/hangyodon.json');
+    const record: Series = JSON.parse(readFileSync(file, 'utf8'));
+    delete record.designs;
+    record.pictures = record.pictures.filter(({ kind, design }) => kind === 'lineup' || design === 1);
+    for (const picture of record.pictures) picture.status = 'cleared';
+    assert.deepEqual(record.pictures.map(({ kind }) => kind).sort(), ['cutout', 'lineup']);
+    writeFileSync(file, JSON.stringify(record));
+    const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', out], { CONTENT_DIR: path.relative(site, folder) });
+    assert.equal(status, 0, output);
+    const page = main(readFileSync(path.join(out, 'products/sparkling-water/hangyodon/index.html'), 'utf8'));
+    const [lineup] = pieces(page, /<section class="lineup"/g, '</section>');
+    assert.deepEqual(headings(lineup!, 2), ['All designs']);
+    assert.equal(lineup!.match(/<img\b/g)?.length, 1);
+    // What cuts a can out of the photo.
+    assert.doesNotMatch(lineup!, /one-of|can-box/);
+  } finally {
+    for (const made of [folder, out]) rmSync(made, { recursive: true, force: true });
+  }
+});
+
 test('nothing in it waits for the owner, and with the real records the gate says that it does', () => {
   for (const file of readdirSync(built, { recursive: true, encoding: 'utf8' }).filter(file => /\.(html|js|css)$/.test(file))) {
     assert.doesNotMatch(read(file), /to confirm/, file);

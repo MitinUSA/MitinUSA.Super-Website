@@ -93,6 +93,53 @@
   .stage .designs { gap: 0; }
 }
 
+/* A first screen with a can on its wall, on Home (home.css) and on a series page (room.css): what the two
+   have in common. Each of them gives --over, how far down the lettering the can begins, and --sides, the
+   width it leaves for the words, and overrides what is its own; :where lets it, in whatever order the style
+   sheets come. cqi is a hundredth of the wall's width. */
+:where(.first-screen) {
+  --raw: calc(100svh - var(--tag));
+  --tall: max(var(--raw), 532px);
+  --lip: 12px;                                  /* from the can's foot to the designs */
+  --thumbs: 76px;
+  --foot: 52px;                                 /* under the words at the sides */
+  --below: 4px;                                 /* under the designs */
+  --free: calc(var(--tall) - var(--below) - var(--thumbs) - var(--lip) - var(--over) - var(--bar) - 8px);
+  --can: min(var(--free), (100cqi - 2 * var(--margin) - var(--sides)) / .575, 900px);
+  --spare: calc((var(--free) - var(--can)) / 2);   /* above and below, in a high and narrow window */
+  --top: calc(var(--bar) + 8px + var(--spare));
+  --half: calc(.2875 * var(--can));             /* half of the can's width */
+  --stage-w: max(350px, .8 * var(--can));
+  /* The words at the sides, clear of the can and of the designs under it. */
+  --col: min(370px, 50cqi - var(--margin) - var(--half) - 20px, 50cqi - var(--margin) - 190px);
+  /* From where the can covers a sixth of the letters to the foot of a tail, like that of a y, in em. */
+  --tail: .3;
+}
+.first-screen h1 { color: var(--deep); font-weight: 800; letter-spacing: -.045em; }
+/* Not isolated, so that the light lies on the wall behind the letters. */
+.first-screen .stage { --light: calc(1.7 * var(--can)); --can: inherit; --lip: inherit; isolation: auto; }
+.first-screen .stage .controls { height: var(--thumbs); padding-top: 0; }
+@media (min-width: 960px) {
+  .first-screen :is(.stage, .print) { position: absolute; top: calc(var(--top) + var(--over) - var(--lip)); left: calc(50cqi - var(--stage-w) / 2); width: var(--stage-w); }
+  .first-screen .stage .controls { width: max-content; margin-inline: auto; }
+}
+@media (min-width: 960px) and (max-height: 700px) {
+  :where(.first-screen) { --thumbs: 64px; }
+  .first-screen .stage .designs button { height: 64px; }
+  .first-screen .stage .designs img { height: 54px; }
+}
+@media (max-width: 959px) {
+  :where(.first-screen) {
+    --lip: 6px;
+    --gap: clamp(4px, 1.4svh, 14px);            /* from the can's foot to the designs */
+    --thumbs: clamp(50px, 7.4svh, 62px);
+  }
+  .first-screen .stage { width: 100%; }
+  .first-screen .stage .controls { margin-top: var(--gap); }
+  .first-screen .stage .designs button, .first-screen .stage .turn { height: var(--thumbs); }
+  .first-screen .stage .designs img { height: calc(var(--thumbs) - 10px); }
+}
+
 /* Without scripts none of these buttons can do anything. */
 @media (scripting: none) {
   .stage .controls { display: none; }
