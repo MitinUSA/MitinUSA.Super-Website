@@ -4,8 +4,8 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
 import { hasTail, widest } from '../../src/lib/lettering.ts';
-import { wallOf as wallOfRoom } from '../../src/lib/palette.ts';
-import { lastLine } from './pages.ts';
+import { partnerOf, wallOf as wallOfRoom } from '../../src/lib/palette.ts';
+import { lastLine, tile } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -796,26 +796,76 @@ test.describe('the sections below', () => {
     expect(await page.evaluate(() => scrollY), 'the page opens at its top').toBe(0);
   });
 
+  test('every tile of the collection is a wall with a floor, and its product is large on it', async ({ page }) => {
+    await open(page);
+    for (const item of tiles) {
+      const field = rail(page).getByRole('listitem').filter({ has: page.getByRole('heading', { name: item.name, exact: true }) }).locator('.field');
+      const { wall, band, share, inside } = await tile(field);
+      expect(wall, item.name).toBe(rgb(item.room!));
+      expect(band, item.name).toContain(rgb(wallOfRoom(item.room)!.floor));
+      expect(share, item.name).toBeGreaterThanOrEqual(.62);
+      expect(inside, item.name).toBe(true);
+    }
+    // Two walls that belong to no single product.
+    for (const [id, room] of [['kitkat', '#FFE25C'], ['ramen', '#D2ACFF']] as const) {
+      const part = collection(page).locator(`[data-category="${id}"]`);
+      const names = await part.locator('.field img').evaluateAll(all => all.map(img => (img as HTMLImageElement).alt));
+      const files = id === 'ramen' ? names.map(name => products.find(product => product.name === name)!.pictures[0]!.file) : [];
+      const { wall, band, share } = await tile(part.locator('.field'), files);
+      expect(wall, id).toBe(rgb(room));
+      expect(band, id).toContain(rgb(wallOfRoom(room)!.floor));
+      expect(share, id).toBeGreaterThanOrEqual(.62);
+    }
+    for (const name of await collection(page).locator(':is(h3, h4)').all()) {
+      await expect(name).toHaveCSS('color', rgb('#14130F'));
+      expect(await name.evaluate(el => el.closest('.field') === null)).toBe(true);
+    }
+  });
+
   test('a can chosen in the showcase paints its wall and not the page', async ({ page }) => {
     await open(page);
     const cans = showcase(page).getByRole('group').getByRole('button');
     await expect(cans).toHaveCount(shownCans.designs!);
     for (const [i, can] of (await cans.all()).entries()) await expect(can).toHaveAccessibleName(`Design ${i + 1}`);
     await expect(cans.first()).toHaveAttribute('aria-pressed', 'true');
-    const [root, before] = [await rootRoom(page), await wallOf(page)];
-    await cans.nth(2).click();
-    await expect(cans.nth(2)).toHaveAttribute('aria-pressed', 'true');
-    await expect(cans.first()).toHaveAttribute('aria-pressed', 'false');
-    const tint = await cans.nth(2).evaluate(el => el.style.getPropertyValue('--tint'));
-    expect(tint).toMatch(/^#[0-9A-F]{6}$/);
-    await expect.poll(() => wallOf(page)).toBe(rgb(tint));
-    expect(await wallOf(page)).not.toBe(before);
-    expect(await rootRoom(page)).toBe(root);
-    for (const fact of [shownCans.flavor, shownCans.size, shownCans.caseSize]) if (fact) await expect(showcase(page).locator('.placard')).toContainText(fact.value);
+    const root = await rootRoom(page);
+    const walls: string[] = [];
+    for (const can of await cans.all()) {
+      await can.click();
+      await expect(can).toHaveAttribute('aria-pressed', 'true');
+      await expect(showcase(page).locator('[aria-pressed="true"]')).toHaveCount(1);
+      const { room, deep, floor } = wallOfRoom(await can.evaluate(el => el.style.getPropertyValue('--room')))!;
+      await expect.poll(() => wallOf(page)).toBe(rgb(room));
+      await expect(showcase(page).getByRole('heading', { level: 2 })).toHaveCSS('color', rgb(deep));
+      await expect.poll(() => showcase(page).evaluate(el => getComputedStyle(el).getPropertyValue('--floor'))).toBe(rgb(floor));
+      expect(await rootRoom(page)).toBe(root);
+      walls.push(room);
+    }
+    expect(new Set(walls).size, 'every design has a wall of its own').toBe(walls.length);
+    for (const { label, value } of wallFacts(shownCans)) await expect(showcase(page).locator(`[data-fact="${label.toLowerCase()}"] dd`)).toHaveText(value);
     await expect(showcase(page).getByText('to confirm', { exact: true })).toHaveCount(1);
     await expect(showcase(page).getByRole('link', { name: 'See this series' })).toHaveAttribute('href', new RegExp(shownCans.id));
     await showcase(page).getByRole('button', { name: `Add to inquiry list: ${shownCans.name}` }).click();
     await expect(page.locator('header [data-inquiry-count]')).toHaveText('1');
+  });
+
+  test('the showcase begins on the wall of its first design, and nothing stands in front of its name', async ({ page }) => {
+    await open(page);
+    const first = showcase(page).getByRole('group').getByRole('button').first();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    expect(await wallOf(page)).toBe(rgb(await first.evaluate(el => el.style.getPropertyValue('--room'))));
+    const { ink } = await lastLine(showcase(page).getByRole('heading', { level: 2 }));
+    for (const can of await showcase(page).locator('.can img').all()) expect((await box(can)).top).toBeGreaterThanOrEqual(ink);
+  });
+
+  test('the wholesale invitation is a wall its carton stands out against, with the carton large on it', async ({ page }) => {
+    await open(page);
+    const boxed = series.find(item => item.pictures.some(({ kind }) => kind === 'carton'))!;
+    await expect(wholesale(page)).toHaveCSS('background-color', rgb(partnerOf(boxed.room!).room));
+    await expect(wholesale(page).getByRole('heading')).toHaveCSS('color', rgb(partnerOf(boxed.room!).deep));
+    await expect(wholesale(page).getByRole('button', { name: 'Start an inquiry' })).toHaveCSS('background-color', rgb('#14130F'));
+    const [carton, wall] = [await box(wholesale(page).locator('img')), await box(wholesale(page))];
+    if (page.viewportSize()!.width === 1440) expect((carton.right - carton.left) / (wall.right - wall.left)).toBeGreaterThanOrEqual(.38);
   });
 
   test('brands and the wholesale invitation say what their records say', async ({ page }) => {
@@ -834,17 +884,15 @@ test.describe('the sections below', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
-  test('what starts below the screen rises once as it comes into view', async ({ page }) => {
+  test('nothing waits for the scroll to appear', async ({ page }) => {
     await open(page);
-    const risers = page.locator('[data-rise]');
-    expect(await risers.count()).toBeGreaterThanOrEqual(6);
-    const lowest = risers.last();
-    await expect(lowest).toHaveCSS('opacity', '0');
-    await lowest.scrollIntoViewIfNeeded();
-    await expect(lowest).toHaveCSS('opacity', '1');
-    await expect(lowest).toHaveCSS('translate', /^(none|0px)$/);
-    await scrollTo(page, 0);
-    await expect(lowest).toHaveCSS('opacity', '1');
+    await expect(page.locator('[data-rise], [data-waiting]')).toHaveCount(0);
+    const below = page.locator('main > section:not([data-home])');
+    expect(await below.count()).toBe(4);
+    expect(await below.evaluateAll(all => all.flatMap(section => [section, ...section.querySelectorAll('*')]).filter(el => {
+      const { opacity, transform, translate } = getComputedStyle(el);
+      return opacity !== '1' || transform !== 'none' || translate !== 'none';
+    }).map(el => el.className))).toEqual([]);
   });
 
   test('controls are 44 px tall, show the keyboard focus, and the page scans clean', async ({ page }) => {
@@ -859,10 +907,6 @@ test.describe('the sections below', () => {
       return el === document.activeElement && el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'solid';
     }).length);
     expect(plain).toBe(0);
-    for (const part of await page.locator('[data-rise]').all()) {
-      await part.evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
-      await expect(part).toHaveCSS('opacity', '1');
-    }
     for (const top of ['0', 'end']) {
       await scrollTo(page, top === '0' ? 0 : await travel(page));
       // The link fades in with the scene. A color halfway is no color to judge.
@@ -875,9 +919,8 @@ test.describe('the sections below', () => {
 
   test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
-    test('nothing waits to rise', async ({ page }) => {
+    test('the page scans clean', async ({ page }) => {
       await open(page);
-      for (const opacity of await page.locator('[data-rise]').evaluateAll(all => all.map(el => getComputedStyle(el).opacity))) expect(opacity).toBe('1');
       const { violations } = await new AxeBuilder({ page: page as any }).analyze();
       expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map(({ target }) => target) }))).toEqual([]);
     });
@@ -908,7 +951,6 @@ test.describe('without scripts', () => {
     await expect(captions(page)).toContainText(facts(first));
     for (const caption of await captions(page).all()) await expect(caption).toHaveCSS('opacity', '1');
     for (const part of await page.locator('main section').all()) await expect(part).toBeVisible();
-    for (const opacity of await page.locator('[data-rise]').evaluateAll(all => all.map(el => getComputedStyle(el).opacity))) expect(opacity).toBe('1');
     await expect(showcase(page).getByRole('heading', { level: 2 })).toHaveText(shownCans.name);
     await expect(showcase(page).locator('.can img')).toHaveCount(shownCans.designs!);
     await expect(page.locator('button:visible')).toHaveCount(0);

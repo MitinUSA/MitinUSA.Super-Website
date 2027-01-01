@@ -12,7 +12,8 @@ const files = import.meta.glob<{ default: ImageMetadata }>('/src/pictures/**/*.{
  * page of some 100 pictures light on a phone; at these small sizes the loss cannot be seen.
  */
 export const listPicture: { formats: ImageOutputFormat[]; fallbackFormat: ImageOutputFormat; quality: number } = {
-  formats: mode() === 'preview' ? ['webp'] : ['avif', 'webp'],
+  // In the preview none besides the fallback, which is WebP: a second list of the same files is only weight.
+  formats: mode() === 'preview' ? [] : ['avif', 'webp'],
   fallbackFormat: 'webp',
   quality: 60,
 };

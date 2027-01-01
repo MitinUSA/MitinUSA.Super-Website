@@ -1,12 +1,15 @@
 ---
-// The invitation at the end of Home. In the public build it stands without a carton until the picture
-// of one is cleared.
+// The invitation at the end of Home, on a wall the carton stands out against. In the public build it stands
+// without a carton until the picture of one is cleared.
 import { Picture } from 'astro:assets';
 import { mode, usable, type Series } from '../lib/catalog.ts';
 import { FAIRE } from '../lib/nav.ts';
+import { partnerOf, wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 
-const CARTON = { widths: [350, 620, 1100], sizes: '(min-width: 960px) 43vw, 90vw' };
+const CARTON = { widths: [480, 740, 1100], sizes: '(min-width: 960px) 52vw, 90vw' };
+/** The wall without a carton: yellow, which belongs to no product here. */
+const BARE = '#FFE25C';
 
 interface Props {
   /** What this build shows, in order. The first with a picture of its carton brings it. */
@@ -16,18 +19,19 @@ const [boxed] = Astro.props.series.flatMap(series => {
   const picture = usable(series.pictures, mode()).find(({ kind }) => kind === 'carton');
   return picture ? [{ series, picture }] : [];
 });
+const room = boxed?.series.room ? partnerOf(boxed.series.room).room : BARE;
 ---
-<section class="wholesale" aria-labelledby="wholesale-title">
+<section class="wholesale" aria-labelledby="wholesale-title" style={wallStyle(room)}>
   <div class:list={['wrap', boxed && 'with-carton']}>
-    <div class="invite" data-rise>
-      <h2 id="wholesale-title">Bring the collection to your shelves.</h2>
+    <div class="invite">
+      <h2 id="wholesale-title" class="lettering">Bring the collection to your shelves.</h2>
       <div class="acts">
         <button class="btn" type="button" data-open-list>Start an inquiry</button>
         <a class="tlink" href={FAIRE} rel="noopener">MITIN on Faire</a>
       </div>
     </div>
     {boxed && (
-      <figure data-rise>
+      <figure>
         <Picture src={pictureFile(boxed.picture.file)} alt={`${boxed.series.brand} shipping carton, ${boxed.series.name}`} {...CARTON} loading="lazy" {...listPicture} quality={70} />
         <figcaption>
           <strong>{boxed.series.brand} {boxed.series.name}</strong>

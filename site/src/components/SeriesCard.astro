@@ -1,19 +1,21 @@
 ---
-// One High Up series in the catalog's "Explore" view: every design standing on a floor in the
-// series' room color, then its name and the facts the record holds.
-import { Picture } from 'astro:assets';
-import { cardFacts, mode, seriesPage, seriesState, usable, type Series } from '../lib/catalog.ts';
-import { listPicture, pictureFile } from '../lib/picture-files.ts';
+// One High Up series as a tile: its wall with a floor, every design large on it, then its name and the
+// facts the record holds. Without a picture the wall carries the brand and the name.
+import { cardFacts, mode, seriesPage, type Series } from '../lib/catalog.ts';
+import { tileCans } from '../lib/cans.ts';
+import { widest } from '../lib/lettering.ts';
+import { wallStyle } from '../lib/palette.ts';
 import AddButton from './AddButton.astro';
+import CutCan from './CutCan.astro';
 
-// One and two times the size shown in a 1440 px window. The sizes follow the columns and the shares
-// of the field in catalog.css: a can is 17.8% of its field wide, a lineup photo 88%.
-const CAN = { widths: [76, 152], sizes: '(min-width: 960px) 5.2vw, (min-width: 640px) 8.1vw, 16.2vw' };
-const LINEUP = { widths: [370, 740], sizes: '(min-width: 960px) 25.6vw, (min-width: 640px) 40vw, 80vw' };
-// In the row on Home (home.css) a card is 80vw wide on a phone, its photo 71vw. A screen with three dots to
-// a pixel would take the largest picture; told 42vw it takes the one of twice the size shown, which is
-// enough there. The browser fetches these before the page scrolls, so they weigh on the first screen.
-const RAIL_LINEUP = { widths: [370, 555, 740], sizes: '(min-width: 960px) 25.6vw, (min-width: 640px) 39vw, (min-resolution: 2.5dppx) 42vw, 71vw' };
+// One and two times the size shown in a 1440 px window, and between them what a phone needs. The sizes
+// follow the columns and the heights in catalog.css: of a tile's width, the picture of a cut-out takes 29%
+// and a lineup photo 143%. A screen with three dots to a pixel is told less: nearly twice the size is enough.
+const CAN = { widths: [122, 170, 244], sizes: '(min-width: 960px) 8.4vw, (min-width: 640px) 13vw, (min-resolution: 2.5dppx) 14vw, 26vw' };
+const LINEUP = { widths: [605, 800, 1210], sizes: '(min-width: 960px) 42vw, (min-width: 640px) 64vw, (min-resolution: 2.5dppx) 66vw, 129vw' };
+// In the row on Home a phone gets a smaller file: it fetches these before the page scrolls, so they weigh on
+// the first screen, which has little to spare. Written short, because every can repeats it.
+const RAIL_LINEUP = { widths: [555, 1210], sizes: '(min-width:640px) 63vw,43vw', quality: 45 };
 
 interface Props {
   series: Series;
@@ -25,34 +27,24 @@ interface Props {
 const { series, first, inRail = false } = Astro.props;
 const { id, brand, name, room, status } = series;
 
-const state = seriesState(series, mode());
 const page = seriesPage(series, mode());
-const pictures = usable(series.pictures, mode());
-const lineup = pictures.find(({ kind }) => kind === 'lineup');
-const cans = pictures.filter(({ kind }) => kind === 'cutout').sort((a, b) => (a.design ?? Infinity) - (b.design ?? Infinity));
-const whole = state !== 'full' && lineup;
+const cans = tileCans(series, mode());
+const fromPhoto = cans[0]?.picture.kind === 'lineup';
+const size = !fromPhoto ? CAN : inRail ? RAIL_LINEUP : LINEUP;
+// The cans out of a photo are one picture to a screen reader, as they are in the photo.
+const asOne = fromPhoto && { role: 'img', 'aria-label': `${brand} sparkling water cans, ${name}, every design side by side` } as const;
 
-const loading = first ? 'eager' : 'lazy';
 const Name = inRail ? 'h4' : 'h3';
-const everyDesign = `${brand} sparkling water cans, ${name}, every design side by side`;
 ---
-<li class:list={['card', state === 'none' && 'plain']}>
-  {state !== 'none' && (
-    <div class="field floor" style={room && `--field: ${room}`}>
-      {whole ? (
-        <div class:list={state === 'lineup' ? 'mount' : 'lineup'}>
-          <Picture src={pictureFile(whole.file)} alt={everyDesign} {...(inRail ? RAIL_LINEUP : LINEUP)} loading={loading} {...listPicture} />
-        </div>
-      ) : (
-        <div class="cans">
-          {cans.map(({ file, alt }) => <Picture src={pictureFile(file)} alt={alt} {...CAN} loading={loading} {...listPicture} />)}
-        </div>
-      )}
-    </div>
-  )}
+<li class:list={['card', !cans.length && 'plain']}>
+  <div class:list={['field', `of-${cans.length}`]} style={wallStyle(room)} {...asOne}>
+    {cans.length ? cans.map(can => <CutCan can={can} alt={fromPhoto ? '' : can.picture.alt} {...size} loading={first ? 'eager' : 'lazy'} />) : (
+      <p>{brand}</p>
+      <Name style={`--word:${widest(name.split(' ')).toFixed(2)}`}>{name}</Name>
+    )}
+  </div>
   <div class="words">
-    {state === 'none' && <p>{brand}</p>}
-    <Name>{page ? <a href={page}>{name}</a> : name}</Name>
+    {cans.length > 0 && <Name>{page ? <a href={page}>{name}</a> : name}</Name>}
     {cardFacts(series).map(fact => <p class="fact">{fact}</p>)}
     {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
   </div>

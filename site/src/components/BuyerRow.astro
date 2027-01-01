@@ -3,11 +3,16 @@
 // The roles are written out because on a phone the row is laid out as a grid, and some browsers then
 // no longer tell a screen reader that it is a table row.
 import { Picture } from 'astro:assets';
+import { oneCan } from '../lib/cans.ts';
 import { mode, seriesPage, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
+import CutCan from './CutCan.astro';
 
-const TILE = 48;   // px, as in catalog.css
+/** The width a picture has in the swatch, in px: a cut-out can, a lineup photo with one can in view, a product (catalog.css). */
+const SHOWN = { cutout: 36, lineup: 178, product: 64 };
+const twice = (width: number) => ({ widths: [width, 2 * width], sizes: `${width}px` });
 
 interface Props {
   item: Series | Product;
@@ -17,19 +22,16 @@ interface Props {
 const { item, withOrigin } = Astro.props;
 const { id, name, flavor, size, origin, caseSize, status } = item;
 
-const picture = smallPicture(item, mode());
-const room = item.category === 'high-up' ? item.room : undefined;
+const can = item.category === 'high-up' ? oneCan(item, mode()) : undefined;
+const picture = item.category === 'high-up' ? undefined : smallPicture(item, mode());
 const page = item.category === 'high-up' ? seriesPage(item, mode()) : undefined;
-// Whole inside the tile, so a tall can is narrower than the tile is wide.
-const width = picture && Math.round(TILE * Math.min(1, picture.width / picture.height));
 ---
 <tr role="row">
   <td class="tile" role="cell">
-    {picture && (
-      <span class:list={picture.kind} style={room && `--field: ${room}`}>
-        <Picture src={pictureFile(picture.file)} alt="" width={width} densities={[1, 2]} loading="lazy" {...listPicture} />
-      </span>
-    )}
+    <span class="swatch" style={wallStyle(item.room)}>
+      {can && <CutCan can={can} alt="" {...twice(can.picture.kind === 'cutout' ? SHOWN.cutout : SHOWN.lineup)} />}
+      {picture && <Picture src={pictureFile(picture.file)} alt="" {...twice(SHOWN.product)} loading="lazy" {...listPicture} />}
+    </span>
   </td>
   <th class="name" scope="row" role="rowheader">
     {page ? <a href={page}>{name}</a> : <span>{name}</span>}

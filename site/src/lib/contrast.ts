@@ -1,12 +1,10 @@
-// The rules a room color must meet: one of the walls in palette.ts, with text that can be read on it.
+// The rules a room color must meet: one of the walls in palette.ts, with text that can be read on it. And how
+// far two colors are apart.
 // Colors are written as "#RRGGBB".
 import { wallOf } from './palette.ts';
 
 const INK = '#14130F';
-const GREEN = '#075543';
-const WHITE = '#FFFFFF';
 const MIN_INK = 7;
-const MIN_GREEN = 4.5;
 const MIN_LETTERING = 4.5;
 
 type Triple = [number, number, number];
@@ -39,20 +37,10 @@ function oklab(hex: string): Triple {
   ];
 }
 
-/** The way back from OKLab. A color no screen can show is cut to the nearest amounts it can. */
-function fromOklab([lightness, a, b]: Triple): string {
-  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return '#' + [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ].map(light => {
-    const amount = Math.min(1, Math.max(0, light));
-    const value = amount <= 0.0031308 ? amount * 12.92 : 1.055 * amount ** (1 / 2.4) - 0.055;
-    return Math.round(value * 255).toString(16).padStart(2, '0');
-  }).join('').toUpperCase();
+/** How different two colors look: 0 for the same, 1 from black to white. */
+export function colorDistance(a: string, b: string): number {
+  const [from, to] = [oklab(a), oklab(b)];
+  return Math.hypot(...from.map((value, i) => value - to[i]!));
 }
 
 /** The WCAG 2 contrast ratio, 1 to 21, unrounded. */
@@ -69,16 +57,4 @@ export function checkRoom(room: string, lettering: string): { ink: number; lette
   const ratios = { ink: contrastRatio(INK, room), lettering: contrastRatio(lettering, room) };
   const known = wallOf(room)?.deep === lettering.toUpperCase();
   return { ...ratios, known, pass: known && ratios.ink >= MIN_INK && ratios.lettering >= MIN_LETTERING };
-}
-
-/** The color as a wall: mixed with only as much White as Ink and MITIN Green need to be readable on it. */
-export function lightTint(hex: string): string {
-  const STEPS = 200;
-  const [from, to] = [oklab(hex), oklab(WHITE)];
-  for (let step = 0; step < STEPS; step++) {
-    const tint = step === 0 ? hex.toUpperCase()
-      : fromOklab(from.map((value, i) => value + (to[i]! - value) * step / STEPS) as Triple);
-    if (contrastRatio(INK, tint) >= MIN_INK && contrastRatio(GREEN, tint) >= MIN_GREEN) return tint;
-  }
-  return WHITE;
 }

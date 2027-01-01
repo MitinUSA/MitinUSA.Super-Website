@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import type { Product, Series } from '../../src/lib/catalog.ts';
+import { seriesState, type Product, type Series } from '../../src/lib/catalog.ts';
+import { wallOf } from '../../src/lib/palette.ts';
+import { seriesOf, tile } from './pages.ts';
 
 // The records themselves say what the page must show, so that a corrected fact breaks no test.
 function records<T extends Series | Product>(name: string): T[] {
@@ -68,53 +70,75 @@ test('a card and a row show the facts of the record and nothing for the ones it 
   await expect(group(page, 'High Up').locator('thead th')).toHaveText(['Series', 'Flavor', 'Size', 'Case size', 'Inquiry list']);
 });
 
-test('a series card shows every design: the cut-outs, else the lineup, and a lineup alone on White', async ({ page }) => {
+test('a series card shows every design: the cut-outs, else each can out of the lineup photo', async ({ page }) => {
   await open(page);
   for (const item of series) {
     const cutouts = item.pictures.filter(({ kind }) => kind === 'cutout').length;
-    const wanted = cutouts === item.designs ? cutouts : has(item, 'lineup') ? 1 : cutouts;
-    await expect(card(page, item.name).locator('.field img'), item.name).toHaveCount(wanted);
-    if (cutouts === 0) {
-      const mount = card(page, item.name).locator('.mount');
-      expect(await mount.evaluate(el => getComputedStyle(el).backgroundColor), item.name).toBe(rgb('#FFFFFF'));
-      await expect(mount.locator('img')).toHaveCount(1);
+    await expect(card(page, item.name).locator('.field .cut'), item.name).toHaveCount(has(item, 'lineup') ? item.designs! : cutouts);
+    // The cans out of one photo are one picture to load, and one to a screen reader.
+    if (seriesState(item, 'preview') !== 'full' && has(item, 'lineup')) {
+      await expect(card(page, item.name).getByRole('img')).toHaveCount(1);
+      await expect(card(page, item.name).getByRole('img')).toHaveAccessibleName(`${item.brand} sparkling water cans, ${item.name}, every design side by side`);
+      const sources = await card(page, item.name).locator('.field img').evaluateAll(all => all.map(img => (img as HTMLImageElement).srcset + (img as HTMLImageElement).sizes));
+      expect(new Set(sources).size, item.name).toBe(1);
     }
   }
-  await expect(group(page, 'KitKat Japan').locator('.frame img')).toHaveCount(kitkat.length);
+  await expect(group(page, 'KitKat Japan').locator('.field img')).toHaveCount(kitkat.length);
+  await expect(page.locator(':is(.frame, .mount)')).toHaveCount(0);
 });
 
-test('fields and frames are equally large, and cans equally large with their feet on one line', async ({ page }) => {
+test('every tile is its own wall with a floor, its product is large on it, and the name stands under it in Ink on White', async ({ page }) => {
   await open(page);
-  const { fields, frames, cans } = await page.evaluate(() => {
-    // How much of the height of each kind of picture is can, and how much is empty below its feet.
-    const SHARES = { cans: [.956, .022], lineup: [.895, .053], mount: [.892, .053] } as const;
+  const states = (['full', 'partial', 'lineup'] as const).map(seriesOf);
+  for (const item of new Set([...series.slice(0, 6), ...states, ...kitkat, ...ramen])) {
+    const field = card(page, item.name).locator('.field');
+    const { wall, band, share, inside } = await tile(field, item.pictures.filter(({ kind }) => kind === 'pack').map(({ file }) => file));
+    const { room, floor } = wallOf(item.room)!;
+    expect(wall, item.name).toBe(rgb(room));
+    expect(band, item.name).toContain(rgb(floor));
+    expect(share, `${item.name}: the product's share of the field's height`).toBeGreaterThanOrEqual(.62);
+    expect(inside, item.name).toBe(true);
+    const name = card(page, item.name).getByRole('heading');
+    await expect(name).toHaveCSS('color', rgb('#14130F'));
+    expect((await name.boundingBox())!.y, item.name).toBeGreaterThanOrEqual((await field.boundingBox())!.y + (await field.boundingBox())!.height);
+  }
+  // Nothing between the name and the page is painted.
+  expect(await page.locator('.card').evaluateAll(all => all.flatMap(card => [card, ...card.querySelectorAll('.words, .words *')])
+    .filter(el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)').length)).toBe(0);
+  await expect(page.locator('body')).toHaveCSS('background-color', rgb('#FFFFFF'));
+});
+
+test('fields are equally large, and the cans of a field stand inside it from its left to its right', async ({ page }) => {
+  await open(page);
+  const { fields, outside } = await page.evaluate(() => {
     const size = (el: Element) => { const { width, height } = el.getBoundingClientRect(); return `${Math.round(width)}x${Math.round(height)}`; };
     return {
       fields: [...document.querySelectorAll('.cards')].map(list => [...new Set([...list.querySelectorAll('.field')].map(size))]),
-      frames: [...new Set([...document.querySelectorAll('.frame')].map(size))],
-      cans: [...document.querySelectorAll('.wide .field')].flatMap(field => {
-        const floor = field.getBoundingClientRect();
-        return [...field.querySelectorAll('img')].map(img => {
-          const [can, below] = SHARES[img.closest('.cans, .lineup, .mount')!.className as keyof typeof SHARES];
-          const box = img.getBoundingClientRect();
-          // In a mount the photo is shown whole, so its own height follows from its width.
-          const height = Math.min(box.height, box.width * Number(img.getAttribute('height')) / Number(img.getAttribute('width')));
-          return {
-            name: img.alt,
-            height: 100 * can * height / floor.width,
-            foot: 100 * (floor.bottom - (box.bottom + box.top + height) / 2 + below * height) / floor.width,
-            inside: box.left >= floor.left && box.right <= floor.right,
-          };
-        });
-      }),
+      outside: [...document.querySelectorAll('.card .cut')].filter(can => {
+        const [{ left, right }, wall] = [can.getBoundingClientRect(), can.closest('.field')!.getBoundingClientRect()];
+        return left < wall.left || right > wall.right;
+      }).length,
     };
   });
   expect(fields.map(sizes => sizes.length)).toEqual([1, 1, 1]);
-  expect(frames).toHaveLength(1);
-  expect(cans.filter(({ inside }) => !inside)).toEqual([]);
-  // In hundredths of the field's width; the floor is 13.2 high. A mount's own edge lifts its cans a little.
-  expect(cans.filter(({ height }) => Math.abs(height - 31) > 1.7)).toEqual([]);
-  expect(cans.filter(({ foot }) => foot < 5.5 || foot > 11.5)).toEqual([]);
+  expect(outside).toBe(0);
+});
+
+test('the swatch of a row in the buyer list is the wall of its record', async ({ page }) => {
+  await open(page);
+  await view(page, 'Buyer list').click();
+  for (const item of [series[0]!, series[1]!, kitkat[0]!, ramen[0]!]) {
+    await expect(row(page, item.name).locator('.swatch'), item.name).toHaveCSS('background-color', rgb(item.room!));
+  }
+});
+
+test('nothing waits for the scroll to appear', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('[data-rise], [data-waiting]')).toHaveCount(0);
+  expect(await page.locator('main *').evaluateAll(all => all.filter(el => {
+    const { opacity, transform, translate } = getComputedStyle(el);
+    return opacity !== '1' || transform !== 'none' || translate !== 'none';
+  }).map(el => el.className))).toEqual([]);
 });
 
 test('a filter shows one category, sets the hash and changes the count', async ({ page }) => {
@@ -248,7 +272,7 @@ test('nothing is wider than the window, in both views', async ({ page }) => {
     // Nor does a card, a table or the filter run out of its own column.
     expect(await page.evaluate(() => {
       const column = document.querySelector('.cards:not([hidden]), .buyers:not([hidden])')!.getBoundingClientRect();
-      return [...document.querySelectorAll('.catalog :is(button, h3, td, th, .field, .frame, .shown)')]
+      return [...document.querySelectorAll('.catalog :is(button, h3, td, th, .field, .shown)')]
         .filter(el => el.checkVisibility())
         .filter(el => {
           const { left, right } = el.getBoundingClientRect();

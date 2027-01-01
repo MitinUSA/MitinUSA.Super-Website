@@ -20,7 +20,7 @@ const home = (page: Page) => page.goto('index.html');
 for (const type of PAGES) {
   test(`axe finds nothing wrong on ${type.name}`, async ({ page }) => {
     await open(page, type);
-    // Everything has risen into view then. A color halfway is no color to judge.
+    // Every picture has loaded then.
     await scrollThrough(page);
     await scan(page);
   });
@@ -46,7 +46,7 @@ test('axe finds nothing wrong in the middle of the exhibit', async ({ page }) =>
   const hero = page.locator('.hero');
   // The scene is there once it has written its first number.
   await expect(hero).toHaveAttribute('style', /--t/, { timeout: FIRST_FRAME });
-  // What lies below has risen then, and is not caught halfway.
+  // The pictures below have loaded then.
   await scrollThrough(page);
   // A little past the middle, where the first caption has arrived and the next has not begun.
   await page.locator('[data-home]').evaluate((room: HTMLElement) =>

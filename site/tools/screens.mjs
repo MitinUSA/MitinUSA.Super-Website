@@ -20,7 +20,7 @@ const FIRST_FRAME = 90_000;
 const series = [...(await readRecords('series', text => console.error(text))).values()].sort((a, b) => a.order - b.order);
 
 const can = page => page.locator('[data-stage][data-3d]').first().waitFor({ timeout: FIRST_FRAME });
-/** Scrolls through the page once, so that every picture has loaded and every part has risen, and back up. */
+/** Scrolls through the page once, so that every picture has loaded, and back up. */
 const through = page => page.evaluate(async () => {
   for (let before = -1; scrollY > before;) {
     before = scrollY;

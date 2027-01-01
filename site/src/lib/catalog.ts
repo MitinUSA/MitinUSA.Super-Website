@@ -124,7 +124,7 @@ export function showcaseSeries(all: Series[], mode: BuildMode, except: Series[] 
   return fit.find(({ id }) => !except.some(other => other.id === id)) ?? fit[0] ?? null;
 }
 
-/** What a series' placard says: the facts its record holds, and nothing for the ones it lacks. */
+/** What is said about a series: the facts its record holds, and nothing for the ones it lacks. */
 export function seriesFacts({ brand, name, flavor, size, origin, caseSize, designs }: Series): { label: string; value: string }[] {
   return [
     { label: 'Brand', value: brand },

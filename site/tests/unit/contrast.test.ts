@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRoom, contrastRatio, lightTint } from '../../src/lib/contrast.ts';
+import { checkRoom, colorDistance, contrastRatio } from '../../src/lib/contrast.ts';
 
 test('contrast', () => {
   assert.equal(Math.round(contrastRatio('#000000', '#FFFFFF')), 21);
@@ -34,23 +34,8 @@ test("a wall with another wall's lettering does not pass", () => {
   assert.equal(mixed.pass, false);
 });
 
-test('a tint is light enough for Ink and MITIN Green, and no lighter than it must be', () => {
-  // Dark, dark and warm, saturated: each has to be mixed with White.
-  for (const color of ['#1A1816', '#3a141c', '#CB2740', '#202e70']) {
-    const tint = lightTint(color);
-    assert.match(tint, /^#[0-9A-F]{6}$/);
-    const [ink, green] = [contrastRatio('#14130F', tint), contrastRatio('#075543', tint)];
-    assert.ok(ink >= 7 && green >= 4.5, `${color} gives ${tint}: Ink ${ink}, Green ${green}`);
-    assert.ok(Math.min(ink / 7, green / 4.5) < 1.03, `${color} gives ${tint}, which is lighter than it must be`);
-  }
-});
-
-test('a tint keeps the hue of its color', () => {
-  const [r, g, b] = [1, 3, 5].map(at => parseInt(lightTint('#202e70').slice(at, at + 2), 16)) as [number, number, number];
-  assert.ok(b > r && b > g);
-});
-
-test('a color that is light enough stays as it is', () => {
-  assert.equal(lightTint('#ebe5ed'), '#EBE5ED');
-  assert.equal(lightTint('#FFFFFF'), '#FFFFFF');
+test('a color is no distance from itself, and nearer to its neighbor than to its opposite', () => {
+  assert.equal(colorDistance('#FFE25C', '#ffe25c'), 0);
+  assert.ok(Math.abs(colorDistance('#000000', '#FFFFFF') - 1) < .001);
+  assert.ok(colorDistance('#FFE25C', '#FFB877') < colorDistance('#FFE25C', '#AAB9FF'));
 });

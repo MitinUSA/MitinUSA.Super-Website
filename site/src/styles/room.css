@@ -52,13 +52,6 @@
 .can-box .one-of { --part: calc(.81 / var(--columns)); aspect-ratio: calc(var(--ratio) * var(--part)); object-fit: cover; object-position: calc(1.5% + 97% * var(--at) / max(1, var(--columns) - 1)) 50%; }
 .can-box::before { content: ''; position: absolute; left: 50%; bottom: calc(.01 * var(--can-h)); width: calc(.66 * var(--can-h)); height: calc(.08 * var(--can-h)); transform: translateX(-50%); --shade: color-mix(in oklab, var(--floor), var(--ink) 55%); background: radial-gradient(closest-side, var(--shade), color-mix(in oklab, var(--shade) 55%, transparent) 45%, transparent); }
 
-/* The white label of Home's showcase (Placard.astro). */
-.placard { padding: var(--s-4) 18px 17px; background: var(--white); font-size: var(--fs-small); line-height: 22px; }
-.placard dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s-3); }
-.placard dt { color: var(--graphite); }
-.placard dd { margin: 0; font-weight: 500; overflow-wrap: break-word; }
-.placard .to-confirm { margin-top: var(--s-3); }
-
 /* Facts as plain text on a wall, without a box (Facts.astro). */
 .facts { font-size: 16px; line-height: 24px; }
 .facts dl > div { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); }

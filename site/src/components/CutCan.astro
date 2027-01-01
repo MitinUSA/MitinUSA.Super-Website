@@ -1,0 +1,26 @@
+---
+// One can, cut at its own edges out of its picture, a cut-out or a lineup photo (lib/cans.ts). A style sheet
+// gives it its height (styles/catalog.css). Cans out of one photo ask for one file.
+import { Picture } from 'astro:assets';
+import type { Cut } from '../lib/cans.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+
+interface Props {
+  can: Cut;
+  alt: string;
+  /** Of the whole picture, not of the can in it. */
+  widths: number[];
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  /** Another one than lists have. */
+  quality?: number;
+}
+const { can: { picture, left, top, right, bottom }, alt, widths, sizes, loading = 'lazy', quality = listPicture.quality } = Astro.props;
+const [width, height] = [right - left, bottom - top];
+/** In percent of the can. */
+const part = (of: number, size: number) => `${Number((100 * of / size).toFixed(2))}%`;
+---
+<span class:list={['cut', width > height && 'photo']} style={`aspect-ratio:${Math.round(width)}/${Math.round(height)}`}>
+  <Picture src={pictureFile(picture.file)} alt={alt} widths={widths} sizes={sizes} loading={loading} {...listPicture} quality={quality}
+    style={`width:${part(picture.width, width)};left:${part(-left, width)};top:${part(-top, height)}`} />
+</span>

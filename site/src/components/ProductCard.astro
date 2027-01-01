@@ -1,17 +1,19 @@
 ---
-// One KitKat or ramen product in the catalog's "Explore" view: a print in a thin frame, or a pack
-// standing on a floor. It has no page of its own, so its name is not a link.
+// One KitKat or ramen product as a tile: its wall with a floor and its picture large on it. A KitKat picture
+// is shown whole, as it is. It has no page of its own, so its name is not a link.
 import { Picture } from 'astro:assets';
 import { cardFacts, mode, smallPicture, type Product } from '../lib/catalog.ts';
+import { widest } from '../lib/lettering.ts';
+import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
 
 // One and two times the size shown in a 1440 px window, and between them what a phone needs. The sizes
-// follow the columns and the shares of the field in catalog.css.
-const PRINT = { widths: [210, 340, 420], sizes: '(min-width: 960px) 14.5vw, (min-width: 640px) 20vw, 29vw' };
-const PACK = { widths: [253, 415, 506], sizes: '(min-width: 960px) 17.5vw, (min-width: 640px) 24.5vw, 35.3vw' };
-/** A print this near to square fills its square frame. Any other is shown whole, on the mat. */
-const NEAR_SQUARE = .05;
+// follow the columns and the heights in catalog.css: four fifths of a tile's width, and nearly all of it.
+const PRINT = { widths: [245, 275, 490], sizes: '(min-width: 960px) 17vw, (min-width: 640px) 24vw, (min-resolution: 2.5dppx) 23vw, 35vw' };
+const PACK = { widths: [290, 320, 580], sizes: '(min-width: 960px) 20vw, (min-width: 640px) 28vw, (min-resolution: 2.5dppx) 27vw, 41vw' };
+/** A picture this much wider than high is set by its width. */
+const WIDE = 1.3;
 
 interface Props {
   product: Product;
@@ -19,24 +21,23 @@ interface Props {
   first: boolean;
 }
 const { product, first } = Astro.props;
-const { id, brand, name, status } = product;
+const { id, brand, name, room, status } = product;
 
 const picture = smallPicture(product, mode());
-const framed = picture?.kind === 'framed';
-const fills = picture && Math.abs(picture.width / picture.height - 1) < NEAR_SQUARE;
+const kind = picture && (picture.width / picture.height > WIDE ? 'photo' : picture.kind);
 ---
 <li class:list={['card', !picture && 'plain']}>
-  {picture && (
-    <div class:list={['field', !framed && 'floor']}>
-      <div class:list={framed ? ['frame', fills && 'fills'] : 'pack'}>
-        <Picture src={pictureFile(picture.file)} alt={picture.alt} {...(framed ? PRINT : PACK)}
-          loading={first ? 'eager' : 'lazy'} {...listPicture} />
-      </div>
-    </div>
-  )}
+  <div class="field" style={wallStyle(room)}>
+    {picture ? (
+      <Picture src={pictureFile(picture.file)} alt={picture.alt} class={kind} {...(picture.kind === 'pack' ? PACK : PRINT)}
+        loading={first ? 'eager' : 'lazy'} {...listPicture} />
+    ) : (
+      <p>{brand}</p>
+      <h3 style={`--word:${widest(name.split(' ')).toFixed(2)}`}>{name}</h3>
+    )}
+  </div>
   <div class="words">
-    {!picture && <p>{brand}</p>}
-    <h3>{name}</h3>
+    {picture && <h3>{name}</h3>}
     {cardFacts(product).map(fact => <p class="fact">{fact}</p>)}
     {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
   </div>

@@ -78,9 +78,11 @@ python3 design/concepts/round-1/tools/build-cans.py site/src/pictures/cans site/
 
 It measures every can again and writes the whole file new, so give it the folder with all of them. A picture that does not look like a whole can is left out, and the script says why.
 
+A photo of all the cans of a series side by side, a lineup, is cut into its cans for the tiles. Where each can stands in it is in `src/data/lineups.json`, in pixels: the top and the bottom of the cans, and the left and right edge of each. It is written by hand. A photo without an entry is cut into equal columns.
+
 The build names the file and says what is wrong if something is missing.
 
-The public build also holds script files that none of its pages loads as long as nothing is confirmed. Today they are 9 of its 19 script files, 685,164 bytes together: the 3D can (`three-parts` alone is 541,558, and `can`), GSAP with `ScrollTrigger`, and the small scripts of the can stage, the exhibit, the collection, the showcase and the catalog's filter. They are program code. `check:public` searches them, like every other script, for the names and ids of what is on hold.
+The public build also holds script files that none of its pages loads as long as nothing is confirmed. Today they are 9 of its 18 script files, 685,402 bytes together: the 3D can (`three-parts` alone is 541,558, and `can`), GSAP with `ScrollTrigger`, and the small scripts of the can stage, the exhibit, the collection, the showcase and the catalog's filter. They are program code. `check:public` searches them, like every other script, for the names and ids of what is on hold.
 
 ## The preview
 

@@ -1,6 +1,7 @@
 // The page types the matrix and accessibility tests go through, and how a test looks at a whole page.
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
+import sharp from 'sharp';
 import { seriesState, type SeriesState, type Series } from '../../src/lib/catalog.ts';
 
 // The first 3D frame is slow here: these machines draw WebGL without a graphics card.
@@ -60,12 +61,44 @@ export async function scrollThrough(page: Page): Promise<void> {
   });
 }
 
+const packs = new Map<string, Promise<number>>();
+/** How much of the height of a pack's picture is pack: these pictures have empty edges. */
+function packShare(file: string): Promise<number> {
+  if (!packs.has(file)) {
+    const picture = sharp(readFileSync(new URL(`../../src/pictures/${file}`, import.meta.url)));
+    packs.set(file, picture.metadata().then(async ({ height }) => (await picture.trim().toBuffer({ resolveWithObject: true })).info.height / height!));
+  }
+  return packs.get(file)!;
+}
+
+/**
+ * A tile's field: its wall, its band and how much of its height the tallest product fills. A can is cut out
+ * at its own edges, so its box is the can. `packFiles`: the files of the packs it shows, in order.
+ */
+export async function tile(field: Locator, packFiles: string[] = []) {
+  const { products, ...rest } = await field.evaluate(el => {
+    const wall = el.getBoundingClientRect();
+    const { backgroundColor, backgroundImage } = getComputedStyle(el);
+    return {
+      wall: backgroundColor,
+      band: backgroundImage,
+      products: [...el.querySelectorAll('.cut, img:not(.cut img)')].map(product => {
+        const { width, height, top, bottom } = product.getBoundingClientRect();
+        // Not for a picture that is turned a little, whose box is larger than itself.
+        const turned = getComputedStyle(product).rotate !== 'none';
+        return { width, height: turned ? 0 : height / wall.height, inside: top >= wall.top && bottom <= wall.bottom };
+      }),
+    };
+  });
+  const shares = await Promise.all(products.map(async ({ height }, i) => height * (packFiles[i] ? await packShare(packFiles[i]) : 1)));
+  return { ...rest, share: Math.max(...shares), inside: products.every(({ inside }) => inside), count: products.length };
+}
+
 /**
  * The links and buttons that are lower than 44 px. Nothing is left out: today there is no exception. One
  * that is needed must be named here with its reason.
  */
 export const tooLow = (within: Locator) => within.locator('a, button').evaluateAll(all => all
-  // Not opacity: what still waits to rise into view can be reached already.
   .filter(el => el.checkVisibility({ visibilityProperty: true }))
   .map(el => ({ words: el.ariaLabel ?? el.textContent!.trim(), height: el.getBoundingClientRect().height }))
   // Heights of 44 px come out a hair under when the page is drawn at a fraction of a pixel.

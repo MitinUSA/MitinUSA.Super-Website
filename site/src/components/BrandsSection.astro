@@ -5,7 +5,7 @@ import { mode, type Brand } from '../lib/catalog.ts';
 interface Props { brands: Brand[] }
 const { brands } = Astro.props;
 ---
-<section class="brands wrap" aria-labelledby="brands-title" data-rise>
+<section class="brands wrap" aria-labelledby="brands-title">
   <h2 id="brands-title">Brands</h2>
   <ul role="list">
     {brands.map(({ name, status }) => (

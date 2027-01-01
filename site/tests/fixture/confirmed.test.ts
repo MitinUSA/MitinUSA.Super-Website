@@ -96,7 +96,7 @@ test('Home has the hero with the two full series, the showcase, the collection a
 
   const [collection] = pieces(home, /<section id="collection"/g, '</section>');
   assert.deepEqual(headings(collection!, 3), ['High Up', 'KitKat Japan', 'Ramen']);
-  const [ramen] = pieces(collection!, /<div class="wall" data-category="ramen"/g, '</ul>');
+  const [ramen] = pieces(collection!, /<div class="wall plain" data-category="ramen"/g, '</ul>');
   assert.doesNotMatch(ramen!, /<img\b/);
   assert.equal(text(ramen!), `Ramen ${BARE_PRODUCT}`);
 

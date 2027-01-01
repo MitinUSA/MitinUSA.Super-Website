@@ -1,47 +1,49 @@
 ---
-// One series with its cans side by side. Choosing a can paints this wall, and only this wall, with a
-// light tint of the can's own edge color. The tints are worked out here, when the site is built. A button
-// lies over each can, so that without scripts the cans are still there and no dead button is.
+// One series with its cans large, side by side on a full-width wall. Choosing a can paints this wall, and
+// only this wall, in the colors that go with the can. They are worked out here, when the site is built. A
+// button lies over each can, so that without scripts the cans are still there and no dead button is.
 import { Picture } from 'astro:assets';
-import { wallTint } from '../lib/cans.ts';
-import { designNumbers, designView, mode, seriesFacts, seriesPage, type Series } from '../lib/catalog.ts';
-import { ems, evenLines, widest } from '../lib/lettering.ts';
+import { showcaseWalls } from '../lib/cans.ts';
+import { designNumbers, designView, mode, seriesPage, wallFacts, type Series } from '../lib/catalog.ts';
+import { evenLines, widest } from '../lib/lettering.ts';
+import { wallStyle } from '../lib/palette.ts';
 import { listPicture, pictureFile } from '../lib/picture-files.ts';
 import AddButton from './AddButton.astro';
-import Placard from './Placard.astro';
+import Facts from './Facts.astro';
 
-const CAN = { widths: [180, 230, 380], sizes: '(min-width: 960px) 15vw, 21vw' };
+const CAN = { widths: [320, 380, 640], sizes: '(min-width: 640px) 22vw, 44vw' };
 
 interface Props { series: Series }
 const { series } = Astro.props;
-const { id, name, status } = series;
+const { id, brand, name, status } = series;
 
-const designs = designNumbers(series, mode()).map(design => {
-  const { picture } = designView(series, design, mode())!;
-  return { design, picture, tint: wallTint(series, design, mode()) };
-});
+const walls = showcaseWalls(series, mode());
+const designs = designNumbers(series, mode()).map((design, i) => ({
+  design,
+  picture: designView(series, design, mode())!.picture,
+  wall: wallStyle(walls[i]),
+}));
 const lines = evenLines(name);
 ---
-<section class="show" data-showcase aria-labelledby="showcase-title" style={`--wall:${designs[0]!.tint};--one:${ems(name).toFixed(2)};--split:${widest(lines).toFixed(2)}`}>
-  <div class="wrap">
-    <div class="show-top" data-rise>
-      <h2 id="showcase-title">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h2>
-      <div class="show-side">
-        <Placard facts={seriesFacts(series)} toConfirm={status === 'hold'}>
-          <a class="more" href={seriesPage(series, mode())}>See this series</a>
-        </Placard>
-        <AddButton id={id} label={name} />
+<section class="show" data-showcase aria-labelledby="showcase-title" style={`${designs[0]!.wall};--split:${widest(lines).toFixed(2)}`}>
+  <div class="show-top wrap">
+    <h2 id="showcase-title" class="lettering">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h2>
+    <div class="show-side">
+      <p class="maker">{brand}</p>
+      <Facts facts={wallFacts(series)} toConfirm={status === 'hold'}>
+        <a class="tlink more" href={seriesPage(series, mode())}>See this series</a>
+      </Facts>
+      <AddButton id={id} label={name} />
+    </div>
+  </div>
+  <div class="show-cans" role="group" aria-label={`Designs of ${name}`}>
+    {designs.map(({ design, picture, wall }, i) => (
+      <div class="can">
+        <Picture src={pictureFile(picture.file)} alt={picture.alt} {...CAN} loading="lazy" {...listPicture} quality={75} />
+        <span aria-hidden="true">Design {design}</span>
+        <button type="button" data-wall aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Design ${design}`} style={wall}></button>
       </div>
-    </div>
-    <div class="show-cans" role="group" aria-label={`Designs of ${name}`} data-rise>
-      {designs.map(({ design, picture, tint }, i) => (
-        <div class="can">
-          <Picture src={pictureFile(picture.file)} alt={picture.alt} {...CAN} loading="lazy" {...listPicture} quality={75} />
-          <span aria-hidden="true">Design {design}</span>
-          <button type="button" data-wall aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Design ${design}`} style={`--tint:${tint}`}></button>
-        </div>
-      ))}
-    </div>
+    ))}
   </div>
 </section>
 

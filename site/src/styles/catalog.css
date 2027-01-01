@@ -1,8 +1,5 @@
 /* The Products page: its heading, the filter, the picture cards and the buyer list. */
 
-/* For now: behind a product or a card that is not painted with its own wall yet. */
-:root { --unpainted: #EFEDE6; }
-
 .catalog {
   min-height: calc(100svh - var(--tag));
   max-width: 1776px;
@@ -34,55 +31,54 @@
 /* A link to a group brings it below the bar (shell.css) and, in a wide window, below the filter. */
 .group { padding-top: clamp(44px, 4.6vw, 72px); }
 
-/* Picture cards. Home shows some of them too (home.css). */
-.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 52px var(--s-5); margin-top: var(--s-5); padding: 0; list-style: none; }
+/* Tiles: a wall with the product large on it, and the words under it on White. Home shows some too (home.css).
+   --shape is how wide a field is to its height. */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 20px; margin-top: var(--s-5); padding: 0; list-style: none; }
 .cards.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.card { position: relative; display: flex; flex-direction: column; align-items: start; }
-.words { margin-bottom: 14px; color: var(--graphite); font-size: var(--fs-small); line-height: 22px; overflow-wrap: anywhere; }
-.words :is(h3, h4) { margin-top: 14px; color: var(--ink); font: 600 17px/23px var(--text); letter-spacing: 0; text-wrap: wrap; }
-/* 44 px to press in lines of 22: the link reaches above and below its words. */
+.card { --shape: 1; position: relative; display: flex; flex-direction: column; align-items: start; }
+.wide .card { --shape: 1.42; }
+.words { margin-bottom: 14px; color: var(--graphite); font-size: 16px; line-height: 23px; overflow-wrap: anywhere; }
+.words :is(h3, h4) { margin-top: 14px; color: var(--ink); font: 600 18px/24px var(--text); letter-spacing: 0; text-wrap: wrap; }
+/* 44 px to press in lines of 24: the link reaches above and below its words. */
 .words :is(h3, h4) a, .buyers .name a { display: inline-block; margin-block: -11px; padding-block: 11px; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .words .to-confirm { margin-top: var(--s-2); }
 .card .add { min-width: 0; margin-top: auto; }
-
-.field { --field: var(--unpainted); container-type: inline-size; position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1.05; background: var(--field); overflow: hidden; }
-.wide .field { aspect-ratio: 10 / 6.6; }
 /* The picture is part of the name's link. */
-.words :is(h3, h4) a::after { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 10 / 6.6; }
-.field picture { display: contents; }
-/* Or each would count as an item in the row of cans, with a gap of its own. */
+.words :is(h3, h4) a::after { content: ''; position: absolute; z-index: 2; inset: 0 0 auto; aspect-ratio: var(--shape); }
+
+/* cqh and cqw are hundredths of the field's height and width. */
+.field { container-type: size; position: relative; isolation: isolate; display: flex; align-items: end; justify-content: center; width: 100%; aspect-ratio: var(--shape); background: linear-gradient(to top, var(--floor) 21%, transparent 0) var(--room); overflow: hidden; }
+.field picture, .swatch picture { display: contents; }
+/* Or each would count as a product in the row. */
 .field source { display: none; }
+/* The shadow of all that stands there. */
+.field:not(.plain .field)::before { content: ''; position: absolute; z-index: -1; inset: auto 3% 1%; height: 15%; background: radial-gradient(closest-side, color-mix(in oklab, var(--floor), var(--ink) 45%), transparent); }
+.field > .cut, .field picture > img { flex: none; transition: translate var(--t-hover) var(--ease-enter); }
 
-/* A floor for what stands: the feet are a little in front of the wall. cqi is a hundredth of the field's width. */
-.floor { align-items: end; }
-.floor::before { content: ''; position: absolute; inset: auto 0 0; height: 20%; background: color-mix(in oklab, var(--field), var(--ink) 9%); }
-.floor > * { position: relative; }
-/* A can is 31cqi high and stands 6.7cqi from the bottom in all three. The pictures have different
-   edges around it: of the height, a cut-out is 95.6% can and a lineup photo 89.5%. */
-.field .cans { display: flex; gap: 5cqi; margin-bottom: 6cqi; }
-.field .cans img { width: auto; height: 32.4cqi; }
-.field .lineup { margin-bottom: 4.9cqi; }
-.field .lineup img { width: auto; height: 34.6cqi; max-width: none; }
-/* White on all sides, because some of these photos have holes in them. */
-.field .mount { width: 90cqi; height: 38.6cqi; margin-bottom: 6cqi; padding: 2cqi; background: var(--white); }
-.field .mount img { width: 100%; height: 100%; object-fit: contain; }
+/* One can out of its picture (CutCan.astro). */
+.cut { position: relative; display: block; overflow: hidden; }
+.cut img { position: absolute; max-width: none; height: auto; }
 
-.field .frame { width: 76%; padding: 4.2cqi; border: 1px solid var(--ink); background: var(--white); }
-.field .frame img { width: 100%; aspect-ratio: 1; object-fit: contain; }
-/* The mat covers the very edge of a print, where some photos have a dark line. */
-.field .fills picture { display: block; overflow: hidden; }
-.field .fills img { object-fit: cover; scale: 1.03; }
-.field .pack { width: 82%; margin-bottom: 7cqi; }
-.field .pack img { width: 100%; }
+/* Cans stand close: four, or three larger ones, with the inner ones a step in front. One alone is larger still. */
+.field .cut { height: 84cqh; margin: 0 -2.2cqw 5cqh; }
+.of-4 .cut { height: 66cqh; margin-bottom: 9cqh; }
+.of-4 .cut:is(:nth-child(2), :nth-child(3)) { z-index: 1; height: 71cqh; margin-bottom: 5cqh; }
+.of-3 .cut { height: 74cqh; margin-inline: -1cqw; margin-bottom: 9cqh; }
+.of-3 .cut:nth-child(2) { z-index: 1; height: 80cqh; margin-bottom: 5cqh; }
 
-.field > * { transition: translate var(--t-hover) var(--ease-enter); }
-.card:has(:is(h3, h4) a:hover) .field > * { translate: 0 -5px; }
-.card:has(:is(h3, h4) a:active) .field > * { translate: 0 -2px; }
+/* A KitKat picture is a square of its own, shown whole. A pack's picture has empty edges, which may reach out of the field. */
+.field .framed { width: auto; height: 80cqh; margin-bottom: 8cqh; }
+.field .pack { width: auto; height: 84cqh; margin-bottom: 1cqh; }
+/* One that is much wider than high. */
+.field .photo { width: 94cqw; height: auto; margin: 0 0 11cqh; }
 
-/* A record without a picture: the card itself is a placard. */
-.plain { padding: var(--s-5); background: var(--unpainted); }
-.plain .words { margin-bottom: var(--s-6); }
-.plain h3 { margin-block: var(--s-1) var(--s-4); font: 600 clamp(26px, 2.6vw, 40px)/1 var(--display); letter-spacing: -.035em; }
+.card:has(:is(h3, h4) a:hover) .field :is(.cut, .field > picture > img) { translate: 0 -5px; }
+.card:has(:is(h3, h4) a:active) .field :is(.cut, .field > picture > img) { translate: 0 -2px; }
+
+/* A tile without a picture: its wall with the brand and the name. --word is the name's longest word in em. */
+.plain .field { flex-direction: column; align-items: start; justify-content: start; padding: 20px; font-size: 16px; line-height: 24px; }
+.plain .field :is(h3, h4) { margin-top: var(--s-1); color: var(--deep); font: 800 min(44px, (100cqw - 40px) / var(--word, 1))/.95 var(--display); letter-spacing: -.045em; }
+.plain .words { margin-top: 14px; }
 
 /* The buyer list */
 .buyers { width: 100%; margin-top: var(--s-3); border-collapse: collapse; table-layout: fixed; font-size: 16px; line-height: 22px; }
@@ -91,7 +87,7 @@
 .buyers thead :is(td, th) { width: 17%; padding-block: 6px 8px; font-size: var(--fs-small); line-height: 20px; }
 /* Four facts take the room of three, and a little of the name's. */
 .with-origin thead :is(td, th) { width: 13.75%; }
-.buyers thead .tile { width: 72px; }
+.buyers thead .tile { width: 96px; }
 .buyers thead .name { width: 29%; }
 .buyers.with-origin thead .name { width: 25%; }
 .buyers thead .act { width: 176px; }
@@ -100,11 +96,9 @@
 .buyers .name > :first-child { margin-right: var(--s-2); }
 .buyers .to-confirm { display: inline-block; font-weight: 400; }
 .buyers tbody tr:hover td { color: var(--ink); }
-.tile > span { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--field, var(--unpainted)); overflow: hidden; }
-.tile img { width: auto; max-width: 42px; max-height: 42px; }
-.tile .framed img { width: 48px; max-width: none; height: 48px; max-height: none; object-fit: contain; }
-/* The photo's own small mount: never bare on the color. */
-.tile .lineup img { max-width: 44px; margin: 0; padding: 2px; background: var(--white); }
+.swatch { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; background: var(--room); overflow: hidden; }
+.swatch .cut { height: 62px; }
+.swatch picture > img:not(.cut img) { width: 64px; height: 64px; object-fit: contain; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Until the script has set the view, a page with scripts shows the cards. Without scripts both show. */
@@ -131,14 +125,14 @@
   .head { grid-template-columns: minmax(0, 1fr); }
   .head p { max-width: 36em; padding: 0; }
   .toolbar { position: static; }
-  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 14px; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 12px; }
   .cards.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* Each row becomes a small block: picture, the facts under the name, and the button. */
   .buyers, .buyers tbody { display: block; }
   .buyers { border-top: 1px solid var(--line); }
   .buyers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .buyers tbody tr { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding-block: var(--s-3); }
+  .buyers tbody tr { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding-block: var(--s-3); }
   .buyers tbody :is(td, th) { display: block; grid-column: 2; padding: 0; font-size: var(--fs-small); line-height: 21px; }
   .buyers tbody .name { font-size: 16px; line-height: 22px; }
   .buyers .name > :first-child { margin-right: 0; }
@@ -157,11 +151,10 @@
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards.wide { grid-template-columns: minmax(0, 1fr); }
   .cards:not(.wide) .add { width: 100%; padding-inline: 6px; font-size: var(--fs-small); }
-  .cards:not(.wide) .plain { padding: var(--s-4); }
-  .cards:not(.wide) .plain h3 { font-size: 22px; }
+  .cards:not(.wide) .plain .field { padding: var(--s-3); }
   /* The button's words take two lines, so that the name keeps its room. */
   .buyers .add { width: 104px; min-width: 0; padding-inline: 6px; font-size: var(--fs-small); line-height: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tools button, .field > * { transition: none; }
+  .tools button, .field .cut, .field img { transition: none; }
 }
