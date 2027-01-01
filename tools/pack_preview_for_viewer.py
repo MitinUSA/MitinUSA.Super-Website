@@ -1,11 +1,14 @@
 """Copies a preview build for the private page viewer, which holds at most 512 files a page.
 
-Usage: python3 tools/pack_preview_for_viewer.py <preview folder> <target folder> <manifest folder> [most pictures, default 454]
+Usage: python3 tools/pack_preview_for_viewer.py <preview folder> <target folder> <manifest folder> [most pictures]
 
 The director's helper for showing a preview build as a private page. It is not part of the site and the site's
 build does not use it. Needs Python 3 with Pillow. After it, run `node site/tools/check-preview.mjs <target folder>`.
 
-The build keeps every picture in several sizes (799 files for 113 pictures). This copy keeps fewer sizes:
+Without the last argument it keeps as many pictures as there is room for: 509 files, three fewer than the
+viewer takes, less the files that are not pictures.
+
+The build keeps every picture in several sizes. This copy keeps fewer sizes:
 where two sizes of one picture are close, the smaller file goes and every mention of it names the next
 larger one instead, so nothing gets less sharp. Rules:
   - a picture file that is named anywhere but in an <img>/<source> src or srcset stays (scripts use those);
@@ -19,7 +22,7 @@ import json, os, re, shutil, sys
 from PIL import Image
 
 src, dst, man = (os.path.abspath(p) for p in sys.argv[1:4])
-MOST = int(sys.argv[4]) if len(sys.argv) > 4 else 454
+MOST_FILES = 509
 if os.path.exists(dst):
     shutil.rmtree(dst)
 shutil.copytree(src, dst, symlinks=False)
@@ -28,6 +31,8 @@ A = os.path.join(dst, 'assets')
 
 pictures = sorted(n for n in os.listdir(A) if n.endswith('.webp'))
 assert all(re.fullmatch(r'[A-Za-z0-9._-]+', n) for n in pictures)
+others = sum(len(found) for _, _, found in os.walk(dst)) - len(pictures)
+MOST = int(sys.argv[4]) if len(sys.argv) > 4 else MOST_FILES - others
 GROUP = re.compile(r'(.+?\.[A-Za-z0-9_-]{8})(?:_[A-Za-z0-9_-]+)?\.webp$')
 group = {p: GROUP.match(p).group(1) for p in pictures}
 size = {p: Image.open(os.path.join(A, p)).size for p in pictures}
@@ -157,7 +162,7 @@ for n, batch in enumerate(batches, 1):
     with open(os.path.join(man, f'batch-{n}.json'), 'w') as f:
         json.dump(batch, f)
 grow = [size[stand_in[p]][0] / size[p][0] for p in pictures if stand_in[p] != p]
-print(json.dumps({'files': len(files), 'pictures kept': len(kept), 'of': len(pictures), 'named elsewhere (kept as is)': len(elsewhere),
+print(json.dumps({'files': len(files), 'not pictures': others, 'pictures kept': len(kept), 'of': len(pictures), 'named elsewhere (kept as is)': len(elsewhere),
                   'closeness used': ratio, 'largest step up in width': round(max(grow), 2) if grow else 1,
                   'srcset widths corrected': changed_width, 'batches': [len(b) for b in batches],
                   'bytes': sum(os.path.getsize(f['path']) for f in files)}))

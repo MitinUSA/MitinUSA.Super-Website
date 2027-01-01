@@ -1,13 +1,18 @@
 import { defineConfig } from 'astro/config';
+import { siteAddress } from './tools/host-files.mjs';
 
 // PORTABLE=1 builds the preview that works in any folder; otherwise the normal public build.
 // The other half of the portable build is src/middleware.ts.
 const portable = process.env.PORTABLE === '1';
 // Built from other records than src/content (tools/make-fixture.mjs): never into the folder of the public site.
 const fixture = Boolean(process.env.CONTENT_DIR);
+// The site's own address. Unset until the owner has settled it: there is no canonical link and no sitemap then.
+const site = siteAddress(process.env.SITE_URL);
 
 export default defineConfig({
   output: 'static',
+  // The preview has no address of its own, and every address in it is relative.
+  ...(site && !portable && { site }),
   trailingSlash: 'always',
   outDir: fixture ? './dist/fixture' : portable ? './dist/preview' : './dist/site',
   // Astro keeps the records it has read there, and the two sets must not mix.
@@ -17,6 +22,8 @@ export default defineConfig({
   vite: {
     define: { 'import.meta.env.PORTABLE': JSON.stringify(portable) },
     build: {
+      // The smallest font would be written into the style sheet, where the site's own headers refuse it (font-src 'self').
+      assetsInlineLimit: file => file.endsWith('.woff2') ? false : undefined,
       rolldownOptions: {
         output: {
           // Astro names a page's style sheet after its file: "[series].astro" gives "_series_@_@astro".

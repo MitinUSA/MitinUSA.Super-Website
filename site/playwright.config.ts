@@ -24,8 +24,8 @@ export default defineConfig({
     { name: 'phone-small', use: { viewport: { width: 360, height: 740 }, ...phone } },
   ],
   webServer: {
-    // Both outputs are built, so tests may also read the public files in dist/site.
-    command: 'npm run build && npm run build:preview && node tools/serve-preview.mjs dist/preview 8860 /preview/abc123/',
+    // Every output is built, so tests may also use the public files in dist/site and the trial build in dist/fixture.
+    command: 'npm run build && npm run build:fixture && npm run build:preview && node tools/serve-preview.mjs dist/preview 8860 /preview/abc123/',
     url: 'http://localhost:8860/preview/abc123/index.html',
     reuseExistingServer: false,
     timeout: 120_000,

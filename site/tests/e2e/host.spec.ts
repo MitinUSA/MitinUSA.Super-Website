@@ -1,0 +1,155 @@
+// The public build and the trial build as a web host serves them that reads the builds' own _redirects and
+// _headers. The trial build is the one with a 3D can, the exhibit and series pages. The rules of the two files
+// are in tests/unit/host-files.test.ts.
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test, expect, type Page } from '@playwright/test';
+import { serve } from '../../tools/local-server.mjs';
+import { FIRST_FRAME, scrollThrough } from './pages.ts';
+
+test.describe.configure({ timeout: 120_000 });
+
+type Host = Awaited<ReturnType<typeof serve>>;
+const folderOf = (name: string) => fileURLToPath(new URL(`../../dist/${name}/`, import.meta.url));
+/** The address of every page of a build. */
+const addressesOf = (name: string) => readdirSync(folderOf(name), { recursive: true, encoding: 'utf8' })
+  .map(file => file.split(path.sep).join('/')).filter(file => file.endsWith('index.html')).map(file => `/${file.slice(0, -'index.html'.length)}`).sort();
+
+const SERIES = '/products/sparkling-water/hangyodon/';
+const OLD = ['/ramen', '/team-4', '/2nd-gallery', '/3rd-gallery', '/sparkling-water', '/bts-coffee'];
+const BUILDS = [
+  {
+    name: 'site', title: 'the public build', pages: ['/', '/contact/', '/products/', '/wholesale/'],
+    targets: ['/', '/products/', '/products/', '/products/', '/products/', '/products/'],
+  },
+  {
+    name: 'fixture', title: 'the trial build',
+    pages: ['/', '/about/', '/brands/', '/products/', '/products/kitkat/', '/products/ramen/', '/products/sparkling-water/', SERIES, '/wholesale/'],
+    targets: ['/', '/products/ramen/', '/products/kitkat/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/'],
+  },
+];
+
+/** What the page's policy refuses, and every other error. */
+async function watch(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  page.on('console', message => {
+    if (message.type() === 'error' || /content.security.policy/i.test(message.text())) problems.push(message.text());
+  });
+  page.on('pageerror', error => problems.push(error.message));
+  await page.addInitScript(() => document.addEventListener('securitypolicyviolation', event => {
+    console.error(`Content Security Policy: ${event.effectiveDirective} refuses ${event.blockedURI}`);
+  }));
+  return problems;
+}
+
+/** The stage's own turn button works once the 3D can stands on it. */
+async function turnTheCan(page: Page): Promise<void> {
+  const stage = page.locator('[data-stage]').first();
+  const right = stage.getByRole('button', { name: 'Turn right' });
+  await expect(right).toBeEnabled({ timeout: FIRST_FRAME });
+  await expect(stage.locator('canvas[role="img"]')).toBeVisible({ timeout: FIRST_FRAME });
+  const before = Number(await stage.getAttribute('data-yaw'));
+  await right.click();
+  await expect(stage).toHaveAttribute('data-yaw', String(before + 10));
+}
+
+for (const { name, title, pages, targets } of BUILDS) {
+  test.describe(title, () => {
+    let host: Host;
+    test.beforeAll(async () => { host = await serve(folderOf(name), '/', { hostFiles: true }); });
+    test.afterAll(() => host.stop());
+    test.beforeEach(({}, { project }) => test.skip(!['desktop', 'phone'].includes(project.name), 'desktop and phone are enough'));
+    const at = (address: string) => new URL(address, host.url).href;
+
+    test('no page does anything its headers refuse', async ({ page }) => {
+      const problems = await watch(page);
+      const built = addressesOf(name);
+      for (const one of pages) expect(built).toContain(one);
+      for (const address of built) {
+        const response = await page.goto(at(address));
+        expect(response!.status(), address).toBe(200);
+        expect(await response!.headerValue('content-security-policy'), address).toContain("script-src 'self' 'sha256-");
+        await scrollThrough(page);
+        await page.waitForLoadState('networkidle');
+        expect(problems, address).toEqual([]);
+      }
+    });
+
+    test('nor does going from page to page', async ({ page }) => {
+      const problems = await watch(page);
+      await page.goto(at('/'));
+      await page.evaluate(() => { (window as any).testKept = true; });
+      const footer = page.getByRole('navigation', { name: 'Footer' });
+      for (const [link, heading] of [['Products', 'The catalog'], ['Wholesale', 'Wholesale'], ['Contact', 'Contact']] as const) {
+        await footer.getByRole('link', { name: link, exact: true }).click();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+        await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition');
+      }
+      await page.goBack();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wholesale');
+      // The page's own script runs: it says what came of the click.
+      await page.getByLabel('Message').fill('Hello');
+      await page.getByRole('button', { name: 'Copy the text' }).click();
+      await expect(page.locator('[data-said]')).not.toBeEmpty();
+      expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
+      expect(problems).toEqual([]);
+    });
+
+    test("a script that is not the page's own does not run, and the test would see it", async ({ page }) => {
+      const problems = await watch(page);
+      await page.goto(at('/'));
+      await page.evaluate(() => {
+        const script = document.createElement('script');
+        script.textContent = 'window.testForeign = true';
+        document.body.append(script);
+      });
+      expect(await page.evaluate(() => (window as any).testForeign)).toBeUndefined();
+      await expect.poll(() => problems.join('\n')).toMatch(/script-src/);
+    });
+
+    test('each old address answers with its code and target, with and without a closing slash', async ({ page }, { project }) => {
+      test.skip(project.name !== 'desktop', 'no window matters here');
+      for (const [i, old] of OLD.entries()) for (const address of [old, `${old}/`, `${old}?from=search`]) {
+        const response = await page.request.get(at(address), { maxRedirects: 0 });
+        expect([response.status(), response.headers().location], address).toEqual([old === '/bts-coffee' ? 302 : 301, targets[i]]);
+      }
+      for (const target of new Set(targets)) expect((await page.request.get(at(target))).status(), target).toBe(200);
+    });
+
+    test('an address that does not exist gets the Not found page with status 404', async ({ page }) => {
+      const problems = await watch(page);
+      for (const address of ['/some/old/address/', '/nothing']) {
+        const response = await page.goto(at(address), { waitUntil: 'networkidle' });
+        expect(response!.status(), address).toBe(404);
+        expect(await response!.headerValue('content-security-policy')).toContain('default-src');
+        await expect(page).toHaveTitle('Page not found | MITIN');
+        await expect(page.locator('footer')).toHaveCSS('background-color', 'rgb(7, 85, 67)');
+      }
+      // The browser notes the 404 of the address itself, and nothing else.
+      expect(problems.filter(text => !/status of 404/.test(text))).toEqual([]);
+      expect(problems).toHaveLength(2);
+    });
+
+    if (name !== 'fixture') return;
+
+    test('the 3D can turns on a series page', async ({ page }) => {
+      const problems = await watch(page);
+      await page.goto(at(SERIES));
+      await turnTheCan(page);
+      expect(problems).toEqual([]);
+    });
+
+    test('the scroll scene runs on Home, with its 3D can', async ({ page }) => {
+      const problems = await watch(page);
+      await page.goto(at('/'));
+      await turnTheCan(page);
+      // The scene is there once it has written its first number.
+      await expect(page.locator('.hero')).toHaveAttribute('style', /--t/, { timeout: FIRST_FRAME });
+      await page.locator('[data-home]').evaluate((room: HTMLElement) =>
+        scrollTo({ top: room.offsetHeight - room.querySelector<HTMLElement>('[data-pin]')!.offsetHeight, behavior: 'instant' }));
+      await expect(page.locator('[data-exhibit] [data-caption]:visible').last()).toHaveCSS('opacity', '1');
+      expect(problems).toEqual([]);
+    });
+  });
+}

@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import type { Brand, Product, Series } from '../../src/lib/catalog.ts';
 import type { Text } from '../../src/lib/texts.ts';
 
+// An address set for a real build is not this test's.
+delete process.env.SITE_URL;
+
 const site = fileURLToPath(new URL('../../', import.meta.url));
 const built = path.join(site, 'dist/fixture');
 const records = path.join(site, '.fixture/content');
@@ -44,14 +47,15 @@ function change(file: string, by: (record: any) => void): void {
   by(record);
   writeFileSync(file, JSON.stringify(record));
 }
-/** Builds the public site from a copy of the trial build's records. */
-function build(folder: string, out: string): void {
-  const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', out], { CONTENT_DIR: path.relative(site, folder) });
+/** Builds the public site from a copy of the trial build's records. `env`: what else is set, such as SITE_URL. */
+function build(folder: string, out: string, env = {}): void {
+  const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', out], { CONTENT_DIR: path.relative(site, folder), ...env });
   assert.equal(status, 0, output);
 }
 
 // The small trial build: what the public site is with little confirmed. Of what the trial build confirms, one
-// series with a page, and so one category and one brand, are left.
+// series with a page, and so one category and one brand, are left. It is also the one that knows its own address.
+const ADDRESS = 'https://www.example.com';
 const small = { records: path.join(site, '.fixture/small'), built: path.join(site, 'dist/fixture-small') };
 const removeSmall = () => { for (const made of Object.values(small)) rmSync(made, { recursive: true, force: true }); };
 function buildSmall(): void {
@@ -59,7 +63,10 @@ function buildSmall(): void {
   cpSync(records, small.records, { recursive: true });
   const held = ['series/bunny-konbini', 'products/kitkat-10', 'products/ramen-04', 'brands/kitkat-japan', 'brands/paldo'];
   for (const name of held) change(path.join(small.records, `${name}.json`), record => { record.status = 'hold'; });
-  build(small.records, small.built);
+  const env = { SITE_URL: `${ADDRESS}/` };
+  build(small.records, small.built, env);
+  const made = tool(['tools/write-host-files.mjs', small.built], env);
+  assert.equal(made.status, 0, made.output);
 }
 
 let home: string, products: string, series: Series[], items: Product[];
@@ -301,6 +308,58 @@ test('with the real records, as long as nothing is confirmed, Home has no collec
   // No record is confirmed, so no brand can be shown. A text may be.
   const texts = confirmed<Text>('texts', real);
   assertLeftOut(path.join(site, 'dist/site'), ['brands', ...['about', 'privacy'].filter(name => !texts.some(({ page }) => page === name))]);
+});
+
+/** What a page tells a search engine: the JSON-LD block, and the page's own address. */
+const told = (html: string) => {
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json!));
+  return { data: blocks, canonical: [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map(([, href]) => href) };
+};
+
+test('Home says who the company is, each series page what it shows, and no other page anything', () => {
+  for (const from of [built, small.built]) {
+    for (const file of pagesOf(from)) {
+      const { data } = told(read(file, from));
+      const id = file.match(/sparkling-water\/([^/]+)\/index/)?.[1];
+      if (file === 'index.html') {
+        assert.deepEqual(data.map(({ name, email, url }) => ({ name, email, url })), [{ name: 'MITIN', email: 'customerservice@mitinusa.com', url: from === built ? undefined : `${ADDRESS}/` }]);
+      } else if (id) {
+        const one = series.find(one => one.id === id)!;
+        assert.deepEqual(data.map(({ name, brand, category }) => ({ name, brand: brand.name, category })), [{ name: `${one.brand} ${one.name}`, brand: one.brand, category: 'Sparkling water' }]);
+      } else assert.deepEqual(data, [], file);
+    }
+  }
+});
+
+test('with SITE_URL every page but Not found names its own address, and the sitemap lists the same ones', () => {
+  const pages = pagesOf(small.built).filter(file => file !== '404.html');
+  const addresses = pages.map(file => `${ADDRESS}/${file.slice(0, -'index.html'.length)}`);
+  for (const [i, file] of pages.entries()) assert.deepEqual(told(read(file, small.built)).canonical, [addresses[i]]);
+  assert.deepEqual(told(read('404.html', small.built)).canonical, []);
+  assert.deepEqual([...read('sitemap.xml', small.built).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address).sort(), addresses.toSorted());
+  assert.match(read('robots.txt', small.built), new RegExp(`^Sitemap: ${ADDRESS}/sitemap\\.xml$`, 'm'));
+});
+
+test('without SITE_URL no address is assumed anywhere', () => {
+  for (const file of pagesOf(built)) assert.deepEqual(told(read(file)).canonical, [], file);
+  assert.ok(!readdirSync(built).includes('sitemap.xml'));
+  assert.doesNotMatch(read('robots.txt'), /Sitemap/);
+});
+
+test('a build stops when SITE_URL is not an https address, and says so', () => {
+  const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', 'dist/fixture-wrong'], { CONTENT_DIR: '.fixture/content', SITE_URL: 'www.example.com' });
+  assert.notEqual(status, 0);
+  assert.match(output, /SITE_URL is "www\.example\.com", which is not an address that starts with "https:\/\/"/);
+});
+
+test('an old address leads to a page of the build, or to the catalog', () => {
+  const targets = (from: string) => read('_redirects', from).trim().split('\n').map(line => line.split(' ')[1]);
+  assert.deepEqual(targets(built), ['/', '/products/ramen/', '/products/kitkat/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/']);
+  assert.deepEqual(targets(small.built), ['/', '/products/', '/products/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/']);
+});
+
+test('no font is written into a style sheet, where the headers refuse it', () => {
+  for (const file of readdirSync(path.join(built, 'assets')).filter(file => file.endsWith('.css'))) assert.doesNotMatch(read(`assets/${file}`), /data:font/, file);
 });
 
 test('pages and labels name the brand that is on record', () => {

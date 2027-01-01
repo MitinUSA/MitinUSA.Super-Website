@@ -1,0 +1,56 @@
+// Writes what a web host and a search engine need into a built folder, from the pages that are in it:
+// _redirects, _headers, robots.txt and, when SITE_URL names the site's address, sitemap.xml. Not for the
+// portable preview: its viewer refuses names that start with "_".
+// Usage: node tools/write-host-files.mjs <folder>
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { headersText, redirectLines, robotsTxt, siteAddress, sitemapXml } from './host-files.mjs';
+
+function stop(text) {
+  console.error(text);
+  process.exit(1);
+}
+/** What `make` gives, or its error as one sentence. */
+function orStop(make) {
+  try { return make(); } catch (error) { return stop(error.message); }
+}
+if (!process.argv[2]) stop('Usage: node tools/write-host-files.mjs <folder>');
+const site = orStop(() => siteAddress(process.env.SITE_URL));
+const root = path.resolve(process.argv[2]);
+if (!existsSync(root)) stop(`${root}: no such folder. Build the site first.`);
+
+const files = (await readdir(root, { recursive: true })).map(file => file.split(path.sep).join('/')).filter(file => file.endsWith('.html')).sort();
+if (!files.length) stop(`${root}: has no pages.`);
+/** "products/index.html" is the page at "/products/". "Not found" is a file of its own. */
+const addresses = files.map(file => `/${file.replace(/(^|\/)index\.html$/, '$1')}`).sort();
+
+/** A script without a type, or with one of these, runs. Any other is data, such as JSON, and needs no leave. */
+const RUNS = /^(?:|module|importmap|speculationrules|(?:text|application)\/(?:java|ecma)script)$/i;
+const attribute = (attributes, name) => {
+  const found = attributes.match(new RegExp(`(?:^|\\s)${name}(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+)))?(?=\\s|$|/)`, 'i'));
+  return found && (found[1] ?? found[2] ?? found[3] ?? '');
+};
+// One list for all pages, because the client router swaps one page into another under the first one's headers.
+const hashes = new Set();
+for (const file of files) {
+  const html = await readFile(path.join(root, file), 'utf8');
+  for (const [, attributes, script] of html.matchAll(/<script\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/script\s*>/gi)) {
+    if (attribute(attributes, 'src') !== null || !RUNS.test((attribute(attributes, 'type') ?? '').trim())) continue;
+    hashes.add(createHash('sha256').update(script).digest('base64'));
+  }
+}
+
+const made = {
+  _redirects: `${redirectLines(addresses).join('\n')}\n`,
+  _headers: orStop(() => headersText([...hashes])),
+  'robots.txt': robotsTxt(site),
+  'sitemap.xml': sitemapXml(site, addresses),
+};
+for (const [name, text] of Object.entries(made)) {
+  if (text === undefined) await rm(path.join(root, name), { force: true });
+  else await writeFile(path.join(root, name), text);
+}
+const longest = Math.max(...made._headers.split('\n').map(line => line.length));
+console.log(`host files ok: ${Object.keys(made).filter(name => made[name] !== undefined).join(', ')} (${addresses.length} pages, ${hashes.size} inline script${hashes.size === 1 ? '' : 's'}, longest header line ${longest} characters)`);

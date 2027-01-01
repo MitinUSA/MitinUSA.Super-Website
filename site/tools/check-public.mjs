@@ -63,7 +63,7 @@ const anyName = new RegExp(names.map(escape).join('|') || '(?!)', 'g');
 
 /** The text as a reader or a script sees it, without the codes HTML, JSON and scripts may write for a letter. */
 const plain = text => text
-  .replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
+  .replace(/\\(?:u([0-9a-f]{4})|([^u]))/gi, (_, code, sign) => code ? String.fromCharCode(parseInt(code, 16)) : /[nrt]/.test(sign) ? ' ' : sign)
   .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
   .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
   .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -81,7 +81,7 @@ for (const file of files) {
     if (source) problem(file, `made from ${source.file}, which is on hold`);
   }
   if (/^assets\/previewOnly\..*\.css$/.test(file)) problem(file, "the style guide's style sheet");
-  if (!/\.(html?|m?js|css)$/i.test(file)) continue;
+  if (!/\.(html?|m?js|css|xml|txt)$/i.test(file)) continue;
   const text = plain(await readFile(path.join(root, file), 'utf8'));
   if (/\.html?$/i.test(file)) {
     for (const word of WORDS) if (text.includes(word)) problem(file, `contains "${word}"`);

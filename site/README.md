@@ -1,13 +1,13 @@
 # The MITIN website
 
-The new website of MITIN, a static site built with [Astro](https://astro.build). It has these pages so far: Home, the whole catalog (Products), a catalog page for each category (High Up, KitKat Japan, ramen), one page per High Up series, Brands, About, Wholesale, Contact, Privacy, and the page a host shows for an address that does not exist (`404.html`). A style guide is in the preview only.
+The new website of MITIN, a static site built with [Astro](https://astro.build). It has these pages: Home, the whole catalog (Products), a catalog page for each category (High Up, KitKat Japan, ramen), one page per High Up series, Brands, About, Wholesale, Contact, Privacy, and the page a host shows for an address that does not exist (`404.html`). A style guide is in the preview only.
 
 Two versions are built from the same source:
 
 - **The preview** (`dist/preview/`) shows everything, with "to confirm" beside what the owner has not confirmed. Its addresses are all relative, so the folder works anywhere, also as a private page.
 - **The public build** (`dist/site/`) shows only what is confirmed. Today that is no product at all.
 
-Nothing is deployed, and no host is chosen.
+Nothing is deployed, and no host and no address is chosen (see [Open points](#open-points)).
 
 ## Setting up a computer
 
@@ -36,16 +36,16 @@ Run them in the `site` folder.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the site for working on it |
-| `npm run build` | Checks the records and room colors, then makes the public build in `dist/site/` |
+| `npm run build` | Checks the records and room colors, then makes the public build in `dist/site/`, with the files for a web host |
 | `npm run build:preview` | The same for the preview, in `dist/preview/` |
 | `npm run build:fixture` | A trial public build in `dist/fixture/`, from a copy of the records in which a few are confirmed. Shows what the public site will look like once products are confirmed. Never for publication |
 | `npm run check` | Looks for mistakes in the code |
 | `npm run check:preview` | Checks that the addresses in the preview's pages and style sheets are relative and lead to a file that is there. Email links and the link to Faire are let through. Also that every page asks search engines to stay out (`noindex, nofollow`), because the preview shows what is on hold |
 | `npm run check:weight` | Loads the four catalog pages, Brands, About, Wholesale, Contact, Privacy and Home from the preview in a browser, in a desktop and a phone window, and fails if one is over its limit: every page but Home as a whole, Home's first screen and Home as a whole. Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as they are. On Home it also fails if the 3D program did not load, because the measurement was then too early |
-| `npm run check:public` | Checks the public build for what is on hold. In pages, scripts and style sheets: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category), and no company text on hold. Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address, and no request to search engines to stay out, which only the preview makes. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
+| `npm run check:public` | Checks the public build for what is on hold. In pages, scripts, style sheets, `robots.txt` and the sitemap: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category), and no company text on hold. Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address, and no request to search engines to stay out, which only the preview makes. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
 | `npm run test:unit` | Tests of the rules and tools |
 | `npm run test:fixture` | Makes the trial build and tests it |
-| `npm run test:e2e` | Builds both versions and tests them in a browser: the preview in six window sizes, the public build in two. Some tests need only one size |
+| `npm run test:e2e` | Builds both versions and the trial build and tests them in a browser: the preview in six window sizes, the public build and the trial build in two, as a web host serves them. Some tests need only one size |
 | `npm test` | All tests and checks: the unit tests, `check`, the trial build, the browser tests, `check:weight`, `check:preview` and `check:public`, in this order. Takes about 20 minutes |
 
 The browser tests need Chromium. If Playwright does not find it, it says how to install it.
@@ -59,9 +59,20 @@ Two more tools, after a build:
 
 Each series, product and brand is one file in `src/content/series/`, `products/` or `brands/`. They are edited by hand. A fact that is not known is left out, and the pages then leave it out too.
 
-What the site says about the company and about privacy is in `src/content/texts/`, one file for each paragraph, with the page it is for (`about` or `privacy`), its place there (`order`), an optional heading, and where it comes from (`source`). The preview shows the ones on hold with "to confirm". The public build shows only those whose `status` is `confirmed`.
+What the site says about the company and about privacy is in `src/content/texts/`, one file for each paragraph, with the page it is for (`about` or `privacy`), its place there (`order`), an optional heading, and where it comes from (`source`). The preview shows the ones on hold with "to confirm". The public build shows only those whose `status` is `confirmed`. To confirm a text, read its `body` against its `source`, set `status` in its file from `hold` to `confirmed`, and run `npm run build` and `npm run check:public`. Nothing else is needed: its page is built with the first confirmed text.
 
-Which pages a build has follows from the records (`src/lib/site-pages.ts`), and the menus, the footer and the tabs of the catalog follow from the pages. A category has its page as soon as one of its records may be shown. About and Privacy need one text that may be shown, and Brands needs two brands, each with a record that may be shown. As long as Brands is not built, About names the brand there is. Nothing links to a page that is not built.
+Which pages a build has follows from the records (`src/lib/site-pages.ts`), and the menus, the footer and the tabs of the catalog follow from the pages:
+
+| Page | Built |
+|---|---|
+| Home, Products, Wholesale, Contact, Not found (`404.html`) | always |
+| High Up, KitKat Japan, ramen | when one record of the category may be shown |
+| a High Up series | when the series may be shown, and its lineup photo or a picture of one of its cans |
+| Brands | when two brands may be shown, each with a record that may be shown |
+| About, Privacy | when one of the page's texts may be shown |
+| the style guide | in the preview only |
+
+In the preview everything may be shown, in the public build only what is confirmed. As long as Brands is not built, About names the brand there is. Nothing links to a page that is not built.
 
 Every series and product also names its wall: `room` and `lettering` are the two colors of one of the ten walls in `src/lib/palette.ts`. Two neighbours may not have the same wall. Neighbours are:
 
@@ -108,6 +119,37 @@ The text of the email is made in `src/lib/inquiry-mail.ts`. Some email apps cut 
 ## The preview
 
 `npm run build:preview`, then `npm run check:preview`. The start page is `dist/preview/index.html`. A browser needs a web server for it; run `node tools/serve-preview.mjs dist/preview 8870 /preview/` and open `http://localhost:8870/preview/index.html`.
+
+`python3 tools/pack_preview_for_viewer.py site/dist/preview <target folder> <manifest folder>`, run in the top folder of the repository, makes a smaller copy for the private page viewer, which takes at most 512 files. It leaves out picture sizes that are close to another one until the copy fits, and counts the files itself.
+
+## For the web host
+
+`npm run build` ends with `tools/write-host-files.mjs`, which reads the finished pages and writes these files beside them in `dist/site/` (`build:fixture` does the same in `dist/fixture/`):
+
+- `_redirects` sends the addresses of the old site to their new pages, or to the catalog while a page is not built.
+- `_headers` holds the security headers, and lets browsers keep the files in `assets/`. Its Content-Security-Policy names each script that stands in a page by its hash, so a changed script needs a new build, never an edit by hand.
+- `robots.txt` lets every search engine in.
+- `sitemap.xml` lists the pages of the build, if the site's address is known.
+
+`_redirects` and `_headers` are in the form that Cloudflare Pages and Netlify read; a host that does not read them needs the same redirects and headers set its own way.
+
+The site's address is not written anywhere. Set `SITE_URL` before the build, and the build adds the sitemap, a canonical link on every page and the address in the company's data for search engines. Only the `https://` and the host's name are used. Without it these three are left out. In PowerShell:
+
+```
+$env:SITE_URL = 'https://www.example.com'
+npm run build
+```
+
+On macOS and Linux: `SITE_URL=https://www.example.com npm run build`. The preview ignores it.
+
+To look at a build as such a host serves it: `node tools/serve-preview.mjs dist/site 8871 / --host-files`, then open `http://localhost:8871/`.
+
+What search engines are told about the company (on Home) and about each series (on its page) is made in `src/lib/search.ts`.
+
+## Open points
+
+- **The site's address.** The owner has not settled it. Nothing in the code assumes one. Once it is settled, build with `SITE_URL`.
+- **`Strict-Transport-Security` (HSTS).** The header is left out on purpose: it can affect other services on the same domain, and where the domain is managed is not settled. Decide on it then, in `tools/host-files.mjs`.
 
 ## Not checked yet
 

@@ -9,6 +9,7 @@ import Base from '../../../layouts/Base.astro';
 import { designsHeading, mode, seriesPage, seriesState, usable, visible, type Series } from '../../../lib/catalog.ts';
 import { partnerOf, wallStyle } from '../../../lib/palette.ts';
 import { pictureFile } from '../../../lib/picture-files.ts';
+import { seriesData } from '../../../lib/search.ts';
 
 interface Props { series: Series; previous?: Series; next: Series }
 
@@ -34,7 +35,7 @@ const carton = pictures.find(({ kind }) => kind === 'carton');
 const description = [`${brand} sparkling water, ${name} series`, flavor && `${flavor.value} flavor`, size?.value]
   .filter(Boolean).join(', ');
 ---
-<Base title={`${name}, ${brand} sparkling water | MITIN`} description={`${description}.`} room={room && lettering ? { room, lettering } : undefined}>
+<Base title={`${name}, ${brand} sparkling water | MITIN`} description={`${description}.`} room={room && lettering ? { room, lettering } : undefined} data={seriesData(series)}>
   <Room series={series} />
 
   {lineup && (

@@ -85,3 +85,46 @@ test('with `compress`, text is sent as a web host sends it, and only to a browse
     remove(made);
   }
 });
+
+test('with `hostFiles` it answers as a host that reads _redirects and _headers', async () => {
+  const made = folder({
+    'index.html': 'home', 'products/index.html': 'the catalog', '404.html': 'not here', 'assets/a.js': 'a()', 'assets-b/a.js': 'b()',
+    _redirects: '# old addresses\n/team-4 /products/ 301\n\n/coffee / 302\n',
+    _headers: "# all\n/*\n  X-One: 1\n  Policy: default-src 'self'; img-src data: blob:\n/assets/*\n  Cache-Control: public, max-age=60\n",
+  });
+  const host = await serve(made, '/', { hostFiles: true });
+  const plain = await serve(made, '/');
+  const from = async (base: string, address: string, headers = {}) => {
+    const response = await fetch(new URL(address, base), { redirect: 'manual', headers });
+    return { status: response.status, body: await response.text(), location: response.headers.get('location'), one: response.headers.get('x-one'), policy: response.headers.get('policy'), cache: response.headers.get('cache-control'), type: response.headers.get('content-type'), etag: response.headers.get('etag') };
+  };
+  const ask = (address: string, headers = {}) => from(host.url, address, headers);
+  try {
+    for (const [address, status, location] of [
+      ['/team-4', 301, '/products/'], ['/team-4/', 301, '/products/'], ['/team-4?a=1', 301, '/products/'], ['/team-4/?a=/coffee', 301, '/products/'], ['/coffee', 302, '/'],
+    ] as const) {
+      const answer = await ask(address);
+      assert.deepEqual([answer.status, answer.location], [status, location], address);
+    }
+    const policy = "default-src 'self'; img-src data: blob:";
+    const [home, catalog, script, other, gone] = [await ask('/'), await ask('/products/?a=1'), await ask('/assets/a.js'), await ask('/assets-b/a.js'), await ask('/team-4/more/')];
+    assert.deepEqual([home.status, home.body, home.one, home.policy, home.cache], [200, 'home', '1', policy, 'no-cache']);
+    assert.deepEqual([catalog.status, catalog.body], [200, 'the catalog']);
+    assert.deepEqual([script.status, script.body, script.one, script.cache], [200, 'a()', '1', 'public, max-age=60']);
+    assert.equal(other.cache, 'no-cache');
+    assert.deepEqual([gone.status, gone.body, gone.one, gone.policy, gone.type], [404, 'not here', '1', policy, 'text/html; charset=utf-8']);
+    // The two files are for the host, not for visitors.
+    for (const address of ['/_redirects', '/_headers', '/%E0%A4%A']) assert.equal((await ask(address)).status, 404, address);
+    const again = await ask('/', { 'if-none-match': home.etag! });
+    assert.deepEqual([again.status, again.one], [304, '1']);
+
+    // Without it nothing of this happens.
+    assert.equal((await from(plain.url, '/team-4')).status, 404);
+    assert.equal((await from(plain.url, '/')).status, 404);
+    assert.equal((await from(plain.url, '/index.html')).one, null);
+  } finally {
+    host.stop();
+    plain.stop();
+    remove(made);
+  }
+});

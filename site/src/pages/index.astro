@@ -12,6 +12,7 @@ import Base from '../layouts/Base.astro';
 import { categoriesWithContent, heroSeries, homeRow, mode, showcaseSeries, visible, type Brand, type Product, type Series } from '../lib/catalog.ts';
 import { COLLECTION_WALLS, invitation } from '../lib/home-walls.ts';
 import { SENTENCE } from '../lib/nav.ts';
+import { companyData } from '../lib/search.ts';
 
 const COLLECTION = 'collection';
 const FEWEST_BRANDS = 2;
@@ -31,7 +32,7 @@ const hasBrands = brands.length >= FEWEST_BRANDS;
 const next = hasCollection ? COLLECTION : showcase ? 'showcase-title' : hasBrands ? 'brands-title' : 'wholesale-title';
 const [{ room, lettering } = {}] = heroes;
 ---
-<Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined}>
+<Base title="MITIN: imported snacks and drinks for stores" description={SENTENCE} room={room && lettering ? { room, lettering } : undefined} data={companyData(Astro.site?.href)}>
   <HeroRoom series={heroes} sentence={SENTENCE}>
     {heroes.length > 0 && <ExhibitScene series={heroes} sentence={SENTENCE} next={next} />}
   </HeroRoom>

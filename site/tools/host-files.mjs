@@ -1,0 +1,81 @@
+// What a web host and a search engine are given beside the pages: redirects from the old site's addresses,
+// headers, robots.txt and the sitemap. Only the words of these files; write-host-files.mjs writes them.
+
+const CATALOG = '/products/';
+
+/** The old site's addresses, and where each leads. The last one only for now: what becomes of it is open. */
+const OLD_ADDRESSES = [
+  ['/ramen', '/', 301],
+  ['/team-4', '/products/ramen/', 301],
+  ['/2nd-gallery', '/products/kitkat/', 301],
+  ['/3rd-gallery', '/products/sparkling-water/', 301],
+  ['/sparkling-water', '/products/sparkling-water/', 301],
+  ['/bts-coffee', CATALOG, 302],
+];
+
+/** The lines of "_redirects" for the pages of this build (their addresses, as "/products/ramen/"). */
+export function redirectLines(built) {
+  const pages = new Set(built);
+  return OLD_ADDRESSES.map(([from, to, code]) => `${from} ${to === '/' || pages.has(to) ? to : CATALOG} ${code}`);
+}
+
+/** A host takes no longer line in "_headers". */
+const LONGEST_LINE = 2000;
+
+/**
+ * The text of "_headers". `scriptHashes`: the sha256 of every inline script of the build that runs, base64.
+ * Styles may be inline, because every wall's color is a style attribute. There is no Strict-Transport-Security
+ * yet: it can affect other services on the domain (README.md, "Open points").
+ */
+export function headersText(scriptHashes) {
+  const policy = [
+    "default-src 'self'",
+    ["script-src 'self'", ...scriptHashes.map(hash => `'sha256-${hash}'`)].join(' '),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+  const lines = [
+    '/*',
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()',
+    `  Content-Security-Policy: ${policy}`,
+    // The names of these files change with what is in them.
+    '/assets/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+  ];
+  const longest = lines.toSorted((a, b) => b.length - a.length)[0];
+  if (longest.length > LONGEST_LINE) {
+    const count = number => number.toLocaleString('en-US');
+    throw new Error(`_headers: the line "${longest.trim().split(':')[0]}" has ${count(longest.length)} characters, and a host takes at most ${count(LONGEST_LINE)}. Have the build write the inline scripts as files.`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/** sitemap.xml for these addresses under `site`, or nothing without a site. Not for "/404.html", which is no address of its own. */
+export function sitemapXml(site, addresses) {
+  if (!site) return undefined;
+  const entries = addresses.filter(address => address.endsWith('/'))
+    .map(address => `  <url><loc>${new URL(address, site).href.replaceAll('&', '&amp;')}</loc></url>\n`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('')}</urlset>\n`;
+}
+
+/** robots.txt: everything allowed, and the sitemap's address when there is a site. */
+export function robotsTxt(site) {
+  return `User-agent: *\nAllow: /\n${site ? `\nSitemap: ${new URL('/sitemap.xml', site).href}\n` : ''}`;
+}
+
+/** The site's own address from SITE_URL: "https://" and the host, without a path. Nothing when it is not set. */
+export function siteAddress(value) {
+  const given = value?.trim();
+  if (!given) return undefined;
+  const url = URL.canParse(given) ? new URL(given) : undefined;
+  if (url?.protocol !== 'https:') throw new Error(`SITE_URL is "${given}", which is not an address that starts with "https://", such as https://www.example.com.`);
+  return url.origin;
+}

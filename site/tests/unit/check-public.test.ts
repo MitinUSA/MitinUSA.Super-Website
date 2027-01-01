@@ -18,6 +18,7 @@ const RECORDS: Files = {
   'series/moon.json': series('moon', 'Moon', 'confirmed', [picture('cans/moon-1.webp', 'cleared', 'cutout'), picture('lineups/moon.webp', 'cleared'), picture('cartons/moon.webp', 'hold', 'carton', 800, 800)]),
   'series/moon-rise.json': series('moon-rise', 'Moon & Rise', 'hold', [picture('cans/moon-rise-1.webp', 'cleared', 'cutout')]),
   'products/ramen-01.json': JSON.stringify({ id: 'ramen-01', category: 'ramen', brand: 'Paldo', name: "Paldo's Best", order: 2, status: 'hold', pictures: [] }),
+  'products/kitkat-01.json': JSON.stringify({ id: 'kitkat-01', category: 'kitkat', brand: 'KitKat', name: 'Salt "n" Lime / <B> \u{1F30A}', order: 3, status: 'hold', pictures: [] }),
   'brands/high-up.json': JSON.stringify({ id: 'high-up', name: 'High Up', status: 'hold' }),
   'texts/about-01.json': text('about-01', 'about', 'What we do', 'It sells the sky.'),
   'texts/about-02.json': text('about-02', 'about', 'Questions', "The sky's range: day & night."),
@@ -56,6 +57,10 @@ const faults: { name: string; files: Files; says: string }[] = [
   { name: 'the body of a held text, as HTML writes it', files: { 'a/index.html': '<p>The sky&#39;s range:\n  day &amp; night.</p>' }, says: 'a/index.html: holds the text "about-02", which is on hold' },
   { name: 'the body of a held text in a script', files: { 'assets/b.js': `const text = "The sky's range: day & night."` }, says: 'assets/b.js: holds the text "about-02", which is on hold' },
   { name: 'a held text on Home', files: { 'index.html': '<p>It sells the sky.</p>' }, says: 'index.html: holds the text "about-01", which is on hold' },
+  { name: 'a held name in a JSON-LD block', files: { 'a/index.html': '<script type="application/ld+json">{"name":"High Up Moon \\u0026 Rise"}</script>' }, says: 'a/index.html: names "High Up", which is on hold\na/index.html: names "Moon & Rise", which is on hold' },
+  { name: 'a held name in a JSON-LD block, with quotes, a slash and a sign that JSON writes as escapes', files: { 'a/index.html': '<script type="application/ld+json">{"name":"Salt \\"n\\" Lime \\/ \\u003cB\\u003e \\ud83c\\udf0a"}</script>' }, says: 'a/index.html: names "Salt "n" Lime / <B> \u{1F30A}", which is on hold' },
+  { name: 'the body of a held text in a JSON-LD block, over two lines', files: { 'a/index.html': '<script type="application/ld+json">{"description":"It sells\\nthe sky."}</script>' }, says: 'a/index.html: holds the text "about-01", which is on hold' },
+  { name: 'the address of a held record in the sitemap', files: { 'sitemap.xml': '<loc>https://www.example.com/moon-rise/</loc>' }, says: 'sitemap.xml: names "moon-rise", which is on hold' },
   { name: 'a page that asks search engines to stay out', files: { 'a/index.html': '<meta name="robots" content="noindex, nofollow">' }, says: 'a/index.html: asks search engines to stay out, which only the preview may' },
   { name: "the style guide's style sheet", files: { 'assets/previewOnly.D4.css': 'p{}' }, says: "assets/previewOnly.D4.css: the style guide's style sheet" },
 ];

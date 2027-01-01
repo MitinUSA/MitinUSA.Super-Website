@@ -1,6 +1,6 @@
 // Brands, About, Privacy and the page for an address that does not exist. What every page must be is in
 // matrix.spec.ts and a11y.spec.ts, and the measures of an opening wall are in opening-wall.spec.ts.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
@@ -34,6 +34,16 @@ for (const { address, title, h1, description } of [
     if (description) await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
   });
 }
+
+test('no two pages of the preview have the same title, and each has a description', ({}, { project }) => {
+  test.skip(project.name !== 'desktop', 'the files are the same for every window');
+  const preview = fileURLToPath(new URL('../../dist/preview/', import.meta.url));
+  const pages = readdirSync(preview, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html'));
+  expect(pages.length).toBeGreaterThan(30);
+  const byTitle = Map.groupBy(pages, file => readFileSync(preview + file, 'utf8').match(/<title>([^<]+)<\/title>/)?.[1]);
+  expect([...byTitle].filter(([title, files]) => !title || files.length > 1)).toEqual([]);
+  expect(pages.filter(file => !/<meta name="description" content="[^"]+"/.test(readFileSync(preview + file, 'utf8')))).toEqual([]);
+});
 
 /** Each text in its order, whole, with "to confirm" where it waits. */
 async function expectTexts(page: Page, texts: Text[]): Promise<void> {
