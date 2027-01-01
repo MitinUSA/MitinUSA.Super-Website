@@ -2,16 +2,20 @@
 
 A new website for MITIN Trading (MITIN USA), a Portland, Oregon importer and distributor of Asian snacks and drinks. The site is for wholesale and business buyers first, and consumers second. It has no cart, checkout or prices.
 
-**Status:** discovery and tool research are done. Three visual concepts are being prepared for the owner to choose from. No site has been built or deployed.
+**Status (1 January 2027):** the owner chose the look ("Full Color", Bright) and approved the written design. Every page of the site is built and tested: Home, the catalog with its category and series pages, Wholesale, Contact, Brands, About, Privacy. The owner reviews it as a private preview. Nothing is deployed, no host is chosen and no account exists. Every product, picture and company statement is still waiting for the owner's confirmation, so a public build made today would show almost nothing.
 
 ## What is in this repository
 
 | Folder | Contents |
 |---|---|
+| `site/` | The website: an Astro project with its content records, tests and tools. Start at `site/README.md`. |
 | `MitinUSA Super-Website/` | The project's Obsidian vault: brief, research, proposals, plans and progress. Start at `00 - Project Dashboard/Dashboard.md`. |
-| `design/concepts/round-1/` | The shared concept brief, the three direction briefs, and the prototype code for each direction. |
+| `docs/superpowers/` | The approved design (`specs/`) and the build plans (`plans/`). |
+| `design/concepts/` | The three first concepts and the later mock-ups, kept as records. |
+| `tools/` | Helpers outside the site, such as the packer for the owner's private preview page. |
+| `.claude/skills/` and `CLAUDE.md` | Standing instructions and short checklists for the agents that work on the project. |
 
-Some vault folders (company research, product catalog, brand assets, decisions and questions) and the product images used by the prototypes are not in this repository yet. They are held back until the owner decides how they should be stored.
+Some things are kept out of this repository on purpose, because it is public: company research, the product catalog notes, brand assets, decisions and questions, and every product picture. A fresh copy therefore cannot build the site until the pictures are restored from the owner's backup.
 
 ## Ground rules
 

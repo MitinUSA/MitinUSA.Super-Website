@@ -21,3 +21,25 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Kept out of the public repository for good (decisions D-003 and D-013): research, the owner's brief,
+# company and product notes, decisions and questions, original and prepared pictures, backups, scratch work.
+/research_notes/
+/reports/
+/backups/
+/spikes/
+/.superpowers/
+/design/source-originals/
+/MitinUSA Super-Website/01 - Project Brief/Master Prompt (verbatim).md
+/MitinUSA Super-Website/02 - Company Research/
+/MitinUSA Super-Website/03 - Product Catalog/
+/MitinUSA Super-Website/04 - Brand Assets/
+/MitinUSA Super-Website/14 - Decisions and Questions/
+/MitinUSA Super-Website/05 - Design References/apple-screenshots/
+/design/concepts/round-1/assets/
+/design/concepts/round-1/shared/dev-cans/
+/design/concepts/round-1/shared/screenshots/
+/design/concepts/round-*/*/screenshots/
+/design/concepts/round-*/*/shared
+/design/concepts/round-*/*/assets
+/design/concepts/round-3/screenshots/
