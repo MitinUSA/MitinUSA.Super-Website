@@ -382,3 +382,16 @@ export function seriesData(series: Series): object;
 - [ ] **Step 6: The private preview holds 512 files.** `tools/pack_preview_for_viewer.py` works out by itself how many pictures it may keep: 509 less the files that are not pictures. Its fourth argument stays as an override.
 - [ ] **Step 7: `README.md`:** the pages and when each is built, how texts are confirmed, the host files and `SITE_URL`, and the two open points (HSTS; the site's address).
 - [ ] **Step 8: Run `npm test`. Commit.**
+
+## Corrections after the review of the whole stage
+
+These replace what the tasks above say where they differ.
+
+1. **Home's Brands section follows the Brands page.** Home names the brands `shownBrands` gives and has the section exactly when the build has the Brands page. Home has no brand rule of its own. The small trial build keeps its brand records confirmed and still has no Brands section on Home.
+2. **Redirects.** `_redirects` names every old address in both forms, without and with a closing slash (twelve lines, the short form first). The local server with `{ hostFiles: true }` redirects only an address the file names; it keeps the query out of the match.
+3. **The drawer's foot.** The notice reads "Your browser is not saving the list. It is kept until you close or reload the site." The last line reads "Or write to us directly: customerservice@mitinusa.com." in place of "To send this list now, write to ...".
+4. **Brands' description** ends with a full stop.
+5. **`EXISTING` and the `existing` parameter are gone**: every page file is there.
+6. **A record's brand must be a brand record.** `check-content.mjs` refuses a series or product whose `brand` names none.
+7. **`npm run build` ends with the public check**, and the public check also refuses a link inside the build that leads to no file of it.
+8. **The viewer's search line** of the packed preview names the pages the preview has.
