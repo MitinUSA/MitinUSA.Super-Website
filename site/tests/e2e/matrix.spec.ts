@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
-import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, scrollThrough, sideways, tooLow, type PageType } from './pages.ts';
+import { seriesPage, seriesState, type Series } from '../../src/lib/catalog.ts';
+import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, orderedRecords, scrollThrough, sideways, tooLow, type PageType } from './pages.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -67,6 +68,32 @@ async function check(page: Page, type: PageType, base: string): Promise<void> {
 
 for (const type of PAGES) {
   test(`${type.name} is sound`, ({ page, baseURL }) => check(page, type, baseURL!));
+}
+
+/**
+ * The fonts come only after the page has shown its first words in the letters of the visitor's own computer, as on
+ * a slow connection. Left to chance they sometimes come before that, and then nothing can move. Returns what was held.
+ */
+async function lateFonts(page: Page): Promise<string[]> {
+  const held: string[] = [];
+  await page.route('**/*.woff2', async route => {
+    held.push(route.request().url());
+    await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+    await route.continue();
+  });
+  return held;
+}
+
+// Every name breaks into lines at another place, so one series page does not speak for the others.
+for (const series of orderedRecords<Series>('series').filter(series => seriesPage(series, 'preview'))) {
+  test(`the page of ${series.name} does not jump while it loads`, async ({ page }) => {
+    const held = await lateFonts(page);
+    await watchShifts(page);
+    await open(page, { name: series.name, address: `products/sparkling-water/${series.id}/index.html` });
+    await settled(page, { name: series.name, address: '', can: seriesState(series, 'preview') !== 'lineup' });
+    expect(held.length, 'fonts that came late').toBeGreaterThan(0);
+    expect(await moved(page), await told(page, 'while loading')).toBeLessThan(0.1);
+  });
 }
 
 test.describe('the public build', () => {
