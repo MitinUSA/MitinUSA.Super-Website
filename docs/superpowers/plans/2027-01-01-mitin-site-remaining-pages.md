@@ -43,7 +43,7 @@ The spec leaves these open, or this plan departs from it on purpose. They are th
 2. **The catalog tabs become links** to the category pages (Task 4). The filter inside the Products page goes, because two ways to do one thing would have to be kept in step.
 3. **"Start an inquiry" leads to Wholesale** (Tasks 3 and 5). The count in the top bar still opens the list.
 4. **No email field in the form while it sends by email** (Task 5). Spec 4.7 lists name, business name, email and message; the visitor's own email app supplies their address, so asking for it would collect something the site has no use for. The field comes with the direct form (way 2). The trap field and the time check of 4.7 also belong to way 2: nothing is submitted to the site now.
-5. **Company statements are records with a status** (Task 3). About and Privacy are built only when they have a text the build may show. Eight draft texts are written in Task 3, all on hold.
+5. **Company statements are records with a status** (Task 3). About and Privacy are built only when they have a text the build may show. Seven draft texts are written in Task 3, all on hold. The one sentence Home has shown since the first preview is not among them: it stays wording of the design, one constant that Home and About share, and like every headline it waits for the owner's approval before launch (spec 4.9, point 7).
 6. **What stands on an opening wall** (Tasks 3, 5, 6): Wholesale the carton, About the first can of the first hero series, Contact the first can of the second. The product stands beside or below the lettering and never overlaps it.
 7. **Brands** is a White page with one wall for each brand (Task 6).
 8. **Every new page has the catalog's weight limits** (2.5 MB on a desktop, 1.5 MB on a phone). The spec names limits for the catalog and for Home only.
@@ -110,7 +110,7 @@ export function designsHeading(designs: number | undefined): string;
 ### Task 3: Texts with a status, the menu, and the opening wall
 
 **Files:**
-- Create: `site/src/content/texts/about-01.json` to `about-04.json`, `privacy-01.json` to `privacy-04.json`, `site/src/lib/texts.ts`, `site/src/lib/site-pages.ts`, `site/src/components/OpeningWall.astro`, `site/src/components/PageTexts.astro`, `site/tests/unit/texts.test.ts`, `site/tests/unit/site-pages.test.ts`
+- Create: `site/src/content/texts/about-01.json` to `about-03.json`, `privacy-01.json` to `privacy-04.json`, `site/src/lib/texts.ts`, `site/src/lib/site-pages.ts`, `site/src/components/OpeningWall.astro`, `site/src/components/PageTexts.astro`, `site/tests/unit/texts.test.ts`, `site/tests/unit/site-pages.test.ts`
 - Modify: `site/src/content.config.ts`, `site/src/lib/nav.ts`, `site/src/components/TopBar.astro`, `PhoneMenu.astro`, `Footer.astro`, `InquiryDrawer.astro`, `WholesaleInvite.astro`, `HeroRoom.astro`, `site/src/styles/wall.css`, `shell.css`, `drawer.css`, `site/tools/records.mjs`, `check-content.mjs`, `check-public.mjs`, `make-fixture.mjs`, `site/src/pages/[previewOnly].astro`
 - Test: the two new unit tests, `site/tests/unit/check-public.test.ts`, `site/tests/e2e/shell.spec.ts`, `inquiry.spec.ts`, `site/tests/fixture/confirmed.test.ts`
 
@@ -150,14 +150,13 @@ export function footItems(built: ReadonlySet<PageId>): NavItem[];
 - After this task `EXISTING` is `['products']`. The unit tests pass the whole list of ids as `existing`, so that they test every rule from now on.
 - Wholesale, About and Contact hand their wall to `Base` as its `room` (with the wall's `deep` as `lettering`), so that the top bar stands on the wall and the color moves between pages as on a series page. Everything below the opening wall is on White.
 
-**The eight texts.** All `status: "hold"`.
+**The seven texts.** All `status: "hold"`. Home's sentence ("MITIN imports snacks and drinks and supplies stores across the United States and Canada.") is not a record: it is the constant `SENTENCE`, exported from `src/lib/nav.ts` beside `EMAIL` and `FAIRE`, and Home takes it from there.
 
 | id | heading | body | source |
 |---|---|---|---|
-| about-01 | | MITIN imports snacks and drinks and supplies stores across the United States and Canada. | MITIN's About page at www.mitinusa.com, read on 30 December 2026 |
-| about-02 | | The company is based in Portland, Oregon. | the same |
-| about-03 | | Its range comes from Taiwan, Japan, South Korea, Thailand and other countries. | the same |
-| about-04 | | MITIN distributes High Up sparkling water in the United States. | MITIN's About page and the label of the High Up can |
+| about-01 | | The company is based in Portland, Oregon. | MITIN's About page at www.mitinusa.com, read on 30 December 2026 |
+| about-02 | | Its range comes from Taiwan, Japan, South Korea, Thailand and other countries. | the same |
+| about-03 | | MITIN distributes High Up sparkling water in the United States. | MITIN's About page and the label of the High Up can |
 | privacy-01 | What this site keeps | This site sets no cookies and has no analytics, advertising or social media scripts. | How this site is built |
 | privacy-02 | | Your inquiry list and your choice of catalog view are kept in your own browser, on your device. They are not sent to MITIN or to anyone else. Removing the items empties the list, and clearing this site's data in your browser removes both. | How this site is built |
 | privacy-03 | When you write to us | An inquiry or a message is sent by your own email app, through your own email provider, to customerservice@mitinusa.com. This site does not send it and does not see it. | How this site is built |
@@ -172,7 +171,7 @@ A paragraph that names the hosting company, and the company's legal name, are ad
   - `shell.spec.ts`: "Start an inquiry" in the top bar and in the phone menu is a link to Wholesale once that page exists (until Task 5 it still opens the list); the footer's links are those of `footItems`; every menu entry leads to a file that exists.
   - `inquiry.spec.ts`: with items on the list, the drawer shows a link "Send this list" to `/wholesale/#send` once Wholesale exists, and never without items.
 - [ ] **Step 2: Run them and see them fail.**
-- [ ] **Step 3: Add the collection, the eight records and `texts.ts`.** `tools/records.mjs` and `check-content.mjs` read and check texts as they do the other records; `make-fixture.mjs` confirms `texts/about-01.json` only, and the small trial build keeps it confirmed.
+- [ ] **Step 3: Add the collection, the seven records and `texts.ts`.** `tools/records.mjs` and `check-content.mjs` read and check texts as they do the other records; `make-fixture.mjs` confirms `texts/about-01.json` only, and the small trial build keeps it confirmed.
 - [ ] **Step 4: `site-pages.ts` and the menu.** `TopBar.astro`, `PhoneMenu.astro` and `Footer.astro` take their links from `navItems` and `footItems`.
 - [ ] **Step 5: `OpeningWall.astro` and `PageTexts.astro`,** with one sample of each on the style guide page.
 - [ ] **Step 6: The links that Task 5 will switch on.** `TopBar.astro`, `PhoneMenu.astro`, `HeroRoom.astro` and `WholesaleInvite.astro` render "Start an inquiry" as a link to `ADDRESS.wholesale` when `wholesale` is built and as today's button otherwise; `InquiryDrawer.astro` gains "Send this list" under the same condition.
@@ -313,7 +312,7 @@ export function brandEntries(brands: Brand[], series: Series[], products: Produc
 
 **Brands** (`/brands/`, title "Brands | MITIN", description "Brands in MITIN's range: " and the names, as a list with "and"): a White page, `h1` "Brands", then one `BrandWall` per entry. Built with two or more brands to show (Task 3).
 
-**About** (`/about/`, title "About | MITIN", description: the first text shown): `OpeningWall`, title "About MITIN", with the wall and the first can of the first hero series (on `BARE_WALLS.about` with the lettering alone when there is none); `PageTexts` with the About texts; when the Brands page is not built and at least one brand may be shown, `BrandsSection`; the tagline `MEETING HAPPINESS!` set large in Ink on White (a paragraph, not a heading); `WriteToUs`. Built with at least one About text to show.
+**About** (`/about/`, title "About | MITIN", description: `SENTENCE`): `OpeningWall`, title "About MITIN", with the wall and the first can of the first hero series (on `BARE_WALLS.about` with the lettering alone when there is none); `SENTENCE` as the page's lead paragraph, set larger than the texts and without a tag, as on Home; `PageTexts` with the About texts; when the Brands page is not built and at least one brand may be shown, `BrandsSection`; the tagline `MEETING HAPPINESS!` set large in Ink on White (a paragraph, not a heading); `WriteToUs`. Built with at least one About text to show.
 
 **Privacy** (`/privacy/`, title "Privacy | MITIN", description "What this site keeps, and what it does not."): a White page, `h1` "Privacy", `PageTexts`. Built with at least one privacy text to show.
 
@@ -321,8 +320,8 @@ export function brandEntries(brands: Brand[], series: Series[], products: Produc
 
 - [ ] **Step 1: Write the failing tests.**
   - `brands.test.ts`: in the preview the entries are High Up (24 series), KitKat Japan (10 products), OTOKI (3), Paldo (4), Nongshim (1), with the `href`s `/products/sparkling-water/`, `/products/kitkat/`, `/products/ramen/#otoki`, `#paldo`, `#nongshim`; no two entries in a row share a `room`; a brand with no record to show is left out; in `'public'` with nothing confirmed the list is empty.
-  - `text-pages.spec.ts` on the preview: each of the four pages has its `h1` and title; About shows four texts, each with "to confirm", and the tagline; Privacy shows four; Brands shows five walls, each product at least 62% of its wall's height, and each link leads to a group that exists; on every opening wall the product does not overlap the lettering, at 1440, 1024, 768, 390 and 360 px wide; Not found has its two links and the address.
-  - `confirmed.test.ts`. On the trial build: About is built and shows exactly one text with no "to confirm" and no Brands section; Brands is built with three walls (High Up, KitKat Japan, Paldo), Paldo's without a picture; Privacy is not built and nothing links to it. On the small trial build: About is built and its Brands section names High Up alone; Brands and Privacy are not built and nothing links to either. On the public build with the real records: none of About, Privacy and Brands, nothing links to them, and `404.html` exists.
+  - `text-pages.spec.ts` on the preview: each of the four pages has its `h1` and title; About shows its lead sentence and three texts, each of the three with "to confirm", and the tagline; Privacy shows four; Brands shows five walls, each product at least 62% of its wall's height, and each link leads to a group that exists; on every opening wall the product does not overlap the lettering, at 1440, 1024, 768, 390 and 360 px wide; Not found has its two links and the address.
+  - `confirmed.test.ts`. On the trial build: About is built and shows its lead sentence and exactly one text ("The company is based in Portland, Oregon.") with no "to confirm" and no Brands section; Brands is built with three walls (High Up, KitKat Japan, Paldo), Paldo's without a picture; Privacy is not built and nothing links to it. On the small trial build: About is built and its Brands section names High Up alone; Brands and Privacy are not built and nothing links to either. On the public build with the real records: none of About, Privacy and Brands, nothing links to them, and `404.html` exists.
 - [ ] **Step 2: Run them and see them fail.**
 - [ ] **Step 3: Build `brands.ts` and `BrandWall.astro`, then the four pages.** Add `brands`, `about` and `privacy` to `EXISTING`.
 - [ ] **Step 4: Gates.** The three pages into `PAGES` (Not found into the matrix by its file, `404.html`); the catalog weight limits for Brands, About and Privacy.
