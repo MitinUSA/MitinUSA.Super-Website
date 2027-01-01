@@ -1,0 +1,66 @@
+/* What pages with a wall share: the lettering on it, a first screen with a can, one can out of a lineup photo,
+   and the facts. What is a page's own is in home.css and room.css. The build does not keep the order of
+   the style sheets, so a rule here that overrides one of stage.css is the more specific of the two. */
+
+/* The large letters on a wall. The page gives them their size. */
+.lettering { color: var(--deep); font-family: var(--display); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
+
+/* A first screen with a can on its wall, on Home (home.css) and on a series page (room.css): what the two
+   have in common. Each of them gives --over, how far down the lettering the can begins, and --sides, the
+   width it leaves for the words, and overrides what is its own; :where lets it, in whatever order the style
+   sheets come. cqi is a hundredth of the wall's width. */
+:where(.first-screen) {
+  --raw: calc(100svh - var(--tag));
+  --tall: max(var(--raw), 532px);
+  --lip: 12px;                                  /* from the can's foot to the designs */
+  --thumbs: 76px;
+  --foot: 52px;                                 /* under the words at the sides */
+  --below: 4px;                                 /* under the designs */
+  --free: calc(var(--tall) - var(--below) - var(--thumbs) - var(--lip) - var(--over) - var(--bar) - 8px);
+  --can: min(var(--free), (100cqi - 2 * var(--margin) - var(--sides)) / .575, 900px);
+  --spare: calc((var(--free) - var(--can)) / 2);   /* above and below, in a high and narrow window */
+  --top: calc(var(--bar) + 8px + var(--spare));
+  --half: calc(.2875 * var(--can));             /* half of the can's width */
+  --stage-w: max(350px, .8 * var(--can));
+  /* The words at the sides, clear of the can and of the designs under it. */
+  --col: min(370px, 50cqi - var(--margin) - var(--half) - 20px, 50cqi - var(--margin) - 190px);
+  /* From where the can covers a sixth of the letters to the foot of a tail, like that of a y, in em. */
+  --tail: .3;
+}
+.first-screen h1 { color: var(--deep); font-weight: 800; letter-spacing: -.045em; }
+/* Not isolated, so that the light lies on the wall behind the letters. */
+.first-screen .stage { --light: calc(1.7 * var(--can)); --can: inherit; --lip: inherit; isolation: auto; }
+.first-screen .stage .controls { height: var(--thumbs); padding-top: 0; }
+@media (min-width: 960px) {
+  .first-screen :is(.stage, .print) { position: absolute; top: calc(var(--top) + var(--over) - var(--lip)); left: calc(50cqi - var(--stage-w) / 2); width: var(--stage-w); }
+  .first-screen .stage .controls { width: max-content; margin-inline: auto; }
+}
+@media (min-width: 960px) and (max-height: 700px) {
+  :where(.first-screen) { --thumbs: 64px; }
+  .first-screen .stage .designs button { height: 64px; }
+  .first-screen .stage .designs button img { height: 54px; }
+}
+@media (max-width: 959px) {
+  :where(.first-screen) {
+    --lip: 6px;
+    --gap: clamp(4px, 1.4svh, 14px);            /* from the can's foot to the designs */
+    --thumbs: clamp(50px, 7.4svh, 62px);
+  }
+  .first-screen .stage { width: 100%; }
+  .first-screen .stage .controls { margin-top: var(--gap); }
+  .first-screen .stage .designs button, .first-screen .stage .turn { height: var(--thumbs); }
+  .first-screen .stage .designs button img { height: calc(var(--thumbs) - 10px); }
+}
+
+/* One can out of a lineup photo of --columns cans: --at says which, from 0. The box is a little wider than
+   the can, and closer than the photo's own columns. The outer cans stand near the photo's edges. */
+.can-box { position: relative; display: grid; flex: none; justify-items: center; }
+.can-box img { position: relative; width: auto; max-width: none; height: var(--can-h); }
+.can-box .one-of { --part: calc(.81 / var(--columns)); aspect-ratio: calc(var(--ratio) * var(--part)); object-fit: cover; object-position: calc(1.5% + 97% * var(--at) / max(1, var(--columns) - 1)) 50%; }
+.can-box::before { content: ''; position: absolute; left: 50%; bottom: calc(.01 * var(--can-h)); width: calc(.66 * var(--can-h)); height: calc(.08 * var(--can-h)); transform: translateX(-50%); --shade: color-mix(in oklab, var(--floor), var(--ink) 55%); background: radial-gradient(closest-side, var(--shade), color-mix(in oklab, var(--shade) 55%, transparent) 45%, transparent); }
+
+/* Facts as plain text on a wall, without a box (Facts.astro). */
+.facts { font-size: 16px; line-height: 24px; }
+.facts dl > div { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); }
+.facts dd { font-weight: 600; overflow-wrap: break-word; }
+.facts .to-confirm { border-color: currentcolor; color: var(--ink); }

@@ -1,6 +1,5 @@
-/* A series page: the first screen, one wall drawn as Home's is, and the pager below; and what stands on a
-   wall elsewhere too, the facts and one can out of a lineup photo. What the first screen shares with Home's
-   is in stage.css, at .first-screen.
+/* A series page: the first screen, one wall drawn as Home's is, and the pager below. What the first screen
+   shares with Home's is in wall.css, at .first-screen, and so are the facts and one can out of a lineup photo.
    Room.astro gives the room the lettering's numbers (letteringStyle in lib/lettering.ts), and for a lineup
    photo --ratio, its width to height, and --columns, its cans. */
 .room {
@@ -44,19 +43,6 @@
 .print img { position: relative; z-index: 1; width: 100%; height: 100%; }
 .print::before { content: ''; position: absolute; z-index: -1; inset: -12% -8%; background: radial-gradient(closest-side, var(--soft) 30%, color-mix(in oklab, var(--soft) 62%, transparent) 55%, color-mix(in oklab, var(--soft) 18%, transparent) 80%, transparent); }
 .print::after { content: ''; position: absolute; inset: auto -1.7% .6%; height: 9%; --shade: color-mix(in oklab, var(--floor), var(--ink) 62%); background: radial-gradient(closest-side, var(--shade), color-mix(in oklab, var(--shade) 55%, transparent) 45%, transparent) 0 0 / calc(100% / var(--columns)) 100%; }
-
-/* One can out of a lineup photo of --columns cans: --at says which, from 0. The box is a little wider than
-   the can, and closer than the photo's own columns. The outer cans stand near the photo's edges. */
-.can-box { position: relative; display: grid; flex: none; justify-items: center; }
-.can-box img { position: relative; width: auto; max-width: none; height: var(--can-h); }
-.can-box .one-of { --part: calc(.81 / var(--columns)); aspect-ratio: calc(var(--ratio) * var(--part)); object-fit: cover; object-position: calc(1.5% + 97% * var(--at) / max(1, var(--columns) - 1)) 50%; }
-.can-box::before { content: ''; position: absolute; left: 50%; bottom: calc(.01 * var(--can-h)); width: calc(.66 * var(--can-h)); height: calc(.08 * var(--can-h)); transform: translateX(-50%); --shade: color-mix(in oklab, var(--floor), var(--ink) 55%); background: radial-gradient(closest-side, var(--shade), color-mix(in oklab, var(--shade) 55%, transparent) 45%, transparent); }
-
-/* Facts as plain text on a wall, without a box (Facts.astro). */
-.facts { font-size: 16px; line-height: 24px; }
-.facts dl > div { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); }
-.facts dd { font-weight: 600; overflow-wrap: break-word; }
-.facts .to-confirm { border-color: currentcolor; color: var(--ink); }
 
 @media (min-width: 960px) {
   .room { height: var(--tall); }

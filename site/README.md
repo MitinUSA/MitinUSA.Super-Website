@@ -61,9 +61,11 @@ Each series, product and brand is one file in `src/content/series/`, `products/`
 
 Every series and product also names its wall: `room` and `lettering` are the two colors of one of the ten walls in `src/lib/palette.ts`. Two neighbours may not have the same wall. Neighbours are:
 
-- two series, or two products of one category, that follow each other on Products, and the last series and the first;
+- two series, or two products of one category, that follow each other on Products;
+- the last series with a page of its own and the first, for the series pages lead round from one to the other;
 - the two series in the pager at the foot of a series page;
-- two series that follow each other in the High Up row on Home, which leaves out the series of the hero.
+- two series that follow each other in the High Up row on Home, which leaves out the series of the hero;
+- two series that follow each other in the series switcher in Home's hero.
 
 `tools/check-rooms.mjs` makes these lists as the pages do, once with everything, as in the preview, and once with only what is confirmed, as in the public build. So two records can become neighbours when they are confirmed and those between them are not. Every build stops if one of these rules is broken, and names the record, or both neighbours and the place. To put it right, give one of the two neighbours another wall (both `room` and `lettering`, from the table in `src/lib/palette.ts`), or confirm a record that stands between them.
 
@@ -88,7 +90,7 @@ A photo of all the cans of a series side by side, a lineup, is cut into its cans
 
 The build names the file and says what is wrong if something is missing.
 
-The public build also holds script files that none of its pages loads as long as nothing is confirmed. Today they are 9 of its 18 script files, 685,402 bytes together: the 3D can (`three-parts` alone is 541,558, and `can`), GSAP with `ScrollTrigger`, and the small scripts of the can stage, the exhibit, the collection, the showcase and the catalog's filter. They are program code. `check:public` searches them, like every other script, for the names and ids of what is on hold.
+The public build also holds script files that none of its pages loads as long as nothing is confirmed. Today they are 9 of its 18 script files, 685,416 bytes together: the 3D can (`three-parts` alone is 541,558, and `can`), GSAP with `ScrollTrigger`, the small scripts of the exhibit, the collection, the showcase and the catalog's filter, and a file of 32 bytes that only calls the script of the can stage. That script itself is not among them: Home's hero brings it, also in the public build. They are program code. `check:public` searches them, like every other script, for the names and ids of what is on hold.
 
 ## The preview
 

@@ -6,7 +6,7 @@ import AddButton from '../../../components/AddButton.astro';
 import Room from '../../../components/Room.astro';
 import SeriesPager from '../../../components/SeriesPager.astro';
 import Base from '../../../layouts/Base.astro';
-import { mode, seriesPage, seriesState, usable, visible, type Series } from '../../../lib/catalog.ts';
+import { designsHeading, mode, seriesPage, seriesState, usable, visible, type Series } from '../../../lib/catalog.ts';
 import { partnerOf, wallStyle } from '../../../lib/palette.ts';
 import { pictureFile } from '../../../lib/picture-files.ts';
 
@@ -24,26 +24,25 @@ export async function getStaticPaths() {
 }
 
 const { series, previous, next } = Astro.props;
-const { id, name, designs, flavor, size, caseSize, room, lettering } = series;
+const { id, brand, name, designs, flavor, size, caseSize, room, lettering } = series;
 
 const pictures = usable(series.pictures, mode());
 // Without a stage the lineup photo is already on the first screen.
 const lineup = seriesState(series, mode()) === 'lineup' ? undefined : pictures.find(({ kind }) => kind === 'lineup');
 const carton = pictures.find(({ kind }) => kind === 'carton');
 
-const count = designs && ['', 'one', 'two', 'three', 'four'][designs];
-const description = [`High Up sparkling water, ${name} series`, flavor && `${flavor.value} flavor`, size?.value]
+const description = [`${brand} sparkling water, ${name} series`, flavor && `${flavor.value} flavor`, size?.value]
   .filter(Boolean).join(', ');
 ---
-<Base title={`${name}, High Up sparkling water | MITIN`} description={`${description}.`} room={room && lettering ? { room, lettering } : undefined}>
+<Base title={`${name}, ${brand} sparkling water | MITIN`} description={`${description}.`} room={room && lettering ? { room, lettering } : undefined}>
   <Room series={series} />
 
   {lineup && (
     <section class="lineup">
-      <h2>{count ? `All ${count} designs` : 'All designs'}</h2>
+      <h2>{designsHeading(designs)}</h2>
       {/* The one photo, cut into its cans, so that they stand closer and larger than in it. Without a
           count nobody knows where to cut, and the photo is shown whole. */}
-      <div class="ledge" role="img" aria-label={`High Up sparkling water cans, ${name}, every design side by side`} style={designs && `--columns:${designs};--ratio:${lineup.width / lineup.height}`}>
+      <div class="ledge" role="img" aria-label={`${brand} sparkling water cans, ${name}, every design side by side`} style={designs && `--columns:${designs};--ratio:${lineup.width / lineup.height}`}>
         {designs ? Array.from({ length: designs }, (_, i) => (
           <span class="can-box" style={`--at:${i}`}>
             <Image src={pictureFile(lineup.file)} alt="" format="webp" class="one-of"
@@ -61,7 +60,7 @@ const description = [`High Up sparkling water, ${name} series`, flavor && `${fla
     {carton && (
       <figure class="carton">
         <div class="carton-wall" style={room && wallStyle(partnerOf(room).room)}>
-          <Image src={pictureFile(carton.file)} alt={`Shipping carton of High Up sparkling water, ${name}`} format="webp"
+          <Image src={pictureFile(carton.file)} alt={`Shipping carton of ${brand} sparkling water, ${name}`} format="webp"
             widths={[480, 760, carton.width]} sizes="(min-width: 960px) 45vw, 82vw" />
         </div>
         {caseSize && <figcaption>Case, {caseSize.value}</figcaption>}

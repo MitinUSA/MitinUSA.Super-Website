@@ -2,12 +2,13 @@
 // lettering, and that no two neighbours have the same wall. Neighbours are, in the preview and in the public
 // build, each with the records it shows:
 // - two series, or two products of one category, that follow each other on Products;
-// - the last series and the first, for the series pages lead round from one to the other;
+// - the last series with a page and the first, for the series pages lead round from one to the other;
 // - the two series in the pager of a series page;
-// - two series that follow each other in Home's row, which leaves out the hero's.
+// - two series that follow each other in Home's row, which leaves out the hero's;
+// - two series that follow each other in the series switcher of Home's hero.
 // Runs before every build.
 // Usage: node tools/check-rooms.mjs   (CONTENT_DIR names another records folder than src/content)
-import { homeRow, seriesPage, visible } from '../src/lib/catalog.ts';
+import { heroSeries, homeRow, seriesPage, visible } from '../src/lib/catalog.ts';
 import { checkRoom } from '../src/lib/contrast.ts';
 import { wallOf } from '../src/lib/palette.ts';
 import { readRecords } from './records.mjs';
@@ -31,12 +32,17 @@ function checkOne({ id, room, lettering }) {
   }
 }
 
+const SWITCHER = 'in the series switcher on Home';
+const said = new Set();
 function checkNeighbours(a, b, place, mode) {
   const wall = wallOf(a.room);
   if (!wall || wall !== wallOf(b.room)) return;
   const problem = `${a.id} and ${b.id}: neighbours on the same wall, ${wall.family}, ${place}`;
   // The preview is checked first. What is wrong there already is not said again for the public build.
-  if (!problems.includes(problem)) problems.push(mode === 'public' ? `${problem} of the public build` : problem);
+  if (said.has(problem)) return;
+  said.add(problem);
+  // The two builds can have quite different series in the switcher, so its line names the preview too.
+  problems.push(mode === 'public' || place === SWITCHER ? `${problem} of the ${mode} build` : problem);
 }
 
 /** Each record of a list and the next one. */
@@ -46,14 +52,17 @@ const checkList = (list, place, mode) => list.slice(1).forEach((record, i) => ch
 function checkBuild(mode) {
   const shown = visible(series, mode);
   checkList(shown, 'in the list of series', mode);
-  if (shown.length > 2) checkNeighbours(shown.at(-1), shown[0], 'as the last and the first series', mode);
   for (const [category, list] of Map.groupBy(visible(products, mode), ({ category }) => category)) checkList(list, `in the list of ${category}`, mode);
 
   // With two pages the pager has one door (pages/products/sparkling-water/[series].astro).
   const paged = shown.filter(item => seriesPage(item, mode));
-  if (paged.length > 2) paged.forEach(({ id }, i) => checkNeighbours(paged.at(i - 1), paged[(i + 1) % paged.length], `in the pager of ${id}`, mode));
+  if (paged.length > 2) {
+    checkNeighbours(paged.at(-1), paged[0], 'as the last and the first series', mode);
+    paged.forEach(({ id }, i) => checkNeighbours(paged.at(i - 1), paged[(i + 1) % paged.length], `in the pager of ${id}`, mode));
+  }
 
   checkList(homeRow(series, mode), "in Home's row", mode);
+  checkList(heroSeries(series, mode), SWITCHER, mode);
 }
 
 const series = await inOrder('series');

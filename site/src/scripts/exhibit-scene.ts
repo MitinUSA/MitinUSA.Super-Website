@@ -40,6 +40,7 @@ onPage(() => {
     if (!next) return;
     event.preventDefault();
     next.scrollIntoView({ behavior: 'instant', block: 'start' });
+    next.tabIndex = -1;   // a heading cannot take the focus otherwise
     next.focus({ preventScroll: true });
   }, { signal });
 

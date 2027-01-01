@@ -74,13 +74,25 @@ export async function scrollThrough(page: Page): Promise<void> {
   });
 }
 
-/** The windows in which a list's pictures are checked for sharpness: a phone at both densities, and a narrow window that is no phone. */
+/**
+ * The windows in which a list's pictures are checked for sharpness: a phone at both densities, and a narrow
+ * window that is no phone.
+ */
 export const PHONES = [2, 3].map(ratio => ({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ratio, isMobile: true, hasTouch: true }));
 export const NARROW_WINDOW = { viewport: { width: 600, height: 800 }, deviceScaleFactor: 1 };
+/**
+ * The fewest dots for each pixel that a picture may have there which is itself too small for the number asked
+ * for. The two there are, lineup photos 603 and 604 px wide, have 1.354 and .868 on the two cans in the middle
+ * of their tile, which are the larger ones: a larger photo is the only way to more.
+ */
+export const LEAST_DOTS = { phone: 1.35, narrow: .86 };
 
-/** Every picture there is on record, by its file's name without its ending, and its own width. */
+/**
+ * Every picture a list can show, by its file's name without its ending, and its own width. Not the cartons: no
+ * list shows one, and some are named like a lineup photo.
+ */
 const ownWidths = new Map([...records<Series>('series'), ...records<Product>('products')]
-  .flatMap(({ pictures }) => pictures.map(({ file, width }) => [file.replace(/^.*\/|\.\w+$/g, ''), width])));
+  .flatMap(({ pictures }) => pictures.filter(({ kind }) => kind !== 'carton').map(({ file, width }) => [file.replace(/^.*\/|\.\w+$/g, ''), width])));
 
 /**
  * How sharp these pictures are: the dots of the file the browser took for each CSS pixel the picture is
@@ -100,8 +112,13 @@ export async function sharpness(pictures: Locator) {
   })));
   return found.map(({ name, width, dots }) => ({ name, dots, whole: width === ownWidths.get(name) }));
 }
-/** Those with fewer dots than asked for, though there is a sharper file. */
-export const tooSoft = (found: Awaited<ReturnType<typeof sharpness>>, dots: number) => found.filter(picture => picture.dots < dots && !picture.whole);
+type Sharpness = Awaited<ReturnType<typeof sharpness>>;
+/** Those with fewer dots than asked for, though there is a sharper file, or with fewer than any picture may have. */
+export const tooSoft = (found: Sharpness, dots: number, least: number) =>
+  found.filter(picture => picture.dots < (picture.whole ? least : dots));
+/** The names of those with fewer dots than asked for because the picture on record is itself that small. A test says which these may be. */
+export const excused = (found: Sharpness, dots: number) =>
+  [...new Set(found.filter(picture => picture.dots < dots && picture.whole).map(({ name }) => name))].sort();
 
 const packs = new Map<string, Promise<number>>();
 /** How much of the height of a pack's picture is pack: these pictures have empty edges. */

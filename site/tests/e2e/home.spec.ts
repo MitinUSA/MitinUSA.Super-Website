@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { heroSeries, seriesState, showcaseSeries, wallFacts, type Brand, type Product, type Series } from '../../src/lib/catalog.ts';
 import { hasTail, widest } from '../../src/lib/lettering.ts';
 import { partnerOf, wallOf as wallOfRoom } from '../../src/lib/palette.ts';
-import { NARROW_WINDOW, PHONES, lastLine, records, rgb, roomColor, scrollThrough, sharpness, sideways, tile, tooSoft } from './pages.ts';
+import { LEAST_DOTS, NARROW_WINDOW, PHONES, excused, lastLine, records, rgb, roomColor, scrollThrough, sharpness, sideways, tile, tooSoft } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -399,6 +399,19 @@ test.describe('the exhibit', () => {
     await expect(next).toBeFocused();
     await expect.poll(async () => Math.abs((await box(next)).top)).toBeLessThan(2);
     await expect(next.getByRole('heading', { level: 2 })).toBeInViewport();
+  });
+
+  test('"Skip the exhibit" leads to a heading too, where that is all there is to lead to', async ({ page }) => {
+    await open(page);
+    await sceneReady(page);
+    // As the build writes it when Home has no collection.
+    await skipLink(page).evaluate((link: HTMLAnchorElement) => { link.hash = '#showcase-title'; });
+    await skipLink(page).focus();
+    await page.keyboard.press('Enter');
+    const heading = showcase(page).getByRole('heading', { level: 2 });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+    expect((await box(heading)).top).toBeGreaterThanOrEqual((await box(page.locator('.bar'))).bottom);
   });
 
   test('the bar is White below the room and shows the room at the top', async ({ page }) => {
@@ -816,7 +829,9 @@ test.describe('the sections below', () => {
 
   test('list pictures have enough dots for each pixel, on a phone and in a narrow window', async ({ browser, baseURL }) => {
     test.skip(test.info().project.name !== 'desktop', 'it sets the window itself');
-    for (const [inRow, onWalls, window] of [...PHONES.map(phone => [2, 1.5, phone] as const), [.95, .95, NARROW_WINDOW] as const]) {
+    // A tile in the row shows every can of its series, and each of the two walls three products.
+    const cans = tiles.reduce((sum, { designs, pictures }) => sum + (designs ?? pictures.filter(({ kind }) => kind === 'cutout').length), 0);
+    for (const [inRow, onWalls, least, window] of [...PHONES.map(phone => [2, 1.5, LEAST_DOTS.phone, phone] as const), [.95, .95, LEAST_DOTS.narrow, NARROW_WINDOW] as const]) {
       const page = await browser.newPage({ baseURL, ...window });
       await open(page);
       // The pictures far along the row load only when it is moved, and `scrollThrough` waits for every picture.
@@ -826,10 +841,11 @@ test.describe('the sections below', () => {
       }
       await scrollThrough(page);
       const name = `${window.viewport.width} px at ${window.deviceScaleFactor} dots`;
-      for (const [pictures, dots] of [[rail(page).locator('.field img'), inRow], [collection(page).locator('.wall .field img'), onWalls]] as const) {
+      for (const [pictures, count, dots] of [[rail(page).locator('.field img'), cans, inRow], [collection(page).locator('.wall .field img'), 6, onWalls]] as const) {
         const found = await sharpness(pictures);
-        expect(found.length).toBeGreaterThan(3);
-        expect(tooSoft(found, dots), name).toEqual([]);
+        expect(found, name).toHaveLength(count);
+        expect(tooSoft(found, dots, least), name).toEqual([]);
+        expect(excused(found, dots), name).toEqual([]);
       }
       await page.close();
     }

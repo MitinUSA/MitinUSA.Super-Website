@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import type { Design } from '../../src/scripts/can-stage.ts';
+import { sideways } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -303,7 +304,7 @@ test('the stage fits the page without sideways scrolling', async ({ page }) => {
     });
     expect(beyond).toBe(0);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
 
 test('a page without a stage requests no viewer code', async ({ page }) => {

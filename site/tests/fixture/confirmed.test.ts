@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { before, test } from 'node:test';
+import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Brand, Product, Series } from '../../src/lib/catalog.ts';
 
@@ -17,9 +17,9 @@ const tool = (args: string[], env = {}) => {
   const { status, stdout, stderr } = spawnSync(process.execPath, args, { cwd: site, encoding: 'utf8', env: { ...process.env, ...env } });
   return { status, output: stdout + stderr };
 };
-const read = (file: string) => readFileSync(path.join(built, file), 'utf8');
-const confirmed = <T extends Series | Product | Brand>(kind: string) => readdirSync(path.join(records, kind))
-  .map(file => JSON.parse(readFileSync(path.join(records, kind, file), 'utf8')) as T).filter(({ status }) => status === 'confirmed');
+const read = (file: string, from = built) => readFileSync(path.join(from, file), 'utf8');
+const confirmed = <T extends Series | Product | Brand>(kind: string, from = records) => readdirSync(path.join(from, kind))
+  .map(file => JSON.parse(readFileSync(path.join(from, kind, file), 'utf8')) as T).filter(({ status }) => status === 'confirmed');
 const ordered = <T extends { order: number }>(all: T[]) => all.sort((a, b) => a.order - b.order);
 
 /** The text of a piece of HTML. */
@@ -37,6 +37,30 @@ const BARE_SERIES = 'Transformers';
 const KITKAT = 'KitKat Cookies & Cream';
 const BARE_PRODUCT = 'Paldo Kokomen';
 
+/** Changes one record of a copy. */
+function change(file: string, by: (record: any) => void): void {
+  const record = JSON.parse(readFileSync(file, 'utf8'));
+  by(record);
+  writeFileSync(file, JSON.stringify(record));
+}
+/** Builds the public site from a copy of the trial build's records. */
+function build(folder: string, out: string): void {
+  const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', out], { CONTENT_DIR: path.relative(site, folder) });
+  assert.equal(status, 0, output);
+}
+
+// The small trial build: what the public site is with little confirmed. Of what the trial build confirms, one
+// series with a page, and so one category and one brand, are left.
+const small = { records: path.join(site, '.fixture/small'), built: path.join(site, 'dist/fixture-small') };
+const removeSmall = () => { for (const made of Object.values(small)) rmSync(made, { recursive: true, force: true }); };
+function buildSmall(): void {
+  removeSmall();
+  cpSync(records, small.records, { recursive: true });
+  const held = ['series/bunny-konbini', 'products/kitkat-10', 'products/ramen-04', 'brands/kitkat-japan', 'brands/paldo'];
+  for (const name of held) change(path.join(small.records, `${name}.json`), record => { record.status = 'hold'; });
+  build(small.records, small.built);
+}
+
 let home: string, products: string, series: Series[], items: Product[];
 before(() => {
   const made = spawnSync('npm run build:fixture', { cwd: site, shell: true, encoding: 'utf8' });
@@ -45,7 +69,9 @@ before(() => {
   products = main(read('products/index.html'));
   series = ordered(confirmed<Series>('series'));
   items = ordered(confirmed<Product>('products'));
+  buildSmall();
 });
+after(removeSmall);
 
 const card = (name: string) => pieces(products, /<li class="card/g, '</li>').find(html => headings(html, 3)[0] === name)!;
 
@@ -104,8 +130,9 @@ test('Home has the hero with the two full series, the showcase, the collection a
   const [showcase] = pieces(home, /<section class="show"/g, '</section>');
   assert.equal(showcase!.match(/data-wall/g)?.length, 4);
 
+  // Both High Up series with a page are in the hero, so the row is empty, and its block is left out.
   const [collection] = pieces(home, /<section id="collection"/g, '</section>');
-  assert.deepEqual(headings(collection!, 3), ['High Up', 'KitKat Japan', 'Ramen']);
+  assert.deepEqual(headings(collection!, 3), ['KitKat Japan', 'Ramen']);
   const [ramen] = pieces(collection!, /<div class="wall plain" data-category="ramen"/g, '</ul>');
   assert.doesNotMatch(ramen!, /<img\b/);
   assert.equal(text(ramen!), `Ramen ${BARE_PRODUCT}`);
@@ -115,18 +142,72 @@ test('Home has the hero with the two full series, the showcase, the collection a
   assert.deepEqual(confirmed<Brand>('brands').map(({ name }) => name).sort(), ['High Up', 'KitKat Japan', 'Paldo']);
 });
 
-test('with one series to show Home has its hero and no switcher', () => {
-  const [folder, out] = [path.join(site, '.fixture/one-series'), path.join(site, 'dist/fixture-one')];
+/** Every "Skip the exhibit" leads to something on its page. */
+const assertSkipLeads = (html: string) => {
+  const [, id] = html.match(/<a\b[^>]*href="#([^"]+)"[^>]*data-skip-scene/)!;
+  assert.match(html, new RegExp(` id="${id}"`));
+};
+
+test('with little confirmed Home has its hero without a switcher, no collection, and its one brand', () => {
+  const one = main(read('index.html', small.built));
+  assert.match(one, /data-stage data-series="hangyodon"/);
+  assert.doesNotMatch(one, /data-choose-series|class="switcher"/);
+  assert.doesNotMatch(one, /id="collection"/);
+  assert.deepEqual(headings(one, 2), [FULL[0], FULL[0], 'Brands', 'Bring the collection to your shelves.']);
+  assert.deepEqual(headings(one, 3), []);
+  const [brands] = pieces(one, /<section class="brands/g, '</section>');
+  assert.deepEqual(pieces(brands!, /<li\b/g, '</li>').map(text), ['High Up']);
+  for (const html of [one, home]) assertSkipLeads(html);
+});
+
+test('with little confirmed Products has one group, and no tab for the other two', () => {
+  const page = main(read('products/index.html', small.built));
+  assert.deepEqual(headings(page, 2), ['High Up']);
+  const [tabs] = pieces(page, /<div class="tabs"/g, '</div>');
+  assert.deepEqual(pieces(tabs!, /<button\b/g, '</button>').map(text), ['All', 'High Up']);
+  assert.doesNotMatch(page, /KitKat|[Rr]amen/);
+});
+
+test('with the real records, as long as nothing is confirmed, Home has no collection', t => {
+  const real = path.join(site, 'src/content');
+  if (['series', 'products'].some(kind => confirmed(kind, real).length)) return t.skip('a record is confirmed now');
+  const made = spawnSync('npm run build', { cwd: site, shell: true, encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stdout + made.stderr);
+  const open = main(read('index.html', path.join(site, 'dist/site')));
+  assert.deepEqual(headings(open, 2), ['Bring the collection to your shelves.']);
+  assert.doesNotMatch(open, /id="collection"|The collection/);
+});
+
+test('pages and labels name the brand that is on record', () => {
+  const [folder, out] = [path.join(site, '.fixture/renamed'), path.join(site, 'dist/fixture-renamed')];
   try {
     cpSync(records, folder, { recursive: true });
-    const file = path.join(folder, 'series/bunny-konbini.json');
-    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), status: 'hold' }));
-    const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', out], { CONTENT_DIR: path.relative(site, folder) });
-    assert.equal(status, 0, output);
-    const one = main(readFileSync(path.join(out, 'index.html'), 'utf8'));
-    assert.match(one, /data-stage data-series="hangyodon"/);
-    assert.deepEqual(headings(one, 2).slice(0, 2), ['Hangyodon', 'The collection']);
-    assert.doesNotMatch(one, /data-choose-series|class="switcher"/);
+    for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.json'))) {
+      const at = path.join(folder, file);
+      writeFileSync(at, readFileSync(at, 'utf8').replaceAll('High Up', 'Moon Water'));
+    }
+    // With these pictures every place that prints the brand is there: a lineup photo on the first screen, one
+    // cut into its cans, a can out of one, a carton, and a tile in Home's row.
+    change(path.join(folder, 'series/transformers.json'), ({ pictures }) => { for (const picture of pictures) if (picture.kind !== 'cutout') picture.status = 'cleared'; });
+    change(path.join(folder, 'series/bunny-konbini.json'), ({ pictures }) => { for (const picture of pictures) picture.status = picture.design === 1 ? 'hold' : 'cleared'; });
+    change(path.join(folder, 'series/hangyodon.json'), ({ pictures }) => { for (const picture of pictures) picture.status = 'cleared'; });
+    build(folder, out);
+    for (const file of readdirSync(out, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html'))) {
+      assert.deepEqual(read(file, out).match(/.{0,60}High Up.{0,40}/g) ?? [], [], file);
+    }
+    const page = (id: string) => read(`products/sparkling-water/${id}/index.html`, out);
+    assert.match(page('transformers'), /alt="Moon Water sparkling water cans, Transformers, the lineup photo"/);
+    assert.match(page('transformers'), /alt="Shipping carton of Moon Water sparkling water, Transformers"/);
+    assert.match(page('bunny-konbini'), /Moon Water sparkling water can, Bunny Konbini, design 1, from the lineup photo/);
+    assert.match(page('hangyodon'), /aria-label="Moon Water sparkling water cans, Hangyodon, every design side by side"/);
+    assert.match(page('hangyodon'), /<title>Hangyodon, Moon Water sparkling water \| MITIN<\/title>/);
+    const [collection] = pieces(read('index.html', out), /<section id="collection"/g, '</section>');
+    assert.deepEqual(headings(collection!, 3), ['Moon Water', 'KitKat Japan', 'Ramen']);
+    assert.match(text(collection!), /All Moon Water series/);
+    assert.match(collection!, /aria-label="Moon Water series"/);
+    const catalog = main(read('products/index.html', out));
+    assert.equal(headings(catalog, 2)[0], 'Moon Water');
+    assert.match(text(catalog), /Moon Water sparkling water, KitKat Japan and ramen\./);
   } finally {
     for (const made of [folder, out]) rmSync(made, { recursive: true, force: true });
   }
@@ -143,8 +224,7 @@ test('a lineup photo whose number of designs is not known is shown whole', () =>
     for (const picture of record.pictures) picture.status = 'cleared';
     assert.deepEqual(record.pictures.map(({ kind }) => kind).sort(), ['cutout', 'lineup']);
     writeFileSync(file, JSON.stringify(record));
-    const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', out], { CONTENT_DIR: path.relative(site, folder) });
-    assert.equal(status, 0, output);
+    build(folder, out);
     const page = main(readFileSync(path.join(out, 'products/sparkling-water/hangyodon/index.html'), 'utf8'));
     const [lineup] = pieces(page, /<section class="lineup"/g, '</section>');
     assert.deepEqual(headings(lineup!, 2), ['All designs']);

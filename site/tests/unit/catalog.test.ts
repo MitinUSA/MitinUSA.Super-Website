@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   seriesPage,
-  cardFacts, categoriesWithContent, countText, designNumbers, designView, exhibitCaptions, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
+  cardFacts, categoriesWithContent, countText, designNumbers, designsHeading, designView, exhibitCaptions, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -153,6 +153,12 @@ test('a caption without its fact is left out', () => {
   assert.deepEqual(exhibitCaptions(series({ designs: 3 })).map(({ kind, large }) => [kind, large]), [['designs', 'Three designs']]);
   assert.deepEqual(exhibitCaptions(series({ designs: 1 })).map(({ large }) => large), ['One design']);
   assert.deepEqual(exhibitCaptions(series({ caseSize: fact('24 x 330 ml'), origin: fact('Moon') })), []);   // no size to put them under
+});
+
+test('the heading above all designs says how many there are, when that is known', () => {
+  assert.equal(designsHeading(undefined), 'All designs');
+  assert.equal(designsHeading(1), 'The design');
+  assert.deepEqual([2, 3, 4].map(designsHeading), ['All two designs', 'All three designs', 'All four designs']);
 });
 
 test('categories with content come in a fixed order', () => {

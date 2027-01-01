@@ -1,8 +1,8 @@
 /* Home. First the wall: the first screen, and the exhibit it turns into while the page scrolls.
    HeroRoom.astro gives --rows, the most facts a series has, and --widest, its longest name in em. --t goes
    from 0, the first screen, to 1, the exhibit (scripts/exhibit-scene.ts). The can, its light and its shadow
-   are drawn in stage.css, the facts in room.css, from the sizes given here. The sizes that a series page's
-   first screen has too are in stage.css, at .first-screen. */
+   are drawn in stage.css, the facts in wall.css, from the sizes given here. The sizes that a series page's
+   first screen has too are in wall.css, at .first-screen. */
 .home {
   position: relative;
   background: var(--room);
@@ -116,7 +116,6 @@
 /* The exhibit without the scene: the name on the wall, then a still for each caption. */
 .exhibit { padding: clamp(48px, 6vw, 96px) var(--margin) clamp(64px, 8vw, 120px); }
 .exhibit[hidden] { display: none; }
-.lettering { color: var(--deep); font-family: var(--display); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
 /* On one line where it fits, and no word wider than the wall: small letters come out wider than --one says. */
 .exhibit .lettering { font-size: min((100cqi - 2 * var(--margin)) / max(.94 * var(--one), var(--split)), 200px); }
 .lettering > span, .stops { display: block; }

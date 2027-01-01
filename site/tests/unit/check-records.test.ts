@@ -105,7 +105,11 @@ test('check-rooms.mjs: the two series in the pager of a page may not have the sa
   const [, { record: previous }, { record: shown }, next] = listed('series') as [any, any, any, any];
   const { status, errors } = check('check-rooms.mjs', next.file, paint(previous.room, previous.lettering));
   assert.equal(status, 1);
-  assert.deepEqual(errors, [`${previous.id} and ${next.record.id}: neighbours on the same wall, yellow, in the pager of ${shown.id}`]);
+  // Hangyodon, the one painted here, also stands before Snoopy Pastel in the hero, which is yellow too.
+  assert.deepEqual(errors, [
+    `${previous.id} and ${next.record.id}: neighbours on the same wall, yellow, in the pager of ${shown.id}`,
+    `${next.record.id} and snoopy-pastel: neighbours on the same wall, yellow, in the series switcher on Home of the preview build`,
+  ]);
 });
 
 test("check-rooms.mjs: two series that only the hero's stands between are neighbours in Home's row", () => {
@@ -118,15 +122,44 @@ test("check-rooms.mjs: two series that only the hero's stands between are neighb
   ]);
 });
 
+/**
+ * Runs check-rooms.mjs with only the series named confirmed, each with the kinds of its pictures that are
+ * cleared. Everything else waits, so that the test stays the same when the owner confirms the real records.
+ */
+const roomsWith = (confirmed: Record<string, string[]>) => checkAll('check-rooms.mjs', Object.fromEntries(listed('series').map(({ file }) => [file, edit(record => {
+  const cleared = confirmed[record.id];
+  record.status = cleared ? 'confirmed' : 'hold';
+  for (const picture of record.pictures) picture.status = cleared?.includes(picture.kind) ? 'cleared' : 'hold';
+})])));
+
 test('check-rooms.mjs: two confirmed records are neighbours in the public build when those between them are on hold', () => {
-  // Everything else waits, so that the test stays the same when the owner confirms the real records.
-  const confirmed = (...ids: string[]) => checkAll('check-rooms.mjs', Object.fromEntries(listed('series').map(({ file }) =>
-    [file, edit(record => { record.status = ids.includes(record.id) ? 'confirmed' : 'hold'; })])));
-  const { status, errors } = confirmed('kuromi-goth', 'sanrio-cups');   // both violet
+  const { status, errors } = roomsWith({ 'kuromi-goth': [], 'sanrio-cups': [] });   // both violet
   assert.equal(status, 1);
   assert.deepEqual(errors, ['kuromi-goth and sanrio-cups: neighbours on the same wall, violet, in the list of series of the public build']);
-  assert.equal(confirmed('kuromi-goth', 'pochacco', 'sanrio-cups').status, 1, 'the last and the first');
-  assert.equal(confirmed('kuromi-goth', 'pochacco').status, 0);
+  assert.equal(roomsWith({ 'kuromi-goth': [], pochacco: [] }).status, 0);
+});
+
+test('check-rooms.mjs: the last series and the first are neighbours only when they have pages', () => {
+  const bare = roomsWith({ 'kuromi-goth': [], pochacco: [], 'sanrio-cups': [] });
+  assert.equal(bare.status, 0, bare.errors.join('\n'));
+  const { status, errors } = roomsWith({ 'kuromi-goth': ['lineup'], pochacco: ['lineup'], 'sanrio-cups': ['lineup'] });
+  assert.equal(status, 1);
+  assert.deepEqual(errors, [
+    'sanrio-cups and kuromi-goth: neighbours on the same wall, violet, as the last and the first series of the public build',
+    'kuromi-goth and sanrio-cups: neighbours on the same wall, violet, in the pager of pochacco of the public build',
+  ]);
+});
+
+test('check-rooms.mjs: two series that follow each other in the series switcher on Home may not have the same wall', () => {
+  const place = 'neighbours on the same wall, tangerine, in the series switcher on Home of the';
+  // Hangyodon and Snoopy Pastel: four series without every can cut out stand between them on Products.
+  const preview = check('check-rooms.mjs', 'series/snoopy-pastel.json', paint('#FFB877', '#784401'));
+  assert.equal(preview.status, 1);
+  assert.deepEqual(preview.errors, [`hangyodon and snoopy-pastel: ${place} preview build`]);
+  // Both are tangerine. In the public build only Hello Kitty, which has no cleared picture, stands between them on Products.
+  const open = roomsWith({ hangyodon: ['cutout'], 'hello-kitty-50th': [], 'transformers-ukiyoe': ['cutout'] });
+  assert.equal(open.status, 1);
+  assert.deepEqual(open.errors, [`hangyodon and transformers-ukiyoe: ${place} public build`]);
 });
 
 const cases: { name: string; tools: string[]; file?: string; change: (text: string) => string; says: RegExp }[] = [

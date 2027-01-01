@@ -184,6 +184,12 @@ export function exhibitCaptions({ name, flavor, size, caseSize, origin, designs 
   return captions;
 }
 
+/** The heading above all designs of a series. */
+export function designsHeading(designs: number | undefined): string {
+  if (!designs) return 'All designs';
+  return designs === 1 ? 'The design' : `All ${NUMBER_WORDS[designs]?.toLowerCase() ?? designs} designs`;
+}
+
 export function categoriesWithContent(series: Series[], products: Product[], mode: BuildMode): Array<'high-up' | 'kitkat' | 'ramen'> {
   const shown = new Set(visible([...series, ...products], mode).map(({ category }) => category));
   return (['high-up', 'kitkat', 'ramen'] as const).filter(category => shown.has(category));

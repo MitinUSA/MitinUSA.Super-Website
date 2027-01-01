@@ -1,6 +1,7 @@
 ---
 // "The collection" on Home: High Up is a row of series that the hero does not have; KitKat Japan and ramen
-// are a wall each, with their products large on it. Each leads on to Products.
+// are a wall each, with their products large on it. Each leads on to Products. Without a tile the row is left
+// out, and index.astro leaves out the section when there is no wall either.
 import '../styles/catalog.css';
 import { Picture } from 'astro:assets';
 import { homeRow, mode, smallPicture, type Product, type Series } from '../lib/catalog.ts';
@@ -27,6 +28,7 @@ interface Props {
 const { id, categories, series, products } = Astro.props;
 
 const tiles = homeRow(series, mode());
+const brand = tiles[0]?.brand;
 
 const pictured = (category: Product['category']) => products
   .filter(product => product.category === category)
@@ -53,10 +55,10 @@ const walls = ([
 <section id={id} class="collection" tabindex="-1" aria-labelledby="collection-title">
   <h2 id="collection-title" class="wrap">The collection</h2>
 
-  {categories.includes('high-up') && (
+  {tiles.length > 0 && (
     <div class="wrap">
       <div class="rail-top">
-        <h3>High Up</h3>
+        <h3>{brand}</h3>
         {tiles.length > 1 && (
           <div class="rail-turn" hidden>
             <button type="button" data-turn-rail="-1" aria-label="Previous series" aria-disabled="true">Previous</button>
@@ -64,12 +66,10 @@ const walls = ([
           </div>
         )}
       </div>
-      {tiles.length > 0 && (
-        <ul class="rail wide" role="list" aria-label="High Up series" data-rail>
-          {tiles.map(item => <SeriesCard series={item} first={false} inRail />)}
-        </ul>
-      )}
-      <a class="tlink" href="/products/#high-up">All High Up series</a>
+      <ul class="rail wide" role="list" aria-label={`${brand} series`} data-rail>
+        {tiles.map(item => <SeriesCard series={item} first={false} inRail />)}
+      </ul>
+      <a class="tlink" href="/products/#high-up">All {brand} series</a>
     </div>
   )}
 

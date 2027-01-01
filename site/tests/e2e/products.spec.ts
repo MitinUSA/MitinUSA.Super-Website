@@ -5,7 +5,7 @@ import { seriesState, type Product, type Series } from '../../src/lib/catalog.ts
 import cans from '../../src/data/cans.json' with { type: 'json' };
 import lineups from '../../src/data/lineups.json' with { type: 'json' };
 import { wallOf } from '../../src/lib/palette.ts';
-import { NARROW_WINDOW, PHONES, orderedRecords, rgb, roomColor, scrollThrough, seriesOf, sharpness, sideways, tile, tooSoft } from './pages.ts';
+import { LEAST_DOTS, NARROW_WINDOW, PHONES, excused, orderedRecords, rgb, roomColor, scrollThrough, seriesOf, sharpness, sideways, tile, tooSoft } from './pages.ts';
 
 // The records themselves say what the page must show, so that a corrected fact breaks no test.
 const series = orderedRecords<Series>('series');
@@ -403,21 +403,22 @@ test('no phone takes larger pictures than the one that is weighed, whatever its 
 
 test('list pictures have enough dots for each pixel, on a phone and in a narrow window', async ({ browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop', 'it sets the window itself');
-  for (const [dots, window] of [...PHONES.map(phone => [1.5, phone] as const), [.95, NARROW_WINDOW] as const]) {
+  for (const [dots, least, window] of [...PHONES.map(phone => [1.5, LEAST_DOTS.phone, phone] as const), [.95, LEAST_DOTS.narrow, NARROW_WINDOW] as const]) {
     const page = await browser.newPage({ baseURL, ...window });
     await open(page);
     const name = `${window.viewport.width} px at ${window.deviceScaleFactor} dots`;
     await scrollThrough(page);
     const cardPictures = await sharpness(page.locator('.card .field img'));
     expect(cardPictures.length).toBeGreaterThan(40);
-    expect(tooSoft(cardPictures, dots), `${name}, Explore`).toEqual([]);
+    expect(tooSoft(cardPictures, dots, least), `${name}, Explore`).toEqual([]);
+    // Two lineup photos on record are themselves this small, and no other picture may be excused.
+    expect(excused(cardPictures, dots), `${name}, Explore`).toEqual(['marvel-5gs', 'marvel-low-calories']);
     await view(page, 'Buyer list').click();
     await scrollThrough(page);
     const rowPictures = await sharpness(page.locator('.buyers .swatch img'));
     expect(rowPictures).toHaveLength(series.length + products.length);
-    expect(tooSoft(rowPictures, dots), `${name}, Buyer list`).toEqual([]);
-    // Two lineup photos on record are themselves this small, and no other picture may be excused.
-    expect([...new Set(cardPictures.filter(({ dots: has }) => has < dots).map(({ name }) => name))].sort(), name).toEqual(['marvel-5gs', 'marvel-low-calories']);
+    expect(tooSoft(rowPictures, dots, least), `${name}, Buyer list`).toEqual([]);
+    expect(excused(rowPictures, dots), `${name}, Buyer list`).toEqual([]);
     await page.close();
   }
 });

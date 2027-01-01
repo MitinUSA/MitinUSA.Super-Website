@@ -10,11 +10,6 @@ import WriteToUs from '../../components/WriteToUs.astro';
 import Base from '../../layouts/Base.astro';
 import { categoriesWithContent, countText, mode, showsOrigin, visible, type Product, type Series } from '../../lib/catalog.ts';
 
-const GROUPS = {
-  'high-up': { title: 'High Up', inSentence: 'High Up sparkling water' },
-  kitkat: { title: 'KitKat Japan', inSentence: 'KitKat Japan' },
-  ramen: { title: 'Ramen', inSentence: 'ramen' },
-};
 /** The cards of the first row, which a wide window shows without scrolling. */
 const FIRST_ROW = { 'high-up': 3, kitkat: 4, ramen: 4 };
 
@@ -22,6 +17,12 @@ const inOrder = <T extends Series | Product>(records: T[]) =>
   visible(records, mode()).toSorted((a, b) => a.order - b.order);
 const series = inOrder<Series>((await getCollection('series')).map(({ data }) => data));
 const products = inOrder<Product>((await getCollection('products')).map(({ data }) => data));
+const brand = series[0]?.brand;
+const GROUPS = {
+  'high-up': { title: brand, inSentence: `${brand} sparkling water` },
+  kitkat: { title: 'KitKat Japan', inSentence: 'KitKat Japan' },
+  ramen: { title: 'Ramen', inSentence: 'ramen' },
+};
 const groups = categoriesWithContent(series, products, mode()).map((id, i) => ({
   id,
   ...GROUPS[id],

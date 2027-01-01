@@ -15,7 +15,7 @@ interface Props {
   series: Series[];
   /** What MITIN does, in one sentence. */
   sentence: string;
-  /** The id of the section after the exhibit. */
+  /** The id of the section after the exhibit, or of its heading. */
   next: string;
 }
 const { series, sentence, next } = Astro.props;

@@ -3,7 +3,7 @@
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
-import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, scrollThrough, tooLow, type PageType } from './pages.ts';
+import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, scrollThrough, sideways, tooLow, type PageType } from './pages.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -55,7 +55,7 @@ async function check(page: Page, type: PageType, base: string): Promise<void> {
   await settled(page, type);
   expect(await moved(page), await told(page, 'after scrolling to the end and back')).toBeLessThan(0.1);
 
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'wider than the window').toBe(0);
+  expect(await sideways(page), 'wider than the window').toBe(0);
   expect(await page.locator('a, button').count()).toBeGreaterThan(5);
   expect(await tooLow(page.locator('body'))).toEqual([]);
   expect(outside).toEqual([]);

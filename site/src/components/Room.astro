@@ -3,6 +3,7 @@
 // lineup photo) in the middle, the flavor and the brand at the lower left, and the other facts with the add
 // button at the lower right. The page paints the wall through its layout.
 import '../styles/stage.css';
+import '../styles/wall.css';
 import '../styles/room.css';
 import { Image } from 'astro:assets';
 import { mode, seriesState, usable, wallFacts, type Series } from '../lib/catalog.ts';
@@ -31,7 +32,7 @@ const sizes = letteringStyle(name)
   <h1 id="series-name">{lines.map((line, i) => <Fragment>{i > 0 && ' '}<span>{line}</span></Fragment>)}</h1>
   {print ? (
     <div class="print">
-      <Image src={pictureFile(print.file)} alt={`High Up sparkling water cans, ${name}, the lineup photo`} format="webp"
+      <Image src={pictureFile(print.file)} alt={`${brand} sparkling water cans, ${name}, the lineup photo`} format="webp"
         loading="eager" fetchpriority="high" widths={[...new Set([800, 1100, print.width])].filter(width => width <= print.width)}
         sizes="(min-width: 1490px) 1100px, (min-width: 960px) 74vw, 100vw" />
     </div>
