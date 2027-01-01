@@ -63,4 +63,5 @@ A separate checker compared about 400 statements in the twelve skills and `CLAUD
 
 - `mitin-product-content-verification`, steps 3 and 8: they used to say that some tests must be edited after a first confirmation. The tests now follow the records, so the steps point to [[Rehearsal of the first confirmation]] and say that a change of status needs no test edited. This is a correction of facts and was not tried again with a fresh agent.
 - `CLAUDE.md` and two skills: the full test run takes about 25 minutes now, not 22.
-
+- `mitin-security-review`, steps 2 to 4: corrected after the security review of 2027-01-01 used the skill and found three gaps. The checks now look at every commit of a push, not only at start and end; they no longer drop a whole line because the allowed address is on it; and step 4 has a search for the common shapes of keys. Each corrected command was run on the day's commits and with a made-up example that it must catch.
+- `mitin-seo-audit`: the search engine review of the same day used it and noted what it does not ask for (an icon, cards for sharing, descriptions that differ, whether what search engines are told is also readable on the page). Not changed yet; for the next time the skill is used.

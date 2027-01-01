@@ -24,8 +24,8 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Wher
 | 4. Design system | Done for the approved look | White, Ink and ten vivid walls, each with a lettering color, a light and a floor tone, and the parts that stage 2 added (opening wall, brand wall, inquiry form, catalog views): [[Design system]] |
 | 5. Implementation | Done, waiting for the owner's word on preview 3 | Every page is built, tested and reviewed: [[Preview 3 results]]. The public site stays almost empty until the owner confirms products, pictures and statements. That first confirmation was rehearsed and nothing known is left to do before it: [[Rehearsal of the first confirmation]] |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
-| 7. Testing | Not started | |
-| 8. Refinement | Not started | At least two passes required |
+| 7. Testing | Begun | Written reviews of security and of search basics: [[Security review 2027-01-01]], [[SEO review 2027-01-01]]. Still to do: other browsers, real devices, a screen reader, a real host |
+| 8. Refinement | List for the first pass written | [[Refinement pass 1 - list]]. At least two passes required |
 | 9. Final review | Not started | No deployment without approval |
 
 ## Blockers
@@ -77,7 +77,7 @@ Full list with reasons: [[Open questions for the owner]].
 - **Build:** [[Stack decision (proposal)]] · [[Site map (draft)]]
 - **People and progress:** [[Agent roster]] · [[Session log 2027-01-01]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
 - **Decisions:** [[Decision log]] · [[Open questions for the owner]] · [[Answered questions]] · [[Round 1 concept links]]
-- **Quality and launch:** [[Preview 3 results]] · [[Rehearsal of the first confirmation]] · [[Stage 2 - decisions and open items]] · [[Preview 2 results]] · [[Rebuild in Full Color - decisions and open items]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
+- **Quality and launch:** [[Preview 3 results]] · [[Rehearsal of the first confirmation]] · [[Security review 2027-01-01]] · [[SEO review 2027-01-01]] · [[Refinement pass 1 - list]] · [[Stage 2 - decisions and open items]] · [[Preview 2 results]] · [[Rebuild in Full Color - decisions and open items]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
 
 ## Source research
 

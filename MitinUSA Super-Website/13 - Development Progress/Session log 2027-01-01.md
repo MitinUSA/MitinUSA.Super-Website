@@ -157,3 +157,12 @@ Both are described, with their causes and numbers, at the foot of [[Rehearsal of
 - Found on the way and not repaired: four series names lose letters when a visitor widens letter spacing. It is older than this work and goes to the accessibility pass.
 
 The full test run passed: 257 tests of the rules and tools, 27 on trial builds, 1,958 in a browser. It now takes about 25 minutes.
+
+## Preview 3 updated, two reviews written, the list for the first refinement pass
+
+- The private page "MITIN site preview 3" was updated under its same link with the repaired loading: 38 of its 502 files changed. Before the update the page was compared with the local copy, file by file: nobody else had changed it.
+- The security review and the search engine review that the brief asks for were written by two reviewers who only read, each following the project's own checklist: [[Security review 2027-01-01]] and [[SEO review 2027-01-01]]. Nine of their statements were checked again by the director against the files; all held.
+- The security review found no secret, no private address and no held file in the 319 files or the 99 saved versions. Two of its findings were repaired the same day: the shared ignore list now refuses every picture, archive and key file wherever it is saved, and the checklist before a save to GitHub was corrected.
+- Everything else the reviews found is in [[Refinement pass 1 - list]], split into what can be repaired without the owner and what waits for the owner.
+- In work: the repair of text lost with widened letter spacing (accessibility).
+

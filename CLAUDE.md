@@ -39,8 +39,8 @@ on a public address.** Headlines and sentences are drafts until the owner approv
 The repository is public. These never go into it: `research_notes/`, `reports/`, `backups/`, `spikes/`,
 `design/source-originals/`, `site/src/pictures/`, every picture and screenshot, the owner's original brief,
 and the notes folders `02 - Company Research`, `03 - Product Catalog`, `04 - Brand Assets` and
-`14 - Decisions and Questions`. `.gitignore` names the folders; a picture saved anywhere else is not
-ignored, so look before you commit. These things reach the owner as a backup file instead.
+`14 - Decisions and Questions`. `.gitignore` names the folders, and every picture, archive and key file by its
+ending; look before you commit all the same. These things reach the owner as a backup file instead.
 A fresh copy of the repository therefore has no pictures and cannot build the site until they are restored
 from the owner's backup.
 

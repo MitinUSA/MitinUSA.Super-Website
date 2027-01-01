@@ -43,3 +43,18 @@ Thumbs.db
 /design/concepts/round-*/*/shared
 /design/concepts/round-*/*/assets
 /design/concepts/round-3/screenshots/
+
+# Every picture, archive and key file, wherever it is saved. No picture is cleared for a public repository,
+# and a screenshot beside a note must not slip in. Nothing in git has one of these endings. A file that must
+# be in git one day (a site icon made from a cleared logo, for example) gets its own line with "!" below.
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[wW][eE][bB][pP]
+*.[aA][vV][iI][fF]
+*.[gG][iI][fF]
+*.[hH][eE][iI][cC]
+*.[zZ][iI][pP]
+*.bundle
+*.pem
+*.key

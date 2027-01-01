@@ -23,24 +23,37 @@ The repository is public and the site loads nothing from anyone else. A push can
    git add path/to/your-file && git diff --cached --stat
    ```
 
-2. After the commit, look for held files in git. It must print nothing. It covers the main held folders and every picture; `.gitignore` is the full list:
-
-   ```bash
-   git ls-files | sort -u | grep -E "^(research_notes/|reports/|MitinUSA Super-Website/(02 - |03 - |04 - |14 - )|design/source-originals/|design/concepts/round-1/assets/|backups/|spikes/)|Master Prompt \(verbatim\)|/screenshots/|site/src/pictures/|site/dist/|site/shots/|site/\.fixture/|node_modules/|\.(png|jpe?g|webp|avif|gif|zip)$"
-   ```
-
-3. Search the added lines for any email address other than customerservice@mitinusa.com, any path under
-   `/tmp`, and any name of an AI model or AI company. Put those names in place of the angle brackets:
+2. After the commit, look for held files in git: in the files as they are now, and in every commit that is about to be pushed. Both must print nothing. They cover the main held folders and every picture; `.gitignore` is the full list:
 
    ```bash
    git fetch origin claude/sweet-bell-yaddwa
-   git diff origin/claude/sweet-bell-yaddwa HEAD | grep -E "^\+" | grep -inE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/tmp/|<names of AI models and AI companies>" | grep -v "customerservice@mitinusa.com"
+   HELD="^(research_notes/|reports/|MitinUSA Super-Website/(02 - |03 - |04 - |14 - )|design/source-originals/|design/concepts/round-1/assets/|backups/|spikes/)|Master Prompt \(verbatim\)|/screenshots/|site/src/pictures/|site/dist/|site/shots/|site/\.fixture/|node_modules/|\.(png|jpe?g|webp|avif|gif|zip|pem|key)$"
+   git ls-files | sort -u | grep -E "$HELD"
+   git log --name-only --format= origin/claude/sweet-bell-yaddwa..HEAD | sort -u | grep -E "$HELD"
+   ```
+
+3. Search every line added by every commit of the push, and every commit message, for any email address other than customerservice@mitinusa.com, any path under `/tmp`, and any name of an AI model or AI company. Put those names in place of the angle brackets. The first command takes the allowed address out of a line and still shows the rest of it:
+
+   ```bash
+   TERMS="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/tmp/|<names of AI models and AI companies>"
+   git log -p --format= origin/claude/sweet-bell-yaddwa..HEAD | grep -E "^\+" | sed 's/customerservice@mitinusa\.com//g' | grep -inE "$TERMS"
+   git log --format=%B origin/claude/sweet-bell-yaddwa..HEAD | grep -vE "^(Co-Authored-By|Claude-Session): " | grep -inE "$TERMS"
    ```
 
    Known harmless: the made-up address in `site/tests/unit/host-files.test.ts`, the viewer's meta tag name in
-   `tools/pack_preview_for_viewer.py`, the lines of this skill, and the folder name `.claude/` and the branch
-   name wherever they are written. Look at every other hit.
-4. Read the same diff for keys, tokens and passwords. None may be in any file or note.
+   `tools/pack_preview_for_viewer.py`, the lines of this skill, and the folder name `.claude/`, the file name
+   `CLAUDE.md` and the branch name wherever they are written. Look at every other hit. A fault that one commit
+   added and a later one took out is still pushed: these commands show it, a comparison of start and end would not.
+4. Search the same lines for keys, tokens and passwords. It must print nothing, and a made-up word such as
+   "password" in a test is the only excuse. Then read what is left with your own eyes: a password written as an
+   ordinary word has no shape to search for.
+
+   ```bash
+   git log -p --format= origin/claude/sweet-bell-yaddwa..HEAD | grep -E "^\+" | grep -nE -e "-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|://[^/ :@]+:[^/ @]+@|(password|passwd|secret|token|api[_-]?key)[\"' ]*[:=] *[\"'][^\"']{6,}"
+   ```
+
+   Once in a while, and after any change to `site/package.json`, list the known weak packages: `cd site && npm audit`.
+   It only reads. Never run `npm audit fix`: today it would put an old building tool in place of the current one.
 5. If the site changed, test the headers and that nothing comes from another website:
 
    ```bash
