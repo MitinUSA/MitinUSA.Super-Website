@@ -1,18 +1,18 @@
 ---
 type: dashboard
 status: current
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Dashboard
 
 New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full instructions for opening the vault: [[README]].
 
-**Where we are (2026-12-31):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). The tool test is done: **Astro** was chosen over Next.js (D-019, reasons in [[Stack decision (proposal)]]). The real website is now being built, in the folder `site/`.
+**Where we are (2027-01-01):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). **Astro** was chosen as the building tool (D-019). After the first preview the owner asked for more color and more focus on the product, and approved the revised look on 2026-12-31: round 3, "Full Color", in the **Bright** strength (D-020, D-021). The first stage of the real website (Home, Products, the 24 High Up series pages) has now been **rebuilt in that look, tested and reviewed**, and the owner has a **second private preview**. It lives in the folder `site/`.
 
-**In progress:** the site is being rebuilt in the look the owner approved on 2026-12-31 (D-020, D-021): round 3, "Full Color", in the **Bright** strength, with the first screen as the mock-up shows it. The written design was brought in line with the mock-up (`docs/superpowers/specs/2026-12-31-mitin-site-design.md`, sections 4.1 to 4.5 and 4.8), and the build plan has four tasks: the ten wall colors and the shell; Home's first screen and the exhibit; the series pages; the lists on Home and Products (`docs/superpowers/plans/2026-12-31-mitin-site-full-color.md`). When it is done and tested, the owner gets a second private preview. The plan for the remaining pages (stage 2) follows after that.
+**In progress:** waiting for the owner's word on preview 2. Test results: [[Preview 2 results]]. Every decision the director took during the rebuild, and every small finding that was set aside: [[Rebuild in Full Color - decisions and open items]]. Next is the plan for the remaining pages (stage 2): the pages for sparkling water, KitKat and ramen, Brands, About, Wholesale, Contact, Privacy, and sending an inquiry by email. Its first job is to count page weight the way a web host sends it, which makes room for sharper pictures on phones.
 
-**What the owner can do now:** nothing is needed for the rebuild. Still useful at any time: the draft wording (Q-B5), the current product list (Q-C1), screenshots of the Faire page (Q-A14), a sharp logo file (Q-B2), and clean pictures of the KitKat packs and larger can pictures if they exist. Full list: [[Open questions for the owner]].
+**What the owner can do now:** open preview 2 and say what should change. Most useful besides that: a look at it on a real phone; clean pictures of the KitKat packs, larger can pictures and larger group photos of the two Marvel series, if they exist; the draft wording (Q-B5); the current product list (Q-C1); screenshots of the Faire page (Q-A14); a sharp logo file (Q-B2). Full list: [[Open questions for the owner]].
 
 ## Phase status
 
@@ -21,8 +21,8 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full
 | 1. Discovery | Done, with gaps | MITIN's live site has now been opened directly: [[Live site first-hand check]]. Its original images were collected: [[Asset Overview]]. Still open: Faire refused to open, and the Windows laptop was not inspected. (Corrected 2026-12-31. This row used to say the live site and the Faire page "were not opened directly". That is now true of Faire only.) |
 | 2. Free tool research | Done, with gaps | Several pricing and legal pages could not be opened; nothing was test-installed; no tutorial video could be watched |
 | 3. Creative direction | Done. Direction B "Daylight Gallery" (D-010), revised to "Full Color" in the Bright strength (D-020, D-021) | Headlines and wording are still drafts until the owner approves them (Q-B5) |
-| 4. Design system | Being redone for the new look | The first build's tokens and pale room colors are replaced by White, Ink and ten vivid walls. [[Design system]] is rewritten when the rebuild is tested |
-| 5. Implementation | In progress | First stage (Home, series pages, Products) is built and tested in the old look and is now being rebuilt in the new one. Second stage: Brands, About, Wholesale, Contact, Privacy, sending an inquiry |
+| 4. Design system | Done for the approved look | White, Ink and ten vivid walls, each with a lettering color, a light and a floor tone: [[Design system]]. Pages of stage 2 add their own parts |
+| 5. Implementation | Stage 1 done, stage 2 not started | First stage (Home, series pages, Products) is rebuilt in the approved look, tested and reviewed: [[Preview 2 results]]. Second stage: the category pages, Brands, About, Wholesale, Contact, Privacy, sending an inquiry |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
 | 7. Testing | Not started | |
 | 8. Refinement | Not started | At least two passes required |
@@ -75,9 +75,9 @@ Full list with reasons: [[Open questions for the owner]].
 - **3D:** [[3D candidates (proposal)]] · [[Reference material request]] · [[Blender pipeline (proposal)]]
 - **Tools:** [[Recommended tool stack (proposal)]] · [[Install inventory]] · [[Custom MITIN skills plan]] · [[MCP configuration (proposal)]]
 - **Build:** [[Stack decision (proposal)]] · [[Site map (draft)]]
-- **People and progress:** [[Agent roster]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
+- **People and progress:** [[Agent roster]] · [[Session log 2027-01-01]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
 - **Decisions:** [[Decision log]] · [[Open questions for the owner]] · [[Answered questions]] · [[Round 1 concept links]]
-- **Quality and launch:** [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
+- **Quality and launch:** [[Preview 2 results]] · [[Rebuild in Full Color - decisions and open items]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
 
 ## Source research
 

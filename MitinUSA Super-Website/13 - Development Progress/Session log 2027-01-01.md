@@ -28,6 +28,12 @@ A review of everything together, by the most capable reviewer, looked at the cod
 
 Every decision the director took along the way, and every small finding that was set aside, is in [[Rebuild in Full Color - decisions and open items]].
 
+## Tested, and the second private preview made
+
+The full test run passed on the final code: 144 tests of the rules and tools, 10 on a trial build with a few confirmed products, and 1,093 in a browser. All nine weight measurements are under their limits. Details: [[Preview 2 results]].
+
+The second private preview was then made from that build as a new private page, "MITIN site preview 2". Preview 1 and the mock-up stay as they are, for comparison. Like preview 1, it is a slimmer copy of the build (fewer sizes of each picture, 509 files), because the page viewer holds at most 512 files. Before it was made, the copy was opened in a stand-in for the page viewer: Home, Products and the Hangyodon page came up without an error. That stand-in cannot draw 3D, so the can showed as its still picture there. Only the owner can open the page. Nothing is on the web.
+
 ## Other things done
 
 - **KitKat Caramel Pudding picture.** The prepared copy had a black border left over from a screenshot, which showed as a thin frame on Home. It was made again from the original without the border (938 x 936). The original file is untouched, and the earlier prepared copy is kept in `backups/picture-originals/`.

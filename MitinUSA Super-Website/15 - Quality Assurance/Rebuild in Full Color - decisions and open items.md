@@ -36,6 +36,7 @@ This note has three lists:
 | 16 | The phone's "Menu" button is at least 44 px wide (it was 42) | Everything that can be pressed is at least 44 px | Two pixels |
 | 17 | How page weight is counted was not changed during the rebuild. Today every file is counted at its full size. A web host sends text files compressed, so a real visitor downloads less | Counting as a host sends would leave room for sharper list pictures on phones, but every phone picture size would have to be set again. It is the first job of the next stage | Phone list pictures stay slightly soft until then |
 | 18 | Several small oddities in states the site has not reached were left as they are: an empty band on a public Home with nothing confirmed; the heading "High Up" with nothing under it when every confirmed series is already on the first screen; tiles above and below each other sharing a wall color in the catalog grid | The design asks for a confirmed category before launch, and the neighbour rule is about neighbours in a row. They are settled with the launch states in the next stage | Small changes then |
+| 19 | When products are confirmed for the public site, the build stops if two confirmed neighbours share a wall color. Example: with only Kuromi Goth and Sanrio Cups confirmed, both violet, they would stand side by side on Products | That is the neighbour rule doing its work. The build names both and the place. The remedy is in `site/README.md`: give one of the two another wall, or confirm something that stands between them | One of the two gets another wall color at that moment |
 
 ## 2. Small findings set aside
 
@@ -65,6 +66,11 @@ This note has three lists:
 | At 320 px wide the can is small and "Browse the range" wraps below the first screen | 320 px is narrower than the smallest width the design names (360 px) |
 | The test file for Home has grown to about 1,000 lines | Kept. Its shared helpers were moved out, so a later split is simple |
 | A name goes onto two lines slightly more readily than before | A tuning value. The tests with long names cover it |
+| The two group photos of the Marvel series look soft | They are about 600 px wide. Needs larger pictures from the owner |
+| The check treats the last and the first series as neighbours even in a public site where the series have no page yet and so never meet | It can only stop a build too early, never let a fault through. Narrowed when the launch states are settled in the next stage |
+| The round color buttons on Home's first screen are not among the lists the neighbour check looks at | Today's six differ. Another set of six could put two buttons of one color side by side. Added to the check in the next stage |
+| Two tests still write out a small piece of code that the others share | Tidying only |
+| A group photo with no measured can positions and an unknown number of designs would show only its middle in the small swatch of the buyer list | No record is like that today |
 
 ## 3. For the owner
 
