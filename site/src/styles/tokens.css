@@ -1,3 +1,19 @@
+/* What a browser draws the lettering with until its font is there, or for good where the font never comes: the bold
+   Arial of the visitor's own computer (or Liberation Sans, which is as wide), so no file is loaded. Plain Arial is
+   wider than the lettering: a series name that fits one line broke into two, and jumped when the font came. 89% is
+   the largest whole number at which none of the names is wider than in the lettering. The heights are the
+   lettering's own, 93% and 27%, divided by it, so that no line moves. Without either font the names after it in
+   --display are used, and a name can still jump. */
+@font-face {
+  font-family: 'Lettering Substitute';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  font-weight: 600 800;
+  size-adjust: 89%;
+  ascent-override: 104.5%;
+  descent-override: 30.34%;
+  line-gap-override: 0%;
+}
+
 /* The room: the wall, its lettering, the light behind a product and the floor (lib/palette.ts). Registered,
    so a change can animate. These first values are the White page. */
 @property --room { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
@@ -26,7 +42,7 @@
   --margin: clamp(20px, 4.5vw, 72px);
   --bar: 72px;
 
-  --display: 'Bricolage Grotesque Variable', 'Arial Nova', 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Bricolage Grotesque Variable', 'Lettering Substitute', 'Arial Nova', 'Helvetica Neue', Arial, sans-serif;
   --text: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
 
   --fs-wall: min(12vw, 32svh);

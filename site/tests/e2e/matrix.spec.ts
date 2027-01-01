@@ -96,6 +96,60 @@ for (const series of orderedRecords<Series>('series').filter(series => seriesPag
   });
 }
 
+/** What a visitor may set for easier reading, and no text may be lost by it (WCAG 2.2, 1.4.12). */
+const TEXT_SPACING = '* { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; } p { margin-bottom: 2em !important; }';
+/**
+ * The last letters of a name that this spacing pushes out of the window, by window and series: names with a part
+ * too long for one line even so. They were lost before the substitute letters came (tokens.css). No other may be.
+ */
+const LOST: Record<string, Record<string, string>> = {
+  desktop: { 'hello-kitty-50th': 'h' },
+  'tablet-wide': { 'hello-kitty-50th': '0th' },
+  tablet: { 'hello-kitty-50th': '0th', 'marvel-low-calories': 'w', pompompurin: 'n', transformers: 's' },
+  phone: { 'hello-kitty-50th': 'h' },
+  'phone-small': { 'hello-kitty-50th': 'h' },
+};
+/** On how many lines the name on the wall stands, and its letters that are not wholly inside the window. */
+const nameOf = (page: Page) => page.locator('.room h1').evaluate(heading => {
+  const lines = new Set<number>();
+  let outside = '';
+  for (const { firstChild } of heading.querySelectorAll('span')) {
+    const text = firstChild as Text;
+    for (let i = 0; i < text.length; i++) {
+      if (!text.data[i]!.trim()) continue;
+      const range = document.createRange();
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      const { left, right, top } = range.getBoundingClientRect();
+      lines.add(Math.round(top));
+      // The space after a letter belongs to its box, and may be outside.
+      if (left < -.5 || right - Math.max(0, parseFloat(getComputedStyle(heading).letterSpacing)) > innerWidth + .5) outside += text.data[i];
+    }
+  }
+  return { lines: lines.size, outside };
+});
+
+test('no letter of a series name is cut off without the lettering font or with wider spacing, and the name keeps its lines', async ({ page, context }, { project }) => {
+  const bare = await context.newPage();
+  await bare.route('**/bricolage*.woff2', route => route.abort());
+  const wrong: string[] = [];
+  for (const series of orderedRecords<Series>('series').filter(series => seriesPage(series, 'preview'))) {
+    const found: Awaited<ReturnType<typeof nameOf>>[] = [];
+    for (const [one, which] of [[page, 'with the font'], [bare, 'without the font']] as const) {
+      await open(one, { name: series.name, address: `products/sparkling-water/${series.id}/index.html` });
+      await one.evaluate(() => document.fonts.ready);
+      const asIs = await nameOf(one);
+      if (asIs.outside) wrong.push(`${series.id} ${which}: ${asIs.outside}`);
+      await one.addStyleTag({ content: TEXT_SPACING });
+      const { outside } = await nameOf(one);
+      if (!(LOST[project.name]?.[series.id] ?? '').endsWith(outside)) wrong.push(`${series.id} ${which}, wider spacing: ${outside}`);
+      found.push(asIs);
+    }
+    if (found[0]!.lines !== found[1]!.lines) wrong.push(`${series.id}: ${found[0]!.lines} lines with the font, ${found[1]!.lines} without`);
+  }
+  expect(wrong).toEqual([]);
+});
+
 test.describe('the public build', () => {
   let site: Awaited<ReturnType<typeof serve>>;
   const folder = fileURLToPath(new URL('../../dist/site', import.meta.url));

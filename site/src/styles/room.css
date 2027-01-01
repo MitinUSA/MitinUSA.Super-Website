@@ -13,11 +13,9 @@
   --sides: 500px;
   --wall-w: calc(100cqi - 2 * var(--margin));
   /* The name on one line, or on two where that comes out clearly larger. The lettering is then
-     no wider than its longer line, so that it breaks between the spans. On one line its box is far wider
-     than the wall, the same on both sides: the letters a browser shows until the site's font is there are
-     wider, and a name that broke because of them would jump up when the font comes. It is clipped at the
-     wall's edges. --one is only about right, so the name may reach a little into the margins. --more is the
-     height of the second line. Large letters are drawn a little narrower than small ones, hence the .94. */
+     no wider than its longer line, so that it breaks between the spans. On one line it may reach a little
+     into the margins, because --one is only about right. --more is the height of the second line. Large
+     letters are drawn a little narrower than small ones, hence the .94. */
   --fs-one: min(var(--wall-w) / (.94 * var(--one)), var(--cap-one));
   --fs-two: min(var(--wall-w) / var(--split), var(--cap-two));
   --second: calc((var(--fs-two) - 1.08 * var(--fs-one)) * 99999);
@@ -48,7 +46,7 @@
 
 @media (min-width: 960px) {
   .room { height: var(--tall); }
-  .room h1 { position: absolute; inset: calc(var(--top) + .1 * var(--fs) - clamp(0px, var(--second), .09 * var(--fs))) calc(var(--margin) + clamp(-1000px, var(--second), (var(--wall-w) - var(--split) * var(--fs)) / 2)) auto; line-height: calc(.7 * var(--fs) + clamp(0px, var(--second), .18 * var(--fs))); text-align: center; }
+  .room h1 { position: absolute; inset: calc(var(--top) + .1 * var(--fs) - clamp(0px, var(--second), .09 * var(--fs))) calc(var(--margin) + clamp(-.8 * var(--margin), var(--second), (var(--wall-w) - var(--split) * var(--fs)) / 2)) auto; line-height: calc(.7 * var(--fs) + clamp(0px, var(--second), .18 * var(--fs))); text-align: center; }
   .room :is(.who, .about) { position: absolute; z-index: 2; bottom: var(--foot); }
   .room .who { left: var(--margin); width: var(--col); }
   .room .about { right: var(--margin); width: min(270px, var(--col)); }
