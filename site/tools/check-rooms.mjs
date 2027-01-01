@@ -2,7 +2,8 @@
 // lettering, and that no two neighbours have the same wall. Neighbours are, in the preview and in the public
 // build, each with the records it shows:
 // - two series, or two products of one category, that follow each other on Products;
-// - the last series with a page and the first, for the series pages lead round from one to the other;
+// - two series pages that lead to each other: a page and the next one, whatever stands between them on
+//   Products, and the last page and the first;
 // - the two series in the pager of a series page;
 // - two series that follow each other in Home's row, which leaves out the hero's;
 // - two series that follow each other in the series switcher of Home's hero.
@@ -54,8 +55,12 @@ function checkBuild(mode) {
   checkList(shown, 'in the list of series', mode);
   for (const [category, list] of Map.groupBy(visible(products, mode), ({ category }) => category)) checkList(list, `in the list of ${category}`, mode);
 
-  // With two pages the pager has one door (pages/products/sparkling-water/[series].astro).
   const paged = shown.filter(item => seriesPage(item, mode));
+  // Two that follow each other on Products as well are checked above.
+  const apart = (a, b) => shown.indexOf(b) - shown.indexOf(a) > 1;
+  paged.slice(1).forEach((next, i) => apart(paged[i], next) && checkNeighbours(paged[i], next, 'as two series pages in a row', mode));
+  // With two pages the pager has one door, and the last and the first are those same two
+  // (pages/products/sparkling-water/[series].astro).
   if (paged.length > 2) {
     checkNeighbours(paged.at(-1), paged[0], 'as the last and the first series', mode);
     paged.forEach(({ id }, i) => checkNeighbours(paged.at(i - 1), paged[(i + 1) % paged.length], `in the pager of ${id}`, mode));

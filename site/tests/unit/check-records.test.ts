@@ -150,6 +150,17 @@ test('check-rooms.mjs: the last series and the first are neighbours only when th
   ]);
 });
 
+test('check-rooms.mjs: two series pages that lead to each other may not have the same wall, whatever stands between them on Products', () => {
+  // Pochacco has no page. Kuromi Goth is in the hero and Sanrio Cups is not, so only their pages bring the two together.
+  const pair = { 'kuromi-goth': ['cutout'], pochacco: [], 'sanrio-cups': ['lineup'] };   // violet, yellow, violet
+  const others: Record<string, string[]>[] = [{}, { 'snoopy-pastel': ['lineup'], 'snoopy-tokyo-times': ['lineup'] }];
+  for (const more of others) {
+    const { status, errors } = roomsWith({ ...pair, ...more });
+    assert.equal(status, 1, `${2 + Object.keys(more).length} pages`);
+    assert.deepEqual(errors, ['kuromi-goth and sanrio-cups: neighbours on the same wall, violet, as two series pages in a row of the public build']);
+  }
+});
+
 test('check-rooms.mjs: two series that follow each other in the series switcher on Home may not have the same wall', () => {
   const place = 'neighbours on the same wall, tangerine, in the series switcher on Home of the';
   // Hangyodon and Snoopy Pastel: four series without every can cut out stand between them on Products.
@@ -159,7 +170,10 @@ test('check-rooms.mjs: two series that follow each other in the series switcher 
   // Both are tangerine. In the public build only Hello Kitty, which has no cleared picture, stands between them on Products.
   const open = roomsWith({ hangyodon: ['cutout'], 'hello-kitty-50th': [], 'transformers-ukiyoe': ['cutout'] });
   assert.equal(open.status, 1);
-  assert.deepEqual(open.errors, [`hangyodon and transformers-ukiyoe: ${place} public build`]);
+  assert.deepEqual(open.errors, [
+    'hangyodon and transformers-ukiyoe: neighbours on the same wall, tangerine, as two series pages in a row of the public build',
+    `hangyodon and transformers-ukiyoe: ${place} public build`,
+  ]);
 });
 
 const cases: { name: string; tools: string[]; file?: string; change: (text: string) => string; says: RegExp }[] = [

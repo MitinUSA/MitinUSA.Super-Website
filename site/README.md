@@ -62,7 +62,7 @@ Each series, product and brand is one file in `src/content/series/`, `products/`
 Every series and product also names its wall: `room` and `lettering` are the two colors of one of the ten walls in `src/lib/palette.ts`. Two neighbours may not have the same wall. Neighbours are:
 
 - two series, or two products of one category, that follow each other on Products;
-- the last series with a page of its own and the first, for the series pages lead round from one to the other;
+- two series whose pages lead to each other: a page and the next one, also when a series without a page stands between them on Products, and the last page and the first;
 - the two series in the pager at the foot of a series page;
 - two series that follow each other in the High Up row on Home, which leaves out the series of the hero;
 - two series that follow each other in the series switcher in Home's hero.
