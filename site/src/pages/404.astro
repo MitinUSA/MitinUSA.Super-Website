@@ -1,0 +1,21 @@
+---
+// What a web host sends for an address that does not exist. Astro writes it as 404.html, at the top.
+import '../styles/form.css';
+import '../styles/pages.css';
+import WriteToUs from '../components/WriteToUs.astro';
+import Base from '../layouts/Base.astro';
+import { ADDRESS } from '../lib/site-pages.ts';
+
+const SAID = 'The address may be old or mistyped.';
+---
+<Base title="Page not found | MITIN" description={SAID}>
+  <div class="on-white">
+    <h1>This page is not here</h1>
+    <p>{SAID}</p>
+    <div class="ways-on">
+      <a class="tlink" href="/">Home</a>
+      <a class="tlink" href={ADDRESS.products}>The catalog</a>
+    </div>
+  </div>
+  <div class="parts"><WriteToUs /></div>
+</Base>

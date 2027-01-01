@@ -1,0 +1,20 @@
+---
+// Privacy: the texts on record about what the site keeps.
+import '../styles/pages.css';
+import { getCollection } from 'astro:content';
+import PageTexts from '../components/PageTexts.astro';
+import Base from '../layouts/Base.astro';
+import { builtPages, noPage } from '../lib/built-pages.ts';
+import { mode } from '../lib/catalog.ts';
+import { pageTexts } from '../lib/texts.ts';
+
+if (!(await builtPages()).has('privacy')) return noPage();
+
+const texts = pageTexts((await getCollection('texts')).map(({ data }) => data), 'privacy', mode());
+---
+<Base title="Privacy | MITIN" description="What this site keeps, and what it does not.">
+  <div class="on-white">
+    <h1>Privacy</h1>
+    <PageTexts texts={texts} />
+  </div>
+</Base>

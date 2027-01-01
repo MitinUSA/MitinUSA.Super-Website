@@ -256,7 +256,7 @@
 .wall picture:only-child img { height: 76cqh; }
 .wall:has(h3 a:hover) .field img { translate: 0 -5px; }
 .names { margin: 2px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 26px; }
-.names .to-confirm, .brands .to-confirm { display: inline-block; margin-left: 2px; }
+.names .to-confirm { display: inline-block; margin-left: 2px; }
 
 /* The showcase: a wall of its own, which takes the colors of the chosen can's. */
 .show { --ledge: 150px; --can-h: clamp(300px, 39.5vw, 700px); padding-top: clamp(64px, 7vw, 120px); background: linear-gradient(to top, var(--floor) var(--ledge), transparent 0) var(--room); transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move), --soft var(--t-repaint) var(--ease-move), --floor var(--t-repaint) var(--ease-move); }
@@ -279,11 +279,6 @@
 /* More cans than fit at that height become narrower together, each standing on the floor in its own shape. */
 @media (min-width: 640px) { .show-cans img { object-fit: contain; object-position: 50% 100%; } }
 @media (hover: hover) { .show-cans .can:hover:has([aria-pressed='false']) img { scale: .91; } }
-
-.brands { display: grid; grid-template-columns: 1fr 4fr; gap: 20px; padding-block: clamp(80px, 9vw, 144px); }
-.brands h2 { font-size: var(--fs-h3); letter-spacing: -.03em; line-height: 1; }
-.brands ul { display: flex; flex-wrap: wrap; gap: 0 .55em; margin: -.16em 0 0; padding: 0; list-style: none; font: 600 clamp(38px, 5.6vw, 92px)/1.1 var(--display); letter-spacing: -.035em; }
-.brands .to-confirm { font-family: var(--text); font-weight: 400; letter-spacing: 0; vertical-align: middle; }
 
 .wholesale { padding-block: clamp(64px, 7vw, 120px); background: var(--room); }
 .wholesale h2 { max-width: 11em; font-size: clamp(46px, 6.2vw, 108px); line-height: .92; }
@@ -308,8 +303,6 @@
   .show-top { display: block; }
   .show h2 { font-size: min(26vw, 84vw / var(--split), 160px); }
   .show-side { width: auto; margin-top: var(--s-5); }
-  .brands { grid-template-columns: minmax(0, 1fr); }
-  .brands ul { display: block; margin-top: 0; font-size: clamp(42px, 12vw, 80px); line-height: 1.06; }
   .with-carton { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 639px) {

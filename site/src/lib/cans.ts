@@ -44,6 +44,9 @@ export function tileCans(series: Series, mode: BuildMode): Cut[] {
     .sort((a, b) => (a.design ?? Infinity) - (b.design ?? Infinity)).map(cutOut);
 }
 
+/** What the cans of a lineup photo are to a screen reader, together: one picture, as they are in the photo. */
+export const photoLabel = ({ brand, name }: Series): string => `${brand} sparkling water cans, ${name}, every design side by side`;
+
 /** The one can that stands for a series in a small place: its first cut-out, else the first of its lineup photo. */
 export function oneCan(series: Series, mode: BuildMode): Cut | undefined {
   const cutouts = usable(series.pictures, mode).filter(({ kind }) => kind === 'cutout');

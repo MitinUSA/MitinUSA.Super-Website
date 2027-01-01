@@ -1,0 +1,76 @@
+---
+// One brand on the Brands page: a wall from edge to edge with the brand's name as lettering, the product of its
+// first record that has a picture, as that record's tile shows it, and under them the count and the link to the
+// brand's part of the catalog. Without a picture the words stand alone (styles/pages.css).
+import '../styles/pages.css';
+import '../styles/wall.css';
+import { Picture } from 'astro:assets';
+import type { BrandEntry } from '../lib/brands.ts';
+import { categoryPage } from '../lib/built-pages.ts';
+import { photoLabel, tileCans, type Cut } from '../lib/cans.ts';
+import { countText, mode, smallPicture, type Picture as PictureRecord } from '../lib/catalog.ts';
+import { letteringStyle } from '../lib/lettering.ts';
+import { wallStyle } from '../lib/palette.ts';
+import { listPicture, pictureFile } from '../lib/picture-files.ts';
+import CutCan from './CutCan.astro';
+
+interface Props { entry: BrandEntry }
+const { brand, records, room, href } = Astro.props.entry;
+
+/** The first record with a picture, and what stands on the wall: its cans, or its one picture. */
+let cans: Cut[] = [], asOne: { role: 'img'; 'aria-label': string } | undefined, picture: PictureRecord | undefined;
+for (const record of records) {
+  if (record.category === 'high-up') {
+    cans = tileCans(record, mode());
+    // Cans out of a photo are one picture to a screen reader, as on the tile.
+    if (cans[0]?.picture.kind === 'lineup') asOne = { role: 'img', 'aria-label': photoLabel(record) };
+  } else picture = smallPicture(record, mode());
+  if (cans.length || picture) break;
+}
+
+const QUALITY = 70;
+/** As in pages.css: of the wall's height, what the product has, and of the window's width, what it may take. */
+const SHARE = { cutout: .66, lineup: .66, carton: .66, framed: .68, pack: .76 };
+const WIDEST = { cutout: 98, lineup: 98, carton: 98, framed: 94, pack: 106 };
+/** From three cans on, the outer ones are this much smaller, and stand a step behind. */
+const OUTER = .947;
+const LAP = { wide: .1, narrow: .15 };
+const isOuter = (i: number) => cans.length > 2 && (i === 0 || i === cans.length - 1);
+/** The widths of all that stands there, side by side, to the height of the largest. */
+const sum = picture ? picture.width / picture.height
+  : cans.reduce((sum, { left, right, top, bottom }, i) => sum + (right - left) / (bottom - top) * (isOuter(i) ? OUTER : 1), 0);
+const laps = Math.max(0, cans.length - 1);
+
+/** The file as it is, one of two thirds and one of a third, and how wide the whole picture is on the wall. `height`: of the product in it. */
+function size({ kind, width }: PictureRecord, height: number) {
+  const part = width / height;
+  const [tall, across] = [(part * SHARE[kind]).toFixed(3), (part * WIDEST[kind] / (sum - LAP.narrow * laps)).toFixed(1)];
+  return {
+    widths: [Math.round(width / 3), Math.round(width * 2 / 3), width],
+    sizes: `(min-width:960px) calc(${tall} * max(420px, min(40vw, 62vh))), min(calc(${tall} * max(420px, 62vh)), ${across}vw)`,
+  };
+}
+
+const page = await categoryPage(records[0]!.category);
+const seriesCount = records.filter(({ category }) => category === 'high-up').length;
+const pictured = cans.length > 0 || picture !== undefined;
+---
+<section class:list={['brand-wall', picture?.kind, !pictured && 'in-type']} aria-labelledby={`brand-${brand.id}`}
+  style={`${wallStyle(room)};${letteringStyle(brand.name)}${pictured ? `;--sum:${sum.toFixed(4)};--laps:${laps}` : ''}`}>
+  <div>
+    <h2 class="lettering" id={`brand-${brand.id}`}>{brand.name}</h2>
+    {pictured && (
+      <div class="products" {...asOne}>
+        {picture ? <Picture src={pictureFile(picture.file)} alt={picture.alt} {...size(picture, picture.height)} loading="lazy" {...listPicture} quality={QUALITY} />
+          : cans.map(can => <CutCan can={can} alt={asOne ? '' : can.picture.alt} {...size(can.picture, can.bottom - can.top)} quality={QUALITY} />)}
+      </div>
+    )}
+    <div class="under">
+      <div>
+        <p>{countText(seriesCount, records.length - seriesCount)}</p>
+        {brand.status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
+      </div>
+      {page && <a class="tlink" href={href}>See {brand.name}</a>}
+    </div>
+  </div>
+</section>

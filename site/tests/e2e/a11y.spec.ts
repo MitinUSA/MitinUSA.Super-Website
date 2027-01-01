@@ -117,6 +117,10 @@ test.describe('scripts off', () => {
     { name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name, facts: factsOf(full), pictures: 3 },
     { name: 'Wholesale', address: 'wholesale/index.html', heading: 'Wholesale', facts: ["MITIN's wholesale page on Faire.", 'customerservice@mitinusa.com'], pictures: 1 },
     { name: 'Contact', address: 'contact/index.html', heading: 'Contact', facts: ['customerservice@mitinusa.com', 'To send an inquiry list, go to Wholesale.'], pictures: 1 },
+    { name: 'Brands', address: 'brands/index.html', heading: 'Brands', facts: ['High Up', 'KitKat Japan', 'Nongshim', '24 series', '1 product'], pictures: 5 },
+    { name: 'About', address: 'about/index.html', heading: 'About MITIN', facts: ['The company is based in Portland, Oregon.', 'MEETING HAPPINESS!', 'customerservice@mitinusa.com'], pictures: 1 },
+    { name: 'Privacy', address: 'privacy/index.html', heading: 'Privacy', facts: ['What this site keeps', 'Questions'], pictures: 0 },
+    { name: 'Not found', address: '404.html', heading: 'This page is not here', facts: ['The address may be old or mistyped.', 'customerservice@mitinusa.com'], pictures: 0 },
   ];
   for (const { name, address, heading, facts, pictures } of cases) {
     test(`${name} shows its words, facts and pictures, and has no dead control`, async ({ page }) => {

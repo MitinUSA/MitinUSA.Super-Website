@@ -16,8 +16,8 @@ const all = orderedRecords<Series>('series');
 /** A series with a stage on the style guide. */
 const staged = orderedRecords<Series>('series').find(({ id }) => id === 'hangyodon')!;
 
-/** The first one: the style guide has samples of the opening wall further down, whose titles are main headings too. */
-const title = (page: Page) => page.getByRole('heading', { level: 1 }).first();
+/** The only one of a page. On the style guide its own: the samples of the opening wall further down have titles that are main headings too. */
+const title = (page: Page) => page.locator('h1:not(.guide h1), .guide > h1');
 const count = (page: Page) => page.locator('header [data-inquiry-count]');
 const stage = (page: Page) => page.locator('[data-stage]');
 const choose = (page: Page, { name }: Series) => page.getByRole('group', { name: 'Choose a series' }).getByRole('button', { name, exact: true }).click();

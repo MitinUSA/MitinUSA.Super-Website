@@ -21,7 +21,7 @@ export const ADDRESS: Record<PageId, string> = {
 };
 
 /** The page files that exist so far. A page is added here only once its file is there. */
-export const EXISTING: readonly PageId[] = ['products', 'sparkling-water', 'kitkat', 'ramen', 'wholesale', 'contact'];
+export const EXISTING: readonly PageId[] = ['products', 'sparkling-water', 'kitkat', 'ramen', 'brands', 'about', 'wholesale', 'contact', 'privacy'];
 
 /** The walls of About and Contact in a build that has no series to show there. */
 export const BARE_WALLS = { about: wallByFamily('green').room, contact: wallByFamily('sky').room };

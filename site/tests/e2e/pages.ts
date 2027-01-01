@@ -44,8 +44,12 @@ export const PAGES: PageType[] = [
   { name: 'the High Up page', address: 'products/sparkling-water/index.html' },
   { name: 'the KitKat page', address: 'products/kitkat/index.html' },
   { name: 'the ramen page', address: 'products/ramen/index.html' },
+  { name: 'Brands', address: 'brands/index.html' },
+  { name: 'About', address: 'about/index.html' },
   { name: 'Wholesale', address: 'wholesale/index.html' },
   { name: 'Contact', address: 'contact/index.html' },
+  { name: 'Privacy', address: 'privacy/index.html' },
+  { name: 'Not found', address: '404.html' },
   seriesPage('full', true),
   seriesPage('partial', true),
   seriesPage('lineup', false),
@@ -55,6 +59,7 @@ export const PAGES: PageType[] = [
 export const PUBLIC_PAGES: PageType[] = [
   { name: 'Home', address: 'index.html' }, { name: 'Products', address: 'products/index.html' },
   { name: 'Wholesale', address: 'wholesale/index.html' }, { name: 'Contact', address: 'contact/index.html' },
+  { name: 'Not found', address: '404.html' },
 ];
 
 export async function open(page: Page, { address, buyers }: PageType, base = ''): Promise<void> {
@@ -139,7 +144,7 @@ function packShare(file: string): Promise<number> {
 }
 
 /**
- * A tile's field: its wall, its band and how much of its height the tallest product fills. A can is cut out
+ * A tile's field: its wall, its band and how much of its height the tallest product fills, and the lowest (`least`). A can is cut out
  * at its own edges, so its box is the can. `packFiles`: the files of the packs it shows, in order.
  */
 export async function tile(field: Locator, packFiles: string[] = []) {
@@ -158,7 +163,7 @@ export async function tile(field: Locator, packFiles: string[] = []) {
     };
   });
   const shares = await Promise.all(products.map(async ({ height }, i) => height * (packFiles[i] ? await packShare(packFiles[i]) : 1)));
-  return { ...rest, share: Math.max(...shares), inside: products.every(({ inside }) => inside), count: products.length };
+  return { ...rest, share: Math.max(...shares), least: Math.min(...shares), inside: products.every(({ inside }) => inside), count: products.length };
 }
 
 /**

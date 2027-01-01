@@ -133,6 +133,7 @@ test("as the first part of a page the wall is the page's own, so that its color 
 
 const [first, second] = heroSeries(series, 'preview');
 for (const { title, address, room } of [
+  { title: 'About MITIN', address: 'about/index.html', room: (first?.room ?? BARE_WALLS.about) },
   { title: 'Wholesale', address: 'wholesale/index.html', room: invited.room },
   { title: 'Contact', address: 'contact/index.html', room: (second ?? first)!.room! },
 ]) {

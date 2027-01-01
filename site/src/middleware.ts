@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
-import { portable } from './lib/portable.ts';
+import { pageFile, portable } from './lib/portable.ts';
 
 // Portable preview only. Pages are written with normal addresses ("/products/", "/assets/x.css").
 // While Astro writes each page to a file, this makes every address relative to the site's top
@@ -9,7 +9,7 @@ const ADDRESS = /(\s(?:href|src|srcset|data-cans)=")([^"]*)"/g;
 export const onRequest = defineMiddleware(async ({ url }, next) => {
   const response = await next();
   if (!import.meta.env.PORTABLE || !response.headers.get('content-type')?.includes('text/html')) return response;
-  const page = url.pathname.slice(1);
+  const page = pageFile(url.pathname);
   const up = '../'.repeat(page.split('/').length - 1) || './';
   const html = (await response.text())
     .replace(ADDRESS, (_, name, value) => `${name}${

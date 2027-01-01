@@ -1,5 +1,5 @@
 /* Wholesale and Contact below their opening wall, on White: their parts, and the form that hands a message to the
-   visitor's email app (SendByEmail.astro). */
+   visitor's email app (SendByEmail.astro). About and the "Not found" page have "Write to us" as a part too. */
 
 /* A heading at the left and what belongs to it at the right; on a narrow window one below the other. */
 .parts { display: grid; gap: clamp(72px, 8vw, 136px); max-width: 1776px; margin-inline: auto; padding: clamp(56px, 7vw, 120px) var(--margin) clamp(88px, 10vw, 160px); }

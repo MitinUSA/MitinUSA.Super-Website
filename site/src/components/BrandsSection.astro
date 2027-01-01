@@ -1,11 +1,13 @@
 ---
-// The names of the brands, and nothing more. index.astro leaves it out when there are fewer than two.
+// The names of the brands, and nothing more. Home leaves it out when there are fewer than two. About has it as
+// long as the brands have no page of their own.
+import '../styles/pages.css';
 import { mode, type Brand } from '../lib/catalog.ts';
 
 interface Props { brands: Brand[] }
 const { brands } = Astro.props;
 ---
-<section class="brands wrap" aria-labelledby="brands-title">
+<section class="brands" aria-labelledby="brands-title">
   <h2 id="brands-title">Brands</h2>
   <ul role="list">
     {brands.map(({ name, status }) => (

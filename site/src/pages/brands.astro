@@ -1,0 +1,20 @@
+---
+// Brands: a wall for each brand this build shows.
+import { getCollection } from 'astro:content';
+import BrandWall from '../components/BrandWall.astro';
+import Base from '../layouts/Base.astro';
+import { brandEntries } from '../lib/brands.ts';
+import { builtPages, noPage } from '../lib/built-pages.ts';
+import { mode } from '../lib/catalog.ts';
+
+if (!(await builtPages()).has('brands')) return noPage();
+
+const [brands, series, products] = await Promise.all([getCollection('brands'), getCollection('series'), getCollection('products')]);
+const entries = brandEntries(brands.map(({ data }) => data), series.map(({ data }) => data), products.map(({ data }) => data), mode());
+// British English lists have no comma before "and".
+const names = new Intl.ListFormat('en-GB').format(entries.map(({ brand }) => brand.name));
+---
+<Base title="Brands | MITIN" description={`Brands in MITIN's range: ${names}`}>
+  <div class="on-white"><h1>Brands</h1></div>
+  {entries.map(entry => <BrandWall entry={entry} />)}
+</Base>

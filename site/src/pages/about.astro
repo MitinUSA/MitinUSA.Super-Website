@@ -1,0 +1,41 @@
+---
+// About: what MITIN does, and the texts on record about the company.
+import '../styles/form.css';
+import '../styles/pages.css';
+import { getCollection } from 'astro:content';
+import BrandsSection from '../components/BrandsSection.astro';
+import OpeningWall from '../components/OpeningWall.astro';
+import PageTexts from '../components/PageTexts.astro';
+import WriteToUs from '../components/WriteToUs.astro';
+import Base from '../layouts/Base.astro';
+import { builtPages, noPage } from '../lib/built-pages.ts';
+import { oneCan } from '../lib/cans.ts';
+import { heroSeries, mode } from '../lib/catalog.ts';
+import { SENTENCE } from '../lib/nav.ts';
+import { wallOf } from '../lib/palette.ts';
+import { BARE_WALLS, shownBrands } from '../lib/site-pages.ts';
+import { pageTexts } from '../lib/texts.ts';
+
+const built = await builtPages();
+if (!built.has('about')) return noPage();
+
+const series = (await getCollection('series')).map(({ data }) => data);
+const products = (await getCollection('products')).map(({ data }) => data);
+const allBrands = (await getCollection('brands')).map(({ data }) => data);
+const texts = (await getCollection('texts')).map(({ data }) => data);
+
+const [hero] = heroSeries(series, mode());
+const room = hero?.room ?? BARE_WALLS.about;
+// Only while the brands have no page of their own.
+const brands = built.has('brands') ? [] : shownBrands({ series, products, brands: allBrands, texts }, mode());
+---
+<Base title="About | MITIN" description={SENTENCE} room={{ room, lettering: wallOf(room)!.deep }}>
+  <OpeningWall title="About MITIN" room={room} cut={hero && oneCan(hero, mode())} />
+  <div class="company">
+    <p class="does">{SENTENCE}</p>
+    <PageTexts texts={pageTexts(texts, 'about', mode())} />
+  </div>
+  {brands.length > 0 && <BrandsSection brands={brands} />}
+  <p class="tagline"><span>MEETING</span> <span>HAPPINESS!</span></p>
+  <div class="parts"><WriteToUs /></div>
+</Base>

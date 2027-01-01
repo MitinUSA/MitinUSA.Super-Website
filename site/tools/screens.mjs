@@ -53,8 +53,12 @@ const PAGES = [
     name: `series-${state}`, whole: true, before: state === 'lineup' ? undefined : can,
     address: `products/sparkling-water/${series.find(item => seriesState(item, 'preview') === state).id}/index.html`,
   })),
+  { name: 'brands', address: 'brands/index.html', whole: true },
+  { name: 'about', address: 'about/index.html', whole: true },
   { name: 'wholesale', address: 'wholesale/index.html', whole: true },
   { name: 'contact', address: 'contact/index.html', whole: true },
+  { name: 'privacy', address: 'privacy/index.html', whole: true },
+  { name: 'not-found', address: '404.html', whole: true },
   { name: 'styleguide', address: 'styleguide/index.html', whole: true, calm: true },
   { name: 'drawer', address: PRODUCTS, before: async page => {
     for (const button of (await page.locator('.card [data-add]').all()).slice(0, 3)) await button.click();

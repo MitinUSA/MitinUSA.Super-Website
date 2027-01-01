@@ -1,6 +1,6 @@
 # The MITIN website
 
-The new website of MITIN, a static site built with [Astro](https://astro.build). It has these pages so far: Home, the whole catalog (Products), a catalog page for each category (High Up, KitKat Japan, ramen), one page per High Up series, Wholesale and Contact. A style guide is in the preview only.
+The new website of MITIN, a static site built with [Astro](https://astro.build). It has these pages so far: Home, the whole catalog (Products), a catalog page for each category (High Up, KitKat Japan, ramen), one page per High Up series, Brands, About, Wholesale, Contact, Privacy, and the page a host shows for an address that does not exist (`404.html`). A style guide is in the preview only.
 
 Two versions are built from the same source:
 
@@ -41,7 +41,7 @@ Run them in the `site` folder.
 | `npm run build:fixture` | A trial public build in `dist/fixture/`, from a copy of the records in which a few are confirmed. Shows what the public site will look like once products are confirmed. Never for publication |
 | `npm run check` | Looks for mistakes in the code |
 | `npm run check:preview` | Checks that the addresses in the preview's pages and style sheets are relative and lead to a file that is there. Email links and the link to Faire are let through. Also that every page asks search engines to stay out (`noindex, nofollow`), because the preview shows what is on hold |
-| `npm run check:weight` | Loads the four catalog pages, Wholesale, Contact and Home from the preview in a browser, in a desktop and a phone window, and fails if one is over its limit: every page but Home as a whole, Home's first screen and Home as a whole. Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as they are. On Home it also fails if the 3D program did not load, because the measurement was then too early |
+| `npm run check:weight` | Loads the four catalog pages, Brands, About, Wholesale, Contact, Privacy and Home from the preview in a browser, in a desktop and a phone window, and fails if one is over its limit: every page but Home as a whole, Home's first screen and Home as a whole. Weight is counted as a web host sends it: text files compressed with gzip, pictures and fonts as they are. On Home it also fails if the 3D program did not load, because the measurement was then too early |
 | `npm run check:public` | Checks the public build for what is on hold. In pages, scripts and style sheets: no id or name of a series, product or brand on hold (except the id `high-up`, which is also a category), and no company text on hold. Among the picture files: none made from a picture on hold. On pages only: no "to confirm", no status word `"hold"`, no unfilled `[case` note, and no mention of `styleguide`, the style guide's address, and no request to search engines to stay out, which only the preview makes. Among the files: no style sheet of the style guide by the name the build would give it, `assets/previewOnly.*.css` (today the build writes none). It does not search for facts such as a flavor or a size separately, because a fact is printed only together with its product |
 | `npm run test:unit` | Tests of the rules and tools |
 | `npm run test:fixture` | Makes the trial build and tests it |
@@ -61,7 +61,7 @@ Each series, product and brand is one file in `src/content/series/`, `products/`
 
 What the site says about the company and about privacy is in `src/content/texts/`, one file for each paragraph, with the page it is for (`about` or `privacy`), its place there (`order`), an optional heading, and where it comes from (`source`). The preview shows the ones on hold with "to confirm". The public build shows only those whose `status` is `confirmed`.
 
-Which pages a build has follows from the records (`src/lib/site-pages.ts`), and the menus, the footer and the tabs of the catalog follow from the pages. A category has its page as soon as one of its records may be shown.
+Which pages a build has follows from the records (`src/lib/site-pages.ts`), and the menus, the footer and the tabs of the catalog follow from the pages. A category has its page as soon as one of its records may be shown. About and Privacy need one text that may be shown, and Brands needs two brands, each with a record that may be shown. As long as Brands is not built, About names the brand there is. Nothing links to a page that is not built.
 
 Every series and product also names its wall: `room` and `lettering` are the two colors of one of the ten walls in `src/lib/palette.ts`. Two neighbours may not have the same wall. Neighbours are:
 

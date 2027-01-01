@@ -230,6 +230,61 @@ test('Wholesale and Contact are in every build, each on a wall with what may be 
   }
 });
 
+const LEAD = 'MITIN imports snacks and drinks and supplies stores across the United States and Canada.';
+const PORTLAND = 'The company is based in Portland, Oregon.';
+/** The pages of a build, by their files. */
+const pagesOf = (from: string) => readdirSync(from, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html')).map(file => file.split(path.sep).join('/'));
+/** None of these is a page of the build, and nothing in it leads to one. */
+function assertLeftOut(from: string, names: string[]): void {
+  const pages = pagesOf(from);
+  assert.ok(pages.includes('404.html'));
+  for (const name of names) {
+    // Not even an empty folder, nor the "Not found" page in its place.
+    assert.ok(!readdirSync(from).includes(name), name);
+    for (const file of pages) assert.doesNotMatch(read(file, from), new RegExp(`href="/${name}/`), file);
+  }
+}
+/** The links of the bar and of the footer. */
+const menus = (html: string) => [/<nav class="links"/g, /<nav class="foot-nav"/g].map(nav => pieces(pieces(html, nav, '</nav>')[0]!, /<a\b/g, '</a>').map(text));
+
+test('About is built with the one text that is confirmed, and its list of brands only while Brands is not built', () => {
+  const room = series.find(({ name }) => name === FULL[0])!.room;
+  for (const from of [built, small.built]) {
+    const html = read('about/index.html', from);
+    const page = main(html);
+    assert.ok(html.includes('<title>About | MITIN</title>'));
+    assert.deepEqual(opening(html), { room, title: 'About MITIN', pictures: 1 });
+    assert.deepEqual(pieces(page, /<div data-text=/g, '</div>').map(text), [PORTLAND]);
+    assert.ok(text(page).startsWith(`About MITIN ${LEAD} ${PORTLAND} `));
+    assert.match(text(page), /MEETING HAPPINESS!/);
+    assert.doesNotMatch(html, /to confirm/);
+  }
+  assert.deepEqual(headings(main(read('about/index.html')), 2), ['Write to us']);
+  const few = main(read('about/index.html', small.built));
+  assert.deepEqual(headings(few, 2), ['Brands', 'Write to us']);
+  const [brands] = pieces(few, /<section class="brands/g, '</section>');
+  assert.deepEqual(pieces(brands!, /<li\b/g, '</li>').map(text), ['High Up']);
+});
+
+test('Brands is built with two confirmed brands or more: a wall for each, and one without a cleared picture in type', () => {
+  const html = read('brands/index.html');
+  assert.match(html, /<meta name="description" content="Brands in MITIN(?:'|&#39;)s range: High Up, KitKat Japan and Paldo"/);
+  const walls = pieces(main(html), /<section class="brand-wall/g, '</section>');
+  assert.deepEqual(walls.map(text), ['High Up 3 series See High Up', 'KitKat Japan 1 product See KitKat Japan', 'Paldo 1 product See Paldo']);
+  assert.deepEqual(walls.map(wall => wall.match(/<img\b/g)?.length ?? 0), [4, 1, 0]);
+  assert.deepEqual(walls.map(wall => wall.match(/<a\b[^>]*href="([^"]*)"/)![1]), ['/products/sparkling-water/', '/products/kitkat/', '/products/ramen/#paldo']);
+  assert.match(read('products/ramen/index.html'), /<section[^>]* id="paldo"/);
+  const rooms = walls.map(wall => wall.match(/--room:(#\w+)/)![1]);
+  assert.equal(new Set(rooms).size, 3);
+});
+
+test('a page with nothing confirmed is not built, and no menu and no link leads to it', () => {
+  assertLeftOut(built, ['privacy']);
+  assertLeftOut(small.built, ['brands', 'privacy']);
+  assert.deepEqual(menus(read('index.html')), [['Products', 'Brands', 'About', 'Wholesale'], ['Products', 'Brands', 'About', 'Wholesale', 'Contact']]);
+  assert.deepEqual(menus(read('index.html', small.built)), [['Products', 'About', 'Wholesale'], ['Products', 'About', 'Wholesale', 'Contact']]);
+});
+
 test('with the real records, as long as nothing is confirmed, Home has no collection', t => {
   const real = path.join(site, 'src/content');
   if (['series', 'products'].some(kind => confirmed(kind, real).length)) return t.skip('a record is confirmed now');
@@ -243,6 +298,9 @@ test('with the real records, as long as nothing is confirmed, Home has no collec
   assert.deepEqual(opening(read('wholesale/index.html', path.join(site, 'dist/site'))), { room: '#FFE25C', title: 'Wholesale', pictures: 0 });
   // Nor has the catalog a page for a category.
   assert.deepEqual(readdirSync(path.join(site, 'dist/site/products')), ['index.html']);
+  // No record is confirmed, so no brand can be shown. A text may be.
+  const texts = confirmed<Text>('texts', real);
+  assertLeftOut(path.join(site, 'dist/site'), ['brands', ...['about', 'privacy'].filter(name => !texts.some(({ page }) => page === name))]);
 });
 
 test('pages and labels name the brand that is on record', () => {

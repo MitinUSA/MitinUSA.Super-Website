@@ -1,0 +1,93 @@
+/* Brands, About, Privacy and the page for an address that does not exist. About also has parts of wall.css (its
+   opening wall and its texts) and of form.css ("Write to us"). */
+
+/* A page that begins on White: its heading is set as the catalog's is (catalog.css). */
+.on-white { max-width: 1776px; margin-inline: auto; padding: calc(var(--bar) + clamp(40px, 5vw, 80px)) var(--margin) clamp(28px, 3.6vw, 56px); }
+.on-white h1 { margin-left: -.035em; font-size: clamp(46px, 5.8vw, 92px); }
+.on-white > .texts { margin-block: clamp(36px, 4.6vw, 72px) clamp(60px, 6.4vw, 104px); }
+.on-white > p { margin-top: var(--s-5); }
+.on-white .ways-on { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin-top: var(--s-2); }
+
+/* About: what MITIN does, large, and the texts below it at the right, where form.css has what belongs to a heading. */
+.company { max-width: 1776px; margin-inline: auto; padding: clamp(56px, 7vw, 120px) var(--margin) clamp(72px, 8vw, 136px); }
+.company .does { max-width: 21em; font: 600 clamp(28px, 3.9vw, 62px)/1.08 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+.company .texts { margin: clamp(40px, 5vw, 80px) 0 0 calc((100% - var(--s-7)) * 5 / 12 + var(--s-7)); }
+.tagline { padding-inline: var(--margin); font: 800 min(10.2vw, 184px)/.9 var(--display); letter-spacing: -.045em; text-align: center; white-space: nowrap; }
+
+/* The names of the brands (BrandsSection.astro), on Home and on About. */
+.brands { display: grid; grid-template-columns: 1fr 4fr; gap: 20px; padding: clamp(80px, 9vw, 144px) var(--margin); }
+.brands h2 { font-size: var(--fs-h3); letter-spacing: -.03em; line-height: 1; }
+.brands ul { display: flex; flex-wrap: wrap; gap: 0 .55em; margin: -.16em 0 0; padding: 0; list-style: none; font: 600 clamp(38px, 5.6vw, 92px)/1.1 var(--display); letter-spacing: -.035em; }
+.brands .to-confirm { display: inline-block; margin-left: 2px; font-family: var(--text); font-weight: 400; letter-spacing: 0; vertical-align: middle; }
+.company + .brands { padding-top: 0; }
+
+/* One brand (BrandWall.astro). --sum is how wide its products are side by side, to the height of the largest, and
+   --laps how often one stands before the next. --share, the part of the wall's height the largest has, and
+   --widest are written there too, for the size of the files. The products stand on the floor band, and the
+   words under them on the band as well. --one and --split are the name's width in em (lib/lettering.ts). */
+.brand-wall {
+  --share: .66;
+  --widest: 98cqi;
+  --lap: .1;
+  --ratio: calc(var(--sum) - var(--lap) * var(--laps));
+  container-type: inline-size;
+  overflow: clip;
+  background: linear-gradient(to top, var(--floor) 21%, transparent 0) var(--room);
+}
+.brand-wall.framed { --share: .68; --widest: 94cqi; }
+/* A pack's picture has empty edges, which may reach out of the wall, and the pack is the lower for them. */
+.brand-wall.pack { --share: .76; --widest: 106cqi; }
+.brand-wall > div {
+  --inside: calc(100cqi - 2 * var(--margin));
+  --tall: max(420px, min(40cqi, 62svh));
+  --product: calc(var(--share) * var(--tall));
+  --band: calc(.21 * var(--tall));
+  --beside: calc(var(--inside) - var(--product) * var(--ratio) - clamp(24px, 3cqi, 56px));
+  --fs: max(min(var(--beside) / var(--one), .36 * var(--tall), 220px), min(var(--beside) / var(--split), .27 * var(--tall), 160px));
+  position: relative;
+  isolation: isolate;
+  height: var(--tall);
+  padding: clamp(24px, 3cqi, 52px) var(--margin) 0;
+}
+.brand-wall h2 { max-width: var(--beside); margin-left: -.03em; font-size: var(--fs); line-height: .88; }
+.brand-wall .products { position: absolute; z-index: -1; right: var(--margin); bottom: calc(.07 * var(--tall)); display: flex; align-items: end; height: var(--product); }
+.brand-wall .products > * { flex: none; height: 100%; }
+.brand-wall .products > picture { display: block; aspect-ratio: var(--sum); }
+.brand-wall .products > picture img { width: 100%; height: 100%; }
+.brand-wall .cut + .cut { margin-left: calc(-1 * var(--lap) * var(--product)); }
+.brand-wall .cut { z-index: 1; }
+.brand-wall .products:has(> :nth-child(3)) > .cut:is(:first-child, :last-child) { z-index: 0; height: 94.7%; margin-bottom: calc(.05 * var(--product)); }
+/* The shadow of all that stands there. */
+.brand-wall .products::before { content: ''; position: absolute; z-index: -1; inset: auto -3% calc(-.05 * var(--product)); height: calc(.16 * var(--product)); background: radial-gradient(closest-side, color-mix(in oklab, var(--floor), var(--ink) 45%), transparent); }
+/* A pack ends above its picture's lower edge. */
+.brand-wall.pack .products::before { inset: auto 5% calc(-.02 * var(--product)); }
+.brand-wall .under { position: absolute; inset: auto auto 0 var(--margin); display: flex; align-items: center; gap: 0 var(--s-5); max-width: var(--beside); height: var(--band); }
+.brand-wall .under > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); }
+.brand-wall .under p, .brand-wall .tlink { white-space: nowrap; }
+.brand-wall .to-confirm { border-color: currentcolor; color: var(--ink); }
+/* The name, the count and the link alone: no more bare wall than they need. */
+.brand-wall.in-type > div { --tall: clamp(250px, 24cqi, 380px); --band: max(64px, .21 * var(--tall)); --beside: var(--inside); --fs: min(var(--inside) / var(--one), .5 * var(--tall), 220px); }
+
+@media (max-width: 959px) {
+  .company .texts { margin-left: 0; }
+  .tagline { font-size: min(17.2vw, 150px); line-height: .88; text-align: left; }
+  .tagline span { display: block; }
+  .brands { grid-template-columns: minmax(0, 1fr); }
+  .brands ul { display: block; margin-top: 0; font-size: clamp(42px, 12vw, 80px); line-height: 1.06; }
+
+  /* The name, the product and the words one below the other. The wall is no higher than the product makes it. */
+  .brand-wall { --lap: .15; }
+  .brand-wall:not(.in-type) > div {
+    --tall: min(var(--widest) / var(--ratio) / var(--share), max(420px, 62svh));
+    --band: clamp(50px, .1 * var(--tall), 58px);
+    /* Between the wall's top and the product, for letters whose tails may reach below their line. */
+    --above: calc(var(--tall) - var(--product) - var(--band) - 10px);
+    --fs: max(min(var(--inside) / var(--one), var(--above) / .98, 120px), min(var(--inside) / var(--split), var(--above) / 1.86, 120px));
+    padding-top: 10px;
+  }
+  .brand-wall:not(.in-type) h2 { max-width: none; }
+  .brand-wall .products { right: 50%; bottom: var(--band); translate: 50% 0; }
+  .brand-wall .under { right: var(--margin); justify-content: space-between; max-width: none; }
+  /* The count and the tag have a line each, together as high as the link. */
+  .brand-wall .under > div { display: block; line-height: 22px; }
+}

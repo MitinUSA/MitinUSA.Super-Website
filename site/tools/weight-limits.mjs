@@ -4,7 +4,7 @@
 /** The pages of the catalog, and the others that have the same limits. */
 const AS_CATALOG = [
   'products/index.html', 'products/sparkling-water/index.html', 'products/kitkat/index.html', 'products/ramen/index.html',
-  'wholesale/index.html', 'contact/index.html',
+  'brands/index.html', 'about/index.html', 'wholesale/index.html', 'contact/index.html', 'privacy/index.html',
 ];
 
 /** Every limit there is, in bytes. */
