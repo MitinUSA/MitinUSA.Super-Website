@@ -1022,11 +1022,13 @@ test('the public Home has its words and the invitation, each section the records
     ['data-showcase', showcaseSeries(series, 'public', shown) !== null],
     // The section and the entry in the menus.
     ['>Brands<', pagesBuilt(CONTENT, 'public').has('brands')],
-    ['<figure', invitation(visible(series, 'public'), 'public').boxed !== undefined],
+    // Not "<figure": the exhibit has some too.
+    ['class="wrap with-carton"', invitation(visible(series, 'public'), 'public').boxed !== undefined],
   ] as const) expect(html.includes(part), part).toBe(there);
   // The longest first: "Transformers Ukiyoe" is not the series "Transformers".
   const all = [...series, ...products].sort((a, b) => b.name.length - a.name.length);
-  const inOneLine = html.replace(/<\/span>\s*<span[^>]*>/g, ' ');   // a long name stands in two
+  const inOneLine = html.replace(/<\/span>\s*<span[^>]*>/g, ' ')   // a long name stands in two
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const named = new Set(inOneLine.match(new RegExp(all.map(({ name }) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')));
   expect(all.filter(({ name, status }) => status === 'hold' && named.has(name)).map(({ name }) => name)).toEqual([]);
 });

@@ -9,6 +9,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import type { Brand, Product, Series } from '../../src/lib/catalog.ts';
+import { WALLS } from '../../src/lib/palette.ts';
 import { shownBrands } from '../../src/lib/site-pages.ts';
 import type { Text } from '../../src/lib/texts.ts';
 import { serve } from '../../tools/local-server.mjs';
@@ -528,12 +529,20 @@ test('the preview says "to confirm" once wherever it shows a held picture of a c
   assert.deepEqual(listed.filter(({ toConfirm }) => toConfirm).map(({ id }) => id), ['line-city', 'ramen-04', 'ramen-08']);
 });
 
+/** "#FFB877" as the browser writes a computed color. */
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
+/** The colors of the tag, its words and its line, by what it stands on. */
+const COLORS_ON: Record<string, string> = {
+  [rgb('#FFFFFF')]: 'rgb(91, 88, 79) in rgb(228, 225, 216)',
+  ...Object.fromEntries(WALLS.map(({ room }) => [rgb(room), 'rgb(20, 19, 15) in rgb(20, 19, 15)'])),
+};
+
 test('in a browser "to confirm" can be read wherever it stands, in its box, on one line and on no other words', async () => {
   // The real records may hold no tag one day. These always do.
   const server = await serve(held.built);
   const browser = await chromium.launch({ args: SOFTWARE_WEBGL });
   try {
-    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
       const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
       /** Looks at every tag that can be seen now. */
       const look = async (where: string, count: number) => {
@@ -553,7 +562,11 @@ test('in a browser "to confirm" can be read wherever it stands, in its box, on o
           return tags.map(tag => {
             const { borderTopWidth, borderTopStyle, borderTopColor, color } = getComputedStyle(tag);
             const box = tag.getBoundingClientRect(), place = tag.closest('li, tr, section, .label, .texts')!.getBoundingClientRect();
+            // What it stands on: the color of the nearest thing behind it that has one.
+            let behind: Element | null = tag;
+            while (behind && getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)') behind = behind.parentElement;
             return {
+              surface: behind && getComputedStyle(behind).backgroundColor,
               text: tag.textContent, lines: tag.getClientRects().length, border: `${borderTopWidth} ${borderTopStyle}`, colors: `${color} in ${borderTopColor}`,
               inside: box.left >= place.left && box.right <= place.right && box.top >= place.top && box.bottom <= place.bottom,
               on: words.filter(({ boxes }) => boxes.some(other => box.top < other.bottom - 2 && box.bottom > other.top + 2 && box.left < other.right && box.right > other.left)).map(({ text }) => text),
@@ -561,10 +574,11 @@ test('in a browser "to confirm" can be read wherever it stands, in its box, on o
           });
         });
         assert.equal(found.length, count, where);
-        for (const { colors, ...tag } of found) {
+        for (const { colors, surface, ...tag } of found) {
           assert.deepEqual(tag, { text: 'to confirm', lines: 1, border: '1px solid', inside: true, on: [] }, where);
           // Graphite in a thin line on White, and Ink in Ink on a wall.
-          assert.ok(['rgb(91, 88, 79) in rgb(228, 225, 216)', 'rgb(20, 19, 15) in rgb(20, 19, 15)'].includes(colors), `${where}: ${colors}`);
+          assert.ok(surface! in COLORS_ON, `${where}: on ${surface}`);
+          assert.equal(colors, COLORS_ON[surface!], `${where}: on ${surface}`);
         }
       };
       const at = (file: string) => `${file}, ${viewport.width} px`;
@@ -609,6 +623,31 @@ test('nothing in it waits for the owner, no link in it or in the small trial bui
   assert.equal(wrong.status, 1);
   assert.match(wrong.output, /index\.html: names "Bunny Konbini", which is on hold/);
   assert.match(wrong.output, /assets\/bunny-konbini-1\.\S+: made from cans\/bunny-konbini-1\.webp, which is on hold/);
+});
+
+test('a series can be confirmed alone though another one on hold has the name of its family', () => {
+  const folder = path.join(site, '.fixture/alone'), out = path.join(site, 'dist/fixture-alone');
+  const FAMILIES = { 'transformers-ukiyoe': 'Transformers', 'line-city': 'Line Friends' };
+  const remove = () => { for (const made of [folder, out]) rmSync(made, { recursive: true, force: true }); };
+  try {
+    // The group of one family has a label in place of its heading. Two have a heading each.
+    for (const ids of [['transformers-ukiyoe'], ['transformers-ukiyoe', 'line-city']] as (keyof typeof FAMILIES)[][]) {
+      remove();
+      cpSync(records, folder, { recursive: true });
+      changeAll(folder, (record, name) => {
+        const confirmed = name === 'brands/high-up' || ids.some(id => name === `series/${id}`);
+        record.status = confirmed ? 'confirmed' : 'hold';
+        for (const picture of record.pictures ?? []) picture.status = confirmed ? 'cleared' : 'hold';
+      });
+      build(folder, out);
+      const page = main(read('products/sparkling-water/index.html', out));
+      for (const id of ids) assert.match(page, new RegExp(ids.length > 1 ? `<h2 id="group-[^"]*">${FAMILIES[id]}</h2>` : `<section class="group" [^>]*aria-label="${FAMILIES[id]}">`));
+      const { status, output } = tool(['tools/check-public.mjs', out, folder]);
+      assert.equal(status, 0, output);
+    }
+  } finally {
+    remove();
+  }
 });
 
 test('the site is not built from a cut-out that does not say its design', () => {
