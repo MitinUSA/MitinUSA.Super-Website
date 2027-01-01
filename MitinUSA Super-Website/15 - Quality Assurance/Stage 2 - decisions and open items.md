@@ -1,0 +1,153 @@
+---
+type: record
+status: current
+updated: 2027-01-01
+---
+
+# Stage 2: decisions and open items
+
+The owner approved building the remaining pages on 2027-01-01 ("Build remaining pages", D-022). This note lists every decision the director took on the owner's behalf while that was done, what each costs if it is wrong, and every small finding that was set aside. Test results are in [[Preview 3 results]]. The plan is `docs/superpowers/plans/2027-01-01-mitin-site-remaining-pages.md`.
+
+Any of these can be changed. Say which.
+
+## What was built
+
+- **Three category pages:** sparkling water, KitKat, ramen. The tabs on Products are now links to them.
+- **Wholesale and Contact,** and sending an inquiry through the visitor's own email app. The site sends nothing itself and stores nothing that is typed.
+- **Brands, About and Privacy,** and a page for addresses that do not exist.
+- **For a web host:** redirects from the old site's addresses, security headers, `robots.txt`, a sitemap once the address is known, and product data for search engines.
+- **Underneath:** page weight is counted as a host sends it, phone pictures are sharper, and every company statement is a record that stays hidden from the public site until the owner confirms it.
+
+## The twelve decisions in the plan
+
+These went to the owner with the plan on 2027-01-01 and were not commented on.
+
+1. **Page weight is counted as a host sends it** (text compressed), with the same limits as before.
+2. **The catalog tabs are links** to the category pages. The filter inside Products is gone.
+3. **"Start an inquiry" leads to Wholesale.** The count in the top bar still opens the list.
+4. **The form has no email field** while it sends by email: the visitor's own email app supplies their address.
+5. **Company statements are records with a status.** About and Privacy are built only when they have a confirmed text. Seven draft texts are written, all on hold.
+6. **What stands on each opening wall:** Wholesale the carton, About and Contact a can.
+7. **Brands** is a white page with one colored wall for each brand.
+8. **Every new page has the catalog's weight limits** (2.5 MB on a desktop, 1.5 MB on a phone).
+9. **The old address `/bts-coffee` leads to the catalog for now,** as a temporary redirect.
+10. **One security header (HSTS) is left out for now,** because it can affect other services on the domain.
+11. **The site's own address is written nowhere** until the owner settles it. Until then there is no sitemap.
+12. **Product data for search engines** is written for the High Up series only, because only they have pages of their own.
+
+## Decisions taken during the build
+
+In the order they were taken. "If wrong" says what it would cost to change.
+
+### Before building started
+
+1. **The trial build keeps its records.** The case "little is confirmed" is tested on a second, smaller trial build and on the real public build. If wrong: nothing for a visitor; one test build takes longer.
+2. **A brand is shown only when a product of that brand is shown.** One rule for the Brands page, its menu entry, About and Home. If wrong: nothing.
+3. **A helper parameter for tests** while pages were still being added. It was removed again at the end. If wrong: nothing.
+4. **The last Privacy text reads** "For any question about this notice, write to customerservice@mitinusa.com." The public check looks for the bodies of held texts, not their headings. If wrong: a held heading alone could slip into a public page, but no page shows a heading without its text.
+5. **With nothing confirmed, About stands on the green wall and Contact on the sky-blue wall.** If wrong: two colors to change.
+6. **The security header line is capped at 2,000 characters,** the limit of the most likely host. If wrong: a build setting.
+
+### Step 1 (weight and phone pictures)
+
+7. **The two Marvel group photos are excused from the sharpness target.** The files are about 603 px wide and cannot give more. If wrong: nothing; better photos are already on the owner's list.
+8. **The excused photos must still reach 1.35 dots per pixel** on a phone, as measured. If wrong: nothing.
+
+### Step 2 (tidying)
+
+9. **Three small test fixes from step 1 were made in step 2.** If wrong: nothing.
+10. **Home's Brands section needs two brands or more.** A lone brand is named on About instead. If wrong: one line on Home.
+11. **"Skip the exhibit" on Home leads to the next section there is,** whatever that is. If wrong: nothing.
+12. **Builders' commits may carry the attribution lines their own settings require.** If wrong: nothing on the site.
+
+### Step 3 (texts, menu, opening wall)
+
+13. **Home's sentence is design wording, not a record.** "MITIN imports snacks and drinks and supplies stores across the United States and Canada." stays one sentence that Home and About share, and it is shown in the public build. Like every headline it waits for the owner's approval before launch. If wrong: it becomes a record on hold, and Home's first screen has no sentence until the owner confirms it.
+14. **A whole carton on an opening wall may be smaller on phones** (under 70% of the wall's height in windows narrower than about 620 px). If wrong: Wholesale's carton stays smaller on phones.
+
+### Step 5 (inquiry by email)
+
+15. **"Copy the text" with nothing to copy says nothing** and puts the cursor in "Message". "Copied." would be untrue. If wrong: a sentence is added.
+16. **A long message without a list gets its own sentence:** "Your message is too long for some email apps to take over. The text was copied: paste it into the email that opens." If wrong: one sentence to reword.
+17. **Three small findings were fixed at once:** a middle click on the email link copies a long text first; an unused form of the "Start an inquiry" button was removed; a test now proves that all 42 products together are too long for a link. If wrong: nothing.
+
+### Step 6 (Brands, About, Privacy)
+
+18. **Two brand walls in a row never have the same color.** When all of a brand's products share the color of the wall above, the brand takes that color's partner. If wrong: on the Brands page a product may stand on a wall that is not its own.
+19. **A brand wall says "to confirm" in the preview** when the brand or any product it shows is on hold. If wrong: nothing.
+20. **A test now checks that a pack never covers the brand's name.** If wrong: nothing.
+
+### Step 7 (host files)
+
+21. **Each old address is redirected in both forms,** with and without a closing slash (twelve lines). If wrong: nothing.
+
+### After the review of the whole stage
+
+22. **Home's Brands section follows the Brands page:** the same brands, and there exactly when the Brands page is. If wrong: nothing.
+23. **The stand-in host used in tests is strict about addresses,** so the twelve redirect lines are really tested. If wrong: nothing.
+24. **Two sentences at the foot of the inquiry list were reworded:** "Your browser is not saving the list. It is kept until you close or reload the site." and "Or write to us directly: customerservice@mitinusa.com." The old ones were from before the Wholesale page, and one was no longer true. If wrong: two sentences to reword.
+25. **Building the public site now ends with the check for unconfirmed content,** and that check also refuses a link that leads nowhere. If wrong: a build takes a second longer.
+26. **A product whose brand is misspelt is refused** at the start of every build. If wrong: nothing.
+27. **The helper parameter from decision 3 was removed.** If wrong: nothing.
+28. **The email buttons were tried in a stand-in for the private page viewer, not in a real email app.** The review of the whole stage asked that the form be tried where the owner sees it. The director pressed both buttons there with a typed message: "Copy the text" answered "Copied. Paste it into an email to customerservice@mitinusa.com."; "Open in my email app" raised no error and the page stayed as it was. Whether an email app then opens cannot be seen in that stand-in, and the viewer's own documentation says that such links fail for many people inside it. The owner is asked to press both buttons. If wrong: nothing; only the owner's devices can show it.
+29. **One fault was found during the fixes and parked, not fixed.** When a category's confirmed products have no cleared picture, its title on Home is a link 41.8 px high, where 44 is the least. No build the owner can see today shows it, and the process allows one round of fixes after the review. If wrong: nothing today; it must be fixed before the first product is confirmed, and the tests would say so.
+
+## Small findings set aside
+
+None of these is wrong for a visitor today. They are listed so that nothing is dropped silently.
+
+**To do before the owner confirms the first product**
+
+- A confirmed product whose picture is still on hold would show that picture in the preview without the "to confirm" tag. Today everything is on hold and tagged.
+- The link from decision 29: a category title on Home that is 41.8 px high when its confirmed products have no cleared picture (`site/src/components/CollectionSection.astro`, line 84). Confirming such a product first would make the tests fail, rightly.
+
+**For the refinement passes**
+
+- "Products" is not marked in the top bar while a category or series page is open.
+- On Products, cans are drawn 190 px wide where 180 would be sharp enough. It costs a few bytes inside the limit.
+- Picture sharpness on phones is tested in a 390 px window only. By calculation it is about 1.42 dots per pixel on a 430 px phone, a little under the target of 1.5.
+- The style guide (a preview-only page) has four main headings and scrolls sideways in windows about 640 to 700 px wide.
+
+**Housekeeping in the code and tests**
+
+- A test on Home counts six wall pictures as a fixed number.
+- One type shortcut in the catalog tabs.
+- Numbers of the brand wall's layout are written in two files, a list-format line in two files, and the redirect targets are typed out instead of taken from the list of addresses.
+- No test builds About with a confirmed text and no series to show. The same layout is tested on Contact.
+- One sentence in `site/README.md` (line 127) still says the build ends with writing the host files. Two other sentences there say, correctly, that it ends with the public check.
+- A build that is interrupted by hand during its last check keeps the host files although the check did not finish. A check that fails removes them.
+- The check for dead links would refuse a link to `#top` on a page that has no part of that name, although browsers accept it. No page has such a link.
+- On the page for addresses that do not exist, the link check judges relative addresses from the top folder only. Every link there starts at the top folder today.
+
+**Still open from the earlier stages:** see [[Rebuild in Full Color - decisions and open items]] and [[Build 1 decisions and open items]].
+
+## Wording that waits for the owner
+
+Every headline and sentence on the site is a draft until the owner approves it (Q-B5). New in this stage:
+
+**Shown in the public build today**
+
+- Home, and About once it is built: "MITIN imports snacks and drinks and supplies stores across the United States and Canada."
+- The headlines and sentences of Home, Products, Wholesale and Contact, and the sentences of the inquiry form and the inquiry list. They describe how the site works and claim nothing about the company, so they are not held back, but they are drafts all the same.
+
+**On hold: shown in the preview with "to confirm", left out of the public site until confirmed**
+
+| Page | Text |
+|---|---|
+| About | The company is based in Portland, Oregon. |
+| About | Its range comes from Taiwan, Japan, South Korea, Thailand and other countries. |
+| About | MITIN distributes High Up sparkling water in the United States. |
+| Privacy, "What this site keeps" | This site sets no cookies and has no analytics, advertising or social media scripts. |
+| Privacy | Your inquiry list and your choice of catalog view are kept in your own browser, on your device. They are not sent to MITIN or to anyone else. Removing the items empties the list, and clearing this site's data in your browser removes both. |
+| Privacy, "When you write to us" | An inquiry or a message is sent by your own email app, through your own email provider, to customerservice@mitinusa.com. This site does not send it and does not see it. |
+| Privacy, "Questions" | For any question about this notice, write to customerservice@mitinusa.com. |
+
+Until at least one About text and one Privacy text is confirmed, the public site has no About page and no Privacy page, and nothing links to them.
+
+## Open for launch
+
+- **The site's address** (Q-F2). Nothing in the code assumes one.
+- **The host.** The redirect and header files are in the form that Cloudflare Pages and Netlify document. No host has read them yet. A host must send the pages unchanged: a host setting that adds scripts or cookies would break the security policy and make the Privacy text untrue. No account is created and nothing is deployed without the owner's approval.
+- **The legal name** for the privacy notice (Q-E1).
+- **Where `/bts-coffee` finally leads** (Q-C3).
+- **The HSTS header,** once it is known where the domain is managed.
