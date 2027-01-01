@@ -1,32 +1,16 @@
 // A visitor may set wider letters, words, lines and paragraphs, and loses nothing by it (WCAG 2.2, 1.4.12): on every
 // page of the preview, in every window, and in the states a page can be in. What counts as lost is in text-spacing.ts.
 import { fileURLToPath } from 'node:url';
-import { test, expect, type Page } from '@playwright/test';
-import { heroSeries, seriesPage, type Series } from '../../src/lib/catalog.ts';
+import { test, expect } from '@playwright/test';
+import { heroSeries, type Series } from '../../src/lib/catalog.ts';
 import { serve } from '../../tools/local-server.mjs';
-import { FIRST_FRAME, PAGES, open, orderedRecords, type PageType } from './pages.ts';
-import { TEXT_SPACING, everyPicture, lostBySpacing, type Look } from './text-spacing.ts';
+import { FIRST_FRAME, PAGES, SERIES_PAGES, orderedRecords } from './pages.ts';
+import { TEXT_SPACING, everyPicture, expectNoLoss, lostBySpacing, openStill } from './text-spacing.ts';
 
 test.describe.configure({ timeout: 120_000 });
 
-const SERIES: PageType[] = orderedRecords<Series>('series').filter(series => seriesPage(series, 'preview'))
-  .map(({ id, name }) => ({ name: `the page of ${name}`, address: `products/sparkling-water/${id}/index.html` }));
-const ALL = [...PAGES.filter(({ address }) => !SERIES.some(series => series.address === address)), ...SERIES];
+const ALL = [...PAGES.filter(({ address }) => !SERIES_PAGES.some(series => series.address === address)), ...SERIES_PAGES];
 const LIST = '{"v":1,"items":["hello-kitty-50th","hangyodon","marvel-low-calories","kitkat-01","ramen-04"]}';
-
-/** Nothing is lost on the page as it is now. Lettering that only repeats a heading for the eye does not count. */
-async function expectNoLoss(page: Page, how: Look = {}): Promise<void> {
-  await page.evaluate(() => { void document.fonts.ready; });
-  const lost = (await lostBySpacing(page, how)).filter(({ decoration }) => !decoration);
-  expect(lost.map(({ kind, text, letters, by, what }) => `${kind}: "${letters}" of "${text}", ${by}, ${what}`)).toEqual([]);
-}
-/** Without movement: the can is its still picture then, and the exhibit on Home stands below the first screen. */
-async function openStill(page: Page, type: PageType, base?: string): Promise<void> {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(page, type, base);
-  await page.evaluate(() => document.fonts.ready);
-  await everyPicture(page);
-}
 
 for (const type of ALL) {
   test(`wider spacing takes nothing from ${type.name}`, async ({ page }) => {
@@ -134,10 +118,26 @@ for (const [build, address] of [['site', 'index.html'], ['fixture', 'products/in
   });
 }
 
+// The measure itself, on a page of its own where the spacing takes something away.
+test('what is gone altogether counts as lost, and only lettering that repeats a heading is decoration', async ({ page }) => {
+  await page.setContent(`<style>
+      /* Once the spacing is there. */
+      :root:has(head > style + style) :is(h1, button, .skip-scene) { display: none; }
+      p { width: 9em; margin: 9px; overflow: hidden; white-space: nowrap; }
+    </style>
+    <h1>A heading</h1> <button>Press</button>
+    <p aria-hidden="true">Label under a can</p> <p aria-hidden="true" data-lettering>Lettering on a wall</p>
+    <div data-home data-stills><a class="skip-scene" href="#">Skip the exhibit</a></div>`);
+  const lost = (await lostBySpacing(page)).map(({ kind, text, decoration }) => `${kind}: ${text}${decoration ? ', decoration' : ''}`);
+  expect(lost.sort()).toEqual([
+    'cut off: Label under a can', 'cut off: Lettering on a wall, decoration', 'gone: A heading', 'gone: Press', 'not pressable: Press',
+  ]);
+});
+
 test.describe('scripts off', () => {
   test.use({ javaScriptEnabled: false });
   test('nor from Home, Products, Wholesale and a series page without scripts', async ({ page }) => {
-    for (const address of ['index.html', 'products/index.html', 'wholesale/index.html', SERIES[0]!.address]) {
+    for (const address of ['index.html', 'products/index.html', 'wholesale/index.html', SERIES_PAGES[0]!.address]) {
       await page.goto(address);
       await expectNoLoss(page);
     }

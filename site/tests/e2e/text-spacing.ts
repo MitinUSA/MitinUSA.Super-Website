@@ -1,6 +1,7 @@
 // What wider spacing takes away from a page: letters cut off, covered or on top of each other, controls that can
 // no longer be pressed, and a page that scrolls sideways (WCAG 2.2, 1.4.12).
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { open, type PageType } from './pages.ts';
 
 /** What a visitor may set for easier reading, and no text may be lost by it. */
 export const TEXT_SPACING = '* { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; } p { margin-bottom: 2em !important; }';
@@ -12,7 +13,7 @@ export interface Look {
   still?: boolean;
 }
 export interface Loss {
-  kind: 'cut off' | 'covered' | 'on a picture' | 'off its ground' | 'on other text' | 'not pressable' | 'field too low' | 'scrolls sideways';
+  kind: 'gone' | 'cut off' | 'covered' | 'on a picture' | 'off its ground' | 'on other text' | 'not pressable' | 'field too low' | 'scrolls sideways';
   /** The text it is about, and its letters that are lost. */
   text: string;
   letters: string;
@@ -20,7 +21,7 @@ export interface Loss {
   by: number;
   /** What cuts it off, covers it or stands in the same place. */
   what: string;
-  /** Hidden from screen readers, for it only repeats a heading for the eye. */
+  /** Lettering that only repeats a heading for the eye. Other text hidden from screen readers counts as any text. */
   decoration: boolean;
 }
 
@@ -134,7 +135,7 @@ function compare({ within, still }: Look): Loss[] {
     // Words for a screen reader alone, and the link that is out of sight until it has the focus.
     if (!node.data.trim() || !visible(el) || el.closest('.skip') || [...up(el)].some(one => style(one).clipPath.startsWith('inset(50%'))) continue;
     const piece: Piece = {
-      node, el, letters: [], decoration: el.closest('[aria-hidden="true"]') !== null,
+      node, el, letters: [], decoration: el.closest('[data-lettering]') !== null,
       layer: [...up(el)].find(one => ['fixed', 'sticky'].includes(style(one).position) && !one.matches('[data-pin]')) ?? null,
     };
     const own = ground(el)?.getBoundingClientRect();
@@ -262,6 +263,11 @@ function compare({ within, still }: Look): Loss[] {
     worse('on a picture', 'onPicture', ({ picture }) => picture, 1);
     worse('off its ground', 'off', () => 'its own background', 1);
   }
+  // The way past the exhibit goes with the exhibit's scene.
+  const meant = (el: Element) => el.matches('.skip-scene') && document.querySelector('[data-home][data-stills]') !== null;
+  for (const [node, { el, letters, decoration }] of before.pieces) {
+    if (letters.some(({ cut }) => cut <= 1) && !pieces.get(node)?.letters.length && !meant(el)) add({ kind: 'gone', text: words(node), decoration });
+  }
   const news = [...pairs].filter(([key, { a, b, by }]) => by > (before.pairs.get(key)?.by ?? 0) + 1 && before.pieces.has(a.piece.node) && before.pieces.has(b.piece.node)).map(([, pair]) => pair);
   for (const group of Map.groupBy(news, ({ a, b }) => [a, b].map(({ piece }) => number(piece.node)).sort().join(' ')).values()) {
     const { a, b } = group[0]!;
@@ -270,6 +276,7 @@ function compare({ within, still }: Look): Loss[] {
       by: Math.max(...group.map(({ by }) => by)), what: words(b.piece.node), decoration: a.piece.decoration || b.piece.decoration,
     });
   }
+  for (const [el, what] of before.controls) if (!what && !controls.has(el) && !meant(el)) add({ kind: 'not pressable', text: el.ariaLabel ?? words(el), what: 'gone' });
   for (const [el, what] of controls) if (what && before.controls.get(el) === '') add({ kind: 'not pressable', text: el.ariaLabel ?? words(el), what });
   for (const [el, by] of fields) if (by > 0 && before.fields.has(el) && by > before.fields.get(el)!) add({ kind: 'field too low', text: el.id, by });
   if (sideways > before.sideways) add({ kind: 'scrolls sideways', text: 'the page', by: sideways });
@@ -295,4 +302,19 @@ export async function lostBySpacing(page: Page, how: Look = {}): Promise<Loss[]>
   if (how.still) await page.evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); });
   const still = how.still && await page.locator('[data-home][data-stills]').count() === 0;
   return page.evaluate(compare, { ...how, still });
+}
+
+/** Nothing is lost on the page as it is now. Lettering that only repeats a heading for the eye does not count. */
+export async function expectNoLoss(page: Page, how: Look = {}, where = ''): Promise<void> {
+  // In steps, for a page without scripts never answers a promise. The first line makes it ask for its fonts.
+  await expect.poll(() => page.evaluate(() => document.body.offsetHeight > 0 && document.fonts.status)).toBe('loaded');
+  const lost = (await lostBySpacing(page, how)).filter(({ decoration }) => !decoration);
+  expect(lost.map(({ kind, text, letters, by, what }) => `${kind}: "${letters}" of "${text}", ${by}, ${what}`), where).toEqual([]);
+}
+/** Without movement: the can is its still picture then, and the exhibit on Home stands below the first screen. */
+export async function openStill(page: Page, type: PageType, base?: string): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, type, base);
+  await page.evaluate(() => document.fonts.ready);
+  await everyPicture(page);
 }

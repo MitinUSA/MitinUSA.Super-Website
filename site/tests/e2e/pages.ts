@@ -64,6 +64,9 @@ export const PAGES: PageType[] = [
   seriesPage('lineup', false),
   { name: 'the style guide', address: 'styleguide/index.html' },
 ];
+/** The page of every series the preview has one for. */
+export const SERIES_PAGES: PageType[] = series.flatMap(({ id, name }, at) => seriesAddress(series[at]!, 'preview')
+  ? [{ name: `the page of ${name}`, address: `products/sparkling-water/${id}/index.html` }] : []);
 /**
  * Every page the public build must have for the records as they are, and no other (design document 4.11). Each
  * is named by its address.

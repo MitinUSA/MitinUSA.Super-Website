@@ -3,7 +3,7 @@
 // Without a previous series the next one has the whole width.
 import { Image } from 'astro:assets';
 import { designNumbers, designView, mode, seriesPage, type Series } from '../lib/catalog.ts';
-import { ems, widest } from '../lib/lettering.ts';
+import { doorLettering } from '../lib/lettering.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 
@@ -15,25 +15,13 @@ function canOf(series: Series) {
   const views = designNumbers(series, mode()).map(design => ({ design, ...designView(series, design, mode())! }));
   return views.find(({ kind }) => kind === 'cutout') ?? views[0];
 }
-/** The name's lines where its longest word takes the whole of one, as room.css needs them. */
-function linesStyle(name: string): string {
-  const words = name.split(' ');
-  const width = widest(words);
-  const lines: string[] = [];
-  for (const word of words) {
-    const longer = `${lines.at(-1)} ${word}`;
-    if (lines.length && ems(longer) <= width) lines[lines.length - 1] = longer;
-    else lines.push(word);
-  }
-  return `--word:${width.toFixed(2)};--lines:${lines.length};--above:${lines.findIndex(line => ems(line) === width)}`;
-}
 const doors = [...(previous ? [{ label: 'Previous', series: previous }] : []), { label: 'Next', series: next }]
-  .map(door => ({ ...door, can: canOf(door.series) }));
+  .map(door => ({ ...door, can: canOf(door.series), lettering: doorLettering(door.series.name) }));
 ---
 <nav class="pager" aria-label="More series">
-  {doors.map(({ label, series, can }) => (
-    <a href={seriesPage(series, mode())} style={`${wallStyle(series.room)};${linesStyle(series.name)}`}>
-      <span class="door"><span>{label}</span> <b class:list={series.name.includes(' ') ? ['several', widest(series.name.split(' ')) > 4 && 'long'] : []}>{series.name}</b></span>
+  {doors.map(({ label, series, can, lettering }) => (
+    <a href={seriesPage(series, mode())} style={`${wallStyle(series.room)};${lettering.style}`}>
+      <span class="door"><span>{label}</span> <b class:list={lettering.classes}>{series.name}</b></span>
       {can && (
         <span class="can-box">
           <Image src={pictureFile(can.picture.file)} alt="" format="webp" height={Math.min(420, can.picture.height)} densities={[1, 2]}

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { pagePictures, seriesPage, visible, wallFacts, type Series } from '../../src/lib/catalog.ts';
 import { partnerOf, wallOf } from '../../src/lib/palette.ts';
-import { hasTail } from '../../src/lib/lettering.ts';
+import { doorLettering, hasTail } from '../../src/lib/lettering.ts';
 import { expectTag, lastLine, orderedRecords, rgb, roomColor, seriesOf, sideways } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
@@ -343,6 +343,45 @@ test('the invitation to add the series stands on White', async ({ page }) => {
   await open(page, 'kuromi-goth');
   await expect(page.locator('.order')).toHaveCSS('background-color', rgb('#FFFFFF'));
   await expect(page.locator('.order').getByRole('button', { name: 'Add to inquiry list: Kuromi Goth' })).toHaveCSS('background-color', rgb('#14130F'));
+});
+
+// A word breaks only for a visitor's wider letters. At the edges of the windows that room.css treats apart, too.
+test('no name in the pager breaks inside a word', async ({ page }) => {
+  const own = page.viewportSize()!;
+  const windows = own.width === 1440 ? [own.width, 320, 359, 360, 640, 1080, 1081] : [own.width];
+  /** The words that stand on more than one line. */
+  const broken = () => pager(page).locator('b').evaluateAll(names => names.flatMap(({ firstChild }) => {
+    const text = firstChild as Text, range = document.createRange();
+    return [...text.data.matchAll(/\S+/g)].filter(({ 0: word, index }) => {
+      range.setStart(text, index);
+      range.setEnd(text, index + word.length);
+      return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1;
+    }).map(([word]) => word);
+  }));
+  const wrong: string[] = [];
+  for (const { id, name } of orderedRecords<Series>('series').filter(series => seriesPage(series, 'preview'))) {
+    await page.goto(`products/sparkling-water/${id}/index.html`);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of windows) {
+      await page.setViewportSize({ width, height: own.height });
+      for (const word of await broken()) wrong.push(`${word}, on the page of ${name}, ${width}`);
+    }
+  }
+  // Names no series has: one long word, the longest in the middle, and two as wide as each other.
+  for (const name of ['Transformersclub', 'The Transformers Club', 'Bumblebee Bumblebee']) {
+    await pager(page).getByRole('link').evaluateAll((doors, { name, style, classes }) => {
+      for (const door of doors as HTMLElement[]) {
+        for (const one of style.split(';')) door.style.setProperty(...one.split(':') as [string, string]);
+        const shown = door.querySelector('b')!;
+        [shown.textContent, shown.className] = [name, classes.join(' ')];
+      }
+    }, { name, ...doorLettering(name) });
+    for (const width of windows) {
+      await page.setViewportSize({ width, height: own.height });
+      for (const word of await broken()) wrong.push(`${word}, in "${name}", ${width}`);
+    }
+  }
+  expect(wrong).toEqual([]);
 });
 
 test('the pager is two walls, each in its own series\' colors', async ({ page }) => {
