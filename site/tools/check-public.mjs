@@ -14,11 +14,6 @@ const content = process.argv[3] ? path.resolve(process.argv[3]) : contentFolder;
 const WORDS = ['to confirm', '"hold"', '[case', 'styleguide'];
 /** A page's request to search engines to leave it out. */
 const STAY_OUT = /<meta\b(?=[^>]*\bname\s*=\s*["']?robots\b)(?=[^>]*\b(?:noindex|nofollow|none)\b)[^>]*>/i;
-/**
- * Home and its description have always said this sentence, a draft like every headline (SENTENCE in
- * src/pages/index.astro). It is also the body of this text. On every other page the text counts as held.
- */
-const HOME_SAYS = { file: 'index.html', id: 'about-01' };
 const ALIKE = .03;   // how far apart two shapes (width to height) may be and still be the same picture
 
 const problems = [];
@@ -95,7 +90,7 @@ for (const file of files) {
   for (const name of new Set(text.match(anyName))) if (held.has(name)) problem(file, `names "${name}", which is on hold`);
   const line = inOneLine(text);
   for (const { id, body } of heldTexts) {
-    if (line.includes(body) && !(file === HOME_SAYS.file && id === HOME_SAYS.id)) problem(file, `holds the text "${id}", which is on hold`);
+    if (line.includes(body)) problem(file, `holds the text "${id}", which is on hold`);
   }
 }
 if (!files.length) problem(root, 'has no files');

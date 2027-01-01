@@ -55,8 +55,7 @@ const faults: { name: string; files: Files; says: string }[] = [
   { name: 'a held brand', files: { 'a/index.html': '<li>High Up</li>' }, says: 'a/index.html: names "High Up", which is on hold' },
   { name: 'the body of a held text, as HTML writes it', files: { 'a/index.html': '<p>The sky&#39;s range:\n  day &amp; night.</p>' }, says: 'a/index.html: holds the text "about-02", which is on hold' },
   { name: 'the body of a held text in a script', files: { 'assets/b.js': `const text = "The sky's range: day & night."` }, says: 'assets/b.js: holds the text "about-02", which is on hold' },
-  { name: "the held text Home says, on another page than Home", files: { 'about/index.html': '<p>It sells the sky.</p>' }, says: 'about/index.html: holds the text "about-01", which is on hold' },
-  { name: 'another held text on Home', files: { 'index.html': "<p>It sells the sky. The sky's range: day & night.</p>" }, says: 'index.html: holds the text "about-02", which is on hold' },
+  { name: 'a held text on Home', files: { 'index.html': '<p>It sells the sky.</p>' }, says: 'index.html: holds the text "about-01", which is on hold' },
   { name: 'a page that asks search engines to stay out', files: { 'a/index.html': '<meta name="robots" content="noindex, nofollow">' }, says: 'a/index.html: asks search engines to stay out, which only the preview may' },
   { name: "the style guide's style sheet", files: { 'assets/previewOnly.D4.css': 'p{}' }, says: "assets/previewOnly.D4.css: the style guide's style sheet" },
 ];
@@ -67,9 +66,8 @@ for (const { name, files, says } of faults) {
   });
 }
 
-test('the heading of a held text, a confirmed text, and the one sentence Home says are let through', () => {
+test('the heading of a held text and a confirmed text are let through', () => {
   const { status, errors } = check({
-    'index.html': '<h1>Moon</h1><p>It sells the sky.</p>',
     'a/index.html': '<h2>Questions</h2><h2>What we do</h2><p>It is based up there.</p>',
   });
   assert.deepEqual({ status, errors }, { status: 0, errors: '' });

@@ -249,7 +249,6 @@ test('nothing in it waits for the owner, and with the real records the gate says
   const wrong = tool(['tools/check-public.mjs', built]);
   assert.equal(wrong.status, 1);
   assert.match(wrong.output, /index\.html: names "Hangyodon", which is on hold/);
-  assert.doesNotMatch(wrong.output, /holds the text/);   // Home's own sentence is let through
   assert.match(wrong.output, /assets\/hangyodon-1\.\S+: made from cans\/hangyodon-1\.webp, which is on hold/);
 });
 

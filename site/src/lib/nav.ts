@@ -1,8 +1,10 @@
-// The menus, and the addresses outside the site.
+// What several pages share in words: the menus, the addresses outside the site, and what MITIN does.
 import { ADDRESS, type PageId } from './site-pages.ts';
 
 export const EMAIL = 'customerservice@mitinusa.com';
 export const FAIRE = 'https://mitin.faire.com';
+/** What MITIN does. Wording of the design, like a headline, and so not one of the texts on record. */
+export const SENTENCE = 'MITIN imports snacks and drinks and supplies stores across the United States and Canada.';
 
 export interface NavItem { label: string; href: string }
 
