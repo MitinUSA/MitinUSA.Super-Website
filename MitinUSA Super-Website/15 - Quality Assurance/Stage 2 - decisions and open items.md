@@ -92,18 +92,29 @@ In the order they were taken. "If wrong" says what it would cost to change.
 28. **The email buttons were tried in a stand-in for the private page viewer, not in a real email app.** The review of the whole stage asked that the form be tried where the owner sees it. The director pressed both buttons there with a typed message: "Copy the text" answered "Copied. Paste it into an email to customerservice@mitinusa.com."; "Open in my email app" raised no error and the page stayed as it was. Whether an email app then opens cannot be seen in that stand-in, and the viewer's own documentation says that such links fail for many people inside it. The owner is asked to press both buttons. If wrong: nothing; only the owner's devices can show it.
 29. **One fault was found during the fixes and parked, not fixed.** When a category's confirmed products have no cleared picture, its title on Home is a link 41.8 px high, where 44 is the least. No build the owner can see today shows it, and the process allows one round of fixes after the review. If wrong: nothing today; it must be fixed before the first product is confirmed, and the tests would say so.
 
+### After preview 3 was handed over
+
+30. **Three small faults were fixed at once,** and not left for the day the first product is confirmed (D-024): the tag below, the link from decision 29, and one untrue sentence in the setup instructions. The full test run passed (225 tests of the rules and tools, 25 on trial builds, 1,807 in a browser) and a separate reviewer found nothing important. If wrong: nothing is lost; preview 3 was made before these fixes and does not contain them.
+31. **In the preview, a confirmed record whose picture is still on hold now carries the "to confirm" tag,** by one rule that every place uses. Before, the tag followed the record alone. If wrong: a tag too many in the private preview.
+32. **On a series page one tag also stands for the group photo and the carton further down the page.** The page has one tag, never two. If wrong: the tag does not say which of the pictures is the one on hold.
+33. **Four places in the preview still show a picture without a tag, also when it is on hold:** the doors to the neighbouring series at the foot of a series page, the opening walls of Wholesale, About and Contact, and the style guide. They had no tag before either, and a place for one would have to be designed. Left for the refinement passes. If wrong: in the preview, a picture without a tag in one of these places could be taken for a cleared one. The public site is not affected: it never shows a picture on hold, and its last check refuses one.
+34. **Twelve project skills were written, each name starting with `mitin-`, and three wait** (D-023). If wrong: a folder is renamed.
+35. **The folders held back from GitHub are now named in the shared ignore list** of the repository, not only on this one machine. If wrong: nothing; the list can be changed.
+
 ## Small findings set aside
 
 None of these is wrong for a visitor today. They are listed so that nothing is dropped silently.
 
 **To do before the owner confirms the first product**
 
-- A confirmed product whose picture is still on hold would show that picture in the preview without the "to confirm" tag. Today everything is on hold and tagged.
-- The link from decision 29: a category title on Home that is 41.8 px high when its confirmed products have no cleared picture (`site/src/components/CollectionSection.astro`, line 84). Confirming such a product first would make the tests fail, rightly.
+- Fixed on 2027-01-01 (decisions 30 and 31): a confirmed product whose picture is still on hold is tagged in the preview.
+- Fixed on 2027-01-01 (decision 30): the category title on Home that was 41.8 px high is now 45.8 px.
+- Found while fixing, and in work: several browser tests are written for a site in which everything is on hold. They expect a "to confirm" tag on every item, and a fixed list of public pages. They would fail, wrongly, on the day a product and its pictures are confirmed. See the end of this note for how it ended.
 
 **For the refinement passes**
 
 - "Products" is not marked in the top bar while a category or series page is open.
+- In the preview, four places show a picture without a "to confirm" tag (decision 33).
 - On Products, cans are drawn 190 px wide where 180 would be sharp enough. It costs a few bytes inside the limit.
 - Picture sharpness on phones is tested in a 390 px window only. By calculation it is about 1.42 dots per pixel on a 430 px phone, a little under the target of 1.5.
 - The style guide (a preview-only page) has four main headings and scrolls sideways in windows about 640 to 700 px wide.
@@ -114,7 +125,8 @@ None of these is wrong for a visitor today. They are listed so that nothing is d
 - One type shortcut in the catalog tabs.
 - Numbers of the brand wall's layout are written in two files, a list-format line in two files, and the redirect targets are typed out instead of taken from the list of addresses.
 - No test builds About with a confirmed text and no series to show. The same layout is tested on Contact.
-- One sentence in `site/README.md` (line 127) still says the build ends with writing the host files. Two other sentences there say, correctly, that it ends with the public check.
+- Fixed on 2027-01-01: the sentence in `site/README.md` that said the build ends with writing the host files.
+- One test of the brand walls repeats the page's own choice of pictures, so a shared mistake would pass there. A second test names the tagged brands outright, so the reviewer asked for no change.
 - A build that is interrupted by hand during its last check keeps the host files although the check did not finish. A check that fails removes them.
 - The check for dead links would refuse a link to `#top` on a page that has no part of that name, although browsers accept it. No page has such a link.
 - On the page for addresses that do not exist, the link check judges relative addresses from the top folder only. Every link there starts at the top folder today.

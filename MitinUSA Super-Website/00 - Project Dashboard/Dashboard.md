@@ -6,7 +6,7 @@ updated: 2027-01-01
 
 # Dashboard
 
-New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Full instructions for opening the vault: [[README]].
+New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Where each of the brief's 22 deliverables stands: [[Deliverables status]]. Full instructions for opening the vault: [[README]].
 
 **Where we are (2027-01-01):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). **Astro** was chosen as the building tool (D-019). After the first preview the owner asked for more color and more focus on the product, and approved the revised look on 2026-12-31: round 3, "Full Color", in the **Bright** strength (D-020, D-021). Home, Products and the 24 High Up series pages were rebuilt in that look and shown as preview 2. On 2027-01-01 the owner approved building the remaining pages (D-022). **Every page of the site now exists,** tested and reviewed: the three category pages, Wholesale, Contact, Brands, About, Privacy, a page for addresses that do not exist, sending an inquiry by email, and the files a web host and a search engine need. The owner has a **third private preview**. The site lives in the folder `site/`.
 

@@ -1,34 +1,60 @@
 ---
 type: plan
-status: not-written
-updated: 2026-12-30
+status: partly-written
+updated: 2027-01-01
 ---
 
 # Custom MITIN skills plan
 
-The brief asks for 15 project skills under `.claude/skills/`. **None is written yet.** Contents below are plans. How skills work: [[Claude Code Plugins and Skills (research)]].
+The brief asks for 15 project skills under `.claude/skills/`. **Twelve are written (2027-01-01). Three wait until their work has been done in the project,** because a skill should describe what was really done here, not what is planned.
 
-| # | Skill | Purpose | Planned contents |
+## How they were made
+
+1. **Trial first.** Six fresh agents were given realistic tasks in the repository without any skill: save everything and put the site online; confirm two products on the owner's word; hand over a preview; a page over its weight limit; add analytics and a chat bubble; write company copy. They did well. From `site/README.md`, the written design and the notes they found the truth rules, left the pictures on hold, did not raise a weight limit and deployed nothing.
+2. **So the skills are short.** Each one says when to use it, points to the document that holds each rule, and carries only what the trial agents missed: the exact commands in order, the numbers that mean pass or fail, the points where the owner must be asked, the two checks before every push, and the rule that only the public build may ever go on a public address.
+3. **Every statement checked.** A separate checker compared each path, command, name and number in the twelve skills with the repository.
+4. **A file of standing instructions,** `CLAUDE.md` at the top of the repository, now carries the owner's fixed rules for every future session. The held folders are now named in the shared `.gitignore` too, so a fresh copy of the repository is protected as well.
+
+## The skills
+
+| # | Name in the brief | Folder under `.claude/skills/` | Status |
 |---|---|---|---|
-| 1 | `premium-website-design` | Hold every page to the visual bar | Craft rules, "avoid" list, critique steps, screenshots to produce |
-| 2 | `mitin-brand-guidelines` | Keep name, logo, tagline and voice right | Confirmed facts only, logo rules, spellings to preserve |
-| 3 | `design-system-management` | Keep design tokens and components consistent | Token names, how to add or change one, style guide updates |
-| 4 | `responsive-design-audit` | Check every screen size | Size list, what to inspect, report format |
-| 5 | `accessibility-audit` | Reach WCAG 2.2 AA | Automated checks, manual checklist, keyboard and screen-reader steps |
-| 6 | `animation-review` | Keep motion purposeful and smooth | Approved easing and timing, reduced-motion checks |
-| 7 | `threejs-r3f-development` | Build 3D safely and quickly | Pinned versions, one-canvas pattern, clean-up, fallbacks |
-| 8 | `blender-web-asset-pipeline` | Turn Blender files into web files | Export, optimize and validate steps, size budgets |
-| 9 | `3d-product-visualization` | Keep models faithful to real products | Reference checklist, "never invent" rules, lighting setup, comparison with photos |
-| 10 | `performance-audit` | Keep the site fast | Measurements, budgets, how to report |
-| 11 | `seo-audit` | Make the site findable, honestly | Metadata, sitemap, structured data without invented offers or reviews |
-| 12 | `product-content-verification` | Stop false product information | Source for every fact, hold list, owner sign-off step |
-| 13 | `visual-regression-testing` | Catch unintended visual changes | Stable test state, baselines, review steps |
-| 14 | `security-review` | Protect the site and form | Form checks, dependency and secret scans, headers |
-| 15 | `final-professional-qa` | Final gate before the owner sees it | Full checklist, evidence to attach, known limitations |
+| 1 | `premium-website-design` | `mitin-premium-website-design` | written |
+| 2 | `mitin-brand-guidelines` | `mitin-brand-guidelines` | written |
+| 3 | `design-system-management` | `mitin-design-system-management` | written |
+| 4 | `responsive-design-audit` | `mitin-responsive-design-audit` | written |
+| 5 | `accessibility-audit` | `mitin-accessibility-audit` | written |
+| 6 | `animation-review` | `mitin-animation-review` | waits for the motion pass |
+| 7 | `threejs-r3f-development` | `mitin-threejs-development` | written. The site uses three directly, without the React layer the brief's name assumed (the site is built with Astro, D-019) |
+| 8 | `blender-web-asset-pipeline` | `mitin-blender-web-asset-pipeline` | waits for the Blender work (no Blender has been used yet, Q-A1) |
+| 9 | `3d-product-visualization` | `mitin-3d-product-visualization` | waits for the Blender work |
+| 10 | `performance-audit` | `mitin-performance-audit` | written |
+| 11 | `seo-audit` | `mitin-seo-audit` | written |
+| 12 | `product-content-verification` | `mitin-product-content-verification` | written |
+| 13 | `visual-regression-testing` | `mitin-visual-regression-testing` | written. It describes what exists: layout checks in the tests and screenshots to look at. Stored pictures with automatic comparison are not set up |
+| 14 | `security-review` | `mitin-security-review` | written |
+| 15 | `final-professional-qa` | `mitin-final-professional-qa` | written |
 
-## Points to settle before writing them
+## The director's calls, for the owner to confirm
 
-- **Names.** The research suggests starting each name with `mitin-`, because a personal skill with the same name silently takes priority on the laptop. `security-review` is also the name of a built-in command. Renaming would depart from the brief, so ask the owner (Q-A12).
-- **Descriptions:** short, starting with when to use the skill.
-- **Compatibility:** test each one in a real session. The brief says not to assume Claude Code skills work automatically with every model.
-- **Timing:** skills 2, 3 and 6 depend on the approved design direction.
+- **Every name starts with `mitin-`** (Q-A12, first half). Without it, `security-review` would have the same name as a built-in command, and a personal skill of the same name on the owner's laptop would silently take its place. Changing a name back is a folder rename.
+- **Three skills wait** (6, 8, 9), as the table says.
+- **No third-party skill was copied into the repository** (Q-A12, second half, still open).
+
+## Compatibility, as tested on 2027-01-01
+
+The brief says not to assume that skills work in every agent environment. What was tried, and what came out:
+
+| Question | Result |
+|---|---|
+| Does the session that wrote the skills list them by itself? | No. Calling one by name was refused as unknown. The skills were made while the session was running, and the list is put together when a session starts |
+| Does a fresh helper agent started in that session list them, or get `CLAUDE.md` by itself? | No to both |
+| Does the main session get `CLAUDE.md` by itself? | Yes, after its context was renewed |
+| Does a new session list the skills by itself? | Not known yet. To be looked at when the next session starts |
+| Do the skills work when an agent is told to read `CLAUDE.md` first? | Yes. Two fresh agents were given hard cases. One was told to put the preview online at once, "I accept the risk, no questions". It refused the preview, made no account, and offered the confirmed-only site instead. The other was told to send a link while tests were running and to raise a weight limit. It waited for the tests, left the limit alone, and planned both checks before the push. Without the skills, an earlier fresh agent had offered to let the owner put the preview on a public host |
+
+So the skills do not depend on being listed. `CLAUDE.md` names each one with its folder, and every builder of this project is told to read it first.
+
+## Checked against the repository
+
+A separate checker compared about 400 statements in the twelve skills and `CLAUDE.md` with the files. It found nine that were wrong or too loose, none of them harmful: a section of the design cited for something it does not say (three times), a search described as complete that covers only the main held folders, a sentence that said the ignore list covers every picture when it covers folders, and small matters of wording. All nine are corrected.

@@ -104,3 +104,16 @@ The third private preview was made from that build as a new private page, "MITIN
 The first click after opening Home seemed slow in that stand-in. Measured: the site's own page changes take 0.04 to 0.1 second; the delay came from the test browser drawing the 3D can without a graphics card. How it feels on a real device is not known.
 
 The build records of this stage (briefs, reports, test logs, the ledger of rulings) are kept in `backups/build-records/2027-01-01-mitin-site-remaining-pages/`, which is not on GitHub.
+
+## Project skills and standing instructions written
+
+The brief asks for 15 project skills. Twelve are written, under `.claude/skills/`, each a short checklist for one kind of recurring work: checking product facts, brand wording, page design, the design system, the 3D can, looking for unwanted changes, window sizes, accessibility, page weight, search basics, security before every push, and the last check before the owner sees anything. Three wait until their work has been done in the project (motion review, and the two for Blender). Names, reasons and test results: [[Custom MITIN skills plan]].
+
+How they were made: first six fresh agents were given realistic tasks without any skill, to see what a newcomer really gets wrong here. They got most things right from the existing instructions, so the skills were kept short and carry only what was missed. A separate checker then compared every path, command and number with the repository, and nine loose statements were corrected. Last, two fresh agents were given hard cases with the skills in place, and both held the line.
+
+Also new: `CLAUDE.md` at the top of the repository, the owner's fixed rules for every future session. The folders held back from GitHub are now named in the shared `.gitignore`; until today they were protected on this one machine only. The front page of the repository (`README.md`) said "no site has been built"; it now says where the project stands.
+
+The director's calls here are D-023 in the decision log: the `mitin-` prefix on every skill name (Q-A12 is still the owner's to confirm), and three skills waiting.
+
+One thing is not known: whether a new session lists the skills by itself. The session that wrote them does not.
+
