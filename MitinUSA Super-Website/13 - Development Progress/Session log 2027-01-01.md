@@ -34,6 +34,35 @@ The full test run passed on the final code: 144 tests of the rules and tools, 10
 
 The second private preview was then made from that build as a new private page, "MITIN site preview 2". Preview 1 and the mock-up stay as they are, for comparison. Like preview 1, it is a slimmer copy of the build (fewer sizes of each picture, 509 files), because the page viewer holds at most 512 files. Before it was made, the copy was opened in a stand-in for the page viewer: Home, Products and the Hangyodon page came up without an error. That stand-in cannot draw 3D, so the can showed as its still picture there. Only the owner can open the page. Nothing is on the web.
 
+## The plan for the remaining pages was written
+
+File: `docs/superpowers/plans/2027-01-01-mitin-site-remaining-pages.md`. Nothing of it is built yet. Building starts when the owner has seen preview 2.
+
+Seven steps:
+
+1. Count page weight the way a web host sends it (text files compressed), with the same limits, and use the room this frees for sharper pictures on phones.
+2. Tidy the parts the new pages build on, and settle what the site shows when very little is confirmed.
+3. Company statements become records with a status, like products, so the public site can never show one the owner has not confirmed. The menu gets its entries. A shared opening wall for Wholesale, About and Contact.
+4. The three category pages: High Up sparkling water by character family, KitKat Japan, ramen by brand.
+5. Sending an inquiry by email, and the Wholesale and Contact pages.
+6. Brands, About, Privacy, and a page for addresses that do not exist.
+7. What a web host and a search engine need: redirects from the old addresses, security headers, page titles and descriptions, a sitemap.
+
+Twelve decisions in it are the director's and wait for the owner's word:
+
+1. Page weight is counted as a host sends it. The limits keep their numbers.
+2. The tabs on Products (All, High Up, KitKat Japan, Ramen) become links to pages of their own.
+3. "Start an inquiry" leads to the Wholesale page. The count beside "Inquiry list" still opens the list.
+4. The form asks for name, business name and message, and not for an email address, as long as it sends through the visitor's own email app. That app supplies the address.
+5. About and Privacy appear on the public site only when they hold a text the owner has confirmed. Eight draft texts are written, four for each, all waiting.
+6. What stands on the opening walls: the carton on Wholesale, a can on About and on Contact.
+7. Brands is a white page with one wall for each brand.
+8. Every new page gets the same weight limits as the catalog.
+9. The old address of the BTS Coffee page leads to the catalog for now.
+10. Two security settings are left for later, because they depend on where the domain is managed.
+11. The site's own web address is not written into the site until the owner has settled it. Until then there is no sitemap.
+12. Search engines get product data for the High Up series only, because only they have pages of their own.
+
 ## Other things done
 
 - **KitKat Caramel Pudding picture.** The prepared copy had a black border left over from a screenshot, which showed as a thin frame on Home. It was made again from the original without the border (938 x 936). The original file is untouched, and the earlier prepared copy is kept in `backups/picture-originals/`.
