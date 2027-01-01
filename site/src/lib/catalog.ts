@@ -5,6 +5,7 @@ export type Status = 'confirmed' | 'hold';
 export type PictureStatus = 'cleared' | 'hold';
 export type PictureKind = 'cutout' | 'lineup' | 'carton' | 'framed' | 'pack';
 export type BuildMode = 'public' | 'preview';
+export type Category = 'high-up' | 'kitkat' | 'ramen';
 export type SeriesState = 'full' | 'partial' | 'lineup' | 'none';
 
 export interface Fact { value: string; source: string }
@@ -74,7 +75,7 @@ export function usable(pictures: Picture[], mode: BuildMode): Picture[] {
 const cutouts = (s: Series, mode: BuildMode) => usable(s.pictures, mode).filter(({ kind }) => kind === 'cutout');
 /** 1..designs, or nothing when the number of designs is unknown. */
 const knownDesigns = (s: Series) => Array.from({ length: s.designs ?? 0 }, (_, i) => i + 1);
-const byOrder = (all: Series[]) => all.toSorted((a, b) => a.order - b.order);
+const byOrder = <T extends Series | Product>(all: T[]) => all.toSorted((a, b) => a.order - b.order);
 
 /** Judges the pictures only. Whether the record itself may be shown is for `visible` to say. */
 export function seriesState(s: Series, mode: BuildMode): SeriesState {
@@ -190,9 +191,37 @@ export function designsHeading(designs: number | undefined): string {
   return designs === 1 ? 'The design' : `All ${NUMBER_WORDS[designs]?.toLowerCase() ?? designs} designs`;
 }
 
-export function categoriesWithContent(series: Series[], products: Product[], mode: BuildMode): Array<'high-up' | 'kitkat' | 'ramen'> {
+export function categoriesWithContent(series: Series[], products: Product[], mode: BuildMode): Category[] {
   const shown = new Set(visible([...series, ...products], mode).map(({ category }) => category));
   return (['high-up', 'kitkat', 'ramen'] as const).filter(category => shown.has(category));
+}
+
+export interface Group { id: string; title: string; items: (Series | Product)[] }
+
+/** The id of a group, from its name: "Line Friends" gives "line-friends". */
+export const groupId = (name: string): string => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
+
+/**
+ * One catalog page as groups, in the records' order. 'all': one group per category with content (ids
+ * 'high-up', 'kitkat', 'ramen'). 'high-up': one group per character family. 'kitkat': one group. 'ramen':
+ * one group per brand.
+ */
+export function catalogGroups(series: Series[], products: Product[], page: 'all' | Category, mode: BuildMode): Group[] {
+  const shown = visible([...byOrder(series), ...byOrder(products)], mode);
+  const itemsOf = (category: Category) => shown.filter(item => item.category === category);
+  if (page === 'all' || page === 'kitkat') {
+    return categoriesWithContent(series, products, mode).filter(category => page === 'all' || category === page).map(category => {
+      const items = itemsOf(category);
+      // Ramen is of several brands.
+      return { id: category, title: category === 'ramen' ? 'Ramen' : items[0]!.brand, items };
+    });
+  }
+  const named = Map.groupBy(itemsOf(page), item => item.category === 'high-up' ? item.family : item.brand);
+  return [...named].map(([name, items]) => ({
+    id: groupId(name),
+    title: page === 'high-up' && name === 'Other' ? 'Other series' : name,
+    items,
+  }));
 }
 
 /** The picture for a small tile. A series: its first cut-out can, else its lineup. A product: its pack. */

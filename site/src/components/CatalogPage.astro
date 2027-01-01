@@ -1,0 +1,82 @@
+---
+// One page of the catalog, as picture cards and as a buyer's table: the whole of it, or one category. A page
+// with a single group has no heading for it, and the names of its items are then the next level down.
+import '../styles/catalog.css';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { catalogGroups, countText, mode, showsOrigin, type Category } from '../lib/catalog.ts';
+import BuyerRow from './BuyerRow.astro';
+import CatalogTabs from './CatalogTabs.astro';
+import ProductCard from './ProductCard.astro';
+import SeriesCard from './SeriesCard.astro';
+import WriteToUs from './WriteToUs.astro';
+
+/** The cards of the first row, which a wide window shows without scrolling. */
+const FIRST_ROW = { 'high-up': 3, kitkat: 4, ramen: 4 };
+
+interface Props { page: 'all' | Category }
+const { page } = Astro.props;
+
+const series = (await getCollection('series')).map(({ data }) => data);
+const products = (await getCollection('products')).map(({ data }) => data);
+const categories = catalogGroups(series, products, 'all', mode());
+const groups = catalogGroups(series, products, page, mode());
+const shown = groups.flatMap(({ items }) => items);
+const seriesShown = shown.filter(({ category }) => category === 'high-up').length;
+
+/** What a category is called in a sentence. */
+const inSentence = ({ id, title }: { id: string; title: string }) =>
+  id === 'high-up' ? `${title} sparkling water` : id === 'ramen' ? 'ramen' : title;
+// British English lists have no comma before "and".
+const names = new Intl.ListFormat('en-GB').format(categories.filter(({ id }) => page === 'all' || id === page).map(inSentence));
+const named = `${names.charAt(0).toUpperCase()}${names.slice(1)}`;
+const heading = page === 'all' ? 'The catalog' : named;
+const introduction = groups.length
+  ? `${named}. Collect what interests you, then send one inquiry.`
+  : 'The catalog is being prepared. Write to us to ask about the current range.';
+
+const headed = groups.length > 1;
+const label = ({ id, title }: { id: string; title: string }) => headed ? { 'aria-labelledby': `group-${id}` } : { 'aria-label': title };
+---
+<Base title={`${heading} | MITIN`} description={introduction}>
+  <div class="catalog" data-catalog>
+    <header class="head">
+      <h1>{heading}</h1>
+      <p>{introduction}</p>
+    </header>
+
+    {groups.length === 0 ? <WriteToUs /> : (
+      <CatalogTabs page={page} categories={categories} count={countText(seriesShown, shown.length - seriesShown)} />
+      <div data-list>
+        {groups.map((group, at) => {
+          const { id, title, items } = group;
+          const first = (i: number) => at === 0 && i < FIRST_ROW[items[0]!.category];
+          return (
+            <section class="group" id={id} {...label(group)}>
+              {headed && <h2 id={`group-${id}`}>{title}</h2>}
+              <ul class:list={['cards', items[0]!.category === 'high-up' && 'wide']} role="list" data-view="cards">
+                {items.map((item, i) => item.category === 'high-up'
+                  ? <SeriesCard series={item} first={first(i)} level={headed ? 3 : 2} />
+                  : <ProductCard product={item} first={first(i)} level={headed ? 3 : 2} />)}
+              </ul>
+              <table class:list={['buyers', showsOrigin(items) && 'with-origin']} role="table" {...label(group)} data-view="rows">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <td class="tile" role="cell"></td>
+                    <th class="name" scope="col" role="columnheader">{items[0]!.category === 'high-up' ? 'Series' : 'Product'}</th>
+                    <th scope="col" role="columnheader">Flavor</th>
+                    <th scope="col" role="columnheader">Size</th>
+                    {showsOrigin(items) && <th scope="col" role="columnheader">Origin</th>}
+                    <th scope="col" role="columnheader">Case size</th>
+                    <th class="act" scope="col" role="columnheader"><span class="unseen">Inquiry list</span></th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">{items.map(item => <BuyerRow item={item} withOrigin={showsOrigin(items)} />)}</tbody>
+              </table>
+            </section>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</Base>

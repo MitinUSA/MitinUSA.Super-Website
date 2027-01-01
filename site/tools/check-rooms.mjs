@@ -2,6 +2,7 @@
 // lettering, and that no two neighbours have the same wall. Neighbours are, in the preview and in the public
 // build, each with the records it shows:
 // - two series, or two products of one category, that follow each other on Products;
+// - two series of one character family, or two products of one brand, on the page of their category;
 // - two series pages that lead to each other: a page and the next one, whatever stands between them on
 //   Products, and the last page and the first;
 // - the two series in the pager of a series page;
@@ -9,9 +10,10 @@
 // - two series that follow each other in the series switcher of Home's hero.
 // Runs before every build.
 // Usage: node tools/check-rooms.mjs   (CONTENT_DIR names another records folder than src/content)
-import { heroSeries, homeRow, seriesPage, visible } from '../src/lib/catalog.ts';
+import { catalogGroups, heroSeries, homeRow, seriesPage, visible } from '../src/lib/catalog.ts';
 import { checkRoom } from '../src/lib/contrast.ts';
 import { wallOf } from '../src/lib/palette.ts';
+import { ADDRESS, CATEGORY_PAGE } from '../src/lib/site-pages.ts';
 import { readRecords } from './records.mjs';
 
 const problems = [];
@@ -54,6 +56,9 @@ function checkBuild(mode) {
   const shown = visible(series, mode);
   checkList(shown, 'in the list of series', mode);
   for (const [category, list] of Map.groupBy(visible(products, mode), ({ category }) => category)) checkList(list, `in the list of ${category}`, mode);
+  for (const [category, page] of Object.entries(CATEGORY_PAGE)) {
+    for (const { title, items } of catalogGroups(series, products, category, mode)) checkList(items, `in the group ${title} of ${ADDRESS[page]}`, mode);
+  }
 
   const paged = shown.filter(item => seriesPage(item, mode));
   // Two that follow each other on Products as well are checked above.

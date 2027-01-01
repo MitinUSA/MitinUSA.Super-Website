@@ -22,10 +22,12 @@ interface Props {
   series: Series;
   /** On the first screen: the pictures load at once. */
   first: boolean;
-  /** In the row on Home, one heading level lower and without the inquiry button. */
+  /** In the row on Home, without the inquiry button. */
   inRail?: boolean;
+  /** The level of the name's heading. */
+  level?: 2 | 3 | 4;
 }
-const { series, first, inRail = false } = Astro.props;
+const { series, first, inRail = false, level = 3 } = Astro.props;
 const { id, brand, name, room, status } = series;
 
 const page = seriesPage(series, mode());
@@ -35,7 +37,7 @@ const size = inRail ? (fromPhoto ? RAIL_LINEUP : RAIL_CAN) : fromPhoto ? LINEUP 
 // The cans out of a photo are one picture to a screen reader, as they are in the photo.
 const asOne = fromPhoto && { role: 'img', 'aria-label': `${brand} sparkling water cans, ${name}, every design side by side` } as const;
 
-const Name = inRail ? 'h4' : 'h3';
+const Name = `h${level}` as const;
 ---
 <li class:list={['card', !cans.length && 'plain']}>
   <div class:list={['field', `of-${cans.length}`]} style={wallStyle(room)} {...asOne}>

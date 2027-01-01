@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import { seriesState, type Product, type Series } from '../../src/lib/catalog.ts';
+import { catalogGroups, countText, seriesState, type Product, type Series } from '../../src/lib/catalog.ts';
 import cans from '../../src/data/cans.json' with { type: 'json' };
 import lineups from '../../src/data/lineups.json' with { type: 'json' };
 import { wallOf } from '../../src/lib/palette.ts';
@@ -16,14 +16,24 @@ const has = (item: Series | Product, kind: string) => item.pictures.some(picture
 
 const open = (page: Page, hash = '') => page.goto(`products/index.html${hash}`);
 const group = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
-const filter = (page: Page, name: string) => page.getByRole('group', { name: 'Filter products' }).getByRole('button', { name, exact: true });
+const tabs = (page: Page) => page.getByRole('navigation', { name: 'Catalog' });
+const tab = (page: Page, name: string) => tabs(page).getByRole('link', { name, exact: true });
+const current = (page: Page) => tabs(page).locator('[aria-current="page"]');
 const view = (page: Page, name: string) => page.getByRole('group', { name: 'View' }).getByRole('button', { name, exact: true });
 const cards = (page: Page) => page.locator('.card');
 const card = (page: Page, name: string) => cards(page).filter({ has: page.getByRole('heading', { name, exact: true }) });
 const rows = (page: Page) => page.locator('.buyers tbody tr');
 const row = (page: Page, name: string) => rows(page).filter({ has: page.getByRole('rowheader', { name }) });
-const count = (page: Page) => page.locator('main').getByRole('status');
-const pressed = (page: Page, group: string) => page.getByRole('group', { name: group }).locator('[aria-pressed="true"]');
+const count = (page: Page) => page.locator('main [data-shown]');
+const pressed = (page: Page) => page.getByRole('group', { name: 'View' }).locator('[aria-pressed="true"]');
+
+/** The pages of one category, each with its tab and what it must show. */
+const CATEGORIES = [
+  { id: 'high-up', tab: 'High Up', address: 'products/sparkling-water/index.html', heading: 'High Up sparkling water', items: series, counted: countText(series.length, 0) },
+  { id: 'kitkat', tab: 'KitKat Japan', address: 'products/kitkat/index.html', heading: 'KitKat Japan', items: kitkat, counted: countText(0, kitkat.length) },
+  { id: 'ramen', tab: 'Ramen', address: 'products/ramen/index.html', heading: 'Ramen', items: ramen, counted: countText(0, ramen.length) },
+] as const;
+const ADDRESSES = ['products/index.html', ...CATEGORIES.map(({ address }) => address)];
 
 let errors: string[];
 test.beforeEach(({ page }) => {
@@ -160,62 +170,111 @@ test('nothing waits for the scroll to appear', async ({ page }) => {
   }).map(el => el.className))).toEqual([]);
 });
 
-test('a filter shows one category, sets the hash and changes the count', async ({ page }) => {
-  await open(page);
-  await expect(pressed(page, 'Filter products')).toHaveText('All');
-  await filter(page, 'KitKat Japan').click();
-  await expect(group(page, 'High Up')).toBeHidden();
-  await expect(group(page, 'Ramen')).toBeHidden();
-  await expect(cards(page).filter({ visible: true })).toHaveCount(kitkat.length);
-  await expect(pressed(page, 'Filter products')).toHaveText('KitKat Japan');
-  await expect(count(page)).toHaveText(`${kitkat.length} products`);
-  await expect(page).toHaveURL(/\/preview\/abc123\/products\/index\.html#kitkat$/);
-
-  await filter(page, 'High Up').click();
-  await expect(count(page)).toHaveText(`${series.length} series`);
-  await expect(page).toHaveURL(/#high-up$/);
-  await filter(page, 'All').click();
-  await expect(cards(page).filter({ visible: true })).toHaveCount(series.length + products.length);
-  await expect(page).toHaveURL(/\/products\/index\.html$/);
+test('the tabs are links to the four pages of the catalog, and the one being read is marked', async ({ page }) => {
+  for (const [name, address] of [['All', ADDRESSES[0]!], ...CATEGORIES.map(({ tab, address }) => [tab, address] as const)] as const) {
+    await page.goto(address);
+    await expect(tabs(page).getByRole('link')).toHaveText(['All', 'High Up', 'KitKat Japan', 'Ramen']);
+    expect(await tabs(page).getByRole('link').evaluateAll(all => all.map(link => link.getAttribute('href')))).toEqual(ADDRESSES);
+    await expect(current(page)).toHaveText([name]);
+    await expect(current(page)).toHaveCSS('font-weight', '600');
+  }
 });
 
-test('a filter chosen far down the page shows its category from the top', async ({ page }) => {
-  await open(page);
-  test.skip(page.viewportSize()!.width < 960, 'the filter does not stay in view there');
-  await page.evaluate(() => scrollTo(0, 3000));
-  await filter(page, 'Ramen').click();
-  await expect(group(page, 'Ramen').getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
-  await expect(cards(page).filter({ visible: true }).first()).toBeInViewport();
-});
+for (const { id, tab: name, address, heading, items, counted } of CATEGORIES) {
+  test(`${heading} shows exactly its records in both views, its count and its groups`, async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => { (window as any).testKept = true; });
+    await tab(page, name).click();
+    await expect(page).toHaveTitle(`${heading} | MITIN`);
+    await expect(page).toHaveURL(new RegExp(`/${address}$`));
+    expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+    await expect(page.locator('.head p')).toHaveText(`${heading}. Collect what interests you, then send one inquiry.`);
+    await expect(count(page)).toHaveText(counted);
 
-test('an address with a hash opens on that filter, and a new hash changes it', async ({ page }) => {
-  await open(page, '#kitkat');
-  await expect(pressed(page, 'Filter products')).toHaveText('KitKat Japan');
-  await expect(cards(page).filter({ visible: true })).toHaveCount(kitkat.length);
-  await expect(group(page, 'KitKat Japan')).toBeVisible();
-  expect(await page.evaluate(() => scrollY)).toBe(0);
-  await page.evaluate(() => { location.hash = '#ramen'; });
-  // <base> sends a bare hash to the top folder only in links, not here.
-  await expect(pressed(page, 'Filter products')).toHaveText('Ramen');
-  await expect(cards(page).filter({ visible: true })).toHaveCount(ramen.length);
-});
+    const groups = catalogGroups(series, products, id, 'preview');
+    const headed = groups.length > 1;
+    // A page with one group has no heading for it: the names of its items come next.
+    await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(headed ? groups.map(({ title }) => title) : items.map(item => item.name));
+    for (const { id, title, items } of groups) {
+      await expect(page.locator(`section#${id}`)).toHaveAccessibleName(title);
+      await expect(group(page, title).locator('.card .words').getByRole('heading', { level: headed ? 3 : 2 })).toHaveText(items.map(item => item.name));
+    }
+    await expect(cards(page).filter({ visible: true })).toHaveCount(items.length);
+    await expect(rows(page).filter({ visible: true })).toHaveCount(0);
 
-test('the buyer list replaces the cards, keeps the filter, and is remembered after a reload', async ({ page }) => {
+    await view(page, 'Buyer list').click();
+    await expect(cards(page).filter({ visible: true })).toHaveCount(0);
+    await expect(rows(page).filter({ visible: true }).locator('.name > :first-child')).toHaveText(items.map(item => item.name));
+    for (const { title, items } of groups) {
+      await expect(page.getByRole('table', { name: title, exact: true }).locator('tbody tr')).toHaveCount(items.length);
+    }
+    await view(page, 'Explore').click();
+    await expect(cards(page).filter({ visible: true })).toHaveCount(items.length);
+  });
+}
+
+test('the chosen view goes along from page to page, and is remembered after a reload', async ({ page }) => {
   await open(page);
   await expect(rows(page).filter({ visible: true })).toHaveCount(0);
-  await expect(pressed(page, 'View')).toHaveText('Explore');
+  await expect(pressed(page)).toHaveText('Explore');
   await view(page, 'Buyer list').click();
   await expect(cards(page).filter({ visible: true })).toHaveCount(0);
   await expect(rows(page).filter({ visible: true })).toHaveCount(series.length + products.length);
-  await filter(page, 'Ramen').click();
-  await expect(rows(page).filter({ visible: true })).toHaveCount(ramen.length);
-
+  for (const { tab: name, items } of CATEGORIES) {
+    await tab(page, name).click();
+    await expect(current(page)).toHaveText([name]);
+    await expect(pressed(page)).toHaveText('Buyer list');
+    await expect(rows(page).filter({ visible: true })).toHaveCount(items.length);
+    await expect(cards(page).filter({ visible: true })).toHaveCount(0);
+  }
   await page.reload();
-  await expect(pressed(page, 'View')).toHaveText('Buyer list');
-  await expect(pressed(page, 'Filter products')).toHaveText('Ramen');
+  await expect(pressed(page)).toHaveText('Buyer list');
   await expect(rows(page).filter({ visible: true })).toHaveCount(ramen.length);
-  await expect(cards(page).filter({ visible: true })).toHaveCount(0);
+  await view(page, 'Explore').click();
+  await tab(page, 'All').click();
+  await expect(current(page)).toHaveText(['All']);
+  await expect(pressed(page)).toHaveText('Explore');
+  await expect(cards(page).filter({ visible: true })).toHaveCount(series.length + products.length);
 });
+
+test('a view chosen far down the page shows the list from its start', async ({ page }) => {
+  await open(page);
+  test.skip(page.viewportSize()!.width < 960, 'the choice does not stay in view there');
+  await page.evaluate(() => scrollTo(0, 3000));
+  await view(page, 'Buyer list').click();
+  await expect(group(page, 'High Up').getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
+});
+
+/** The heading of a group is in the upper part of the window, and nothing covers it. */
+async function expectAtGroup(page: Page, name: string): Promise<void> {
+  const heading = group(page, name).getByRole('heading', { level: 2 });
+  const place = () => heading.evaluate(el => {
+    const { left, top, bottom } = el.getBoundingClientRect();
+    return { high: top < innerHeight / 2, clear: [top + 1, bottom - 1].every(y => el.contains(document.elementFromPoint(left + 2, y))) };
+  });
+  await expect.poll(place, name).toEqual({ high: true, clear: true });
+}
+
+for (const chosen of ['cards', 'rows']) {
+  test(`an old address with a hash scrolls to that group, with the ${chosen} chosen before`, async ({ page }) => {
+    await page.addInitScript(view => sessionStorage.setItem('mitin.catalog-view', view), chosen);
+    await open(page, '#kitkat');
+    await page.waitForLoadState('networkidle');
+    await expectAtGroup(page, 'KitKat Japan');
+    // Everything else is still there.
+    await expect((chosen === 'cards' ? cards(page) : rows(page)).filter({ visible: true })).toHaveCount(series.length + products.length);
+    await page.evaluate(() => { location.hash = '#high-up'; });
+    await expectAtGroup(page, 'High Up');
+    // By a link from another page, without a full page load.
+    await page.goto('index.html');
+    await page.locator('footer').getByRole('link', { name: 'Products' }).evaluate((link: HTMLAnchorElement) => { link.href += '#kitkat'; });
+    await page.locator('footer').getByRole('link', { name: 'Products' }).click();
+    await expect(page).toHaveTitle('The catalog | MITIN');
+    await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition');
+    await expectAtGroup(page, 'KitKat Japan');
+  });
+}
 
 test('without session storage the views still change', async ({ page }) => {
   await page.addInitScript(() => {
@@ -254,10 +313,9 @@ test('a card and a row lead to the series page; a product has none', async ({ pa
   expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
 });
 
-test('Back from a series returns to the same filter and view, at the same place', async ({ page }) => {
-  await open(page);
+test('Back from a series returns to the same page and view, at the same place', async ({ page }) => {
+  await page.goto('products/sparkling-water/index.html');
   await view(page, 'Buyer list').click();
-  await filter(page, 'High Up').click();
   const link = row(page, 'Transformers Ukiyoe').getByRole('link');
   await link.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => scrollY);
@@ -265,8 +323,8 @@ test('Back from a series returns to the same filter and view, at the same place'
   await link.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transformers Ukiyoe');
   await page.goBack();
-  await expect(pressed(page, 'View')).toHaveText('Buyer list');
-  await expect(pressed(page, 'Filter products')).toHaveText('High Up');
+  await expect(pressed(page)).toHaveText('Buyer list');
+  await expect(current(page)).toHaveText(['High Up']);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, -1);
 });
 
@@ -282,16 +340,16 @@ test('every card and row says once that it is to be confirmed', async ({ page })
   }
 });
 
-test('nothing is wider than the window, in both views', async ({ page }) => {
-  await open(page);
+for (const address of ADDRESSES) test(`nothing is wider than the window on ${address}, in both views`, async ({ page }) => {
+  await page.goto(address);
   await page.evaluate(() => document.fonts.ready);
   for (const name of ['Explore', 'Buyer list']) {
     await view(page, name).click();
     expect(await sideways(page), name).toBeLessThanOrEqual(0);
-    // Nor does a card, a table or the filter run out of its own column.
+    // Nor does a card, a table or the tabs run out of its own column.
     expect(await page.evaluate(() => {
       const column = document.querySelector('.cards:not([hidden]), .buyers:not([hidden])')!.getBoundingClientRect();
-      return [...document.querySelectorAll('.catalog :is(button, h3, td, th, .field, .shown)')]
+      return [...document.querySelectorAll('.catalog :is(a, button, h2, h3, td, th, .field, .shown)')]
         .filter(el => el.checkVisibility())
         .filter(el => {
           const { left, right } = el.getBoundingClientRect();
@@ -313,8 +371,8 @@ test('in the buyer list no text lies on other text', async ({ page }) => {
   }).map(row => row.textContent))).toEqual([]);
 });
 
-test('axe finds nothing wrong in either view', async ({ page }) => {
-  await open(page);
+for (const address of ADDRESSES) test(`axe finds nothing wrong in either view of ${address}`, async ({ page }) => {
+  await page.goto(address);
   for (const name of ['Explore', 'Buyer list']) {
     await view(page, name).click();
     // axe brings a newer Playwright with it, whose types differ a little.
@@ -332,13 +390,13 @@ test('every control is at least 44 px tall and shows the focus ring', async ({ p
     expect(heights.length).toBeGreaterThan(40);
     expect(heights.filter(({ height }) => height < 44)).toEqual([]);
   }
-  await filter(page, 'All').focus();
+  await tab(page, 'All').focus();
   await page.keyboard.press('Tab');
-  await expect(filter(page, 'High Up')).toBeFocused();
-  expect(await filter(page, 'High Up').evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
+  await expect(tab(page, 'High Up')).toBeFocused();
+  expect(await tab(page, 'High Up').evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
 });
 
-test('a control reached with the keyboard is not hidden behind the bar or the filter', async ({ page }) => {
+test('a control reached with the keyboard is not hidden behind the bar or the tabs', async ({ page }) => {
   await open(page);
   await view(page, 'Buyer list').click();
   await page.evaluate(() => scrollTo(0, 1500));
@@ -362,8 +420,8 @@ test('the page asks for no 3D and no animation library', async ({ page }) => {
   expect(scripts.filter(name => /three|gsap|can\.|can-stage/.test(name))).toEqual([]);
 });
 
-test('every picture loads, has its size written down, and waits for the scroll below the first screen', async ({ page }) => {
-  await open(page);
+for (const address of ADDRESSES) test(`every picture of ${address} loads, has its size written down, and waits for the scroll below the first screen`, async ({ page }) => {
+  await page.goto(address);
   const pictures = await page.locator('main .catalog img').evaluateAll(all => (all as HTMLImageElement[]).map(img => ({
     sized: Number(img.getAttribute('width')) > 0 && Number(img.getAttribute('height')) > 0,
     eager: img.loading !== 'lazy',
@@ -434,6 +492,18 @@ test.describe('scripts off', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hangyodon');
   });
 
+  test('the tabs lead to the pages', async ({ page }) => {
+    await open(page);
+    for (const { tab: name, heading, items } of CATEGORIES) {
+      await tab(page, name).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+      await expect(current(page)).toHaveText([name]);
+      await expect(cards(page).filter({ visible: true })).toHaveCount(items.length);
+      await expect(rows(page).filter({ visible: true })).toHaveCount(items.length);
+      await expect(page.locator('button:visible')).toHaveCount(0);
+    }
+  });
+
   test('a link to a group brings its heading into view, below the bar and the count', async ({ page }) => {
     for (const [id, name] of [['kitkat', 'KitKat Japan'], ['ramen', 'Ramen']] as const) {
       await open(page, `#${id}`);
@@ -457,6 +527,6 @@ test('the public build shows only what is confirmed: today a sentence and how to
   test.skip([...series, ...products].some(({ status }) => status === 'confirmed'), 'a record is confirmed now');
   expect(main).toContain('The catalog is being prepared. Write to us to ask about the current range.');
   expect(main).toContain('Write to us</h2>');
-  expect(main).not.toMatch(/role="group"|role="status" data-shown|class="card|<table|<img/);
+  expect(main).not.toMatch(/role="group"|data-shown|class="tabs"|class="card|<table|<img/);
   expect(main).not.toMatch(/High Up|KitKat|[Rr]amen/);
 });

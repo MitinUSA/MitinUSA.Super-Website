@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
   seriesPage,
-  cardFacts, categoriesWithContent, countText, designNumbers, designsHeading, designView, exhibitCaptions, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
+  cardFacts, catalogGroups, categoriesWithContent, countText, designNumbers, designsHeading, designView, exhibitCaptions, groupId, heroSeries, mode, seriesState, showcaseSeries, showsOrigin, smallPicture, usable, visible, wallFacts,
   type Picture, type PictureKind, type PictureStatus, type Product, type Series,
 } from '../../src/lib/catalog.ts';
 
@@ -164,6 +164,51 @@ test('the heading above all designs says how many there are, when that is known'
 test('categories with content come in a fixed order', () => {
   assert.deepEqual(categoriesWithContent([series({})], [product('ramen'), product('kitkat')], 'preview'), ['high-up', 'kitkat', 'ramen']);
   assert.deepEqual(categoriesWithContent([], [product('ramen', 'confirmed'), product('kitkat')], 'public'), ['ramen']);
+});
+
+/** The real records of one kind, in no order that the site could rely on. */
+const real = <T>(kind: string): T[] => readdirSync(new URL(`../../src/content/${kind}/`, import.meta.url))
+  .map(file => JSON.parse(readFileSync(new URL(`../../src/content/${kind}/${file}`, import.meta.url), 'utf8')) as T);
+const groupsOf = (page: Parameters<typeof catalogGroups>[2]) => catalogGroups(real<Series>('series'), real<Product>('products'), page, 'preview');
+const outline = (groups: ReturnType<typeof catalogGroups>) => groups.map(({ id, title, items }) => [id, title, items.length]);
+
+test('the whole catalog has one group for each category', () => {
+  assert.deepEqual(outline(groupsOf('all')), [['high-up', 'High Up', 24], ['kitkat', 'KitKat Japan', 10], ['ramen', 'Ramen', 8]]);
+});
+
+test('the High Up page has one group for each character family', () => {
+  assert.deepEqual(outline(groupsOf('high-up')), [
+    ['sanrio', 'Sanrio', 8], ['peanuts', 'Peanuts', 2], ['spongebob', 'SpongeBob', 2], ['marvel', 'Marvel', 3],
+    ['transformers', 'Transformers', 4], ['line-friends', 'Line Friends', 4], ['other', 'Other series', 1],
+  ]);
+});
+
+test('the KitKat page has one group, and the ramen page one for each brand', () => {
+  assert.deepEqual(outline(groupsOf('kitkat')), [['kitkat', 'KitKat Japan', 10]]);
+  assert.deepEqual(outline(groupsOf('ramen')), [['otoki', 'OTOKI', 3], ['paldo', 'Paldo', 4], ['nongshim', 'Nongshim', 1]]);
+});
+
+test('the items of a group stand in the order of their records, and every page holds all of its category', () => {
+  for (const page of ['all', 'high-up', 'kitkat', 'ramen'] as const) {
+    const groups = groupsOf(page);
+    for (const { title, items } of groups) assert.deepEqual(items, items.toSorted((a, b) => a.order - b.order), title);
+    if (page !== 'all') assert.deepEqual(groups.flatMap(({ items }) => items), groupsOf('all').find(({ id }) => id === page)!.items);
+  }
+});
+
+test('a category or a group with nothing to show is left out', () => {
+  const sanrio = series({ id: 'a', family: 'Sanrio', status: 'confirmed' });
+  const all = [sanrio, series({ id: 'b', family: 'Marvel', order: 2 })];
+  const items = [product('kitkat'), { ...product('ramen', 'confirmed'), brand: 'Paldo' }, { ...product('ramen'), brand: 'OTOKI' }];
+  assert.deepEqual(outline(catalogGroups(all, items, 'all', 'public')), [['high-up', 'High Up', 1], ['ramen', 'Ramen', 1]]);
+  assert.deepEqual(catalogGroups(all, items, 'high-up', 'public'), [{ id: 'sanrio', title: 'Sanrio', items: [sanrio] }]);
+  assert.deepEqual(outline(catalogGroups(all, items, 'ramen', 'public')), [['paldo', 'Paldo', 1]]);
+  assert.deepEqual(catalogGroups(all, items, 'kitkat', 'public'), []);
+  assert.deepEqual(catalogGroups([], [], 'all', 'preview'), []);
+});
+
+test('the id of a group is its name in lower case, with a hyphen for everything that is no letter or digit', () => {
+  assert.deepEqual(['Line Friends', 'OTOKI', 'Tom & Jerry 2'].map(groupId), ['line-friends', 'otoki', 'tom-jerry-2']);
 });
 
 test('the mode is public when nothing says otherwise', () => assert.equal(mode(), 'public'));

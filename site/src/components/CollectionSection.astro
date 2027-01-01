@@ -1,10 +1,11 @@
 ---
 // "The collection" on Home: High Up is a row of series that the hero does not have; KitKat Japan and ramen
-// are a wall each, with their products large on it. Each leads on to Products. Without a tile the row is left
+// are a wall each, with their products large on it. Each leads on to its page of the catalog. Without a tile the row is left
 // out, and index.astro leaves out the section when there is no wall either.
 import '../styles/catalog.css';
 import { Picture } from 'astro:assets';
-import { homeRow, mode, smallPicture, type Product, type Series } from '../lib/catalog.ts';
+import { categoryPage } from '../lib/built-pages.ts';
+import { homeRow, mode, smallPicture, type Category, type Product, type Series } from '../lib/catalog.ts';
 import { COLLECTION_WALLS } from '../lib/home-walls.ts';
 import { wallStyle } from '../lib/palette.ts';
 import { listPicture, onPhone, pictureFile } from '../lib/picture-files.ts';
@@ -20,7 +21,7 @@ const PACK = { widths: [250, 340, 680], sizes: `(min-width:960px) 23.5vw,(min-wi
 
 interface Props {
   id: string;
-  categories: Array<'high-up' | 'kitkat' | 'ramen'>;
+  categories: Category[];
   /** What this build shows, in order. */
   series: Series[];
   products: Product[];
@@ -43,14 +44,16 @@ const packs = pictured('ramen');
 const newBrand = packs.filter(({ product }, i) => packs.findIndex(other => other.product.brand === product.brand) === i);
 const shelf = [...new Set([...newBrand, ...packs])].slice(0, SHOWN);
 
-const walls = ([
+const highUp = await categoryPage('high-up');
+const walls = await Promise.all(([
   { category: 'kitkat', title: 'KitKat Japan', room: COLLECTION_WALLS.kitkat, shown: prints },
   { category: 'ramen', title: 'Ramen', room: COLLECTION_WALLS.ramen, shown: shelf },
-] as const).filter(({ category }) => categories.includes(category)).map(wall => ({
+] as const).filter(({ category }) => categories.includes(category)).map(async wall => ({
   ...wall,
+  href: await categoryPage(wall.category),
   // Without any picture the wall carries its title, and its names stand under it.
   names: wall.shown.length ? wall.shown.map(({ product }) => product) : products.filter(({ category }) => category === wall.category).slice(0, SHOWN),
-}));
+})));
 ---
 <section id={id} class="collection" tabindex="-1" aria-labelledby="collection-title">
   <h2 id="collection-title" class="wrap">The collection</h2>
@@ -67,23 +70,23 @@ const walls = ([
         )}
       </div>
       <ul class="rail wide" role="list" aria-label={`${brand} series`} data-rail>
-        {tiles.map(item => <SeriesCard series={item} first={false} inRail />)}
+        {tiles.map(item => <SeriesCard series={item} first={false} inRail level={4} />)}
       </ul>
-      <a class="tlink" href="/products/#high-up">All {brand} series</a>
+      {highUp && <a class="tlink" href={highUp}>All {brand} series</a>}
     </div>
   )}
 
   {walls.length > 0 && (
     <div class="walls wrap">
-      {walls.map(({ category, title, room, shown, names }) => (
+      {walls.map(({ category, title, href, room, shown, names }) => (
         <div class:list={['wall', shown.length === 0 && 'plain']} data-category={category}>
           <div class="field" style={wallStyle(room)}>
-            {shown.length === 0 && <h3><a href={`/products/#${category}`}>{title}</a></h3>}
+            {shown.length === 0 && <h3>{href ? <a href={href}>{title}</a> : title}</h3>}
             {shown.map(({ product, picture }) => (
               <Picture src={pictureFile(picture.file)} alt={product.name} class={picture.kind} loading="lazy" {...listPicture} {...(category === 'kitkat' ? PRINT : PACK)} />
             ))}
           </div>
-          {shown.length > 0 && <h3><a href={`/products/#${category}`}>{title}</a></h3>}
+          {shown.length > 0 && <h3>{href ? <a href={href}>{title}</a> : title}</h3>}
           <ul class="names" role="list">
             {names.map(({ name, status }) => (
               <li>{name}{status === 'hold' && mode() === 'preview' && <> <span class="to-confirm">to confirm</span></>}</li>

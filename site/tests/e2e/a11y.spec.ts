@@ -96,6 +96,9 @@ test.describe('scripts off', () => {
   const cases = [
     { name: 'Home', address: 'index.html', heading: 'MEETING HAPPINESS!', facts: factsOf(hero!), pictures: 15 },
     { name: 'Products', address: 'products/index.html', heading: 'The catalog', facts: [full.name, full.flavor!.value], pictures: 80 },
+    { name: 'the High Up page', address: 'products/sparkling-water/index.html', heading: 'High Up sparkling water', facts: ['Line Friends', full.name, full.flavor!.value], pictures: 60 },
+    { name: 'the KitKat page', address: 'products/kitkat/index.html', heading: 'KitKat Japan', facts: ['KitKat Cookies & Cream'], pictures: 20 },
+    { name: 'the ramen page', address: 'products/ramen/index.html', heading: 'Ramen', facts: ['Nongshim', 'Paldo Kokomen'], pictures: 16 },
     { name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name, facts: factsOf(full), pictures: 3 },
   ];
   for (const { name, address, heading, facts, pictures } of cases) {

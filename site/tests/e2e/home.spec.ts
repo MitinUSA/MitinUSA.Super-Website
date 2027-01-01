@@ -779,12 +779,12 @@ test.describe('the sections below', () => {
     expect(await sideways(page)).toBe(0);
   });
 
-  test('every category leads to its part of the catalog, and names what it shows', async ({ page }) => {
+  test('every category leads to its page of the catalog, and names what it shows', async ({ page }) => {
     await open(page);
-    await expect(collection(page).getByRole('link', { name: 'All High Up series' })).toHaveAttribute('href', /products\/(index\.html)?#high-up$/);
+    await expect(collection(page).getByRole('link', { name: 'All High Up series' })).toHaveAttribute('href', /products\/sparkling-water\/index\.html$/);
     for (const [name, id] of [['KitKat Japan', 'kitkat'], ['Ramen', 'ramen']] as const) {
       const wall = collection(page).locator(`[data-category="${id}"]`);
-      await expect(wall.getByRole('link', { name })).toHaveAttribute('href', new RegExp(`products/(index\\.html)?#${id}$`));
+      await expect(wall.getByRole('link', { name })).toHaveAttribute('href', new RegExp(`products/${id}/index\\.html$`));
       const pictures = wall.locator('img');
       const count = await pictures.count();
       expect(count).toBeGreaterThanOrEqual(2);
@@ -795,9 +795,7 @@ test.describe('the sections below', () => {
       await expect(wall.getByText('to confirm', { exact: true })).toHaveCount(count);
     }
     await collection(page).getByRole('link', { name: 'Ramen' }).click();
-    await expect(headline(page)).toHaveText('The catalog');
-    await expect(page.locator('[data-group="ramen"]')).toBeVisible();
-    await expect(page.locator('[data-group="high-up"]')).toBeHidden();
+    await expect(headline(page)).toHaveText('Ramen');
     expect(await page.evaluate(() => scrollY), 'the page opens at its top').toBe(0);
   });
 

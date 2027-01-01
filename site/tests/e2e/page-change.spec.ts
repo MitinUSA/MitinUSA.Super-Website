@@ -11,7 +11,8 @@ const expect = base.configure({ timeout: 15_000 });
 // The records themselves say what a page must show, so that a corrected fact breaks no test.
 const [, other] = heroSeries(orderedRecords<Series>('series'), 'preview') as [Series, Series];
 const full = seriesOf('full');
-const kitkat = orderedRecords<Product>('products').filter(({ category }) => category === 'kitkat');
+const products = orderedRecords<Product>('products');
+const all = orderedRecords<Series>('series');
 /** A series with a stage on the style guide. */
 const staged = orderedRecords<Series>('series').find(({ id }) => id === 'hangyodon')!;
 
@@ -46,6 +47,13 @@ interface Kind {
   /** Puts something on the inquiry list. Home has nothing to add. */
   add?(page: Page): Promise<void>;
 }
+/** Switches the catalog to the buyer list, which then has this many rows. */
+async function asList(page: Page, items: number): Promise<void> {
+  await page.getByRole('button', { name: 'Buyer list', exact: true }).click();
+  await expect(page.locator('.buyers tbody tr:visible')).toHaveCount(items);
+  await expect(page.locator('.card:visible')).toHaveCount(0);
+}
+
 const HOME: Kind = {
   name: 'Home', address: 'index.html', heading: 'MEETING HAPPINESS!',
   go: page => page.getByRole('link', { name: 'MITIN, home' }).click(),
@@ -59,19 +67,34 @@ const PRODUCTS: Kind = {
   go: (page, from) => (from === HOME ? page.getByRole('link', { name: 'Browse the range' })
     : page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Products' })).click(),
   async act(page) {
-    await page.getByRole('button', { name: 'Buyer list', exact: true }).click();
-    await page.getByRole('group', { name: 'Filter products' }).getByRole('button', { name: 'KitKat Japan', exact: true }).click();
-    await expect(page.locator('.buyers tbody tr:visible')).toHaveCount(kitkat.length);
-    await expect(page.locator('.card:visible')).toHaveCount(0);
+    await asList(page, all.length + products.length);
   },
   add: page => page.locator('main [data-add]:visible').first().click(),
 };
+/** A page of one category, by the tabs of the catalog. */
+const category = (name: string, address: string, tab: string, heading: string, items: number): Kind => ({
+  name, address, heading,
+  async go(page, from) {
+    if (!CATALOG.includes(from)) {
+      await PRODUCTS.go(page, from);
+      await expect(title(page)).toHaveText(PRODUCTS.heading);
+    }
+    await page.getByRole('navigation', { name: 'Catalog' }).getByRole('link', { name: tab, exact: true }).click();
+  },
+  act: page => asList(page, items),
+  add: PRODUCTS.add!,
+});
+const of = (category: Product['category']) => products.filter(item => item.category === category).length;
+const HIGH_UP = category('the High Up page', 'products/sparkling-water/index.html', 'High Up', 'High Up sparkling water', all.length);
+const KITKAT = category('the KitKat page', 'products/kitkat/index.html', 'KitKat Japan', 'KitKat Japan', of('kitkat'));
+const RAMEN = category('the ramen page', 'products/ramen/index.html', 'Ramen', 'Ramen', of('ramen'));
+const CATALOG = [PRODUCTS, HIGH_UP, KITKAT, RAMEN];
 const SERIES: Kind = {
   name: 'a series page', address: `products/sparkling-water/${full.id}/index.html`, heading: full.name,
   async go(page, from) {
     if (from === HOME) return page.locator('.hero .label:visible').getByRole('link', { name: 'See this series' }).click();
-    // The style guide has no link to a series, nor have the bar and the footer. Products has.
-    if (from === GUIDE) {
+    // These have no link to a series, nor have the bar and the footer. Products has.
+    if ([GUIDE, KITKAT, RAMEN].includes(from)) {
       await PRODUCTS.go(page, from);
       await expect(title(page)).toHaveText(PRODUCTS.heading);
     }
@@ -95,7 +118,7 @@ const GUIDE: Kind = {
   },
   add: page => page.locator('main [data-add]').first().click(),
 };
-const KINDS = [HOME, PRODUCTS, SERIES, GUIDE];
+const KINDS = [HOME, ...CATALOG, SERIES, GUIDE];
 
 let errors: string[];
 test.beforeEach(async ({ page }) => {

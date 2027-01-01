@@ -293,7 +293,8 @@ test('the link to the page being read is marked, also after a page change', asyn
   const marked = page.locator('header [aria-current], footer [aria-current], #menu [aria-current]');
   // Before any script: the page itself says it.
   const html = await (await page.request.get('products/index.html')).text();
-  expect(html.match(/aria-current="page"/g)).toHaveLength(3);
+  // In the bar, the menu and the footer, and the catalog's own tab.
+  expect(html.match(/aria-current="page"/g)).toHaveLength(4);
 
   await page.goto('index.html');
   await expect(marked).toHaveCount(0);

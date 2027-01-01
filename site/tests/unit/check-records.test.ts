@@ -72,9 +72,10 @@ test('check-rooms.mjs: two series side by side may not have the same wall', () =
   const [, { record: one }, { file, record: two }] = listed('series') as [any, any, any];
   const { status, errors } = check('check-rooms.mjs', file, paint(one.room, one.lettering));
   assert.equal(status, 1);
-  // The two also follow each other in Home's row.
+  // The two are also of one family, and follow each other in Home's row.
   assert.deepEqual(errors, [
     `${one.id} and ${two.id}: neighbours on the same wall, yellow, in the list of series`,
+    `${one.id} and ${two.id}: neighbours on the same wall, yellow, in the group Sanrio of /products/sparkling-water/`,
     `${one.id} and ${two.id}: neighbours on the same wall, yellow, in Home's row`,
   ]);
 });
@@ -90,7 +91,26 @@ test('check-rooms.mjs: the last series and the first are neighbours too', () => 
 test('check-rooms.mjs: two products of one category side by side may not have the same wall', () => {
   const { status, errors } = check('check-rooms.mjs', 'products/ramen-02.json', paint('#8FD0FF', '#015885'));
   assert.equal(status, 1);
-  assert.deepEqual(errors, ['ramen-01 and ramen-02: neighbours on the same wall, sky, in the list of ramen']);
+  assert.deepEqual(errors, [
+    'ramen-01 and ramen-02: neighbours on the same wall, sky, in the list of ramen',
+    'ramen-01 and ramen-02: neighbours on the same wall, sky, in the group OTOKI of /products/ramen/',
+  ]);
+});
+
+test('check-rooms.mjs: two series of one family are neighbours on the High Up page, whatever stands between them on Products', () => {
+  // Bunny Konbini becomes a Peanuts series, so it follows Snoopy Tokyo Times there.
+  const { status, errors } = check('check-rooms.mjs', 'series/bunny-konbini.json', edit(record => Object.assign(record, { family: 'Peanuts', room: '#86E9A6', lettering: '#036A37' })));
+  assert.equal(status, 1);
+  assert.deepEqual(errors, ['snoopy-tokyo-times and bunny-konbini: neighbours on the same wall, green, in the group Peanuts of /products/sparkling-water/']);
+});
+
+test('check-rooms.mjs: two products of one brand are neighbours on the ramen page, and two of different brands are not', () => {
+  // Ramen 08 becomes an OTOKI product, so it follows ramen 03 there.
+  const moved = (room: string, lettering: string) => check('check-rooms.mjs', 'products/ramen-08.json', edit(record => Object.assign(record, { brand: 'OTOKI', room, lettering })));
+  const { status, errors } = moved('#FFB877', '#784401');
+  assert.equal(status, 1);
+  assert.deepEqual(errors, ['ramen-03 and ramen-08: neighbours on the same wall, tangerine, in the group OTOKI of /products/ramen/']);
+  assert.equal(moved('#86E9A6', '#036A37').status, 0);   // ramen 04 is green too, and Paldo's
 });
 
 test('check-rooms.mjs: products of two categories are no neighbours, nor are the last and the first of one', () => {
@@ -135,7 +155,10 @@ const roomsWith = (confirmed: Record<string, string[]>) => checkAll('check-rooms
 test('check-rooms.mjs: two confirmed records are neighbours in the public build when those between them are on hold', () => {
   const { status, errors } = roomsWith({ 'kuromi-goth': [], 'sanrio-cups': [] });   // both violet
   assert.equal(status, 1);
-  assert.deepEqual(errors, ['kuromi-goth and sanrio-cups: neighbours on the same wall, violet, in the list of series of the public build']);
+  assert.deepEqual(errors, [
+    'kuromi-goth and sanrio-cups: neighbours on the same wall, violet, in the list of series of the public build',
+    'kuromi-goth and sanrio-cups: neighbours on the same wall, violet, in the group Sanrio of /products/sparkling-water/ of the public build',
+  ]);
   assert.equal(roomsWith({ 'kuromi-goth': [], pochacco: [] }).status, 0);
 });
 

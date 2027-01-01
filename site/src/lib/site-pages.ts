@@ -21,13 +21,14 @@ export const ADDRESS: Record<PageId, string> = {
 };
 
 /** The page files that exist so far. A page is added here only once its file is there. */
-export const EXISTING: readonly PageId[] = ['products'];
+export const EXISTING: readonly PageId[] = ['products', 'sparkling-water', 'kitkat', 'ramen'];
 
 /** The walls of About and Contact in a build that has no series to show there. */
 export const BARE_WALLS = { about: wallByFamily('green').room, contact: wallByFamily('sky').room };
 
 const FEWEST_BRANDS = 2;
-const CATEGORY_PAGE = { 'high-up': 'sparkling-water', kitkat: 'kitkat', ramen: 'ramen' } as const;
+/** The page of each category. */
+export const CATEGORY_PAGE = { 'high-up': 'sparkling-water', kitkat: 'kitkat', ramen: 'ramen' } as const;
 
 /** The brands this build shows: visible, and named by at least one record it shows. In the brand records' order. */
 export function shownBrands({ series, products, brands }: Content, mode: BuildMode): Brand[] {

@@ -106,14 +106,14 @@ test('a confirmed record without a cleared picture is a card in type: brand, nam
 });
 
 test('a series page exists for each confirmed series with a picture, and for no other', () => {
-  assert.deepEqual(readdirSync(path.join(built, 'products/sparkling-water')).sort(), ['bunny-konbini', 'hangyodon']);
+  assert.deepEqual(readdirSync(path.join(built, 'products/sparkling-water')).sort(), ['bunny-konbini', 'hangyodon', 'index.html']);
   for (const id of ['bunny-konbini', 'hangyodon']) {
     const page = main(read(`products/sparkling-water/${id}/index.html`));
     // The lineup photo and the carton of these series are on hold.
     assert.doesNotMatch(page, /class="(lineup|carton)"/);
     assert.equal(page.match(/<button type="button" data-design="/g)?.length, 4);
   }
-  const links = [...(home + products).matchAll(/href="(\/products\/sparkling-water\/[^"]*)"/g)].map(([, href]) => href);
+  const links = [...(home + products).matchAll(/href="(\/products\/sparkling-water\/[^"]+)"/g)].map(([, href]) => href);
   assert.deepEqual([...new Set(links)].sort(), ['/products/sparkling-water/bunny-konbini/', '/products/sparkling-water/hangyodon/']);
 });
 
@@ -164,12 +164,51 @@ test('with little confirmed Home has its hero without a switcher, no collection 
   for (const html of [one, home]) assertSkipLeads(html);
 });
 
-test('with little confirmed Products has one group, and no tab for the other two', () => {
+/** The tabs of a catalog page: the words and the address of each, and the current one. */
+const tabs = (html: string) => {
+  const [nav] = pieces(html, /<nav class="tabs"/g, '</nav>');
+  const links = pieces(nav!, /<a\b/g, '</a>');
+  return { all: links.map(link => [text(link), link.match(/href="([^"]*)"/)![1]]), current: links.filter(link => link.includes('aria-current="page"')).map(text) };
+};
+const ALL_TABS = [['All', '/products/'], ['High Up', '/products/sparkling-water/'], ['KitKat Japan', '/products/kitkat/'], ['Ramen', '/products/ramen/']];
+
+test('each category with something confirmed has its page, with exactly its records', () => {
+  for (const [folder, tab, title, names, count] of [
+    ['sparkling-water', 'High Up', 'High Up sparkling water', series.map(({ name }) => name), '3 series'],
+    ['kitkat', 'KitKat Japan', 'KitKat Japan', [KITKAT], '1 product'],
+    ['ramen', 'Ramen', 'Ramen', [BARE_PRODUCT], '1 product'],
+  ] as const) {
+    const html = read(`products/${folder}/index.html`);
+    const page = main(html);
+    assert.ok(html.includes(`<title>${title} | MITIN</title>`), folder);
+    assert.deepEqual(headings(page, 1), [title]);
+    assert.ok(text(page).includes(`${title}. Collect what interests you, then send one inquiry.`), folder);
+    assert.deepEqual(pieces(page, /<th class="name" scope="row"/g, '</th>').map(text), names);
+    assert.match(text(page), new RegExp(` ${count} `));
+    assert.deepEqual(tabs(page), { all: ALL_TABS, current: [tab] });
+  }
+  assert.deepEqual(tabs(products), { all: ALL_TABS, current: ['All'] });
+  // Three families are not confirmed, so they have no group. A page with one group has no heading for it.
+  assert.deepEqual(headings(main(read('products/sparkling-water/index.html')), 2), ['Sanrio', 'Transformers', 'Other series']);
+  for (const [folder, name] of [['kitkat', KITKAT], ['ramen', BARE_PRODUCT]]) assert.deepEqual(headings(main(read(`products/${folder}/index.html`)), 2), [name]);
+});
+
+test('with little confirmed the catalog has the High Up page alone, and nothing leads to the other two', () => {
   const page = main(read('products/index.html', small.built));
-  assert.deepEqual(headings(page, 2), ['High Up']);
-  const [tabs] = pieces(page, /<div class="tabs"/g, '</div>');
-  assert.deepEqual(pieces(tabs!, /<button\b/g, '</button>').map(text), ['All', 'High Up']);
+  const few = ALL_TABS.slice(0, 2);
+  assert.deepEqual(tabs(page), { all: few, current: ['All'] });
+  assert.deepEqual(headings(page, 1), ['The catalog']);
+  // It has one group, so the names on the cards are the next headings.
+  assert.deepEqual(headings(page, 2), [FULL[0], BARE_SERIES]);
   assert.doesNotMatch(page, /KitKat|[Rr]amen/);
+  const highUp = main(read('products/sparkling-water/index.html', small.built));
+  assert.deepEqual(tabs(highUp), { all: few, current: ['High Up'] });
+  assert.deepEqual(headings(highUp, 2), ['Sanrio', 'Transformers']);
+
+  assert.deepEqual(readdirSync(path.join(small.built, 'products')).sort(), ['index.html', 'sparkling-water']);
+  const pages = readdirSync(small.built, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html'));
+  assert.ok(pages.length >= 4);
+  for (const file of pages) assert.doesNotMatch(read(file, small.built), /products\/(kitkat|ramen)/, file);
 });
 
 test('with the real records, as long as nothing is confirmed, Home has no collection', t => {
@@ -180,6 +219,8 @@ test('with the real records, as long as nothing is confirmed, Home has no collec
   const open = main(read('index.html', path.join(site, 'dist/site')));
   assert.deepEqual(headings(open, 2), ['Bring the collection to your shelves.']);
   assert.doesNotMatch(open, /id="collection"|The collection/);
+  // Nor has the catalog a page for a category.
+  assert.deepEqual(readdirSync(path.join(site, 'dist/site/products')), ['index.html']);
 });
 
 test('pages and labels name the brand that is on record', () => {
@@ -212,6 +253,10 @@ test('pages and labels name the brand that is on record', () => {
     const catalog = main(read('products/index.html', out));
     assert.equal(headings(catalog, 2)[0], 'Moon Water');
     assert.match(text(catalog), /Moon Water sparkling water, KitKat Japan and ramen\./);
+    const category = read('products/sparkling-water/index.html', out);
+    assert.match(category, /<title>Moon Water sparkling water \| MITIN<\/title>/);
+    assert.deepEqual(headings(main(category), 1), ['Moon Water sparkling water']);
+    assert.deepEqual(tabs(main(category)).current, ['Moon Water']);
   } finally {
     for (const made of [folder, out]) rmSync(made, { recursive: true, force: true });
   }

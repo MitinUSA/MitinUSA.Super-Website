@@ -48,6 +48,7 @@ const PAGES = [
   { name: 'home-4-whole-page', address: 'index.html', whole: true, calm: true },
   { name: 'products-explore', address: PRODUCTS, whole: true },
   { name: 'products-buyer-list', address: PRODUCTS, whole: true, before: page => page.getByRole('button', { name: 'Buyer list' }).click() },
+  ...['sparkling-water', 'kitkat', 'ramen'].map(category => ({ name: `category-${category}`, address: `products/${category}/index.html`, whole: true })),
   ...['full', 'partial', 'lineup'].map(state => ({
     name: `series-${state}`, whole: true, before: state === 'lineup' ? undefined : can,
     address: `products/sparkling-water/${series.find(item => seriesState(item, 'preview') === state).id}/index.html`,

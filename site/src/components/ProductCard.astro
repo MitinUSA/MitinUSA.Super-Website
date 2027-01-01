@@ -19,12 +19,15 @@ interface Props {
   product: Product;
   /** On the first screen: the picture loads at once. */
   first: boolean;
+  /** The level of the name's heading. */
+  level: 2 | 3;
 }
-const { product, first } = Astro.props;
+const { product, first, level } = Astro.props;
 const { id, brand, name, room, status } = product;
 
 const picture = smallPicture(product, mode());
 const kind = picture && (picture.width / picture.height > WIDE ? 'photo' : picture.kind);
+const Name = `h${level}` as const;
 ---
 <li class:list={['card', !picture && 'plain']}>
   <div class="field" style={wallStyle(room)}>
@@ -33,11 +36,11 @@ const kind = picture && (picture.width / picture.height > WIDE ? 'photo' : pictu
         loading={first ? 'eager' : 'lazy'} {...listPicture} />
     ) : (
       <p>{brand}</p>
-      <h3 style={`--word:${widest(name.split(' ')).toFixed(2)}`}>{name}</h3>
+      <Name style={`--word:${widest(name.split(' ')).toFixed(2)}`}>{name}</Name>
     )}
   </div>
   <div class="words">
-    {picture && <h3>{name}</h3>}
+    {picture && <Name>{name}</Name>}
     {cardFacts(product).map(fact => <p class="fact">{fact}</p>)}
     {status === 'hold' && mode() === 'preview' && <p class="to-confirm">to confirm</p>}
   </div>

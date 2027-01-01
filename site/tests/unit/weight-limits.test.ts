@@ -7,9 +7,12 @@ const PROGRAM = 'http://site.test/assets/three-parts.Ab_1.js';
 const page = file('http://site.test/index.html', 400);
 const EARLY = /3D program was not loaded/;
 
-test('the limits are the six of the design document', () => {
+test('the limits are the six of the design document, and those of the catalog for each category page', () => {
   assert.deepEqual(LIMITS.map(({ address, phone, firstScreen, max }) => [address, phone ? 'phone' : 'desktop', firstScreen ? 'first screen' : 'whole', max]), [
     ['products/index.html', 'desktop', 'whole', 2_500_000], ['products/index.html', 'phone', 'whole', 1_500_000],
+    ['products/sparkling-water/index.html', 'desktop', 'whole', 2_500_000], ['products/sparkling-water/index.html', 'phone', 'whole', 1_500_000],
+    ['products/kitkat/index.html', 'desktop', 'whole', 2_500_000], ['products/kitkat/index.html', 'phone', 'whole', 1_500_000],
+    ['products/ramen/index.html', 'desktop', 'whole', 2_500_000], ['products/ramen/index.html', 'phone', 'whole', 1_500_000],
     ['index.html', 'desktop', 'first screen', 2_000_000], ['index.html', 'phone', 'first screen', 1_200_000],
     ['index.html', 'desktop', 'whole', 8_000_000], ['index.html', 'phone', 'whole', 4_000_000],
   ]);

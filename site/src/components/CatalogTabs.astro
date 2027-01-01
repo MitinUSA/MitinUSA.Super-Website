@@ -1,22 +1,30 @@
 ---
-// Above the catalog: the filter, the count and the choice between the two views. What they do is in
-// scripts/catalog-ui.ts. All choices act on one list, so these are toggle buttons, not ARIA tabs.
-import type { Product, Series } from '../lib/catalog.ts';
+// Above the catalog: the links between its pages, the count of this one and the choice between the two
+// views. What the choice does is in scripts/catalog-ui.ts.
+import { categoryPage } from '../lib/built-pages.ts';
+import type { Category } from '../lib/catalog.ts';
+import { ADDRESS } from '../lib/site-pages.ts';
 
 interface Props {
-  groups: { id: (Series | Product)['category']; title: string }[];
-  /** The count to begin with, for the whole catalog. */
+  page: 'all' | Category;
+  /** The categories with something to show, with the name of each. */
+  categories: { id: string; title: string }[];
   count: string;
 }
-const { groups, count } = Astro.props;
+const { page, categories, count } = Astro.props;
+
+const tabs = [{ id: 'all', title: 'All', href: ADDRESS.products }];
+for (const { id, title } of categories) {
+  const href = await categoryPage(id as Category);
+  if (href) tabs.push({ id, title, href });
+}
 ---
 <div class="toolbar" data-toolbar>
   <div class="tools">
-    <div class="tabs" role="group" aria-label="Filter products">
-      <button type="button" data-filter="" aria-pressed="true">All</button>
-      {groups.map(({ id, title }) => <button type="button" data-filter={id} aria-pressed="false">{title}</button>)}
-    </div>
-    <p class="shown" role="status" data-shown>{count}</p>
+    <nav class="tabs" aria-label="Catalog">
+      {tabs.map(({ id, title, href }) => <a href={href} aria-current={id === page ? 'page' : undefined}>{title}</a>)}
+    </nav>
+    <p class="shown" data-shown>{count}</p>
     <div class="views" role="group" aria-label="View">
       <button type="button" data-show="cards" aria-pressed="true">Explore</button>
       <button type="button" data-show="rows" aria-pressed="false">Buyer list</button>

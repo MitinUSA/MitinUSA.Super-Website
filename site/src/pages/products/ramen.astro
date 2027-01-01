@@ -1,0 +1,7 @@
+---
+import CatalogPage from '../../components/CatalogPage.astro';
+import { builtPages, noPage } from '../../lib/built-pages.ts';
+
+if (!(await builtPages()).has('ramen')) return noPage();
+---
+<CatalogPage page="ramen" />
