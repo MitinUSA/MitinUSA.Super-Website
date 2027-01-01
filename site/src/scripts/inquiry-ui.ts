@@ -61,9 +61,7 @@ function render(page: Document = document): void {
   const template = dialog.querySelector<HTMLTemplateElement>('[data-line]')!;
   for (const place of page.querySelectorAll<HTMLElement>('#inquiry-list, [data-page-list]')) renderList(place, template);
   dialog.querySelector<HTMLElement>('[data-not-saving]')!.hidden = !notSaving;
-  // Only where the build has a page to send it from.
-  const send = dialog.querySelector<HTMLElement>('[data-send]');
-  if (send) send.hidden = items.length === 0;
+  dialog.querySelector<HTMLElement>('[data-send]')!.hidden = items.length === 0;
 }
 
 /** The lines in one place, the drawer or the page, and what stands there without any. */
@@ -96,12 +94,6 @@ function newLine(template: HTMLTemplateElement, { id, name, kind, picture, toCon
   return line;
 }
 
-function open(): void {
-  // Closed first, so that the focus comes back to the bar's Menu button and not to a hidden one.
-  document.querySelector<HTMLDialogElement>('#menu[open]')?.close();
-  drawer()?.showModal();
-}
-
 /** Whether the pointer is over the shade around the drawer, which counts as the dialog itself. */
 function onShade({ target, clientX, clientY }: MouseEvent): boolean {
   if (target !== drawer()) return false;
@@ -121,7 +113,7 @@ document.addEventListener('click', event => {
     return;
   }
   const { add: id } = button.dataset;
-  if (button.matches('[data-open-list]')) open();
+  if (button.matches('[data-open-list]')) drawer()?.showModal();
   // "Send this list" on the page it leads to only scrolls, and the drawer would stand over it.
   else if (button.matches('[data-close], [data-send]')) drawer()?.close();
   else if (id !== undefined) {

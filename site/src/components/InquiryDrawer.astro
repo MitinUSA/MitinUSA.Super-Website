@@ -2,15 +2,14 @@
 // The inquiry list: the drawer, and the names and pictures its script needs. Mounted once, in Base.
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
-import { inquiryPage } from '../lib/built-pages.ts';
 import { mode, smallPicture, visible, type Product, type Series } from '../lib/catalog.ts';
 import { EMAIL } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import { portable } from '../lib/portable.ts';
+import { ADDRESS } from '../lib/site-pages.ts';
 import type { ListItem } from '../scripts/inquiry-ui.ts';
 
 const PICTURE_WIDTH = 96;
-const sendPage = await inquiryPage();
 const KIND = { 'high-up': 'Sparkling water series', kitkat: 'KitKat', ramen: 'Ramen' };
 
 const inOrder = <T extends Series | Product>(records: T[]) =>
@@ -50,7 +49,7 @@ const island = JSON.stringify(items).replaceAll('<', '\\u003c');
   <p class="dr-none" data-none>Nothing collected yet.</p>
   <div class="dr-foot">
     {/* Shown only while something is on the list (scripts/inquiry-ui.ts). */}
-    {sendPage && <a class="btn" href={`${sendPage}#send`} data-send hidden>Send this list</a>}
+    <a class="btn" href={`${ADDRESS.wholesale}#send`} data-send hidden>Send this list</a>
     <p class="dr-notice" role="status" data-not-saving hidden>Your browser is not saving the list. It is kept until you leave this page.</p>
     <p>To send this list now, write to <span class="dr-mail"><a class="tlink" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</span></p>
   </div>

@@ -151,7 +151,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* These need scripts. The footer has the same links and the address as text. */
 @media (scripting: none) {
-  .listbtn, .bar .menubtn, .copybtn, [data-open-list], [data-add] { display: none !important; }
+  .listbtn, .bar .menubtn, .copybtn, [data-add] { display: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

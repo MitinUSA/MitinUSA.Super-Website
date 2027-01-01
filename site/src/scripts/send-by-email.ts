@@ -7,7 +7,9 @@ import { onPage } from './lifecycle.ts';
 
 const COPIED = `Copied. Paste it into an email to ${EMAIL}.`;
 const REFUSED = 'This browser did not allow copying. The text is shown below, so you can copy it yourself.';
-const TOO_LONG = 'Your list is too long for some email apps to take over. The text was copied: paste it into the email that opens.';
+/** What is said when the text does not fit in a link. Without a list it is the message that is too long. */
+const tooLong = (withList: boolean) =>
+  `Your ${withList ? 'list' : 'message'} is too long for some email apps to take over. The text was copied: paste it into the email that opens.`;
 
 onPage(() => {
   const form = document.querySelector<HTMLFormElement>('[data-send-by-email]');
@@ -20,15 +22,16 @@ onPage(() => {
   const message = field('message');
 
   /** Brings the link up to date, and the text to copy by hand where it is shown. */
-  function update(): { text: string; whole: boolean } {
+  function update(): { text: string; whole: boolean; withList: boolean } {
+    const lines = use === 'inquiry' ? listed() : [];
     const text = mailBody({
-      lines: use === 'inquiry' ? listed() : [],
+      lines,
       name: field('name').value, business: field('business').value, message: message.value,
     });
     const { href, whole } = mailto(SUBJECT[use], text);
     link.href = href;
     if (!byHand.hidden && byHand.value !== text) byHand.value = text;
-    return { text, whole };
+    return { text, whole, withList: lines.length > 0 };
   }
 
   /** The latest press. One that is still waiting for the browser's answer when the next comes has no say any more. */
@@ -58,16 +61,19 @@ onPage(() => {
 
   /** Set while the script itself presses the link, once the text has been copied. */
   let goOn = false;
-  link.addEventListener('click', async event => {
+  async function openMail(event: MouseEvent): Promise<void> {
     if (goOn) return;
-    const { text, whole } = begin();
+    const { text, whole, withList } = begin();
     if (whole) return;
     event.preventDefault();
-    if (!await copy(text, TOO_LONG)) return;
+    if (!await copy(text, tooLong(withList))) return;
     goOn = true;
     link.click();
     goOn = false;
-  });
+  }
+  link.addEventListener('click', openMail);
+  // The middle button opens a link too, but sends no "click".
+  link.addEventListener('auxclick', event => { if (event.button === 1) void openMail(event); });
 
   form.querySelector('[data-copy-text]')!.addEventListener('click', () => {
     const { text } = begin();

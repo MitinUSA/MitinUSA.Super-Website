@@ -1,5 +1,5 @@
-// The pages of the build that is running, for the parts every page has: the menus, the footer, the inquiry
-// list and the "Start an inquiry" buttons. It reads the records, so it needs Astro; the rules are in site-pages.ts.
+// The pages of the build that is running, for the parts every page has: the menus and the
+// footer. It reads the records, so it needs Astro; the rules are in site-pages.ts.
 import { getCollection } from 'astro:content';
 import { mode, type Category } from './catalog.ts';
 import { ADDRESS, CATEGORY_PAGE, pagesBuilt, type PageId } from './site-pages.ts';
@@ -31,6 +31,3 @@ export async function categoryPage(category: Category): Promise<string | undefin
  * Not a 404, because Astro would write the "Not found" page in its place once the site has one.
  */
 export const noPage = () => new Response(null, { status: 204 });
-
-/** Where an inquiry is written and sent. Nothing as long as the build has no Wholesale page; the inquiry list then takes its place. */
-export const inquiryPage = async () => (await builtPages()).has('wholesale') ? ADDRESS.wholesale : undefined;

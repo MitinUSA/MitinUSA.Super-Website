@@ -10,7 +10,8 @@ const KEY = 'mitin.inquiry.v1';
 const EMAIL = 'customerservice@mitinusa.com';
 const COPIED = `Copied. Paste it into an email to ${EMAIL}.`;
 const REFUSED = 'This browser did not allow copying. The text is shown below, so you can copy it yourself.';
-const LONG = 'Your list is too long for some email apps to take over. The text was copied: paste it into the email that opens.';
+const LONG_LIST = 'Your list is too long for some email apps to take over. The text was copied: paste it into the email that opens.';
+const LONG_MESSAGE = 'Your message is too long for some email apps to take over. The text was copied: paste it into the email that opens.';
 const NOTE = 'This opens your own email app with everything filled in. Nothing is sent from this page.';
 const TWO = ['hangyodon', 'ramen-04'];
 const EVERYTHING = [...orderedRecords<Series>('series'), ...orderedRecords<Product>('products')].map(({ id }) => id);
@@ -54,11 +55,14 @@ async function watchEmailApp(page: Page): Promise<() => Promise<string[]>> {
   await page.evaluate(() => {
     const opened: string[] = [];
     Object.assign(window, { testOpened: opened });
-    document.addEventListener('click', event => {
+    const note = (event: MouseEvent) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="mailto:"]');
       if (link && !event.defaultPrevented) opened.push(link.href);
       if (link) event.preventDefault();
-    });
+    };
+    document.addEventListener('click', note);
+    // The middle button, which would open it in a tab of its own.
+    document.addEventListener('auxclick', event => { if (event.button === 1) note(event); });
   });
   return () => page.evaluate(() => (window as any).testOpened);
 }
@@ -242,12 +246,24 @@ for (const { name, script } of refusals) {
   test(`with a long list and a browser that ${name}, the email app is not opened`, async ({ page }) => {
     await page.addInitScript(script);
     await open(page, WHOLESALE, EVERYTHING);
-    await field(page, 'Message').fill('x'.repeat(LONGEST));
     const opened = await watchEmailApp(page);
     await openLink(page).click();
     await expect(status(page)).toHaveText(REFUSED);
     await expect(box(page)).toBeFocused();
-    await expect(box(page)).toHaveValue(/^Inquiry list \(42\):\n[\s\S]*x{1900}$/);
+    await expect(box(page)).toHaveValue(/^Inquiry list \(42\):\n(- .+\n?){42}$/);
+    expect(await opened()).toEqual([]);
+  });
+
+  test(`with a long message and a browser that ${name}, neither button of the mouse opens the email app`, async ({ page }) => {
+    await page.addInitScript(script);
+    await open(page, CONTACT);
+    await field(page, 'Message').fill('x'.repeat(LONGEST));
+    const opened = await watchEmailApp(page);
+    for (const button of ['left', 'middle'] as const) {
+      await openLink(page).click({ button });
+      await expect(box(page)).toBeFocused();
+      await expect(status(page)).toHaveText(REFUSED);
+    }
     expect(await opened()).toEqual([]);
   });
 }
@@ -257,21 +273,73 @@ test('a list too long for a link is copied whole, and a short email opens', asyn
   await open(page, WHOLESALE, EVERYTHING);
   expect(EVERYTHING).toHaveLength(42);
   await expect(lines(page)).toHaveCount(42);
-  const message = 'x'.repeat(LONGEST);
-  await field(page, 'Message').fill(message);
+  // The records alone are too long: nothing is typed.
   await expectMail(page, 'Wholesale inquiry', PASTE_HERE);
   const opened = await watchEmailApp(page);
   await openLink(page).click();
-  await expect(status(page)).toHaveText(LONG);
+  await expect(status(page)).toHaveText(LONG_LIST);
   expect(await opened()).toEqual([await openLink(page).getAttribute('href')]);
-  const copied = await clipboard(page);
   const names = await lines(page).locator('[data-name]').allTextContents();
   const kinds = await lines(page).locator('[data-kind]').allTextContents();
-  expect(copied).toBe(`Inquiry list (42):\n${names.map((name, i) => `- ${name}, ${kinds[i]}`).join('\n')}\n\n${message}`);
+  const all = `Inquiry list (42):\n${names.map((name, i) => `- ${name}, ${kinds[i]}`).join('\n')}`;
+  expect(await clipboard(page)).toBe(all);
+
+  await field(page, 'Message').fill('Hello');
+  await openLink(page).click();
+  await expect.poll(() => clipboard(page)).toBe(`${all}\n\nHello`);
+  await expect(status(page)).toHaveText(LONG_LIST);
 
   // One status at a time: the next press replaces it.
   await copyButton(page).click();
   await expect(status(page)).toHaveText(COPIED);
+});
+
+for (const { name, address, subject } of [
+  { name: 'on Contact, whatever is on the list', address: CONTACT, subject: 'Message to MITIN' },
+  { name: 'on Wholesale with nothing collected', address: WHOLESALE, subject: 'Wholesale inquiry' },
+]) {
+  test(`a long message without a list is called a message: ${name}`, async ({ page }) => {
+    await allowCopying(page);
+    await open(page, address, address === CONTACT ? TWO : []);
+    const message = `${'Do you deliver to Canada? '.repeat(70)}End.`;
+    await field(page, 'Message').fill(message);
+    await expectMail(page, subject, PASTE_HERE);
+    const opened = await watchEmailApp(page);
+    await openLink(page).click();
+    await expect(status(page)).toHaveText(LONG_MESSAGE);
+    expect(await opened()).toEqual([await openLink(page).getAttribute('href')]);
+    expect(await clipboard(page)).toBe(message);
+  });
+}
+
+test('a long message with a short list is called a list', async ({ page }) => {
+  await allowCopying(page);
+  await open(page, WHOLESALE, TWO);
+  await field(page, 'Message').fill('x'.repeat(LONGEST));
+  await openLink(page).click();
+  await expect(status(page)).toHaveText(LONG_LIST);
+  expect(await clipboard(page)).toBe(`${LIST}\n\n${'x'.repeat(LONGEST)}`);
+});
+
+test('a middle click copies a long text first too, and the right button does nothing', async ({ page }) => {
+  await allowCopying(page);
+  await open(page, CONTACT);
+  await page.evaluate(() => navigator.clipboard.writeText('before'));
+  const opened = await watchEmailApp(page);
+  await field(page, 'Message').fill('x'.repeat(LONGEST));
+  await openLink(page).click({ button: 'right' });
+  await expect(status(page)).toHaveText('');
+  expect(await clipboard(page)).toBe('before');
+  await openLink(page).click({ button: 'middle' });
+  await expect(status(page)).toHaveText(LONG_MESSAGE);
+  expect(await clipboard(page)).toBe('x'.repeat(LONGEST));
+  const href = await openLink(page).getAttribute('href');
+  expect(await opened()).toEqual([href]);
+  // One that fits goes to the email app as it is.
+  await field(page, 'Message').fill('Hello');
+  await openLink(page).click({ button: 'middle' });
+  expect(await opened()).toEqual([href, await openLink(page).getAttribute('href')]);
+  await expect(status(page)).toHaveText('');
 });
 
 test('a text that fits goes to the email app at once, and nothing is copied', async ({ page }) => {
