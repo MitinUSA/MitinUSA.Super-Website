@@ -33,7 +33,7 @@ const doors = [...(previous ? [{ label: 'Previous', series: previous }] : []), {
 <nav class="pager" aria-label="More series">
   {doors.map(({ label, series, can }) => (
     <a href={seriesPage(series, mode())} style={`${wallStyle(series.room)};${linesStyle(series.name)}`}>
-      <span class="door"><span>{label}</span> <b class:list={series.name.includes(' ') && ['several', widest(series.name.split(' ')) > 4 && 'long']}>{series.name}</b></span>
+      <span class="door"><span>{label}</span> <b class:list={series.name.includes(' ') ? ['several', widest(series.name.split(' ')) > 4 && 'long'] : []}>{series.name}</b></span>
       {can && (
         <span class="can-box">
           <Image src={pictureFile(can.picture.file)} alt="" format="webp" height={Math.min(420, can.picture.height)} densities={[1, 2]}
