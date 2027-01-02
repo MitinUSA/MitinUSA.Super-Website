@@ -154,16 +154,21 @@ for (const { name, title, pages } of BUILDS) {
 
     test('an address that does not exist gets the Not found page with status 404', async ({ page }) => {
       const problems = await watch(page);
-      for (const address of ['/some/old/address/', '/nothing']) {
+      const missing: string[] = [];
+      page.on('response', response => response.status() >= 400 && missing.push(response.url()));
+      const addresses = ['/some/old/address/', '/nothing'];
+      for (const address of addresses) {
         const response = await page.goto(at(address), { waitUntil: 'networkidle' });
         expect(response!.status(), address).toBe(404);
         expect(await response!.headerValue('content-security-policy')).toContain('default-src');
         await expect(page).toHaveTitle('Page not found | MITIN');
         await expect(page.locator('footer')).toHaveCSS('background-color', 'rgb(7, 85, 67)');
       }
-      // The browser notes the 404 of the address itself, and nothing else.
+      // Nothing is missing but the two addresses themselves. Asked of the answers, because what the console says of them
+      // differs: Chromium writes a line for each, WebKit for one, Firefox none. It may say no more than that.
+      expect(missing).toEqual(addresses.map(at));
       expect(problems.filter(text => !/status of 404/.test(text))).toEqual([]);
-      expect(problems).toHaveLength(2);
+      expect(problems.length).toBeLessThanOrEqual(addresses.length);
     });
 
     test('the Not found page marks nothing in the menus, also below a page that is there and after a page change', async ({ page, browser }) => {
