@@ -147,6 +147,38 @@ test('Privacy has its four texts', async ({ page }) => {
   await expect(page.locator('main img')).toHaveCount(0);
 });
 
+/** What the site keeps in the browser, and the words of the privacy texts that tell a visitor so. */
+const KEPT = [
+  { where: 'localStorage', key: /^mitin\.inquiry\.v1$/, words: 'Your inquiry list' },
+  { where: 'sessionStorage', key: /^mitin\.catalog-view$/, words: 'your choice of catalog view' },
+  // The page-change script writes it when a page is left or loaded again.
+  { where: 'sessionStorage', key: /^astro:scroll-positions:\w+$/, words: 'how far you had scrolled on each page' },
+];
+test('the browser keeps nothing that the privacy texts do not tell', async ({ page, context }) => {
+  await page.goto('products/index.html');
+  await page.getByRole('button', { name: 'Buyer list', exact: true }).click();
+  await page.locator('[data-add]:visible').first().click();
+  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+  const footer = page.getByRole('navigation', { name: 'Footer' });
+  for (const name of ['Wholesale', 'Contact', 'Privacy', 'Products']) {
+    await footer.getByRole('link', { name, exact: true }).click();
+    await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');
+  }
+  await page.reload();
+  const kept = await page.evaluate(async () => [
+    ...Object.keys(localStorage).map(key => ({ where: 'localStorage', key })),
+    ...Object.keys(sessionStorage).map(key => ({ where: 'sessionStorage', key })),
+    ...(await indexedDB.databases()).map(({ name }) => ({ where: 'indexedDB', key: name ?? '' })),
+    ...(await caches.keys()).map(key => ({ where: 'caches', key })),
+  ]);
+  const told = textsOf('privacy').map(({ body }) => body).join(' ');
+  const covers = (one: { where: string; key: string }) => KEPT.find(({ where, key, words }) => where === one.where && key.test(one.key) && told.includes(words));
+  expect(kept.filter(one => !covers(one)), 'kept, and not told').toEqual([]);
+  // The walk has made each of them, or this test would hold nothing.
+  expect(new Set(kept.map(covers)).size).toBe(KEPT.length);
+  expect(await context.cookies()).toEqual([]);
+});
+
 test('Brands has a wall for each brand, with its name, its count and a link to a group that is there', async ({ page }) => {
   await page.goto('brands/index.html');
   expect(ENTRIES).toHaveLength(5);
