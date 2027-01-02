@@ -43,4 +43,9 @@ The list is [[Refinement pass 1 - list]], the results are in [[Refinement pass 1
 - With a virtual screen Firefox has 3D graphics on this machine; without one it shows the still picture of the can.
 - The browser tests were run unchanged in each new browser: Firefox 2,160 passed and 145 failed in 38.6 minutes; WebKit 1,935 passed and 370 failed in 41.0 minutes. Most failures are the tests assuming the first browser. What could be real is listed in [[Other browsers - results]].
 - A builder was given part 1: make the tests fit for all three browsers, change nothing in the site, and come back with an evidenced list of real differences (decisions 66 and 67).
+- The builder finished part 1 in fifteen saved versions. Nothing in the site changed. The tests now run in all three browsers by one command each, and a tool can repeat the install on a fresh cloud machine.
+- Its final runs: the whole gate run passed with exit code 0 (277 tests of the rules and tools, 29 on trial builds, 2,317 in the browser, none failed, 27.7 minutes). Firefox: 2,280 passed, 34 failed. WebKit: 2,287 passed, 21 failed. Every failure that is left has its cause written down in [[Other browsers - results]].
+- Two of them are real faults for a visitor and not yet repaired: in Safari's engine, products on Brands stand in the wrong place after the window changes size; in Firefox, the big lettering jumps when its font arrives.
+- An independent review found the work sound and asked for one repair: a test of the page change had been switched off for Safari's engine with a reason that is not true, and can be made to work there. That went back to the builder. Eight small points are noted for part 2.
+- Part 1 was saved to GitHub at the version the gate had passed on, once the checks before a save had printed nothing (decision 68).
 
