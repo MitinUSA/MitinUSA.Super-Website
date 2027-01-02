@@ -1,6 +1,6 @@
 ---
 type: result
-status: review pending
+status: reviewed
 updated: 2027-01-01
 ---
 
@@ -53,6 +53,14 @@ Two things do look different without the spacing, both in the private preview on
 
 1. On a small phone (360 px wide) Home changed from still pictures to the scroll scene while its fonts loaded. Found by the independent review, not by the tests. Repaired; a test now holds it.
 2. The public Home page, the one a visitor would see today, jumped when its fonts came late. Found by the full test run of the repair round. Repaired; a test now holds every public page.
+
+## The two reviews
+
+The repair was read twice by an independent reviewer, who also measured for itself.
+
+- **First review:** the repair is sound, but one fault (the first of the two above), seven small points, and text still lost at window sizes between the six. All went back to the builder.
+- **Second review: approved.** No serious finding. It measured Home with late fonts again (as before the repair), compared 140 pictures of the public Home with the version before (all identical), and compared every word at 49 window widths on all page types (none moved because of the repair round).
+- **Left over, and put into the first refinement pass** ([[Refinement pass 1 - list]]): on Home's showcase, once products are confirmed, a block of facts stands 9 px further left than before in windows 960 to about 980 px wide; with the wider spacing and a font that never finishes loading, Home's first buttons cannot be reached until the font arrives or fails; a made-up series name with two nearly equal long words breaks inside a word; two repairs have no test of their own; one test would pass on an empty page.
 
 ## Still open
 

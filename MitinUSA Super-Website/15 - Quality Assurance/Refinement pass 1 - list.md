@@ -14,7 +14,7 @@ Nothing on this list changes how the site looks unless it says so. Anything that
 
 | # | What | From | Why it matters |
 |---|---|---|---|
-| 1 | With widened letter spacing, four series names lose letters at the window's edge; no other text was measured yet | Rehearsal | The accessibility standard the design is bound to. In work since 2027-01-01 |
+| 1 | With widened letter spacing, text was lost on nearly every page | Rehearsal | **Done on 2027-01-01,** reviewed twice: [[Text spacing - results]] |
 | 2 | An old address whose new page is not public yet is moved "for good" to the catalog. It should be moved "for now" | Search 2 | Browsers and search engines remember a move "for good", also after the real page exists |
 | 3 | The trial build used for tests looks ready to upload: it has the host's files and invites search engines, and holds unconfirmed products | Security 2 | If the wrong folder were ever uploaded, nothing in it would warn anyone |
 | 4 | Two helper tools empty whatever folder they are pointed at | Security 4 | One wrong word could erase the only copy of the pictures |
@@ -26,6 +26,12 @@ Nothing on this list changes how the site looks unless it says so. Anything that
 | 10 | No tags for sharing: a link sent to a buyer shows a bare address. Title, description and site name can be added now; a picture needs the owner | Search 6 | First impression of a link in a message |
 | 11 | The picture text of a group photo says "the lineup photo", which is studio talk | Search 14 | Read aloud by screen readers |
 | 12 | The small findings set aside during stage 2 that need no decision | Stage 2 | Listed there under "For the refinement passes" |
+| 13 | On Home's showcase, once products are confirmed, a block of facts stands 9 px further left than before, in windows 960 to about 980 px wide | Review of the text spacing repair | The repair was not to change any look |
+| 14 | With widened spacing and a font that never finishes loading, Home's first buttons cannot be reached until the font arrives or fails | The same review | Rare, but a control out of reach |
+| 15 | A series name with two nearly equal long words would break inside a word in the "next series" door | The same review | No name of today; guards the next one |
+| 16 | Two repairs have no test of their own, and one test would pass on an empty page | The same review | Tests that cannot fail protect nothing |
+
+In work since the evening of 2027-01-01: rows 2 to 11 and 13 to 16, as one batch with tests and a full run. Row 12 stays on the list for the second pass, except "Products" marked in the top bar on pages below it, which is in this batch and is the one thing in it a visitor sees.
 
 Already repaired on 2027-01-01, outside the site itself: the shared ignore list now refuses every picture, archive and key file wherever it is saved (Security 6), and the checklist before a save to GitHub now looks at every commit and no longer hides a whole line (Security 5).
 

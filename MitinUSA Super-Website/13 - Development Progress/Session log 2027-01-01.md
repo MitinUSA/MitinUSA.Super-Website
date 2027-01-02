@@ -172,5 +172,7 @@ The full test run passed: 257 tests of the rules and tools, 27 on trial builds, 
 - The independent review found one fault the repair had caused: on a small phone Home changed from stills to scene while its fonts loaded. It also found text still lost at window sizes between the six tested ones. Both went back to the builder in one round, with the review's seven small points.
 - The full test run of that round failed once: the public Home page jumped when its fonts came late, also caused by the repair. Repaired, with a test over every public page. The last full run passed: 259 unit tests, 27 trial-build tests, 2,266 browser tests, none failed.
 - The session's worker was restarted during the second review. Nothing was lost: the commits were on disk and were saved to GitHub straight after, once the checks before a save had printed nothing.
-- The second review of the fixes is running.
+- The second review approved the fixes: no serious finding, four small ones and one thing outside the round. These five are in the first refinement pass.
+- Fresh backups went to the owner: the notes kept off GitHub with all build records, the pictures the site needs, and the confirmation sheet.
+- The first refinement pass began: sixteen repairs from the security review, the search engine review and the review above, as one batch with a test for each.
 

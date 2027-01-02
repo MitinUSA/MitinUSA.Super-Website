@@ -121,6 +121,8 @@ In the order they were taken. "If wrong" says what it would cost to change.
 54. **Three small looks changed outside the six tested windows and were accepted:** the preview strip is 36 px high in place of 24 in windows 320 to 348 px wide (its two lines used to hang out of it, white on white), and one word in the style guide breaks at 640 px. Both are in the private preview only. The third was a fault and was sent back (55). If wrong: two style rules to take out.
 55. **The first version of the repair was sent back after review.** On a small phone Home jumped while its fonts loaded, a side effect the tests did not see. The builder's report had the wrong number for it. If wrong: nothing; it cost one more round.
 56. **The review's small points and the windows between the six tested ones went into the same round,** against the usual rule that small points wait. The reviewer had found text and one button still lost at window sizes in between, and the standard does not stop at six sizes. If wrong: the round takes longer.
+57. **The repair was saved to GitHub before its second review had ended.** The session's worker had been restarted, the seven saved versions existed on one machine only, and the full test run on them had passed. If wrong: for less than an hour GitHub's working branch held a version whose review was open. The review then approved it.
+58. **What the second review left over was put into the first refinement pass** and not into another round of the repair. If wrong: five small points are repaired a few hours later.
 
 ## Small findings set aside
 
@@ -138,7 +140,7 @@ None of these is wrong for a visitor today. They are listed so that nothing is d
 
 - "Products" is not marked in the top bar while a category or series page is open.
 - In the preview, four places show a picture without a "to confirm" tag (decision 33).
-- In work since 2027-01-01 (decisions 52 to 56): text lost when a visitor widens letter spacing. Measuring found it on nearly every page, not only in four series names. See [[Text spacing - results]].
+- Done on 2027-01-01 (decisions 52 to 58): text lost when a visitor widens letter spacing. Measuring found it on nearly every page, not only in four series names. See [[Text spacing - results]].
 - While a font is on its way, a line of facts on a series page can still take one line more or less for a moment (highest shift 0.059 on Transformers at 360 px). It is inside the limit.
 - The repair of the jump was measured in one browser with this machine's fonts. On a computer with neither Arial nor a font of its widths, a series name can still jump while loading in a wide window.
 - The style guide of the preview prints the list of fonts as text, and now shows one name more.
