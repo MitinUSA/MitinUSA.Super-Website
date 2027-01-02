@@ -104,7 +104,8 @@ test.describe('the hero', () => {
       await expect(dots.nth(i)).toHaveAccessibleName(item.name);
       await expect(dots.nth(i)).toHaveAttribute('aria-pressed', String(i === 0));
       const { width, height } = (await dots.nth(i).boundingBox())!;
-      expect(Math.min(width, height), item.name).toBeGreaterThanOrEqual(44);
+      // Firefox gives 43.99998 for 44 where a dot stands at a fraction of a pixel.
+      expect(Math.min(width, height), item.name).toBeGreaterThanOrEqual(43.999);
       await dots.nth(i).click();
       await expect(switcher(page).locator('[aria-pressed="true"]')).toHaveCount(1);
       await expect(switcher(page).locator('[aria-pressed="true"] i')).toHaveCSS('background-color', rgb(item.room!));

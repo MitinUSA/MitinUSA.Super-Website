@@ -411,8 +411,12 @@ test('on Contact the email is a message, and no list is in it', async ({ page })
 });
 
 test('"Send this list" brings the form below the bar, however long the list above it', async ({ page }) => {
-  /** Where the form's heading is, below the bar. */
-  const below = () => page.evaluate(() => document.querySelector('#send')!.getBoundingClientRect().top - document.querySelector('.bar')!.getBoundingClientRect().bottom);
+  /**
+   * How far from its 16 px below the bar the form's heading is. A browser scrolls to a whole pixel, and the heading
+   * stands at a fraction of one: Chromium and WebKit take the nearest (.47 px off), Firefox at times the one before
+   * (.8 px off). So less than one pixel, and never a whole one.
+   */
+  const off = async () => Math.abs(16 - await page.evaluate(() => document.querySelector('#send')!.getBoundingClientRect().top - document.querySelector('.bar')!.getBoundingClientRect().bottom));
   for (const from of ['products/index.html', WHOLESALE]) {
     await open(page, from, EVERYTHING);
     await openDrawer(page);
@@ -420,13 +424,13 @@ test('"Send this list" brings the form below the bar, however long the list abov
     await expect(page).toHaveURL(/wholesale\/index\.html#send$/);
     await expect(drawer(page)).toBeHidden();
     await expect(lines(page)).toHaveCount(42);
-    await expect.poll(below).toBeCloseTo(16, 0);
+    await expect.poll(off).toBeLessThan(1);
   }
   // And by the address alone.
   await page.goto('index.html');
   await page.goto(`${WHOLESALE}#send`);
   await expect(lines(page)).toHaveCount(42);
-  await expect.poll(below).toBeCloseTo(16, 0);
+  await expect.poll(off).toBeLessThan(1);
 });
 
 test('the address is on one line and nothing is wider than the window, from 320 px', async ({ page }, { project }) => {
