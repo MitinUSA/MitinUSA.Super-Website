@@ -6,6 +6,7 @@ import { footItems, navItems } from '../../src/lib/nav.ts';
 import { WALLS } from '../../src/lib/palette.ts';
 import { ADDRESS, pagesBuilt, type PageId } from '../../src/lib/site-pages.ts';
 import type { Text } from '../../src/lib/texts.ts';
+import { BROWSER } from './browser.ts';
 import { records, rgb, roomColor, seriesOf, sideways } from './pages.ts';
 
 // Home starts in the first hero series' room, Kuromi Goth. The style guide is Hangyodon.
@@ -482,6 +483,7 @@ test('"Start an inquiry" leads to Wholesale, in the bar and in the phone menu, a
 });
 
 test('the room carries over to the next page with no white frame', async ({ page }) => {
+  test.skip(BROWSER === 'webkit', 'WebKit on Linux paints no new page while any page change fades, also on a page of two boxes, so what is filmed is not what Safari shows. The next test asks for what can be asked there.');
   test.setTimeout(90_000);
   await page.goto('index.html');
   expect(await roomColor(page)).toBe(HOME_ROOM);
@@ -490,7 +492,7 @@ test('the room carries over to the next page with no white frame', async ({ page
   await expect(page.locator('canvas[role="img"]')).toBeVisible({ timeout: 45_000 });
   await page.locator('header').evaluate(el => { el.dataset.testKept = 'yes'; });
 
-  // The window's top-left pixel. The top bar covers it on both pages, and the bar is painted in the room color.
+  // The window's top left corner. The top bar covers it on both pages, and the bar is painted in the room color.
   // Each color once for as long as it lasts.
   const frames: string[] = [];
   const film = async () => {
@@ -510,6 +512,27 @@ test('the room carries over to the next page with no white frame', async ({ page
 
   await expect(guideTitle(page)).toBeVisible();
   expect(await roomColor(page)).toBe(GUIDE_ROOM);
+  await expect(page.locator('header')).toHaveAttribute('data-test-kept', 'yes');
+});
+
+test('the room of the next page comes in steps, and the bar is the same one', async ({ page }) => {
+  await page.goto('index.html');
+  await page.locator('header').evaluate(el => { el.dataset.testKept = 'yes'; });
+  await page.evaluate(() => {
+    const rooms: string[] = [];
+    Object.assign(window, { testRooms: rooms });
+    document.addEventListener('astro:after-swap', () => requestAnimationFrame(function note() {
+      const color = getComputedStyle(document.querySelector('.bar')!).backgroundColor;
+      if (color !== rooms.at(-1)) rooms.push(color);
+      requestAnimationFrame(note);
+    }));
+  });
+  const rooms = () => page.evaluate(() => (window as unknown as { testRooms: string[] }).testRooms);
+  await guideLink(page).click();
+  await expect.poll(async () => (await rooms()).at(-1)).toBe(GUIDE_ROOM);
+  expect((await rooms()).filter(color => color !== HOME_ROOM && color !== GUIDE_ROOM).length, 'steps between the two rooms').toBeGreaterThan(0);
+  expect(await rooms()).not.toContain(WHITE);
+  await expect(guideTitle(page)).toBeVisible();
   await expect(page.locator('header')).toHaveAttribute('data-test-kept', 'yes');
 });
 
