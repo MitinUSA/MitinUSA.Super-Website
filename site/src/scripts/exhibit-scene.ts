@@ -48,6 +48,9 @@ onPage(() => {
     next.focus({ preventScroll: true });
   }, { signal });
 
+  /** Whether the visitor has set wider letters. The site sets none on its running text. */
+  const widened = () => parseFloat(getComputedStyle(hero.querySelector('.lead p')!).letterSpacing) > 0;
+
   /**
    * Shows the stills in a phone window too small for the scene. Asked again only when the width changes:
    * the browser's bars come and go while the page scrolls, and the page must not change under the finger.
@@ -55,6 +58,7 @@ onPage(() => {
    * And it shows them where the first screen's words are higher than the room, as with the wider lines a visitor may
    * set: held in place, its lower end could never be reached. This is asked again when their height changes, and not
    * before the fonts are in: the letters that stand in for them may take a line more, and the page would change twice.
+   * With wider letters it is asked at once, for a font may also never answer, and the buttons would be out of reach till then.
    */
   function judge(): void {
     if (innerWidth === judged && hero.offsetHeight === high) return;
@@ -66,7 +70,7 @@ onPage(() => {
       small = matchMedia(NARROW).matches && (innerWidth < LEAST.width || pin.offsetHeight < LEAST.height);
     }
     // The room below the words, for the way past the exhibit, they may take up a little.
-    const crowded = lettersIn && wanted.matches && hero.offsetHeight - parseFloat(getComputedStyle(hero).paddingBottom) > pin.offsetHeight + 1;
+    const crowded = (lettersIn || widened()) && wanted.matches && hero.offsetHeight - parseFloat(getComputedStyle(hero).paddingBottom) > pin.offsetHeight + 1;
     if (failed || small || crowded) home!.dataset.stills = '';
     if (before !== ('stills' in home!.dataset)) restart?.();
     start();

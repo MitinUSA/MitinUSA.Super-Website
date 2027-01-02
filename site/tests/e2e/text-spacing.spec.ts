@@ -60,6 +60,25 @@ test('without any font the buttons of the first screen on Home can be reached, a
   }
 });
 
+test('while a font neither comes nor fails, the buttons of the first screen on Home can be reached with wider spacing', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/*.woff2', () => { asked += 1; });   // never answered
+  for (const when of ['before the page is drawn', 'while it is open']) {
+    // The page's "load" would wait for the fonts too.
+    await page.goto('index.html', { waitUntil: 'commit' });
+    await expect(page.locator('footer')).toBeAttached();
+    if (when === 'while it is open') await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loading');
+    await page.evaluate(css => document.head.append(Object.assign(document.createElement('style'), { textContent: css })), TEXT_SPACING);
+    await expect.poll(() => page.locator('[data-home]').evaluate(home => {
+      const room = home.querySelector('[data-pin]')!.getBoundingClientRect();
+      const low = Math.max(...[...home.querySelectorAll('.lead .acts :is(a, button)')].map(one => one.getBoundingClientRect().bottom));
+      return 'stills' in (home as HTMLElement).dataset || low <= room.bottom;
+    }), when).toBe(true);
+    expect(await page.evaluate(() => document.fonts.status), when).toBe('loading');
+  }
+  expect(asked).toBeGreaterThan(0);
+});
+
 test('nor from Home with another series in its first screen', async ({ page }) => {
   for (const { id } of heroSeries(orderedRecords<Series>('series'), 'preview').slice(1)) {
     await openStill(page, { name: 'Home', address: 'index.html' });
