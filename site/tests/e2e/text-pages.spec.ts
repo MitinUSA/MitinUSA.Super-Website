@@ -47,6 +47,23 @@ test('no two pages of the preview have the same title, and each has a descriptio
   expect(pages.filter(file => !/<meta name="description" content="[^"]+"/.test(readFileSync(preview + file, 'utf8')))).toEqual([]);
 });
 
+test('a shared link to any page shows its title, its description and the name of the site', ({}, { project }) => {
+  test.skip(project.name !== 'desktop', 'the files are the same for every window');
+  for (const build of ['preview', 'site']) {
+    const folder = fileURLToPath(new URL(`../../dist/${build}/`, import.meta.url));
+    for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html'))) {
+      const html = readFileSync(folder + file, 'utf8');
+      const content = (name: string) => [...html.matchAll(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)">`, 'g'))].map(([, content]) => content);
+      const title = html.match(/<title>([^<]*)<\/title>/)![1];
+      expect({ file, title: content('og:title'), description: content('og:description'), site: content('og:site_name'), type: content('og:type'), card: content('twitter:card'), picture: content('og:image') })
+        .toEqual({ file, title: [title], description: content('description'), site: ['MITIN'], type: ['website'], card: ['summary'], picture: [] });
+      expect(content('description'), file).toHaveLength(1);
+      // The preview has no address of its own. The public build has one only when it is made with SITE_URL.
+      if (build === 'preview' || !process.env.SITE_URL) expect(content('og:url'), file).toEqual([]);
+    }
+  }
+});
+
 test('on no page do two links that lead to different places have the same name', async ({ page }, { project }) => {
   test.skip(project.name !== 'desktop', 'the links are the same in every window');
   let links = 0;

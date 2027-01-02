@@ -133,7 +133,7 @@ The text of the email is made in `src/lib/inquiry-mail.ts`. Some email apps cut 
 
 `_redirects` and `_headers` are in the form that Cloudflare Pages and Netlify document. No host has read these files yet. A host that does not read such files needs the same redirects and headers set its own way.
 
-The site's address is not written anywhere. Set `SITE_URL` before the build, and the build adds the sitemap, a canonical link on every page and the address in the company's data for search engines. Only the `https://` and the host's name are used. Without it these three are left out. In PowerShell:
+The site's address is not written anywhere. Set `SITE_URL` before the build, and the build adds the sitemap, a canonical link on every page, the page's address in what a shared link shows (`og:url`) and the address in the company's data for search engines. Only the `https://` and the host's name are used. Without it these four are left out. In PowerShell:
 
 ```
 $env:SITE_URL = 'https://www.example.com'

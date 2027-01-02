@@ -410,6 +410,22 @@ test('the trial build cannot be taken for the public one: no search engine is le
   assert.match(output, /^DO-NOT-UPLOAD\.txt: this folder is a trial build/);
 });
 
+test('a shared link shows the title and the description of its page, and its address only when that is known', () => {
+  for (const from of [built, small.built]) {
+    for (const file of pagesOf(from)) {
+      const html = read(file, from);
+      const metas = [...html.matchAll(/<meta (?:name|property)="((?:og|twitter):[^"]*)" content="([^"]*)">/g)].map(([, name, content]) => [name, content]);
+      assert.deepEqual(metas, [
+        ['og:title', html.match(/<title>([^<]*)<\/title>/)![1]],
+        ['og:description', html.match(/<meta name="description" content="([^"]*)"/)![1]],
+        ['og:site_name', 'MITIN'], ['og:type', 'website'],
+        ...(from === small.built && file !== '404.html' ? [['og:url', `${ADDRESS}/${file.slice(0, -'index.html'.length)}`]] : []),
+        ['twitter:card', 'summary'],
+      ], file);
+    }
+  }
+});
+
 test('a build stops when SITE_URL is not an https address, and says so', () => {
   const { status, output } = tool(['tools/run-astro.mjs', 'build', '--outDir', 'dist/fixture-wrong'], { CONTENT_DIR: '.fixture/content', SITE_URL: 'www.example.com' });
   assert.notEqual(status, 0);
