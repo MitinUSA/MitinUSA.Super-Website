@@ -31,7 +31,8 @@ export function letteringStyle(name: string): string {
  * What room.css needs to set a name on a door of the pager, where its longest word takes the whole of a line: --word,
  * that word's width in em; --lines, how many lines the name has then; and --above, how many stand above that word.
  * The classes say in which windows the other lines need to be kept to their place. Where two lines are equally wide
- * there are none: kept to its place, the second would break inside its word.
+ * there are none: kept to its place, the second would break inside its word. The widths are estimates, so lines within
+ * .2 em of each other count as equally wide.
  */
 export function doorLettering(name: string): { style: string; classes: string[] } {
   const words = name.split(' ');
@@ -42,7 +43,7 @@ export function doorLettering(name: string): { style: string; classes: string[] 
     if (lines.length && ems(longer) <= width) lines[lines.length - 1] = longer;
     else lines.push(word);
   }
-  const widestLines = lines.filter(line => ems(line) === width).length;
+  const widestLines = lines.filter(line => ems(line) >= width - .2).length;
   return {
     style: `--word:${width.toFixed(2)};--lines:${lines.length};--above:${lines.findIndex(line => ems(line) === width)}`,
     classes: words.length > 1 && widestLines === 1 ? ['several', ...(width > 4 ? ['long'] : [])] : [],

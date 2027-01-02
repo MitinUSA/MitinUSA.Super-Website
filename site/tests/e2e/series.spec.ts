@@ -348,7 +348,7 @@ test('the invitation to add the series stands on White', async ({ page }) => {
 // A word breaks only for a visitor's wider letters. At the edges of the windows that room.css treats apart, too.
 test('no name in the pager breaks inside a word', async ({ page }) => {
   const own = page.viewportSize()!;
-  const windows = own.width === 1440 ? [own.width, 320, 359, 360, 640, 1080, 1081] : [own.width];
+  const windows = own.width === 1440 ? [own.width, 320, 359, 360, 640, 650, 662, 1080, 1081] : [own.width];
   /** The words that stand on more than one line. */
   const broken = () => pager(page).locator('b').evaluateAll(names => names.flatMap(({ firstChild }) => {
     const text = firstChild as Text, range = document.createRange();
@@ -367,8 +367,8 @@ test('no name in the pager breaks inside a word', async ({ page }) => {
       for (const word of await broken()) wrong.push(`${word}, on the page of ${name}, ${width}`);
     }
   }
-  // Names no series has: one long word, the longest in the middle, and two as wide as each other.
-  for (const name of ['Transformersclub', 'The Transformers Club', 'Bumblebee Bumblebee']) {
+  // Names no series has: one long word, the longest in the middle, and two as wide as each other, or nearly.
+  for (const name of ['Transformersclub', 'The Transformers Club', 'Bumblebee Bumblebee', 'Hangyodon Bumblebee', 'Chocolate Blueberry']) {
     await pager(page).getByRole('link').evaluateAll((doors, { name, style, classes }) => {
       for (const door of doors as HTMLElement[]) {
         for (const one of style.split(';')) door.style.setProperty(...one.split(':') as [string, string]);

@@ -35,6 +35,6 @@ test('a door of the pager knows which line its longest word takes', () => {
   assert.deepEqual(doorLettering('Bunny Konbini').classes, ['several']);
 });
 
-test('no line of a door is kept to its place when two are equally wide', () => {
-  for (const name of ['Bumblebee Bumblebee', 'Yellow Yellow', 'Bumblebee and Bumblebee']) assert.deepEqual(doorLettering(name).classes, [], name);
+test('no line of a door is kept to its place when two are about equally wide', () => {
+  for (const name of ['Bumblebee Bumblebee', 'Yellow Yellow', 'Bumblebee and Bumblebee', 'Hangyodon Bumblebee', 'Chocolate Blueberry']) assert.deepEqual(doorLettering(name).classes, [], name);
 });
