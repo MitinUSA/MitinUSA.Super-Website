@@ -6,6 +6,7 @@
 // first of two lines that together are a name of a record ("joinedNames" below). Each says what it cannot see. Both
 // work on the raw page, so they also apply where those tags stand in a comment, an inline script or an attribute value.
 // A trial build, which says so itself with a file at its top (host-files.mjs), is refused at once.
+// A build without a Privacy page passes, with a warning.
 // Runs at the end of "npm run build".
 // Usage: node tools/check-public.mjs [folder] [records folder]   (default: dist/site, src/content)
 import { existsSync } from 'node:fs';
@@ -191,3 +192,5 @@ if (!files.length) problem(root, 'has no files');
 
 finish();
 console.log(`public ok: ${files.length} files`);
+// Right for a build to look at, and not for one that visitors write to: the notice has to be there on the first day.
+if (!isFile.has('privacy/index.html')) console.log('warning: this build has no Privacy page, because no privacy text is confirmed. Do not put it on a public address like this.');

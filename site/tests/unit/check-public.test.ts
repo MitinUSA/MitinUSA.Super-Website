@@ -37,8 +37,13 @@ function check(files: Files, records: Files = {}) {
   try { return run('check-public.mjs', site, content); } finally { remove(site); remove(content); }
 }
 
+const NO_PRIVACY = '\nwarning: this build has no Privacy page, because no privacy text is confirmed. Do not put it on a public address like this.';
 test('a clean folder passes, and every file is counted', () => {
-  assert.deepEqual(check({}), { status: 0, out: 'public ok: 6 files', errors: '' });
+  assert.deepEqual(check({ 'privacy/index.html': '<h1>Privacy</h1>' }), { status: 0, out: 'public ok: 7 files', errors: '' });
+});
+
+test('without a Privacy page it passes too, with a warning after the result', () => {
+  assert.deepEqual(check({}), { status: 0, out: `public ok: 6 files${NO_PRIVACY}`, errors: '' });
 });
 
 const faults: { name: string; files: Files; says: string }[] = [
@@ -86,12 +91,12 @@ const ALONE = ['<section class="group" id="tide" aria-label="Tide">', '<table cl
 const group = ([start, table]: readonly [string, string], cards = '<h3>Tide Pool</h3>', rows = '<tr><th>Tide Pool</th></tr>') => `${start}<ul>${cards}</ul>${table}${rows}</table></section>`;
 
 test('the family of a confirmed series is let through as a heading, though a series of that name is on hold', () => {
-  for (const tags of [HEADED, ALONE]) assert.deepEqual(check({ [HIGH_UP]: group(tags) }, TIDE), { status: 0, out: 'public ok: 7 files', errors: '' });
+  for (const tags of [HEADED, ALONE]) assert.deepEqual(check({ [HIGH_UP]: group(tags) }, TIDE), { status: 0, out: `public ok: 7 files${NO_PRIVACY}`, errors: '' });
 });
 
 test('a confirmed name in two lines is let through, though its first line is a name on hold', () => {
   const html = '<h1><span>Tide</span> <span>Pool</span></h1><p><span><span>Tide</span>\n<span>Pool</span></span></p><p><span>x</span> <span>Tide</span> <span>Pool</span> <span>x</span></p>';
-  assert.deepEqual(check({ 'a/index.html': html }, TIDE), { status: 0, out: 'public ok: 7 files', errors: '' });
+  assert.deepEqual(check({ 'a/index.html': html }, TIDE), { status: 0, out: `public ok: 7 files${NO_PRIVACY}`, errors: '' });
 });
 
 // Beside the heading, or as part of it, the series on hold is still found.
