@@ -306,9 +306,14 @@ export async function lostBySpacing(page: Page, how: Look = {}): Promise<Loss[]>
 
 /** Nothing is lost on the page as it is now. Lettering that only repeats a heading for the eye does not count. */
 export async function expectNoLoss(page: Page, how: Look = {}, where = ''): Promise<void> {
+  // A page that is not there, or has no text, loses nothing either.
+  const answer = await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).responseStatus);
+  expect(answer, `${where || page.url()}: the page was not found`).toBe(200);
   // In steps, for a page without scripts never answers a promise. The first line makes it ask for its fonts.
   await expect.poll(() => page.evaluate(() => document.body.offsetHeight > 0 && document.fonts.status)).toBe('loaded');
   const lost = (await lostBySpacing(page, how)).filter(({ decoration }) => !decoration);
+  const texts = await page.evaluate(() => (window as unknown as { seenBefore: { pieces: Map<Text, unknown> } }).seenBefore.pieces.size);
+  expect(texts, `${where || page.url()}: the page has a text`).toBeGreaterThan(0);
   expect(lost.map(({ kind, text, letters, by, what }) => `${kind}: "${letters}" of "${text}", ${by}, ${what}`), where).toEqual([]);
 }
 /** Without movement: the can is its still picture then, and the exhibit on Home stands below the first screen. */

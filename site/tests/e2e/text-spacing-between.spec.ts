@@ -25,6 +25,7 @@ const OTHERS = PAGES.filter(({ address }) => !SERIES_PAGES.some(series => series
 for (const { width, height, series } of WINDOWS) {
   for (const [what, pages] of [['the pages', OTHERS], ...(series ? [['the series pages', SERIES_PAGES] as const] : [])] as const) {
     test(`wider spacing takes nothing from ${what} at ${width} x ${height}`, async ({ browser, baseURL }) => {
+      expect(pages.length, 'there is a page to look at').toBeGreaterThan(0);
       const context = await browser.newContext({ baseURL: baseURL!, viewport: { width, height }, ...(width < 640 && { isMobile: true, hasTouch: true }) });
       for (const type of pages) {
         const page = await context.newPage();

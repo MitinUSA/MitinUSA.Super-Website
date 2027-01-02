@@ -153,6 +153,14 @@ test('what is gone altogether counts as lost, and only lettering that repeats a 
   ]);
 });
 
+test('a wrong address and a page without a text are no pass', async ({ page }) => {
+  await page.goto('no-such-page.html');
+  await expect(expectNoLoss(page)).rejects.toThrow('the page was not found');
+  await page.route('**/empty.html', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Empty</title><div style="height: 9px"></div>' }));
+  await page.goto('empty.html');
+  await expect(expectNoLoss(page)).rejects.toThrow('the page has a text');
+});
+
 test.describe('scripts off', () => {
   test.use({ javaScriptEnabled: false });
   test('nor from Home, Products, Wholesale and a series page without scripts', async ({ page }) => {
