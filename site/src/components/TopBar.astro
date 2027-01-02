@@ -33,8 +33,10 @@ const items = navItems(await builtPages());
   import { onPage } from '../scripts/lifecycle.ts';
 
   onPage(() => {
+    // "Not found" lies under nothing, whatever its address says.
+    const notFound = document.querySelector('[data-not-found]');
     for (const link of document.querySelectorAll<HTMLAnchorElement>('.bar .links a')) {
-      link.ariaCurrent = currentMark(link.pathname, location.pathname) ?? null;
+      link.ariaCurrent = notFound ? null : currentMark(link.pathname, location.pathname) ?? null;
     }
   });
 </script>

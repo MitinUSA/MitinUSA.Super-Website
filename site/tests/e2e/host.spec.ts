@@ -163,6 +163,31 @@ for (const { name, title, pages } of BUILDS) {
       expect(problems).toHaveLength(2);
     });
 
+    test('the Not found page marks nothing in the menus, also below a page that is there and after a page change', async ({ page, browser }) => {
+      const marked = (page: Page) => page.locator(':is(header, #menu, footer) [aria-current]');
+      const plain = await browser.newPage({ javaScriptEnabled: false });
+      for (const address of ['/products/nothing-here/', '/products/nothing-here', '/wholesale/nothing/here/', '/nothing-here/', '/404.html']) for (const one of [page, plain]) {
+        await one.goto(at(address), { waitUntil: 'networkidle' });
+        await expect(one.locator('h1'), address).toHaveText('This page is not here');
+        await expect(marked(one), `${address}, ${one === plain ? 'without' : 'with'} scripts`).toHaveCount(0);
+      }
+      await plain.close();
+
+      await page.goto(at('/products/'));
+      await expect(marked(page)).toHaveText(['Products', 'Products', 'Products']);
+      await page.evaluate(() => {
+        (window as any).testKept = true;
+        document.querySelector('main')!.insertAdjacentHTML('beforeend', '<a href="/products/nothing-here/">A wrong link</a>');
+      });
+      await page.getByRole('link', { name: 'A wrong link' }).click();
+      await expect(page).toHaveTitle('Page not found | MITIN');
+      await expect(marked(page)).toHaveCount(0);
+      await page.locator('main').getByRole('link', { name: 'The catalog' }).click();
+      await expect(page).toHaveTitle('The catalog | MITIN');
+      await expect(marked(page)).toHaveText(['Products', 'Products', 'Products']);
+      expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
+    });
+
     if (name !== 'fixture') return;
 
     test('the 3D can turns on a series page', async ({ page }) => {

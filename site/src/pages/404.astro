@@ -9,7 +9,8 @@ import { ADDRESS } from '../lib/site-pages.ts';
 const SAID = 'The address may be old or mistyped.';
 ---
 <Base title="Page not found | MITIN" description={SAID}>
-  <div class="on-white">
+  {/* It answers for any address, so the mark tells the bar's script that this address is no page (TopBar.astro). */}
+  <div class="on-white" data-not-found>
     <h1>This page is not here</h1>
     <p>{SAID}</p>
     <div class="ways-on">
