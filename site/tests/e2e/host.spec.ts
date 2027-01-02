@@ -72,6 +72,7 @@ for (const { name, title, pages } of BUILDS) {
         const response = await page.goto(at(address));
         expect(response!.status(), address).toBe(200);
         expect(await response!.headerValue('content-security-policy'), address).toContain("script-src 'self' 'sha256-");
+        expect(await response!.headerValue('cross-origin-opener-policy'), address).toBe('same-origin');
         await scrollThrough(page);
         await page.waitForLoadState('networkidle');
         expect(problems, address).toEqual([]);
@@ -108,6 +109,23 @@ for (const { name, title, pages } of BUILDS) {
       });
       expect(await page.evaluate(() => (window as any).testForeign)).toBeUndefined();
       await expect.poll(() => problems.join('\n')).toMatch(/script-src/);
+    });
+
+    test('a picture that is no file of the site is not loaded', async ({ page }) => {
+      const problems = await watch(page);
+      await page.goto(at('/'));
+      const loaded = await page.evaluate(async () => {
+        const canvas = document.createElement('canvas');
+        const blob = await new Promise<Blob>(done => canvas.toBlob(blob => done(blob!)));
+        return Promise.all([canvas.toDataURL(), URL.createObjectURL(blob), document.images[0]!.src].map(src => {
+          const image = new Image();
+          image.src = src;
+          return image.decode().then(() => true, () => false);
+        }));
+      });
+      expect(loaded).toEqual([false, false, true]);
+      await expect.poll(() => problems.join('\n')).toMatch(/img-src refuses data/);
+      expect(problems.join('\n')).toMatch(/img-src refuses blob/);
     });
 
     test('each old address answers with its code and target, with and without a closing slash', async ({ page }, { project }) => {

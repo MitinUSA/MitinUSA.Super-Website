@@ -32,7 +32,11 @@ const LONGEST_LINE = 2000;
 
 /**
  * The text of "_headers". `scriptHashes`: the sha256 of every inline script of the build that runs, base64.
- * Styles may be inline, because every wall's color is a style attribute. There is no Strict-Transport-Security
+ * Styles may be inline, because every wall's color is a style attribute. Pictures are files of the site, never
+ * written into a page ("data:") or made by a script ("blob:"): the 3D can too draws its still picture's own file onto
+ * a canvas, and uses none of the loaders of three.js, some of which would need "blob:". Cross-Origin-Opener-Policy
+ * keeps the window of another site that opened this one out of it; the site opens no window, and its one link to
+ * another site is an ordinary link. There is no Strict-Transport-Security
  * yet: it can affect other services on the domain (README.md, "Open points").
  */
 export function headersText(scriptHashes) {
@@ -40,7 +44,7 @@ export function headersText(scriptHashes) {
     "default-src 'self'",
     ["script-src 'self'", ...scriptHashes.map(hash => `'sha256-${hash}'`)].join(' '),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self'",
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",
@@ -53,6 +57,7 @@ export function headersText(scriptHashes) {
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()',
+    '  Cross-Origin-Opener-Policy: same-origin',
     `  Content-Security-Policy: ${policy}`,
     // The names of these files change with what is in them.
     '/assets/*',
