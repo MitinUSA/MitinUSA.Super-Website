@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
+import { servedFile } from './served-file.mjs';
 
 const [dir, port, prefixArgument, ...flags] = process.argv.slice(2);
 const compress = flags.includes('--compress'), hostFiles = flags.includes('--host-files');
@@ -64,10 +65,8 @@ async function find(address) {
   let pathname = decodeURIComponent(address.split('?')[0]);
   if (hostFiles && pathname.endsWith('/')) pathname += 'index.html';
   if (!pathname.startsWith(prefix)) return null;
-  const parts = pathname.slice(prefix.length).split('/');
-  // An empty part is a folder address; the "." rule also stops "..".
-  if (parts.some(part => part === '' || /^[_.]/.test(part))) return null;
-  const file = path.join(root, ...parts);
+  const file = servedFile(root, pathname.slice(prefix.length).split('/'));
+  if (!file) return null;
   const ending = path.extname(file);
   return { type: TYPES[ending] ?? 'application/octet-stream', text: TEXT.has(ending), body: await readFile(file) };
 }

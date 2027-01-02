@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { get } from 'node:http';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { serve } from '../../tools/local-server.mjs';
+import { servedFile } from '../../tools/served-file.mjs';
 import { folder, remove } from './folders.ts';
 
 let root: string;
@@ -42,10 +44,22 @@ for (const [name, path] of [
   ['the top folder', '/preview/abc123/'], ['a folder', '/preview/abc123/products/'], ['a folder without its "/"', '/preview/abc123/products'],
   ['a file outside the folder address', '/index.html'], ['a name that starts with "_"', '/preview/abc123/_astro/x.js'],
   ['a name that starts with "."', '/preview/abc123/.env'], ['an address that climbs out', '/preview/abc123/../../../etc/passwd'],
+  ['one that climbs out by coded slashes', '/preview/abc123/..%2F..%2Fsecret.txt'], ['one that climbs out on Windows', '/preview/abc123/x%5C..%5C..%5C..%5Csecret.txt'],
+  ['an address with a NUL', '/preview/abc123/index.html%00.txt'],
   ['a missing file', '/preview/abc123/gone.html'], ['a malformed address', '/preview/abc123/%E0%A4%A'],
 ] as const) {
   test(`${name} is not found, as in the private page viewer`, async () => assert.equal((await ask(path)).status, 404));
 }
+
+test('no address leads to a file outside the folder, by the rules of this computer or of Windows', () => {
+  const parts = (address: string) => decodeURIComponent(address).split('/');
+  for (const [rules, root] of [[path.posix, '/repo/site/dist/preview'], [path.win32, 'C:\\repo\\site\\dist\\preview']] as const) {
+    assert.equal(servedFile(root, parts('assets/a%20b.css'), rules), rules.join(root, 'assets', 'a b.css'));
+    for (const address of ['x%5C..%5C..%5C..%5Csecret.txt', 'x/..%5C..%5C..%5Csecret.txt', '..%2F..%2Fsecret.txt', 'x/../../secret.txt', 'assets%5Ca.css', 'C:%5Csecret.txt', '%5C%5Cserver%5Cshare', 'a%00.css', '..', '']) {
+      assert.equal(servedFile(root, parts(address), rules), null, address);
+    }
+  }
+});
 
 test('with `compress`, text is sent as a web host sends it, and only to a browser that takes gzip', async () => {
   const style = 'a'.repeat(20_000);
