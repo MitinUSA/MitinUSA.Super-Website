@@ -46,14 +46,32 @@ Run them in the `site` folder.
 | `npm run test:unit` | Tests of the rules and tools |
 | `npm run test:fixture` | Makes the trial build and tests it |
 | `npm run test:e2e` | Builds both versions and the trial build and tests them in a browser: the preview in six window sizes, the public build and the trial build in two, as a web host serves them, and one test of the trial build in all six. Some tests need only one size |
+| `npm run test:e2e:firefox` | The same browser tests in Firefox. See [Other browsers](#other-browsers) |
+| `npm run test:e2e:webkit` | The same in WebKit, the engine behind Safari |
+| `npm run test:browsers` | The two one after the other, the second also when the first failed |
 | `npm test` | All tests and checks: the unit tests, `check`, the trial build, the browser tests, `check:weight`, `check:preview` and `check:public`, in this order. Takes about 25 minutes |
 
-The browser tests need Chromium. If Playwright does not find it, it says how to install it.
+`npm test` needs Chromium only. If Playwright does not find it, it says how to install it.
 
 Two more tools, after a build:
 
 - `node tools/page-weight.mjs index.html --phone --first-screen --max 1200000` says how much a page of the preview loads, and fails above the limit you give. The limits of the site itself are in `tools/weight-limits.mjs`, and `npm run check:weight` measures all of them. `--phone` measures a phone twice, with two and with three dots to a pixel, and the limit holds for both. Leave it out for a desktop, and leave out `--first-screen` for the whole page. It counts bytes as a web host sends them, with text files compressed with gzip. Hosts often compress harder, so a page may weigh a little less there.
 - `node tools/screens.mjs` takes pictures of every page type in every window size and puts them in `shots/pages/`.
+
+### Other browsers
+
+`npm test` runs in Chromium, and it is what must pass before anything is shown. Firefox and WebKit are run beside it, and not everything passes there yet. The environment variable `MITIN_BROWSER` chooses the browser (`chromium`, `firefox` or `webkit`); the three commands above set it.
+
+- **WebKit here is not Safari.** It stands in for it: the same engine, but built for Linux, with other fonts, and without what Apple adds. What passes here is still to be seen in Safari.
+- **On the cloud machine** the two browsers are in a folder of their own, which the command has to name. Firefox has no 3D there without a screen, and the can would stay a still picture and go untested. So it gets a virtual screen; a computer with a real one needs none. WebKit has 3D without a screen.
+
+  ```
+  PLAYWRIGHT_BROWSERS_PATH=/root/pw-extra-browsers xvfb-run -a -s "-screen 0 1920x1200x24" npm run test:e2e:firefox
+  PLAYWRIGHT_BROWSERS_PATH=/root/pw-extra-browsers npm run test:e2e:webkit
+  ```
+
+- **A run takes about 40 minutes in Firefox and 35 in WebKit.** Never start two at a time: they share `dist/` and a port.
+- **To install the two again** on a fresh cloud machine, from the folder above this one: `python3 tools/install_test_browsers.py <new folder> --yes-the-owner-allowed-this`. Only with the owner's yes, which so far covers the cloud machine alone. It costs nothing, and the tool says what it downloads and from where.
 
 ## The content
 
@@ -156,7 +174,7 @@ What search engines are told about the company (on Home) and about each series (
 
 ## Not checked yet
 
-- Safari and Firefox. The browser tests run in Chromium only.
+- Safari itself, and Firefox on Windows, a Mac or a phone. The browser tests have run in WebKit and in Firefox on Linux only, and neither passes every test yet.
 - A real phone, and how long pages take to load on one.
 - A screen reader.
 - How smoothly the 3D can moves on a computer with a graphics card. The test machine has none.
