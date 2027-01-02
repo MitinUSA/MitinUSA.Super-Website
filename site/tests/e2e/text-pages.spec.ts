@@ -47,6 +47,33 @@ test('no two pages of the preview have the same title, and each has a descriptio
   expect(pages.filter(file => !/<meta name="description" content="[^"]+"/.test(readFileSync(preview + file, 'utf8')))).toEqual([]);
 });
 
+test('on no page do two links that lead to different places have the same name', async ({ page }, { project }) => {
+  test.skip(project.name !== 'desktop', 'the links are the same in every window');
+  let links = 0;
+  for (const build of ['preview', 'fixture', 'site']) {
+    const folder = fileURLToPath(new URL(`../../dist/${build}/`, import.meta.url));
+    const site = await serve(folder);
+    try {
+      for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html'))) {
+        await page.goto(site.url + file);
+        // Also links that are hidden now, such as those of the other series in Home's first screen.
+        const named = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].map(link => {
+          const words = link.cloneNode(true) as HTMLAnchorElement;
+          for (const silent of words.querySelectorAll('[aria-hidden="true"]')) silent.remove();
+          for (const picture of words.querySelectorAll('img')) picture.replaceWith(picture.alt);
+          return { name: (link.ariaLabel ?? words.textContent).replace(/\s+/g, ' ').trim(), to: link.href.replace(/index\.html(?=#|$)/, '') };
+        }));
+        links += named.length;
+        const alike = [...Map.groupBy(named, ({ name }) => name)].map(([name, all]) => ({ name, to: [...new Set(all.map(({ to }) => to))] }));
+        expect(alike.filter(({ name, to }) => !name || to.length > 1), `${build}: ${file}`).toEqual([]);
+      }
+    } finally {
+      site.stop();
+    }
+  }
+  expect(links).toBeGreaterThan(500);
+});
+
 /** Each text in its order, whole, with "to confirm" where it waits. */
 async function expectTexts(page: Page, texts: Text[]): Promise<void> {
   const shown = page.locator('main [data-text]');

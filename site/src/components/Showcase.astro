@@ -35,7 +35,8 @@ const lines = evenLines(name);
     <div class="show-side">
       <p class="maker">{brand}</p>
       <Facts facts={wallFacts(series)} toConfirm={toConfirm([series, ...designs.map(({ picture }) => picture)], mode())}>
-        <a class="tlink more" href={seriesPage(series, mode())}>See this series</a>
+        {/* Named as in HeroRoom.astro. */}
+        <a class="tlink more" href={seriesPage(series, mode())} aria-label={`See this series: ${name}`}>See this series<span class="unseen">: {name}</span></a>
       </Facts>
       <AddButton id={id} label={name} />
     </div>

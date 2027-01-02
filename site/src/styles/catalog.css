@@ -98,7 +98,6 @@
 .swatch { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; background: var(--room); overflow: hidden; }
 .swatch .cut { height: 62px; }
 .swatch picture > img:not(.cut img) { width: 64px; height: 64px; object-fit: contain; }
-.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Until the script has set the view, a page with scripts shows the cards. Without scripts both show. */
 @media (scripting: enabled) {

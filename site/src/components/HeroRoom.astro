@@ -50,7 +50,8 @@ const sizes = series.length > 0
                 <h2 class="series-name">{item.name}</h2>
                 <p class="maker">{item.brand}</p>
                 <Facts facts={wallFacts(item)} toConfirm={toConfirm([item, ...designPictures(item, mode())], mode())}>
-                  <a class="tlink more" href={seriesPage(item, mode())}>See this series</a>
+                  {/* The name for a search engine is hidden text. The label says the same: without it a screen reader gets a space before the colon. */}
+                  <a class="tlink more" href={seriesPage(item, mode())} aria-label={`See this series: ${item.name}`}>See this series<span class="unseen">: {item.name}</span></a>
                 </Facts>
               </div>
             ))}

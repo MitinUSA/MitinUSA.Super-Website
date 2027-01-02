@@ -34,7 +34,6 @@
 .room .flavor { font: 700 clamp(30px, 2.7cqi, 42px)/1 var(--display); letter-spacing: -.035em; }
 .room .maker { font-size: 16px; line-height: 22px; }
 .room .flavor + .maker { margin-top: 8px; }
-.room .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .room .about .facts { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 14px; }
 
 /* A lineup photo, on the wall itself. Each can in it has its shadow, and the light is one for all. */

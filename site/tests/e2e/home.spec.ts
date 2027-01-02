@@ -178,7 +178,7 @@ test.describe('the hero', () => {
     await expect(stage(page).locator('[data-design][aria-pressed="true"]')).toHaveCount(1);
     await expect(label(page).locator('.series-name')).toHaveText(second.name);
     await expect(label(page).locator('dd')).toHaveText(wallFacts(second).map(({ value }) => value));
-    await expect(label(page).getByRole('link', { name: 'See this series' })).toHaveAttribute('href', new RegExp(`products/sparkling-water/${second.id}/index\\.html$`));
+    await expect(label(page).getByRole('link', { name: `See this series: ${second.name}`, exact: true })).toHaveAttribute('href', new RegExp(`products/sparkling-water/${second.id}/index\\.html$`));
     await thumbs(page).nth(1).click();
     await expect(stage(page)).toHaveAttribute('data-can', `${second.id}-2`);
   });
@@ -882,7 +882,7 @@ test.describe('the sections below', () => {
     expect(new Set(walls).size, 'every design has a wall of its own').toBe(walls.length);
     for (const { label, value } of wallFacts(shownCans)) await expect(showcase(page).locator(`[data-fact="${label.toLowerCase()}"] dd`)).toHaveText(value);
     await expectTag(showcase(page), withDesigns(shownCans));
-    await expect(showcase(page).getByRole('link', { name: 'See this series' })).toHaveAttribute('href', new RegExp(shownCans.id));
+    await expect(showcase(page).getByRole('link', { name: `See this series: ${shownCans.name}`, exact: true })).toHaveAttribute('href', new RegExp(shownCans.id));
     await showcase(page).getByRole('button', { name: `Add to inquiry list: ${shownCans.name}` }).click();
     await expect(page.locator('header [data-inquiry-count]')).toHaveText('1');
   });
@@ -1053,9 +1053,14 @@ test.describe('without scripts', () => {
 
 /** Where the words of an element really are: a heading's own box is as wide as its column. */
 const words = (target: Locator) => target.evaluate(el => {
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  const all = [...range.getClientRects()];
+  // Without the words that are there for a screen reader only.
+  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, text => text.parentElement!.closest('.unseen') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  const all: DOMRect[] = [];
+  while (texts.nextNode()) {
+    const range = document.createRange();
+    range.selectNodeContents(texts.currentNode);
+    all.push(...range.getClientRects());
+  }
   return {
     left: Math.min(...all.map(({ left }) => left)), top: Math.min(...all.map(({ top }) => top)),
     right: Math.max(...all.map(({ right }) => right)), bottom: Math.max(...all.map(({ bottom }) => bottom)),

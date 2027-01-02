@@ -38,6 +38,9 @@ button { padding: 0; border: 0; border-radius: 0; background: none; color: inher
 /* The preview's mark on a record that waits for the owner. */
 .to-confirm { width: max-content; padding-inline: 6px; border: 1px solid var(--line); color: var(--graphite); font-size: var(--fs-small); line-height: 20px; white-space: nowrap; }
 
+/* Hidden from the eye only: a screen reader says it, and a search engine reads it. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 /* Off screen until it has the keyboard focus. */

@@ -565,7 +565,8 @@ test('in a browser "to confirm" can be read wherever it stands, in its box, on o
           const words: { text: string; boxes: DOMRect[] }[] = [];
           for (const texts = document.createTreeWalker(top, NodeFilter.SHOW_TEXT); texts.nextNode();) {
             const node = texts.currentNode, parent = node.parentElement!;
-            if (!node.textContent!.trim() || !seen(parent) || tags.includes(parent)) continue;
+            // Words for a screen reader only (.unseen) have a place on the page, and nobody sees them there.
+            if (!node.textContent!.trim() || !seen(parent) || tags.includes(parent) || parent.closest('.unseen')) continue;
             const range = document.createRange();
             range.selectNodeContents(node);
             words.push({ text: node.textContent!.trim(), boxes: [...range.getClientRects()] });
