@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import type { Series } from '../../src/lib/catalog.ts';
 import { evenLines, widest } from '../../src/lib/lettering.ts';
 import { serve } from '../../tools/local-server.mjs';
+import { PHONE } from './browser.ts';
 import { PAGES, SERIES_PAGES, orderedRecords } from './pages.ts';
 import { expectNoLoss, openStill } from './text-spacing.ts';
 
@@ -26,7 +27,7 @@ for (const { width, height, series } of WINDOWS) {
   for (const [what, pages] of [['the pages', OTHERS], ...(series ? [['the series pages', SERIES_PAGES] as const] : [])] as const) {
     test(`wider spacing takes nothing from ${what} at ${width} x ${height}`, async ({ browser, baseURL }) => {
       expect(pages.length, 'there is a page to look at').toBeGreaterThan(0);
-      const context = await browser.newContext({ baseURL: baseURL!, viewport: { width, height }, ...(width < 640 && { isMobile: true, hasTouch: true }) });
+      const context = await browser.newContext({ baseURL: baseURL!, viewport: { width, height }, ...(width < 640 && PHONE) });
       for (const type of pages) {
         const page = await context.newPage();
         await test.step(type.name, async () => {

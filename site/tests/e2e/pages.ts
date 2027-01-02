@@ -8,6 +8,7 @@ import {
 } from '../../src/lib/catalog.ts';
 import { ADDRESS, pagesBuilt, type Content } from '../../src/lib/site-pages.ts';
 import type { Text } from '../../src/lib/texts.ts';
+import { PHONE } from './browser.ts';
 
 // The first 3D frame is slow here: these machines draw WebGL without a graphics card.
 export const FIRST_FRAME = 45_000;
@@ -126,7 +127,7 @@ export async function scrollThrough(page: Page): Promise<void> {
  * The windows in which a list's pictures are checked for sharpness: a phone at both densities, and a narrow
  * window that is no phone.
  */
-export const PHONES = [2, 3].map(ratio => ({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ratio, isMobile: true, hasTouch: true }));
+export const PHONES = [2, 3].map(ratio => ({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ratio, ...PHONE }));
 export const NARROW_WINDOW = { viewport: { width: 600, height: 800 }, deviceScaleFactor: 1 };
 /**
  * The fewest dots for each pixel that a picture may have there which is itself too small for the number asked

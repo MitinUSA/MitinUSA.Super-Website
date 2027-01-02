@@ -5,6 +5,7 @@ import { catalogGroups, countText, seriesState, smallPicture, visible, type Prod
 import cans from '../../src/data/cans.json' with { type: 'json' };
 import lineups from '../../src/data/lineups.json' with { type: 'json' };
 import { wallOf } from '../../src/lib/palette.ts';
+import { PHONE } from './browser.ts';
 import { LEAST_DOTS, NARROW_WINDOW, PHONES, cardPictures, excused, orderedRecords, rgb, roomColor, scrollThrough, seriesOf, sharpness, sideways, tagsIn, tile, tooSoft, waits } from './pages.ts';
 
 // The records themselves say what the page must show, so that a corrected fact breaks no test.
@@ -450,7 +451,7 @@ test('no phone takes larger pictures than the one that is weighed, whatever its 
   for (const address of ['products/index.html', 'index.html']) {
     const taken: number[][] = [];
     for (const [width, ratio] of [[390, 3], [390, 2], [430, 3], [412, 2.625], [412, 3.5], [360, 4]] as const) {
-      const page = await browser.newPage({ baseURL, viewport: { width, height: 844 }, deviceScaleFactor: ratio, isMobile: true, hasTouch: true });
+      const page = await browser.newPage({ baseURL, viewport: { width, height: 844 }, deviceScaleFactor: ratio, ...PHONE });
       await page.goto(address);
       taken.push(await page.locator('.field img').evaluateAll(all => Promise.all((all as HTMLImageElement[]).map(async img => {
         img.loading = 'eager';

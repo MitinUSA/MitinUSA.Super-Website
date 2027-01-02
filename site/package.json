@@ -18,7 +18,10 @@
     "test": "npm run test:unit && npm run check && npm run test:fixture && npm run test:e2e && npm run check:weight && npm run check:preview && npm run check:public",
     "test:unit": "node --test \"tests/unit/**/*.test.ts\"",
     "test:fixture": "node --test \"tests/fixture/**/*.test.ts\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:firefox": "node tools/test-in-browsers.mjs firefox",
+    "test:e2e:webkit": "node tools/test-in-browsers.mjs webkit",
+    "test:browsers": "node tools/test-in-browsers.mjs firefox webkit"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "6.0.3",
