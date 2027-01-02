@@ -101,7 +101,8 @@ test('the still shows first, then the 3D can takes its place without moving the 
   await expect(still(full)).toBeHidden();
   await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 1');
   await expect.poll(() => colorsAtCentre(page, canvas(full)), { timeout: FIRST_FRAME }).toBeGreaterThan(20);
-  expect((await full.boundingBox())!.height).toBe(before!.height);
+  // Firefox works the height out from two edges, and their last digits change with where the page is scrolled to.
+  expect((await full.boundingBox())!.height).toBeCloseTo(before!.height, 3);
   expect(await moved(page), await told(page, 'while the can came')).toBeLessThan(0.1);
 });
 

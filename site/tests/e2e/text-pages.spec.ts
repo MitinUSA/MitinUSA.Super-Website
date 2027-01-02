@@ -258,8 +258,9 @@ async function checkBrandWalls(page: Page, when: string): Promise<void> {
       expect(part.right, said).toBeLessThanOrEqual(parts.wall.right);
       expect(part.bottom, said).toBeLessThanOrEqual(parts.wall.bottom + .01);
     }
+    // Two lines may touch, and the edge they share is not the same to the last digit in Firefox.
     for (const [i, a] of parts.small.entries()) for (const b of parts.small.slice(i + 1)) {
-      expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${said}: words apart`).toBe(true);
+      expect(Math.min(a.right - b.left, b.right - a.left, a.bottom - b.top, b.bottom - a.top), `${said}: words apart`).toBeLessThanOrEqual(.001);
     }
   }
   expect(await sideways(page), when).toBe(0);
