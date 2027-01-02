@@ -40,4 +40,7 @@ The list is [[Refinement pass 1 - list]], the results are in [[Refinement pass 1
 - Firefox 155.0 and WebKit 26.6 were installed on the cloud machine, in a folder of their own, with the 93 free Ubuntu packages they need. Cost: $0.00. What, from where and under which license: [[Install inventory]].
 - First try: Home opened in all three browsers at desktop and phone size with no error and no sideways scrolling. Firefox showed the still picture of the can, because it has no 3D graphics on this machine.
 - A pilot of six of the project's own tests passed in each new browser.
+- With a virtual screen Firefox has 3D graphics on this machine; without one it shows the still picture of the can.
+- The browser tests were run unchanged in each new browser: Firefox 2,160 passed and 145 failed in 38.6 minutes; WebKit 1,935 passed and 370 failed in 41.0 minutes. Most failures are the tests assuming the first browser. What could be real is listed in [[Other browsers - results]].
+- A builder was given part 1: make the tests fit for all three browsers, change nothing in the site, and come back with an evidenced list of real differences (decisions 66 and 67).
 
