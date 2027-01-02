@@ -20,6 +20,7 @@ Writes batches of at most 256 files to <manifest folder>/batch-N.json.
 
 The target folder is emptied first. So it must be missing, empty, or a copy an earlier run made: those hold the
 marker of made_folder.py, which is in no batch. Any other target is refused, and so is the source or the repository.
+A source without an index.html or an assets folder is refused before the target is emptied.
 """
 import json, os, re, shutil, sys
 from pathlib import Path
@@ -30,7 +31,8 @@ from made_folder import MARKER, refuse_wrong_target
 
 src, dst, man = (os.path.realpath(p) for p in sys.argv[1:4])
 MOST_FILES = 509
-refuse_wrong_target(Path(dst), [Path(src)], Path(__file__).resolve().parent.parent)
+refuse_wrong_target(Path(dst), [Path(src)], Path(__file__).resolve().parent.parent,
+                    needs=[Path(src, 'index.html'), Path(src, 'assets')])
 if os.path.exists(dst):
     shutil.rmtree(dst)
 os.makedirs(dst)

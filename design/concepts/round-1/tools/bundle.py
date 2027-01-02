@@ -19,6 +19,7 @@ What "needs" means:
 The output folder is emptied first. So it must be missing, empty, or made by an
 earlier run: those hold the marker of tools/made_folder.py in the top folder,
 which is not in `files.json`. Any other is refused, and so is the source or the repository.
+What is wrong with the source is said before the output folder is emptied.
 """
 import json
 import re
@@ -30,7 +31,7 @@ ROUND = Path(__file__).resolve().parent.parent
 REPOSITORY = ROUND.parents[2]
 sys.dont_write_bytecode = True  # no __pycache__ in the repository
 sys.path.insert(0, str(REPOSITORY / "tools"))
-from made_folder import MARKER, refuse_wrong_target
+from made_folder import MARKER, refuse, refuse_wrong_target
 
 SKIP_DIRS = {"screenshots", "shared", "assets", "node_modules"}
 SKIP_FILES = {"NOTES.md"}
@@ -44,11 +45,8 @@ PATH_RE = re.compile(r"""(?:assets|shared)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+""")
 def main() -> None:
     direction = (ROUND / sys.argv[1]).resolve()
     out = Path(sys.argv[2]).resolve()
-    refuse_wrong_target(out, [direction, ROUND / "shared", ROUND / "assets"], REPOSITORY)
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    (out / MARKER).touch()
+    refuse_wrong_target(out, [direction, ROUND / "shared", ROUND / "assets"], REPOSITORY,
+                        needs=[direction / "index.html", ROUND / "shared" / "can.js"])
 
     wanted: dict[str, Path] = {}
 
@@ -93,6 +91,8 @@ def main() -> None:
     # 4. Manifest-driven images.
     manifest_out = None
     if uses_manifest:
+        if not (ROUND / "assets" / "manifest.json").is_file():
+            refuse(f"The page reads {ROUND / 'assets' / 'manifest.json'}, which does not exist")
         manifest = json.loads((ROUND / "assets" / "manifest.json").read_text(encoding="utf-8"))
         trimmed = []
         for item in manifest:
@@ -103,7 +103,15 @@ def main() -> None:
             trimmed.append({k: item[k] for k in MANIFEST_FIELDS if k in item})
         manifest_out = trimmed
 
-    # Copy.
+    bad = [rel for rel in sorted(wanted) if rel.lower().endswith((".avif", ".heic"))]
+    if bad:
+        refuse(f"Unsupported image formats: {', '.join(bad)}")
+
+    # Copy. Until here nothing was deleted or written.
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    (out / MARKER).touch()
     files = []
     total = 0
     for rel, src in sorted(wanted.items()):
@@ -120,12 +128,7 @@ def main() -> None:
         files.append({"as": rel, "path": str(dst)})
 
     (out / "files.json").write_text(json.dumps(files, indent=1), encoding="utf-8")
-    bad = [f["as"] for f in files if f["as"].lower().endswith((".avif", ".heic"))]
     print(f"{len(files)} files, {total/1e6:.2f} MB -> {out}")
-    if "index.html" not in wanted:
-        print("ERROR: no index.html")
-    if bad:
-        print("ERROR: unsupported image formats:", bad)
 
 
 if __name__ == "__main__":
