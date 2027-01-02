@@ -1,6 +1,6 @@
 // What wider spacing takes away from a page: letters cut off, covered or on top of each other, controls that can
 // no longer be pressed, and a page that scrolls sideways (WCAG 2.2, 1.4.12).
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { open, type PageType } from './pages.ts';
 
 /** What a visitor may set for easier reading, and no text may be lost by it. */
@@ -304,11 +304,20 @@ export async function lostBySpacing(page: Page, how: Look = {}): Promise<Loss[]>
   return page.evaluate(compare, { ...how, still });
 }
 
+const answers = new WeakMap<Page, number>();
+/**
+ * Notes how the server answered for each page that is opened from now on, for expectNoLoss. Asked of the answer itself,
+ * because WebKit does not tell a page its own status.
+ */
+export const noteAnswers = (context: BrowserContext) => context.on('response', response => {
+  if (response.request().isNavigationRequest() && !response.frame().parentFrame()) answers.set(response.frame().page(), response.status());
+});
+
 /** Nothing is lost on the page as it is now. Lettering that only repeats a heading for the eye does not count. */
 export async function expectNoLoss(page: Page, how: Look = {}, where = ''): Promise<void> {
-  // A page that is not there, or has no text, loses nothing either.
-  const answer = await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).responseStatus);
-  expect(answer, `${where || page.url()}: the page was not found`).toBe(200);
+  // A page that is not there, or has no text, loses nothing either. 304: it is there, and the browser's copy of it is
+  // still right, which Firefox says of a page opened again. Without noteAnswers there is no answer, and no pass.
+  expect([200, 304], `${where || page.url()}: the page was not found`).toContain(answers.get(page));
   // In steps, for a page without scripts never answers a promise. The first line makes it ask for its fonts.
   await expect.poll(() => page.evaluate(() => document.body.offsetHeight > 0 && document.fonts.status)).toBe('loaded');
   const lost = (await lostBySpacing(page, how)).filter(({ decoration }) => !decoration);

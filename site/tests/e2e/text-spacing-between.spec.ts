@@ -7,10 +7,11 @@ import { evenLines, widest } from '../../src/lib/lettering.ts';
 import { serve } from '../../tools/local-server.mjs';
 import { PHONE } from './browser.ts';
 import { PAGES, SERIES_PAGES, orderedRecords } from './pages.ts';
-import { expectNoLoss, openStill } from './text-spacing.ts';
+import { expectNoLoss, noteAnswers, openStill } from './text-spacing.ts';
 
 test.beforeEach(({}, { project }) => test.skip(project.name !== 'desktop', 'it sets its own windows'));
 test.describe.configure({ timeout: 120_000 });
+test.beforeEach(({ context }) => { noteAnswers(context); });
 
 const WINDOWS: { width: number; height: number; series?: boolean }[] = [
   { width: 320, height: 640, series: true },
@@ -28,6 +29,7 @@ for (const { width, height, series } of WINDOWS) {
     test(`wider spacing takes nothing from ${what} at ${width} x ${height}`, async ({ browser, baseURL }) => {
       expect(pages.length, 'there is a page to look at').toBeGreaterThan(0);
       const context = await browser.newContext({ baseURL: baseURL!, viewport: { width, height }, ...(width < 640 && PHONE) });
+      noteAnswers(context);
       for (const type of pages) {
         const page = await context.newPage();
         await test.step(type.name, async () => {

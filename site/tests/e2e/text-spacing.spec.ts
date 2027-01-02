@@ -5,9 +5,10 @@ import { test, expect } from '@playwright/test';
 import { heroSeries, type Series } from '../../src/lib/catalog.ts';
 import { serve } from '../../tools/local-server.mjs';
 import { FIRST_FRAME, PAGES, SERIES_PAGES, orderedRecords } from './pages.ts';
-import { TEXT_SPACING, everyPicture, expectNoLoss, lostBySpacing, openStill } from './text-spacing.ts';
+import { TEXT_SPACING, everyPicture, expectNoLoss, lostBySpacing, noteAnswers, openStill } from './text-spacing.ts';
 
 test.describe.configure({ timeout: 120_000 });
+test.beforeEach(({ context }) => { noteAnswers(context); });
 
 const ALL = [...PAGES.filter(({ address }) => !SERIES_PAGES.some(series => series.address === address)), ...SERIES_PAGES];
 const LIST = '{"v":1,"items":["hello-kitty-50th","hangyodon","marvel-low-calories","kitkat-01","ramen-04"]}';
