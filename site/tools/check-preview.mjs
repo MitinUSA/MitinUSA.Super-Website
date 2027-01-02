@@ -13,7 +13,8 @@ const FAIRE = 'https://mitin.faire.com';
 // A stand-in for the viewer's unknown folder. An address that climbs out of it is a fault.
 const TOP = 'http://preview.invalid/some/folder/';
 
-// The mark tools/pack_preview_for_viewer.py leaves at the top of the copy it makes. The viewer never gets it.
+// The mark tools/pack_preview_for_viewer.py leaves at the top of the copy it makes: MARKER in tools/made_folder.py, in
+// the top folder of the repository. The viewer never gets it.
 const MARK = '.made-by-a-mitin-tool';
 
 const files = new Set();

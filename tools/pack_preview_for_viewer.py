@@ -18,34 +18,15 @@ larger one instead, so nothing gets less sharp. Rules:
 Kept pictures are renamed p001.webp ... in name order. index.html gets the viewer's search line.
 Writes batches of at most 256 files to <manifest folder>/batch-N.json.
 
-The target folder is emptied first. So it must be missing, empty, or a copy an earlier run made: those hold the file
-.made-by-a-mitin-tool, which is in no batch. Any other target is refused, and so is the source or the repository.
+The target folder is emptied first. So it must be missing, empty, or a copy an earlier run made: those hold the
+marker of made_folder.py, which is in no batch. Any other target is refused, and so is the source or the repository.
 """
 import json, os, re, shutil, sys
 from pathlib import Path
 from PIL import Image
 
-# In every folder this tool makes, and the same in design/concepts/round-1/tools/bundle.py.
-MARKER = '.made-by-a-mitin-tool'
-
-def refuse_wrong_target(target, sources, repository):
-    """Stops, before anything is deleted, unless the target is missing, empty, or made by this tool or its sister."""
-    def holds(outer, inner):
-        return outer.exists() and any(p.exists() and p.samefile(outer) for p in (inner, *inner.parents))
-    why = None
-    for source in sources:
-        if holds(target, source) or holds(source, target):
-            why = f'it is the source {source}, holds it, or lies inside it'
-            break
-    if why is None and holds(target, repository):
-        why = f'it is the repository {repository}, or holds it'
-    if why is None and target.exists():
-        if not target.is_dir():
-            why = 'it is a file'
-        elif any(target.iterdir()) and not (target / MARKER).is_file():
-            why = f'it is not empty, and no tool made it: it has no file {MARKER}. Name a new folder'
-    if why is not None:
-        sys.exit(f'Nothing was done. {target} cannot be the target: {why}.')
+sys.dont_write_bytecode = True   # no __pycache__ in the repository
+from made_folder import MARKER, refuse_wrong_target
 
 src, dst, man = (os.path.realpath(p) for p in sys.argv[1:4])
 MOST_FILES = 509

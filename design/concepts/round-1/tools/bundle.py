@@ -17,8 +17,8 @@ What "needs" means:
   lists (the manifest is trimmed to the fields a page can use).
 
 The output folder is emptied first. So it must be missing, empty, or made by an
-earlier run: those hold the file .made-by-a-mitin-tool, which is not in
-`files.json`. Any other is refused, and so is the source or the repository.
+earlier run: those hold the marker of tools/made_folder.py in the top folder,
+which is not in `files.json`. Any other is refused, and so is the source or the repository.
 """
 import json
 import re
@@ -27,41 +27,24 @@ import sys
 from pathlib import Path
 
 ROUND = Path(__file__).resolve().parent.parent
+REPOSITORY = ROUND.parents[2]
+sys.dont_write_bytecode = True  # no __pycache__ in the repository
+sys.path.insert(0, str(REPOSITORY / "tools"))
+from made_folder import MARKER, refuse_wrong_target
+
 SKIP_DIRS = {"screenshots", "shared", "assets", "node_modules"}
 SKIP_FILES = {"NOTES.md"}
 MANIFEST_FIELDS = (
     "id", "file", "width", "height", "kind", "series", "title",
     "flavor", "dominant_colors", "edge_color",
 )
-# In every folder this tool makes, and the same in tools/pack_preview_for_viewer.py.
-MARKER = ".made-by-a-mitin-tool"
 PATH_RE = re.compile(r"""(?:assets|shared)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+""")
-
-
-def refuse_wrong_target(target, sources, repository):
-    """Stops, before anything is deleted, unless the target is missing, empty, or made by this tool or its sister."""
-    def holds(outer, inner):
-        return outer.exists() and any(p.exists() and p.samefile(outer) for p in (inner, *inner.parents))
-    why = None
-    for source in sources:
-        if holds(target, source) or holds(source, target):
-            why = f"it is the source {source}, holds it, or lies inside it"
-            break
-    if why is None and holds(target, repository):
-        why = f"it is the repository {repository}, or holds it"
-    if why is None and target.exists():
-        if not target.is_dir():
-            why = "it is a file"
-        elif any(target.iterdir()) and not (target / MARKER).is_file():
-            why = f"it is not empty, and no tool made it: it has no file {MARKER}. Name a new folder"
-    if why is not None:
-        sys.exit(f"Nothing was done. {target} cannot be the target: {why}.")
 
 
 def main() -> None:
     direction = (ROUND / sys.argv[1]).resolve()
     out = Path(sys.argv[2]).resolve()
-    refuse_wrong_target(out, [direction, ROUND / "shared", ROUND / "assets"], ROUND.parents[2])
+    refuse_wrong_target(out, [direction, ROUND / "shared", ROUND / "assets"], REPOSITORY)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
