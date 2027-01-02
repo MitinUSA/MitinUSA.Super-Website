@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import type { Design } from '../../src/scripts/can-stage.ts';
+import { BROWSER, type Browser } from './browser.ts';
 import { sideways } from './pages.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
@@ -58,13 +59,30 @@ const MACHINE = /GPU stall due to ReadPixels|KHR_parallel_shader_compile extensi
 // Astro asks for the next page's styles before it changes to it. On a busy machine the browser sometimes
 // notes, seconds later, that this request was not used. The styles themselves are on the page.
 const EARLY_STYLES = /\.css was preloaded using link preload but not used/;
+
+/**
+ * What only one browser says, about itself and not the page. Anything else that it says still fails the test.
+ * Firefox notes that it fills the textures of the can's reflections with nothing before three.js draws into them, stops
+ * counting such notes at 32, and notes each 3D context that is given back: by the site when the page is left, through
+ * three.js, and by the test that takes it away. One that is lost by itself would name no file.
+ */
+const OF_THE_BROWSER: Record<Browser, RegExp[]> = {
+  chromium: [],
+  firefox: [
+    /^\[JavaScript Warning: "WebGL warning: (generateMipmap|drawElementsInstanced): Tex image TEXTURE_CUBE_MAP_(POSITIVE|NEGATIVE)_[XYZ] level \d is incurring lazy initialization\."\]$/,
+    /^\[JavaScript Warning: "After reporting 32, no further warnings will be reported for this WebGL context\."\]$/,
+    /^\[JavaScript Warning: "WebGL context was lost\." \{file: "(http:\S+\/assets\/three-parts\.[\w-]+\.js|debugger eval code[^"]*)" line: \d+\}\]$/,
+  ],
+  webkit: [],
+};
+const KNOWN = [MACHINE, EARLY_STYLES, ...OF_THE_BROWSER[BROWSER]];
 let problems: string[];
 test.beforeEach(({ page }) => {
   problems = [];
   page.on('console', m => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
   page.on('pageerror', e => problems.push(e.message));
 });
-test.afterEach(() => expect(problems.filter(text => !MACHINE.test(text) && !EARLY_STYLES.test(text))).toEqual([]));
+test.afterEach(() => expect(problems.filter(text => !KNOWN.some(known => known.test(text)))).toEqual([]));
 
 test('the still shows first, then the 3D can takes its place without moving the page', async ({ page }) => {
   await page.addInitScript(() => {
