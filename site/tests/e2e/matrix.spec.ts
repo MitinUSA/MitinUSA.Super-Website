@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { test, expect, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
 import { seriesPage, seriesState, type Series } from '../../src/lib/catalog.ts';
+import { BROWSER } from './browser.ts';
 import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, orderedRecords, scrollThrough, sideways, tooLow, type PageType } from './pages.ts';
 import { firstPaint, moved, told, watchShifts } from './shifts.ts';
 import { TEXT_SPACING } from './text-spacing.ts';
@@ -64,7 +65,8 @@ async function lateFonts(page: Page): Promise<string[]> {
   const held: string[] = [];
   await page.route('**/*.woff2', async route => {
     held.push(route.request().url());
-    await firstPaint(page);
+    // On a few visits WebKit draws nothing at all until the fonts are there. Then they must come, and nothing moves.
+    await (BROWSER === 'webkit' ? Promise.race([firstPaint(page), new Promise(done => setTimeout(done, 5000))]) : firstPaint(page));
     await route.continue();
   });
   return held;
