@@ -15,11 +15,16 @@ const OLD_ADDRESSES = [
 
 /**
  * The lines of "_redirects" for the pages of this build (their addresses, as "/products/ramen/"). Each old address
- * is named without and with a closing slash, because a host may take only the form that is in the file.
+ * is named without and with a closing slash, because a host may take only the form that is in the file. One whose
+ * page is not built leads to the catalog, and only for now (302): a browser and a search engine keep a move "for
+ * good" (301), and would go on to the catalog when the page is there.
  */
 export function redirectLines(built) {
   const pages = new Set(built);
-  return OLD_ADDRESSES.flatMap(([from, to, code]) => [from, `${from}/`].map(address => `${address} ${to === '/' || pages.has(to) ? to : CATALOG} ${code}`));
+  return OLD_ADDRESSES.flatMap(([from, to, code]) => {
+    const answer = to === '/' || pages.has(to) ? `${to} ${code}` : `${CATALOG} 302`;
+    return [from, `${from}/`].map(address => `${address} ${answer}`);
+  });
 }
 
 /** A host takes no longer line in "_headers". */

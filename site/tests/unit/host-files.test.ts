@@ -22,14 +22,25 @@ test('each address of the old site leads to its page, without and with a closing
   ]);
 });
 
-test('an old address whose page is not built leads to the catalog, with the same code', () => {
-  assert.ok(redirectLines(without(ADDRESS.ramen)).includes('/team-4 /products/ 301'));
-  assert.deepEqual(redirectLines(without(ADDRESS.ramen, ADDRESS.kitkat, ADDRESS['sparkling-water'])), [
+test('an old address whose page is not built leads to the catalog, and only for now', () => {
+  assert.deepEqual(redirectLines([]), [
     '/ramen / 301', '/ramen/ / 301',
-    '/team-4 /products/ 301', '/team-4/ /products/ 301',
-    '/2nd-gallery /products/ 301', '/2nd-gallery/ /products/ 301',
-    '/3rd-gallery /products/ 301', '/3rd-gallery/ /products/ 301',
-    '/sparkling-water /products/ 301', '/sparkling-water/ /products/ 301',
+    '/team-4 /products/ 302', '/team-4/ /products/ 302',
+    '/2nd-gallery /products/ 302', '/2nd-gallery/ /products/ 302',
+    '/3rd-gallery /products/ 302', '/3rd-gallery/ /products/ 302',
+    '/sparkling-water /products/ 302', '/sparkling-water/ /products/ 302',
+    '/bts-coffee /products/ 302', '/bts-coffee/ /products/ 302',
+  ]);
+  assert.deepEqual(redirectLines(without(ADDRESS.ramen, ADDRESS.kitkat, ADDRESS['sparkling-water'])), redirectLines([]));
+});
+
+test('with the ramen page alone, only the address that leads to it is moved for good', () => {
+  assert.deepEqual(redirectLines(without(ADDRESS.kitkat, ADDRESS['sparkling-water'])), [
+    '/ramen / 301', '/ramen/ / 301',
+    '/team-4 /products/ramen/ 301', '/team-4/ /products/ramen/ 301',
+    '/2nd-gallery /products/ 302', '/2nd-gallery/ /products/ 302',
+    '/3rd-gallery /products/ 302', '/3rd-gallery/ /products/ 302',
+    '/sparkling-water /products/ 302', '/sparkling-water/ /products/ 302',
     '/bts-coffee /products/ 302', '/bts-coffee/ /products/ 302',
   ]);
 });

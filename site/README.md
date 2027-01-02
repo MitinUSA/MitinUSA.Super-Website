@@ -126,7 +126,7 @@ The text of the email is made in `src/lib/inquiry-mail.ts`. Some email apps cut 
 
 `npm run build` makes the pages, then runs `tools/write-host-files.mjs`, and ends with `check:public`, which takes the files for a web host out again if it finds something. `tools/write-host-files.mjs` reads the finished pages and writes these files beside them in `dist/site/` (`build:fixture` does the same in `dist/fixture/`):
 
-- `_redirects` sends the addresses of the old site to their new pages, or to the catalog while a page is not built. It names each old address without and with a closing slash.
+- `_redirects` sends the addresses of the old site to their new pages, for good (301), or to the catalog while a page is not built, for now (302). It names each old address without and with a closing slash.
 - `_headers` holds the security headers, and lets browsers keep the files in `assets/`. Its Content-Security-Policy names each script that stands in a page by its hash, so a changed script needs a new build, never an edit by hand.
 - `robots.txt` lets every search engine in.
 - `sitemap.xml` lists the pages of the build, if the site's address is known.

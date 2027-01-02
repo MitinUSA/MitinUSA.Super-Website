@@ -19,8 +19,9 @@ const addressesOf = (name: string) => readdirSync(folderOf(name), { recursive: t
 const SERIES = '/products/sparkling-water/hangyodon/';
 const OLD = ['/ramen', '/team-4', '/2nd-gallery', '/3rd-gallery', '/sparkling-water', '/bts-coffee'];
 const TARGETS = ['/', '/products/ramen/', '/products/kitkat/', '/products/sparkling-water/', '/products/sparkling-water/', '/products/'];
-/** Where they lead in this build: to their page, or to the catalog while the page is not built. */
-const targetsOf = (name: string) => TARGETS.map(target => addressesOf(name).includes(target) ? target : '/products/');
+/** How they answer in this build: with their page, for good, or with the catalog, for now, while the page is not built. */
+const answersOf = (name: string) => TARGETS.map((target, i) =>
+  addressesOf(name).includes(target) ? [OLD[i] === '/bts-coffee' ? 302 : 301, target] as const : [302, '/products/'] as const);
 const BUILDS = [
   // What else the public build has changes with what the owner confirms.
   { name: 'site', title: 'the public build', pages: ['/', '/contact/', '/products/', '/wholesale/'] },
@@ -110,12 +111,12 @@ for (const { name, title, pages } of BUILDS) {
 
     test('each old address answers with its code and target, with and without a closing slash', async ({ page }, { project }) => {
       test.skip(project.name !== 'desktop', 'no window matters here');
-      const targets = targetsOf(name);
+      const answers = answersOf(name);
       for (const [i, old] of OLD.entries()) for (const address of [old, `${old}/`, `${old}?from=search`, `${old}/?from=search`]) {
         const response = await page.request.get(at(address), { maxRedirects: 0 });
-        expect([response.status(), response.headers().location], address).toEqual([old === '/bts-coffee' ? 302 : 301, targets[i]]);
+        expect([response.status(), response.headers().location], address).toEqual(answers[i]);
       }
-      for (const target of new Set(targets)) expect((await page.request.get(at(target))).status(), target).toBe(200);
+      for (const target of new Set(answers.map(([, target]) => target))) expect((await page.request.get(at(target))).status(), target).toBe(200);
     });
 
     test('an address that does not exist gets the Not found page with status 404', async ({ page }) => {
