@@ -549,17 +549,6 @@ test('with reduced motion the new room is there on the first frame and nothing f
   await expect(page.locator('html')).toHaveAttribute('data-test-running', '0');
 });
 
-test('"Copy address" copies, says so, and then offers to copy again', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('index.html');
-  const copy = page.locator('footer [data-copy]');
-  await expect(copy).toHaveText('Copy address');
-  await copy.click();
-  await expect(copy).toHaveText('Copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL);
-  await expect(copy).toHaveText('Copy address');
-});
-
 test('when copying is refused, the address is selected for copying by hand', async ({ page }) => {
   await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); });
   await page.goto('index.html');

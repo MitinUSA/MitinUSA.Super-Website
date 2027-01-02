@@ -3,7 +3,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { heroSeries, type Product, type Series } from '../../src/lib/catalog.ts';
 import { LONGEST, PASTE_HERE } from '../../src/lib/inquiry-mail.ts';
-import { orderedRecords, sideways } from './pages.ts';
+import { OWN_CLIPBOARD, allowCopying, clipboard } from './browser.ts';
+import { orderedRecords, scrollThrough, sideways } from './pages.ts';
+
+test.use(OWN_CLIPBOARD);
 
 const WHOLESALE = 'wholesale/index.html', CONTACT = 'contact/index.html';
 const KEY = 'mitin.inquiry.v1';
@@ -30,8 +33,6 @@ const nothing = (page: Page) => list(page).getByText('Nothing collected yet.', {
 const count = (page: Page) => page.locator('header [data-inquiry-count]');
 const drawer = (page: Page) => page.getByRole('dialog', { name: 'Inquiry list' });
 const openDrawer = (page: Page) => page.locator('header [data-open-list]').click();
-const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText().then(text => text.replaceAll('\r\n', '\n')));
-const allowCopying = (page: Page) => page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 
 /** What the email app is handed. */
 async function mail(page: Page) {
@@ -316,6 +317,8 @@ test('a long message with a short list is called a list', async ({ page }) => {
   await allowCopying(page);
   await open(page, WHOLESALE, TWO);
   await field(page, 'Message').fill('x'.repeat(LONGEST));
+  // Firefox would follow the link to an email service on the web.
+  await watchEmailApp(page);
   await openLink(page).click();
   await expect(status(page)).toHaveText(LONG_LIST);
   expect(await clipboard(page)).toBe(`${LIST}\n\n${'x'.repeat(LONGEST)}`);
@@ -360,6 +363,8 @@ test('nothing leaves the page when a button is pressed, and nothing typed is kep
   await allowCopying(page);
   for (const address of [WHOLESALE, CONTACT]) {
     await open(page, address, TWO);
+    // Every picture further down has come before the watch begins. WebKit fetches them only when they are near.
+    await scrollThrough(page);
     await page.waitForLoadState('networkidle');
     await watchEmailApp(page);
     const requests: string[] = [];
