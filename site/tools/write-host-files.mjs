@@ -23,13 +23,18 @@ function orStop(make) {
   try { return make(); } catch (error) { return stop(error.message); }
 }
 if (!process.argv[2]) stop('Usage: node tools/write-host-files.mjs <folder> [--remove | --trial]');
+// A mistyped --trial would else give the trial build the files of the public one.
+const [flag, ...more] = process.argv.slice(3);
+if (more.length || ![undefined, '--remove', '--trial'].includes(flag)) {
+  stop(`Nothing was written: "${[flag, ...more].join(' ')}" is not known. Usage: node tools/write-host-files.mjs <folder> [--remove | --trial]`);
+}
 const root = path.resolve(process.argv[2]);
 if (!existsSync(root)) stop(`${root}: no such folder. Build the site first.`);
-if (process.argv[3] === '--remove') {
+if (flag === '--remove') {
   for (const name of NAMES) await rm(path.join(root, name), { force: true });
   stop(`${root}: the build did not pass the public check, so its files for a web host are removed. Do not upload it.`);
 }
-const trial = process.argv[3] === '--trial';
+const trial = flag === '--trial';
 const site = orStop(() => siteAddress(process.env.SITE_URL));
 
 const files = (await readdir(root, { recursive: true })).map(file => file.split(path.sep).join('/')).filter(file => file.endsWith('.html')).sort();

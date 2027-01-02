@@ -157,6 +157,19 @@ test('with --trial every search engine is shut out and a file says not to upload
   } finally { remove(root); }
 });
 
+test('a flag the tool does not know, or one too many, stops it before it writes or removes anything', () => {
+  const root = folder({ 'index.html': 'x', 'robots.txt': 'as it was' });
+  try {
+    for (const flags of [['--trail'], ['trial'], ['--Trial'], ['--remove-all'], ['--trial', '--remove'], ['']]) {
+      const { status, errors } = write(root, SITE, ...flags);
+      assert.equal(status, 1, flags.join(' '));
+      assert.match(errors, /^Nothing was written: .* \[--remove \| --trial\]$/, flags.join(' '));
+      assert.deepEqual(readdirSync(root).sort(), ['index.html', 'robots.txt'], flags.join(' '));
+      assert.equal(readFileSync(path.join(root, 'robots.txt'), 'utf8'), 'as it was');
+    }
+  } finally { remove(root); }
+});
+
 test('the tool says what is wrong: no folder, no pages, or a site address it cannot use', () => {
   assert.match(write('/no/such/folder').errors, /no such folder/);
   const root = folder({ 'a.txt': 'x' });
