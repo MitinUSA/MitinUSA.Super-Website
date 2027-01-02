@@ -160,7 +160,8 @@
 @media (max-width: 359px) {
   /* The longest name is 25px wider than its column here, and stays whole. In wider letters it breaks there. */
   .buyers .name > :first-child { max-width: calc(100% + 26px); }
-  /* It may reach a little into the room before the button, and takes two lines where wider letters need more. */
+  /* It may reach a little into the room before the button, and takes two lines where wider letters need more.
+     No test holds this rule: without it the words can still be read, so nothing counts as lost. */
   .buyers .to-confirm { max-width: calc(100% + 10px); white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {

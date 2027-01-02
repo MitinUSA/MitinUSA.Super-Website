@@ -39,6 +39,21 @@ for (const { width, height, series } of WINDOWS) {
   }
 }
 
+// The address in the note is one long word, which is wider than the narrowest window once its letters are wider.
+test('wider spacing takes nothing from the two filled forms at 320 px once their text is copied', async ({ page }) => {
+  await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.resolve(); });
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const address of ['wholesale/index.html', 'contact/index.html']) {
+    await openStill(page, { name: address, address });
+    await page.getByLabel('Your name').fill('A name that is rather long for its field, as some are');
+    await page.getByLabel('Business name').fill('A business');
+    await page.getByLabel('Message', { exact: true }).fill('A line of the message.');
+    await page.getByRole('button', { name: 'Copy the text' }).click();
+    await expect(page.locator('[data-said]')).toHaveText(/^Copied/);
+    await expectNoLoss(page, {}, address);
+  }
+});
+
 // The showcase of the trial build has a name that is a little wider than its column here, and no page of the preview has.
 test('in the showcase a name a little wider than its column moves the facts beside it, and wider spacing takes nothing', async ({ page }) => {
   const site = await serve(fileURLToPath(new URL('../../dist/fixture', import.meta.url)));
