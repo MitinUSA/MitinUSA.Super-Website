@@ -30,3 +30,6 @@ The list is [[Refinement pass 1 - list]], the results are in [[Refinement pass 1
 - The builder repaired all four, each as a version of its own. A second reviewer looked at these fixes only and approved them; it left two small points about an old helper tool, which are on the list for the second pass (decision 62).
 - The full test run on the fixed version passed: 271 tests of the rules and tools, 29 on trial builds, 2,305 in a browser, none failed, 26.6 minutes. Every record is still on hold (166 of 166). The draft privacy text is the one record whose wording changed.
 - The notes were brought in step: the results, the list (with a new part "For the second pass"), the two review notes (each now says what has been repaired since), the deliverables table, the dashboard, and three new questions for the owner (Q-A15, Q-G3, Q-G4).
+- The work was saved to GitHub once the checks before a save had printed nothing: 21 saved versions, none with a held file, a private address or a key.
+- The private page "MITIN site preview 3" was updated under its same link: 44 of its 502 files replaced, 8 old ones taken away. Compared with the local copy before and with the packed copy after, file by file (decision 63).
+- Fresh backups went to the owner with the hand-over.

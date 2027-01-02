@@ -1,7 +1,7 @@
 ---
 type: result
 status: tested
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Preview 3 results
@@ -88,4 +88,14 @@ The limits listed for previews 1 and 2 still hold. Every decision the director t
 The pages of preview 3 are unchanged for the owner, with one exception: on ten combinations of series page and window size the series name used to jump while the page loaded, and no longer does. The loaded pages are identical, pixel for pixel. The private page "MITIN site preview 3" was updated with this on 2027-01-01, under the same link: 38 of its 502 files changed.
 
 The tests have grown since: 257 tests of the rules and tools, 27 on trial builds, 1,958 in a browser, and the whole run takes about 25 minutes. What was done and why: [[Rehearsal of the first confirmation]].
+
+**Updated again on 2027-01-02,** under the same link, with two pieces of work: the repair for visitors who widen letter spacing ([[Text spacing - results]]) and the first refinement pass ([[Refinement pass 1 - results]]). What the owner can see of it:
+
+- On a category page or a series page, "Products" is underlined in the top bar and in the phone menu.
+- The draft privacy text has a changed paragraph about what the browser keeps.
+- Nothing else looks different, unless a visitor widens letter, word and line spacing: then no text is lost any more.
+
+44 of the 502 files were replaced and 8 old files taken away. Before the update the page was compared with the local copy, file by file: nobody else had changed it. After it, the page was compared with the packed copy, file by file: identical. The packed copy was opened at desktop and phone size and ten pages were looked at: no error, no sideways scrolling.
+
+The tests at this point: 271 tests of the rules and tools, 29 on trial builds, 2,305 in a browser, none failed; the whole run takes about 27 minutes.
 
