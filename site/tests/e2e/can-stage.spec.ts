@@ -198,7 +198,7 @@ test('a design without a cut-out shows its part of the lineup photo, and the 3D 
   await expect(canvas(partial)).toBeHidden();
   await expect(still(partial)).toBeVisible();
   expect(await src(partial)).toContain('pochacco');
-  await expect(still(partial)).toHaveAttribute('alt', 'High Up sparkling water can, Pochacco, design 3, from the lineup photo');
+  await expect(still(partial)).toHaveAttribute('alt', 'High Up sparkling water can, Pochacco, design 3, shown together with the others');
   await expect(turn(partial, 'left')).toBeDisabled();
   await expect(turn(partial, 'right')).toBeDisabled();
   // One can wide, not the whole lineup.

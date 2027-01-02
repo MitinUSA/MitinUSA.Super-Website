@@ -27,7 +27,7 @@ const designsOf = (series: Series) => designNumbers(series, mode()).map(design =
 
   // A lineup photo's own alt names the series only.
   const alt = view === 'cutout' ? picture.alt
-    : `${series.brand} sparkling water can, ${series.name}, design ${design}, from the lineup photo`;
+    : `${series.brand} sparkling water can, ${series.name}, design ${design}, shown together with the others`;
 
   const address = pictureUrl(picture.file);
   const shared = {

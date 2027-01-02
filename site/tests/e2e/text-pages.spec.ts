@@ -64,6 +64,16 @@ test('a shared link to any page shows its title, its description and the name of
   }
 });
 
+test('no description of a picture speaks of a lineup photo, a word of the workshop', ({}, { project }) => {
+  test.skip(project.name !== 'desktop', 'the files are the same for every window');
+  const preview = fileURLToPath(new URL('../../dist/preview/', import.meta.url));
+  for (const file of readdirSync(preview, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html'))) {
+    // Also those a page hands its scripts.
+    const spoken = [...readFileSync(preview + file, 'utf8').matchAll(/(?:\b(?:alt|aria-label)=|"alt":)"([^"]*)"/g)].map(([, words]) => words!);
+    expect(spoken.filter(words => /lineup/i.test(words)), file).toEqual([]);
+  }
+});
+
 test('on no page do two links that lead to different places have the same name', async ({ page }, { project }) => {
   test.skip(project.name !== 'desktop', 'the links are the same in every window');
   let links = 0;

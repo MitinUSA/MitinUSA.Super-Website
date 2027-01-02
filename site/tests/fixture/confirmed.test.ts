@@ -469,9 +469,9 @@ test('pages and labels name the brand that is on record', () => {
       assert.deepEqual(read(file, out).match(/.{0,60}High Up.{0,40}/g) ?? [], [], file);
     }
     const page = (id: string) => read(`products/sparkling-water/${id}/index.html`, out);
-    assert.match(page('transformers'), /alt="Moon Water sparkling water cans, Transformers, the lineup photo"/);
+    assert.match(page('transformers'), /alt="Moon Water sparkling water cans, Transformers, shown together"/);
     assert.match(page('transformers'), /alt="Shipping carton of Moon Water sparkling water, Transformers"/);
-    assert.match(page('bunny-konbini'), /Moon Water sparkling water can, Bunny Konbini, design 1, from the lineup photo/);
+    assert.match(page('bunny-konbini'), /Moon Water sparkling water can, Bunny Konbini, design 1, shown together with the others/);
     assert.match(page('hangyodon'), /aria-label="Moon Water sparkling water cans, Hangyodon, every design side by side"/);
     assert.match(page('hangyodon'), /<title>Hangyodon, Moon Water sparkling water \| MITIN<\/title>/);
     const [collection] = pieces(read('index.html', out), /<section id="collection"/g, '</section>');
