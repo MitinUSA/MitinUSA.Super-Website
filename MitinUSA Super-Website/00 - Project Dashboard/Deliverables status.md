@@ -19,7 +19,7 @@ The brief lists 22 things the project must hand over (section 23). This page say
 | 7 | Product asset inventory | Done for what was found online and in the old repositories | [[Asset Overview]], `Asset inventory.csv` (kept off GitHub) |
 | 8 | Obsidian vault | In use as plain files. The Obsidian app itself has not been opened yet (needs the laptop) | This folder; [[README]] |
 | 9 | Plugin and skill research | Done | [[Claude Code Plugins and Skills (research)]] |
-| 10 | Free tool installation inventory | Kept up to date. Nothing was installed on the owner's computer | [[Install inventory]] |
+| 10 | Free tool installation inventory | Kept up to date. Nothing was installed on the owner's computer. Two browsers for testing were installed on the cloud machine on 2027-01-02, with the owner's yes | [[Install inventory]] |
 | 11 | Custom project skills | 12 of 15 written and tested. Three wait for the motion and Blender work | `.claude/skills/`; [[Custom MITIN skills plan]] |
 | 12 | MCP configuration documentation | A proposal only. Nothing is configured | [[MCP configuration (proposal)]] |
 | 13 | Responsive test results | Six window sizes, by automatic tests. No real phone or tablet | [[Preview 3 results]] |

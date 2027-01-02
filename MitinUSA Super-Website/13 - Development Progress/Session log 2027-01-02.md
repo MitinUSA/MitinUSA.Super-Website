@@ -33,3 +33,11 @@ The list is [[Refinement pass 1 - list]], the results are in [[Refinement pass 1
 - The work was saved to GitHub once the checks before a save had printed nothing: 21 saved versions, none with a held file, a private address or a key.
 - The private page "MITIN site preview 3" was updated under its same link: 44 of its 502 files replaced, 8 old ones taken away. Compared with the local copy before and with the packed copy after, file by file (decision 63).
 - Fresh backups went to the owner with the hand-over.
+
+## Two more browsers for testing
+
+- The owner allowed it: "Install test browsers" (decision D-030 in the decision log).
+- Firefox 155.0 and WebKit 26.6 were installed on the cloud machine, in a folder of their own, with the 93 free Ubuntu packages they need. Cost: $0.00. What, from where and under which license: [[Install inventory]].
+- First try: Home opened in all three browsers at desktop and phone size with no error and no sideways scrolling. Firefox showed the still picture of the can, because it has no 3D graphics on this machine.
+- A pilot of six of the project's own tests passed in each new browser.
+
