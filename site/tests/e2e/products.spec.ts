@@ -167,6 +167,8 @@ test('the swatch of a row in the buyer list is the wall of its record', async ({
 });
 
 test('nothing waits for the scroll to appear', async ({ page }) => {
+  // A browser with a screen has a pointer, and where it rests a card lifts its cans. Here it is off every card.
+  await page.mouse.move(0, 0);
   await open(page);
   await expect(page.locator('[data-rise], [data-waiting]')).toHaveCount(0);
   expect(await page.locator('main *').evaluateAll(all => all.filter(el => {
