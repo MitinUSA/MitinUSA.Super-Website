@@ -70,7 +70,10 @@ for (const { name, title, pages } of BUILDS) {
       for (const one of pages) expect(built).toContain(one);
       for (const address of built) {
         const response = await page.goto(at(address));
-        expect(response!.status(), address).toBe(200);
+        // The page is there. A pointer that rests on a link makes the site fetch that page ahead, and the browser then only
+        // asks whether its copy is still right: 304 says yes. The others report that as 200, Firefox as it is. The server
+        // never says it of the Not found page.
+        expect([200, 304], address).toContain(response!.status());
         expect(await response!.headerValue('content-security-policy'), address).toContain("script-src 'self' 'sha256-");
         expect(await response!.headerValue('cross-origin-opener-policy'), address).toBe('same-origin');
         await scrollThrough(page);
