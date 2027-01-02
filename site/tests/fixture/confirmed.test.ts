@@ -12,6 +12,7 @@ import type { Brand, Product, Series } from '../../src/lib/catalog.ts';
 import { WALLS } from '../../src/lib/palette.ts';
 import { shownBrands } from '../../src/lib/site-pages.ts';
 import type { Text } from '../../src/lib/texts.ts';
+import { DO_NOT_UPLOAD, SHUT_OUT } from '../../tools/host-files.mjs';
 import { serve } from '../../tools/local-server.mjs';
 import { SOFTWARE_WEBGL } from '../../tools/software-webgl.mjs';
 
@@ -396,7 +397,17 @@ test('with SITE_URL every page but Not found names its own address, and the site
 test('without SITE_URL no address is assumed anywhere', () => {
   for (const file of pagesOf(built)) assert.deepEqual(told(read(file)).canonical, [], file);
   assert.ok(!readdirSync(built).includes('sitemap.xml'));
-  assert.doesNotMatch(read('robots.txt'), /Sitemap/);
+});
+
+// What the public build's robots.txt says is held in tests/e2e/host.spec.ts, on the real one.
+test('the trial build cannot be taken for the public one: no search engine is let in, and a file says not to upload it', () => {
+  assert.equal(read('robots.txt'), SHUT_OUT);
+  assert.equal(read(DO_NOT_UPLOAD.name), DO_NOT_UPLOAD.text);
+  // Its pages are those of the public site, for the other tests read them so.
+  for (const file of pagesOf(built)) assert.doesNotMatch(read(file), /noindex|DO-NOT-UPLOAD/, file);
+  const { status, output } = tool(['tools/check-public.mjs', built]);
+  assert.equal(status, 1);
+  assert.match(output, /^DO-NOT-UPLOAD\.txt: this folder is a trial build/);
 });
 
 test('a build stops when SITE_URL is not an https address, and says so', () => {
@@ -615,11 +626,18 @@ test('nothing in it waits for the owner, no link in it or in the small trial bui
   for (const file of readdirSync(built, { recursive: true, encoding: 'utf8' }).filter(file => /\.(html|js|css)$/.test(file))) {
     assert.doesNotMatch(read(file), /to confirm/, file);
   }
-  for (const one of [{ built, records }, small]) {
-    const right = tool(['tools/check-public.mjs', one.built, one.records]);
-    assert.equal(right.status, 0, right.output);
-  }
-  const wrong = tool(['tools/check-public.mjs', built, small.records]);
+  // The gate refuses the trial build for the file that says what it is, so it is asked about a copy without that file.
+  const copy = mkdtempSync(path.join(tmpdir(), 'mitin-trial-'));
+  let wrong: ReturnType<typeof tool>;
+  try {
+    cpSync(built, copy, { recursive: true });
+    rmSync(path.join(copy, DO_NOT_UPLOAD.name));
+    for (const one of [{ built: copy, records }, small]) {
+      const right = tool(['tools/check-public.mjs', one.built, one.records]);
+      assert.equal(right.status, 0, right.output);
+    }
+    wrong = tool(['tools/check-public.mjs', copy, small.records]);
+  } finally { rmSync(copy, { recursive: true, force: true }); }
   assert.equal(wrong.status, 1);
   assert.match(wrong.output, /index\.html: names "Bunny Konbini", which is on hold/);
   assert.match(wrong.output, /assets\/bunny-konbini-1\.\S+: made from cans\/bunny-konbini-1\.webp, which is on hold/);

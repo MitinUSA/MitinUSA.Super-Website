@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { ADDRESS } from '../../src/lib/site-pages.ts';
-import { headersText, redirectLines, robotsTxt, siteAddress, sitemapXml } from '../../tools/host-files.mjs';
+import { DO_NOT_UPLOAD, headersText, redirectLines, robotsTxt, siteAddress, sitemapXml, SHUT_OUT } from '../../tools/host-files.mjs';
 import { folder, remove, run } from './folders.ts';
 
 const SITE = 'https://www.example.com';
@@ -89,10 +89,10 @@ test('SITE_URL is cut to the site itself, and anything but an https address is r
 });
 
 const sha = (script: string) => createHash('sha256').update(script).digest('base64');
-const write = (root: string, site?: string) => {
+const write = (root: string, site?: string, ...flags: string[]) => {
   const before = process.env.SITE_URL;
   process.env.SITE_URL = site ?? '';
-  try { return run('write-host-files.mjs', root); } finally { if (before === undefined) delete process.env.SITE_URL; else process.env.SITE_URL = before; }
+  try { return run('write-host-files.mjs', root, ...flags); } finally { if (before === undefined) delete process.env.SITE_URL; else process.env.SITE_URL = before; }
 };
 
 test('the tool reads the built pages: what is built, and the scripts in them that run, each once', () => {
@@ -140,6 +140,19 @@ test('with --remove the files for a host are taken out again, the pages stay, an
     assert.equal(status, 1);
     assert.match(errors, /did not pass.*Do not upload/);
     assert.deepEqual(readdirSync(root).sort(), ['assets', 'index.html']);
+  } finally { remove(root); }
+});
+
+test('with --trial every search engine is shut out and a file says not to upload the folder; the rest is as in the public build', () => {
+  const root = folder({ 'index.html': 'x' });
+  try {
+    assert.equal(write(root, SITE, '--trial').status, 0);
+    const read = (name: string) => readFileSync(path.join(root, name), 'utf8');
+    assert.equal(read('robots.txt'), 'User-agent: *\nDisallow: /\n');
+    assert.equal(SHUT_OUT, read('robots.txt'));
+    assert.equal(read('DO-NOT-UPLOAD.txt'), DO_NOT_UPLOAD.text);
+    assert.match(DO_NOT_UPLOAD.text, /^This folder is a trial build [^.]*\. Never put it on a web host: [^.]*\.\n$/);
+    assert.deepEqual([read('_headers'), read('_redirects')], [headersText([]), `${redirectLines(['/']).join('\n')}\n`]);
   } finally { remove(root); }
 });
 

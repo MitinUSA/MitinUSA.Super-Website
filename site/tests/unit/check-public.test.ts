@@ -165,6 +165,11 @@ for (const { name, body, says } of dead) {
   });
 }
 
+test('a folder that says it is a trial build is refused, and nothing else is said about it', () => {
+  const { status, errors } = check({ 'DO-NOT-UPLOAD.txt': 'x', 'a/index.html': '<p>to confirm</p>' });
+  assert.deepEqual({ status, errors }, { status: 1, errors: 'DO-NOT-UPLOAD.txt: this folder is a trial build and must never be put on a web host. The public build is made by "npm run build"' });
+});
+
 test('the heading of a held text and a confirmed text are let through', () => {
   const { status, errors } = check({
     'a/index.html': '<h2>Questions</h2><h2>What we do</h2><p>It is based up there.</p>',

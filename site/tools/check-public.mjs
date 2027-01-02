@@ -5,6 +5,7 @@
 // through: in the tags of a confirmed series' family on the High Up page ("withoutFamilies" below), and as the
 // first of two lines that together are a name of a record ("joinedNames" below). Each says what it cannot see. Both
 // work on the raw page, so they also apply where those tags stand in a comment, an inline script or an attribute value.
+// A trial build, which says so itself with a file at its top (host-files.mjs), is refused at once.
 // Runs at the end of "npm run build".
 // Usage: node tools/check-public.mjs [folder] [records folder]   (default: dist/site, src/content)
 import { existsSync } from 'node:fs';
@@ -14,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { groupId } from '../src/lib/catalog.ts';
 import { ADDRESS } from '../src/lib/site-pages.ts';
+import { DO_NOT_UPLOAD } from './host-files.mjs';
 import { addressesIn, baseOf, elements } from './page-links.mjs';
 import { contentFolder, readRecords } from './records.mjs';
 
@@ -33,6 +35,8 @@ const finish = () => {
 };
 
 if (!existsSync(root)) problem(root, 'no such folder. Run "npm run build" first.');
+else if (existsSync(path.join(root, DO_NOT_UPLOAD.name))) problem(DO_NOT_UPLOAD.name, 'this folder is a trial build and must never be put on a web host. The public build is made by "npm run build"');
+finish();
 const records = [];
 for (const kind of ['series', 'products', 'brands']) records.push(...(await readRecords(kind, text => problems.push(text), content)).values());
 const texts = [...(await readRecords('texts', text => problems.push(text), content)).values()];

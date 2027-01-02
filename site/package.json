@@ -10,7 +10,7 @@
     "dev": "node tools/run-astro.mjs dev",
     "build": "node tools/check-content.mjs && node tools/check-rooms.mjs && node tools/run-astro.mjs build && node tools/write-host-files.mjs dist/site && (node tools/check-public.mjs || node tools/write-host-files.mjs dist/site --remove)",
     "build:preview": "node tools/check-content.mjs && node tools/check-rooms.mjs && node tools/run-astro.mjs --portable build",
-    "build:fixture": "node tools/make-fixture.mjs && node tools/run-astro.mjs --fixture tools/check-content.mjs && node tools/run-astro.mjs --fixture tools/check-rooms.mjs && node tools/run-astro.mjs --fixture build && node tools/write-host-files.mjs dist/fixture",
+    "build:fixture": "node tools/make-fixture.mjs && node tools/run-astro.mjs --fixture tools/check-content.mjs && node tools/run-astro.mjs --fixture tools/check-rooms.mjs && node tools/run-astro.mjs --fixture build && node tools/write-host-files.mjs dist/fixture --trial",
     "check": "node tools/run-astro.mjs check",
     "check:preview": "node tools/check-preview.mjs",
     "check:public": "node tools/check-public.mjs",

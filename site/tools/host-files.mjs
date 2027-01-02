@@ -79,6 +79,16 @@ export function robotsTxt(site) {
   return `User-agent: *\nAllow: /\n${site ? `\nSitemap: ${new URL('/sitemap.xml', site).href}\n` : ''}`;
 }
 
+/** robots.txt of the trial build: every search engine shut out. */
+export const SHUT_OUT = 'User-agent: *\nDisallow: /\n';
+
+/** What lies at the top of the trial build, for whoever might take it for the public one. check-public.mjs refuses a folder with it. */
+export const DO_NOT_UPLOAD = {
+  name: 'DO-NOT-UPLOAD.txt',
+  text: 'This folder is a trial build of the MITIN website, in which some products and pictures are marked as confirmed for tests only. '
+    + 'Never put it on a web host: the public build is another folder, dist/site, and "npm run build" makes it.\n',
+};
+
 /** The site's own address from SITE_URL: "https://" and the host, without a path. Nothing when it is not set. */
 export function siteAddress(value) {
   const given = value?.trim();

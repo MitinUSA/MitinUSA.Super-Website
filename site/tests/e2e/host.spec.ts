@@ -5,6 +5,7 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Page } from '@playwright/test';
+import { robotsTxt, siteAddress, SHUT_OUT } from '../../tools/host-files.mjs';
 import { serve } from '../../tools/local-server.mjs';
 import { FIRST_FRAME, scrollThrough } from './pages.ts';
 
@@ -117,6 +118,17 @@ for (const { name, title, pages } of BUILDS) {
         expect([response.status(), response.headers().location], address).toEqual(answers[i]);
       }
       for (const target of new Set(answers.map(([, target]) => target))) expect((await page.request.get(at(target))).status(), target).toBe(200);
+    });
+
+    test(name === 'site' ? 'robots.txt lets every search engine in' : 'robots.txt shuts every search engine out', async ({ page }, { project }) => {
+      test.skip(project.name !== 'desktop', 'no window matters here');
+      const site = siteAddress(process.env.SITE_URL);   // the builds were made with the same
+      const response = await page.request.get(at('/robots.txt'));
+      expect([response.status(), await response.text()]).toEqual([200, name === 'site' ? robotsTxt(site) : SHUT_OUT]);
+      if (name === 'site') {
+        if (!site) expect(await response.text()).not.toContain('Sitemap');
+        expect((await page.request.get(at('/DO-NOT-UPLOAD.txt'))).status()).toBe(404);
+      }
     });
 
     test('an address that does not exist gets the Not found page with status 404', async ({ page }) => {

@@ -3,12 +3,14 @@
 // portable preview: its viewer refuses names that start with "_".
 // --remove takes them out again and ends with an error: a build that fails the public check must not look ready
 // to upload.
-// Usage: node tools/write-host-files.mjs <folder> [--remove]
+// --trial is for the trial build, which marks records as confirmed for tests only: its robots.txt shuts every search
+// engine out, and DO-NOT-UPLOAD.txt says what the folder is.
+// Usage: node tools/write-host-files.mjs <folder> [--remove | --trial]
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { headersText, redirectLines, robotsTxt, siteAddress, sitemapXml } from './host-files.mjs';
+import { DO_NOT_UPLOAD, headersText, redirectLines, robotsTxt, SHUT_OUT, siteAddress, sitemapXml } from './host-files.mjs';
 
 const NAMES = ['_redirects', '_headers', 'robots.txt', 'sitemap.xml'];
 
@@ -20,13 +22,14 @@ function stop(text) {
 function orStop(make) {
   try { return make(); } catch (error) { return stop(error.message); }
 }
-if (!process.argv[2]) stop('Usage: node tools/write-host-files.mjs <folder> [--remove]');
+if (!process.argv[2]) stop('Usage: node tools/write-host-files.mjs <folder> [--remove | --trial]');
 const root = path.resolve(process.argv[2]);
 if (!existsSync(root)) stop(`${root}: no such folder. Build the site first.`);
 if (process.argv[3] === '--remove') {
   for (const name of NAMES) await rm(path.join(root, name), { force: true });
   stop(`${root}: the build did not pass the public check, so its files for a web host are removed. Do not upload it.`);
 }
+const trial = process.argv[3] === '--trial';
 const site = orStop(() => siteAddress(process.env.SITE_URL));
 
 const files = (await readdir(root, { recursive: true })).map(file => file.split(path.sep).join('/')).filter(file => file.endsWith('.html')).sort();
@@ -54,8 +57,9 @@ for (const file of files) {
 const made = {
   _redirects: `${redirectLines(addresses).join('\n')}\n`,
   _headers: orStop(() => headersText([...hashes])),
-  'robots.txt': robotsTxt(site),
+  'robots.txt': trial ? SHUT_OUT : robotsTxt(site),
   'sitemap.xml': sitemapXml(site, addresses),
+  ...(trial && { [DO_NOT_UPLOAD.name]: DO_NOT_UPLOAD.text }),
 };
 for (const [name, text] of Object.entries(made)) {
   if (text === undefined) await rm(path.join(root, name), { force: true });
