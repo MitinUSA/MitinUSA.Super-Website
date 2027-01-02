@@ -77,7 +77,7 @@ Full list with reasons: [[Open questions for the owner]].
 - **Build:** [[Stack decision (proposal)]] · [[Site map (draft)]]
 - **People and progress:** [[Agent roster]] · [[Session log 2027-01-01]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
 - **Decisions:** [[Decision log]] · [[Open questions for the owner]] · [[Answered questions]] · [[Round 1 concept links]]
-- **Quality and launch:** [[Preview 3 results]] · [[Rehearsal of the first confirmation]] · [[Text spacing - results]] · [[Security review 2027-01-01]] · [[SEO review 2027-01-01]] · [[Refinement pass 1 - list]] · [[Stage 2 - decisions and open items]] · [[Preview 2 results]] · [[Rebuild in Full Color - decisions and open items]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]]
+- **Quality and launch:** [[Preview 3 results]] · [[Rehearsal of the first confirmation]] · [[Text spacing - results]] · [[Security review 2027-01-01]] · [[SEO review 2027-01-01]] · [[Refinement pass 1 - list]] · [[Stage 2 - decisions and open items]] · [[Preview 2 results]] · [[Rebuild in Full Color - decisions and open items]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]] · [[Owner's guide]]
 
 ## Source research
 

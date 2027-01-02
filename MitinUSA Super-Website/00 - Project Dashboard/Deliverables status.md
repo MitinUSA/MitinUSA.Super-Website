@@ -1,7 +1,7 @@
 ---
 type: status
 status: current
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Deliverables status
@@ -29,7 +29,7 @@ The brief lists 22 things the project must hand over (section 23). This page say
 | 17 | Security review | Written on 2027-01-01: no secret, private address or held file in the repository or its history; 11 findings, two repaired the same day. Security headers are built and tested, and checks run before every save to GitHub. Nothing was checked on a real host | [[Security review 2027-01-01]]; [[Refinement pass 1 - list]]; skill `mitin-security-review` |
 | 18 | Screenshots of every important page | Made by a tool whenever needed. Not stored on GitHub | `site/tools/screens.mjs` |
 | 19 | Windows setup instructions | Written. Never tried on a Windows computer | `site/README.md`, "Setting up a computer" |
-| 20 | Maintenance instructions | Partly: how to add, change and confirm a product or a text is written. A guide in plain words for the owner is not written yet | `site/README.md`, "The content" |
+| 20 | Maintenance instructions | Written in two parts: a guide in plain words for the owner (first version; the part about the web host follows when one is chosen), and the technical manual for whoever builds the site | [[Owner's guide]]; `site/README.md`, "The content" |
 | 21 | Deployment instructions | Partly: what a web host needs is written. No host is chosen, no account exists, nothing is deployed | `site/README.md`, "For the web host"; [[Hosting and forms (proposal)]]; [[Approvals needed before launch]] |
 | 22 | Outstanding questions and approvals | Kept up to date | [[Open questions for the owner]] (kept off GitHub); [[Approvals needed before launch]] |
 
