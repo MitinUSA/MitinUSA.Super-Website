@@ -120,7 +120,7 @@ The text of the email is made in `src/lib/inquiry-mail.ts`. Some email apps cut 
 
 `npm run build:preview`, then `npm run check:preview`. The start page is `dist/preview/index.html`. A browser needs a web server for it; run `node tools/serve-preview.mjs dist/preview 8870 /preview/` and open `http://localhost:8870/preview/index.html`.
 
-`python3 tools/pack_preview_for_viewer.py site/dist/preview <target folder> <manifest folder>`, run in the top folder of the repository, makes a smaller copy for the private page viewer, which takes at most 512 files. It leaves out picture sizes that are close to another one until the copy fits, and counts the files itself.
+`python3 tools/pack_preview_for_viewer.py site/dist/preview <target folder> <manifest folder>`, run in the top folder of the repository, makes a smaller copy for the private page viewer, which takes at most 512 files. It leaves out picture sizes that are close to another one until the copy fits, and counts the files itself. It empties the target folder first, so it refuses one that is not empty, unless an earlier run made it: those hold a file `.made-by-a-mitin-tool`, which the viewer does not get.
 
 ## For the web host
 

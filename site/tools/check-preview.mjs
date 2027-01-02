@@ -13,6 +13,9 @@ const FAIRE = 'https://mitin.faire.com';
 // A stand-in for the viewer's unknown folder. An address that climbs out of it is a fault.
 const TOP = 'http://preview.invalid/some/folder/';
 
+// The mark tools/pack_preview_for_viewer.py leaves at the top of the copy it makes. The viewer never gets it.
+const MARK = '.made-by-a-mitin-tool';
+
 const files = new Set();
 const problems = [];
 const problem = (file, text) => problems.push(`${file}: ${text}`);
@@ -21,6 +24,7 @@ const problem = (file, text) => problems.push(`${file}: ${text}`);
 async function walk(folder) {
   for (const entry of await readdir(path.join(root, folder), { withFileTypes: true })) {
     const name = path.posix.join(folder, entry.name);
+    if (name === MARK) continue;
     if (/^[_.]/.test(entry.name)) problem(name, `name starts with "${entry.name[0]}"`);
     if (entry.isSymbolicLink()) problem(name, 'is a symlink');
     else if (entry.isDirectory()) await walk(name);

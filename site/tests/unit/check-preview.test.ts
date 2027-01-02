@@ -28,6 +28,12 @@ test('a clean folder passes, and every file is counted', () => {
   assert.deepEqual(check(CLEAN), { status: 0, out: 'preview ok: 6 files', errors: '' });
 });
 
+test('the mark the packing tool leaves at the top of its copy is let through and not counted, and nowhere else', () => {
+  const mark = '.made-by-a-mitin-tool';
+  assert.deepEqual(check({ ...CLEAN, [mark]: '' }), { status: 0, out: 'preview ok: 6 files', errors: '' });
+  assert.equal(check({ ...CLEAN, [`assets/${mark}`]: '' }).errors, `assets/${mark}: name starts with "."`);
+});
+
 const add = (body: string): Files => ({ 'index.html': page(body) });
 const css = (text: string): Files => ({ 'assets/site.css': text });
 const faults: { name: string; files: Files; says: string }[] = [
