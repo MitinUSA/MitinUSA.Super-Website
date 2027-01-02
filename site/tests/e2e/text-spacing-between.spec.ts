@@ -1,7 +1,11 @@
 // The same as text-spacing.spec.ts in windows between the six of the other tests: where a row of controls or a long
 // word just fitted, and wider spacing once took it out of the window. Each window has one test, in one project.
-import { test } from '@playwright/test';
-import { PAGES, SERIES_PAGES } from './pages.ts';
+import { fileURLToPath } from 'node:url';
+import { test, expect } from '@playwright/test';
+import type { Series } from '../../src/lib/catalog.ts';
+import { evenLines, widest } from '../../src/lib/lettering.ts';
+import { serve } from '../../tools/local-server.mjs';
+import { PAGES, SERIES_PAGES, orderedRecords } from './pages.ts';
 import { expectNoLoss, openStill } from './text-spacing.ts';
 
 test.beforeEach(({}, { project }) => test.skip(project.name !== 'desktop', 'it sets its own windows'));
@@ -34,3 +38,30 @@ for (const { width, height, series } of WINDOWS) {
     });
   }
 }
+
+// The showcase of the trial build has a name that is a little wider than its column here, and no page of the preview has.
+test('in the showcase a name a little wider than its column moves the facts beside it, and wider spacing takes nothing', async ({ page }) => {
+  const site = await serve(fileURLToPath(new URL('../../dist/fixture', import.meta.url)));
+  try {
+    for (const width of [960, 970, 980, 1000]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openStill(page, { name: 'Home', address: 'index.html' }, site.url);
+      const show = page.locator('.show');
+      for (const { name } of orderedRecords<Series>('series')) {
+        const lines = evenLines(name);
+        const gap = await show.evaluate((show: HTMLElement, { lines, split }) => {
+          const heading = show.querySelector('h2')!;
+          show.style.setProperty('--split', split);
+          heading.replaceChildren(...lines.map(line => Object.assign(document.createElement('span'), { textContent: line })));
+          const letters = [...heading.children].map(line => line.getBoundingClientRect().right);
+          return show.querySelector('.show-side')!.getBoundingClientRect().left - Math.max(...letters);
+        }, { lines, split: widest(lines).toFixed(2) });
+        expect(gap, `${name} at ${width} px: the room between the name and the facts`).toBeGreaterThanOrEqual(47.9);
+      }
+      await openStill(page, { name: 'Home', address: 'index.html' }, site.url);
+      await expectNoLoss(page, {}, `Home at ${width} px`);
+    }
+  } finally {
+    site.stop();
+  }
+});

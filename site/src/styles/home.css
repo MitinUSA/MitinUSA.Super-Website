@@ -266,7 +266,8 @@
 /* The showcase: a wall of its own, which takes the colors of the chosen can's. */
 .show { --ledge: 150px; --can-h: clamp(300px, 39.5vw, 700px); padding-top: clamp(64px, 7vw, 120px); background: linear-gradient(to top, var(--floor) var(--ledge), transparent 0) var(--room); transition: --room var(--t-repaint) var(--ease-move), --deep var(--t-repaint) var(--ease-move), --soft var(--t-repaint) var(--ease-move), --floor var(--t-repaint) var(--ease-move); }
 .show-top { display: flex; justify-content: space-between; align-items: end; gap: var(--s-7); }
-.show h2 { flex: 1; min-width: 0; font-size: min(14vw, 62vw / var(--split), 240px); line-height: .86; }
+/* A name up to 12 px wider than its place, as some are near 960 px, moves the facts beside it. Wider letters break. */
+.show h2 { flex: 1; max-width: calc(100% - 270px - var(--s-7) + 16px); font-size: min(14vw, 62vw / var(--split), 240px); line-height: .86; }
 .show h2 span { display: block; width: max-content; max-width: calc(100% + .8 * var(--margin)); }
 .show-side { flex: none; width: 270px; }
 .show .facts { margin-top: var(--s-3); }
@@ -306,7 +307,7 @@
 @media (max-width: 959px) {
   .rail .card { width: 44vw; }
   .show-top { display: block; }
-  .show h2 { font-size: min(26vw, 84vw / var(--split), 160px); }
+  .show h2 { max-width: none; font-size: min(26vw, 84vw / var(--split), 160px); }
   .show-side { width: auto; margin-top: var(--s-5); }
   .with-carton { grid-template-columns: minmax(0, 1fr); }
 }
