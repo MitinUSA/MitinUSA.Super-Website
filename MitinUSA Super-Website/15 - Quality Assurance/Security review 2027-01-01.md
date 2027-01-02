@@ -10,6 +10,21 @@ The source of the site, the finished public build, the finished preview, every s
 
 "Public build" and "preview" below mean the two copies made for this review. Paths are in the repository.
 
+## What has been repaired since
+
+Added on 2 January 2027. The findings below are left as they were written. These are repaired, each with a test, in [[Refinement pass 1 - results]]:
+
+| Finding | What was done |
+|---|---|
+| 1, in part | The draft privacy text now says that the browser remembers how far a visitor scrolled, and what ends it. The last check of a public build warns when there is no Privacy page. The text itself still waits for the owner, and whether it is complete by law still needs someone qualified |
+| 2 | The trial build tells search engines to stay out and holds a file named DO-NOT-UPLOAD; the last check of a public build refuses a folder with that file |
+| 4 | The two helper tools refuse every folder they did not make themselves, and a source that is not there |
+| 5 and 6 | Repaired on 1 January: the checklist before a save to GitHub, and the shared ignore list |
+| 8 | The security policy allows only the site's own picture files, and keeps windows of other sites apart |
+| 11 | The local test server refuses addresses that lead outside its folder, by Windows' rules too. Not tried on a Windows computer |
+
+Still open: 3 (only a rule keeps the preview off a public address, until a host is chosen), 7 (weak packages in a building tool, not in what a visitor receives), 9 and 10 (the owner's word is needed).
+
 ## Findings
 
 ### Fix before launch

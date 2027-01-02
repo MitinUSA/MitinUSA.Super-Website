@@ -1,7 +1,7 @@
 ---
 type: plan
 status: current
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Refinement pass 1: the list
@@ -31,9 +31,20 @@ Nothing on this list changes how the site looks unless it says so. Anything that
 | 15 | A series name with two nearly equal long words would break inside a word in the "next series" door | The same review | No name of today; guards the next one |
 | 16 | Two repairs have no test of their own, and one test would pass on an empty page | The same review | Tests that cannot fail protect nothing |
 
-In work since the evening of 2027-01-01: rows 2 to 11 and 13 to 16, as one batch with tests and a full run. Row 12 stays on the list for the second pass, except "Products" marked in the top bar on pages below it, which is in this batch and is the one thing in it a visitor sees.
+**Repaired on 2027-01-02: rows 2 to 11 and 13 to 16,** as one batch, each with a test, with a full test run and an independent review: [[Refinement pass 1 - results]]. Of row 12, "Products" is now marked in the menus on the pages below it, which is the one thing in this pass a visitor sees. The rest of row 12 stays for the second pass.
 
 Already repaired on 2027-01-01, outside the site itself: the shared ignore list now refuses every picture, archive and key file wherever it is saved (Security 6), and the checklist before a save to GitHub now looks at every commit and no longer hides a whole line (Security 5).
+
+## For the second pass
+
+What the first pass and its reviews left over, and what was set aside before. None of it is wrong for a visitor today.
+
+| What | From |
+|---|---|
+| The rest of the small findings of stage 2, listed in [[Stage 2 - decisions and open items]] under "For the refinement passes" and "Housekeeping" | Stage 2 |
+| The helper tool for the three first design concepts can make an incomplete copy without an error when its source is built in an unusual way | Second look at the first pass |
+| The tool that packs a preview checks some things only after it has emptied its own target | First pass, the builder's note |
+| Not measured for the draft privacy text: what a browser carries along when a tab is duplicated or a closed tab is opened again | First pass |
 
 ## Waits for the owner
 

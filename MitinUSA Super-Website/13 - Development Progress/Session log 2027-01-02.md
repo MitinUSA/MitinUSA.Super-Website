@@ -1,0 +1,32 @@
+---
+type: session-log
+status: current
+updated: 2027-01-02
+---
+
+# Session log 2027-01-02
+
+Continues [[Session log 2027-01-01]]. Exact times and the exact order were not recorded. The owner sent no message during this part of the work. The owner's last word is still "Build remaining pages" (D-022).
+
+## The repair for widened letter spacing was closed
+
+- The second independent review approved it: no serious finding. What it left over, four small points and one thing outside its round, went into the first refinement pass. See [[Text spacing - results]].
+
+## The owner's guide was written
+
+- [[Owner's guide]] says in plain words how the site is kept true and up to date: the two versions of the site, how to confirm something, how to ask for a change, how a buyer's inquiry arrives, what never happens without the owner's yes, what the backups are for, and a short monthly routine for after the launch. The part about the web host follows when a host is chosen.
+- It is number 20 of the brief's 22 deliverables. [[Deliverables status]] was brought in step.
+
+## Refinement pass 1
+
+The list is [[Refinement pass 1 - list]], the results are in [[Refinement pass 1 - results]].
+
+- Sixteen repairs were made as one batch, each saved as a version of its own, each with a test that failed before the repair and passes after it. Eleven came from the security review and the search engine review, five from the review of the text spacing repair.
+- One of them changes what a visitor sees: "Products" is now underlined in the top bar and in the phone menu on the pages below it.
+- One repair could not be made as ordered. The new wording for the draft privacy text said that clearing the site's data in the browser removes everything the site keeps there. The builder measured that the browser still knows how far the visitor had scrolled while the tab stays open, stopped, and reported it. The director then gave a wording that matches the measurement (decision 59 in [[Stage 2 - decisions and open items]]). The text stays on hold.
+- The full test run on all sixteen passed: 270 tests of the rules and tools, 29 on trial builds, 2,301 in a browser, none failed, 26.3 minutes.
+- The independent review built the version before for itself and compared every page of the three builds at six window sizes. It found all sixteen points done as ordered and only the intended differences in look. It left one point to fix for upkeep (a safety check written twice, word for word) and three small ones: the "Not found" page showed the mark under "Products" in the top bar when the wrong address began with /products/; a mistyped source folder could still empty an earlier copy; a mistyped option of one building tool was ignored without a word.
+- All four went back to the builder in one round.
+- The builder repaired all four, each as a version of its own. A second reviewer looked at these fixes only and approved them; it left two small points about an old helper tool, which are on the list for the second pass (decision 62).
+- The full test run on the fixed version passed: 271 tests of the rules and tools, 29 on trial builds, 2,305 in a browser, none failed, 26.6 minutes. Every record is still on hold (166 of 166). The draft privacy text is the one record whose wording changed.
+- The notes were brought in step: the results, the list (with a new part "For the second pass"), the two review notes (each now says what has been repaired since), the deliverables table, the dashboard, and three new questions for the owner (Q-A15, Q-G3, Q-G4).

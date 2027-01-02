@@ -123,6 +123,10 @@ In the order they were taken. "If wrong" says what it would cost to change.
 56. **The review's small points and the windows between the six tested ones went into the same round,** against the usual rule that small points wait. The reviewer had found text and one button still lost at window sizes in between, and the standard does not stop at six sizes. If wrong: the round takes longer.
 57. **The repair was saved to GitHub before its second review had ended.** The session's worker had been restarted, the seven saved versions existed on one machine only, and the full test run on them had passed. If wrong: for less than an hour GitHub's working branch held a version whose review was open. The review then approved it.
 58. **What the second review left over was put into the first refinement pass** and not into another round of the repair. If wrong: five small points are repaired a few hours later.
+59. **The draft privacy text says what was measured, not what I had first written.** My wording said that clearing the site's data in the browser removes everything. The builder measured that this is not so while the tab stays open: the browser still knows how far the visitor had scrolled. The draft now says "Clearing this site's data in your browser and closing the site's tabs removes everything." The text stays on hold until the owner confirms it. If wrong: one sentence of a draft changes again.
+60. **"See this series" now names its series for a screen reader and a search engine** (for example "See this series: Kuromi Goth"). Nothing a visitor sees changes. If wrong: the added words are taken out again.
+61. **All four findings of the review of the first refinement pass went back to the builder in one round,** the three small ones too. One of them was a look that had changed without being asked for (the mark under "Products" on the "Not found" page); the other two are cheap safeguards in tools this pass had just changed. If wrong: about an hour more work and one more full test run.
+62. **Two small points the second look left over are put off to the second refinement pass.** Both concern the helper tool that packs the three first design concepts for showing, which belongs to a closed round: it can make an incomplete copy without saying so when its source is built in an unusual way. It deletes nothing outside folders it made itself. If wrong: should that tool be used again for a new round of concepts before the second pass, an incomplete copy could go unnoticed until someone opens it.
 
 ## Small findings set aside
 
@@ -138,7 +142,7 @@ None of these is wrong for a visitor today. They are listed so that nothing is d
 
 **For the refinement passes**
 
-- "Products" is not marked in the top bar while a category or series page is open.
+- Done on 2027-01-02 (decision 51): "Products" is marked in the top bar and the phone menu while a category or series page is open. See [[Refinement pass 1 - results]].
 - In the preview, four places show a picture without a "to confirm" tag (decision 33).
 - Done on 2027-01-01 (decisions 52 to 58): text lost when a visitor widens letter spacing. Measuring found it on nearly every page, not only in four series names. See [[Text spacing - results]].
 - While a font is on its way, a line of facts on a series page can still take one line more or less for a moment (highest shift 0.059 on Transformers at 360 px). It is inside the limit.
@@ -150,6 +154,8 @@ None of these is wrong for a visitor today. They are listed so that nothing is d
 
 **Housekeeping in the code and tests**
 
+- The helper tool for the three first design concepts (`bundle.py`) can make a copy without a start page, or without its pictures or its 3D library, and end without an error, when its source is built in an unusual way (decision 62). For the second refinement pass.
+- The tool that packs a preview for the private page checks some things only after it has emptied its target, for example a picture named in a style sheet. A broken preview would leave a half-made copy there. It never touches another folder.
 - A test on Home counts six wall pictures as a fixed number.
 - One type shortcut in the catalog tabs.
 - Numbers of the brand wall's layout are written in two files, a list-format line in two files, and the redirect targets are typed out instead of taken from the list of addresses.
@@ -179,7 +185,7 @@ Every headline and sentence on the site is a draft until the owner approves it (
 | About | Its range comes from Taiwan, Japan, South Korea, Thailand and other countries. |
 | About | MITIN distributes High Up sparkling water in the United States. |
 | Privacy, "What this site keeps" | This site sets no cookies and has no analytics, advertising or social media scripts. |
-| Privacy | Your inquiry list and your choice of catalog view are kept in your own browser, on your device. They are not sent to MITIN or to anyone else. Removing the items empties the list, and clearing this site's data in your browser removes both. |
+| Privacy | Your inquiry list and your choice of catalog view are kept in your own browser, on your device. While a tab is open, your browser also remembers how far you had scrolled on each page. None of this is sent to MITIN or to anyone else. Removing the items empties the list. The catalog view and the scroll positions are kept for the open tab only. Clearing this site's data in your browser and closing the site's tabs removes everything. (Changed on 2027-01-02, decision 59.) |
 | Privacy, "When you write to us" | An inquiry or a message is sent by your own email app, through your own email provider, to customerservice@mitinusa.com. This site does not send it and does not see it. |
 | Privacy, "Questions" | For any question about this notice, write to customerservice@mitinusa.com. |
 

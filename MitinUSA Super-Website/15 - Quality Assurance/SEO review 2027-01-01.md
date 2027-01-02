@@ -8,6 +8,19 @@ updated: 2027-01-01
 
 I read the finished files of the public build (5 pages, what a search engine gets today) and the preview build (36 pages, how it looks once things are confirmed). The basics are sound: every page has a title, a description and a language, and the preview asks search engines to stay out on all 36 pages. The public site is not ready to be found: it shows no product, its one company sentence is not yet confirmed, and old addresses would be moved "for good" to an empty catalog. No page was changed, built or tested for this review.
 
+## What has been repaired since
+
+Added on 2 January 2027. The findings below are left as they were written. These are repaired, each with a test, in [[Refinement pass 1 - results]]:
+
+| Finding | What was done |
+|---|---|
+| 2 | An old address whose new page is not public yet is moved "for now", not "for good" |
+| 6, in part | Every page carries its title, description and the site's name for link previews. A picture for them still needs one cleared picture and the site's address |
+| 8 | Each "See this series" link names its series for a screen reader and a search engine. What is seen is unchanged |
+| 14, in part | Picture texts say "shown together" instead of "the lineup photo" |
+
+Also new: "Products" is marked in the menus on the pages below it. Everything else waits for the owner or for the site's address, as listed under "Waits for the owner".
+
 ## Findings
 
 ### Fix before launch

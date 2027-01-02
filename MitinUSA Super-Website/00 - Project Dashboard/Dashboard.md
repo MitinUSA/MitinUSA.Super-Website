@@ -1,7 +1,7 @@
 ---
 type: dashboard
 status: current
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Dashboard
@@ -10,7 +10,7 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Wher
 
 **Where we are (2027-01-01):** the owner chose direction **B, Daylight Gallery** (D-010), approved the 3D product list (D-011), the name "MITIN" (D-012), the tagline (D-014), how inquiries are sent (D-015) and the written design of the whole site (D-018). **Astro** was chosen as the building tool (D-019). After the first preview the owner asked for more color and more focus on the product, and approved the revised look on 2026-12-31: round 3, "Full Color", in the **Bright** strength (D-020, D-021). Home, Products and the 24 High Up series pages were rebuilt in that look and shown as preview 2. On 2027-01-01 the owner approved building the remaining pages (D-022). **Every page of the site now exists,** tested and reviewed: the three category pages, Wholesale, Contact, Brands, About, Privacy, a page for addresses that do not exist, sending an inquiry by email, and the files a web host and a search engine need. The owner has a **third private preview**. The site lives in the folder `site/`.
 
-**In progress:** waiting for the owner's word on preview 3. Test results: [[Preview 3 results]]. Since the preview was handed over, the day the owner confirms the first product was rehearsed, and the two faults it found were repaired: [[Rehearsal of the first confirmation]]. Every decision the director took during this stage, what each costs if it is wrong, and every small finding that was set aside: [[Stage 2 - decisions and open items]]. Next after the owner's word: the motion pass, testing on more browsers and devices, two refinement passes, and the 3D track.
+**In progress:** waiting for the owner's word on preview 3. Test results: [[Preview 3 results]]. Since the preview was handed over, the day the owner confirms the first product was rehearsed, and the two faults it found were repaired: [[Rehearsal of the first confirmation]]. Every decision the director took during this stage, what each costs if it is wrong, and every small finding that was set aside: [[Stage 2 - decisions and open items]]. Next after the owner's word: the motion pass, testing on more browsers and devices, two refinement passes, and the 3D track. On 2027-01-02 the first refinement pass repaired sixteen findings of the reviews, and a guide in plain words for the owner was written: [[Refinement pass 1 - results]], [[Owner's guide]].
 
 **What the owner can do now:** open preview 3 and say what should change. On the Wholesale page, press "Open in my email app" and "Copy the text" and say what happens; no test can try a real email app. Read the draft wording, above all the seven company and privacy statements that stay off the public site until confirmed; they are listed in [[Stage 2 - decisions and open items]]. To confirm products, brands, pictures and statements, answer the [[Confirmation sheet]]: it lists every one of them with what the site would say, and asks three things for each. Still useful: a look on a real phone; clean pictures of the KitKat packs, larger can pictures and larger group photos of the two Marvel series, if they exist; the current product list (Q-C1); screenshots of the Faire page (Q-A14); a sharp logo file (Q-B2); the site's future address and where email is hosted (Q-F2). Full list: [[Open questions for the owner]].
 
@@ -24,8 +24,8 @@ New here? Read [[Brief Summary]], then [[Non-negotiables]], then this page. Wher
 | 4. Design system | Done for the approved look | White, Ink and ten vivid walls, each with a lettering color, a light and a floor tone, and the parts that stage 2 added (opening wall, brand wall, inquiry form, catalog views): [[Design system]] |
 | 5. Implementation | Done, waiting for the owner's word on preview 3 | Every page is built, tested and reviewed: [[Preview 3 results]]. The public site stays almost empty until the owner confirms products, pictures and statements. That first confirmation was rehearsed and nothing known is left to do before it: [[Rehearsal of the first confirmation]] |
 | 6. 3D and motion | Not started | Needs Blender and reference material. Three High Up series now have sharper front pictures, but there is still no back, side or flat label artwork for any product |
-| 7. Testing | Begun | Written reviews of security and of search basics: [[Security review 2027-01-01]], [[SEO review 2027-01-01]]. Still to do: other browsers, real devices, a screen reader, a real host |
-| 8. Refinement | List for the first pass written | [[Refinement pass 1 - list]]. At least two passes required |
+| 7. Testing | Begun | Written reviews of security and of search basics: [[Security review 2027-01-01]], [[SEO review 2027-01-01]]. Widened letter spacing measured and repaired: [[Text spacing - results]]. Still to do: other browsers, real devices, a screen reader, a real host |
+| 8. Refinement | First pass done (2027-01-02) | Sixteen repairs from the reviews, one of them visible: [[Refinement pass 1 - results]]. A second pass is required; what is left for it is in [[Refinement pass 1 - list]] |
 | 9. Final review | Not started | No deployment without approval |
 
 ## Blockers
@@ -75,9 +75,9 @@ Full list with reasons: [[Open questions for the owner]].
 - **3D:** [[3D candidates (proposal)]] · [[Reference material request]] · [[Blender pipeline (proposal)]]
 - **Tools:** [[Recommended tool stack (proposal)]] · [[Install inventory]] · [[Custom MITIN skills plan]] · [[MCP configuration (proposal)]]
 - **Build:** [[Stack decision (proposal)]] · [[Site map (draft)]]
-- **People and progress:** [[Agent roster]] · [[Session log 2027-01-01]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
+- **People and progress:** [[Agent roster]] · [[Session log 2027-01-02]] · [[Session log 2027-01-01]] · [[Session log 2026-12-31]] · [[Session log 2026-12-30]]
 - **Decisions:** [[Decision log]] · [[Open questions for the owner]] · [[Answered questions]] · [[Round 1 concept links]]
-- **Quality and launch:** [[Preview 3 results]] · [[Rehearsal of the first confirmation]] · [[Text spacing - results]] · [[Security review 2027-01-01]] · [[SEO review 2027-01-01]] · [[Refinement pass 1 - list]] · [[Stage 2 - decisions and open items]] · [[Preview 2 results]] · [[Rebuild in Full Color - decisions and open items]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]] · [[Owner's guide]]
+- **Quality and launch:** [[Preview 3 results]] · [[Rehearsal of the first confirmation]] · [[Text spacing - results]] · [[Security review 2027-01-01]] · [[SEO review 2027-01-01]] · [[Refinement pass 1 - list]] · [[Stage 2 - decisions and open items]] · [[Preview 2 results]] · [[Rebuild in Full Color - decisions and open items]] · [[Preview 1 results]] · [[Build 1 decisions and open items]] · [[QA plan (proposal)]] · [[Hosting and forms (proposal)]] · [[Approvals needed before launch]] · [[Owner's guide]] · [[Refinement pass 1 - results]]
 
 ## Source research
 
