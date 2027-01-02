@@ -313,7 +313,7 @@ test('a card and a row lead to the series page; a product has none', async ({ pa
   await card(page, item.name).locator('.field').click({ force: true });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(item.name);
   await expect.poll(() => roomColor(page)).toBe(rgb(item.room!));
-  await expect(products).not.toHaveAttribute('aria-current');
+  await expect(products).toHaveAttribute('aria-current', 'true');
   expect(await page.evaluate(() => (window as any).testKept), 'no full page load happened').toBe(true);
 });
 

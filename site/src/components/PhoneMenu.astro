@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { builtPages } from '../lib/built-pages.ts';
+import { currentMark } from '../lib/current.ts';
 import { FAIRE, navItems } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import StartInquiry from './StartInquiry.astro';
@@ -17,7 +18,7 @@ const items = navItems(await builtPages());
     <button class="menubtn" type="button" data-close>Close</button>
   </div>
   {items.length > 0 && (
-    <nav aria-label="Phone menu">{items.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</nav>
+    <nav aria-label="Phone menu">{items.map(({ label, href }) => <a href={href} aria-current={currentMark(href, Astro.url.pathname)}>{label}</a>)}</nav>
   )}
   <div class="sheet-foot">
     <StartInquiry />

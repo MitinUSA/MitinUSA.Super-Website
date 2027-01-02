@@ -307,6 +307,40 @@ test('the link to the page being read is marked, also after a page change', asyn
   await expect(marked).toHaveCount(0);
 });
 
+test('on every page under Products the bar and the phone menu mark it, with the look of the mark and not as the page itself', async ({ page }) => {
+  const wide = page.viewportSize()!.width >= 960;
+  const links = page.locator(':is(header .links, #menu nav) a', { hasText: 'Products' });
+  const marks = () => links.evaluateAll(all => all.map(link => link.getAttribute('aria-current')));
+  const look = () => links.evaluateAll(all => all.map(link => {
+    const { backgroundImage, backgroundSize, backgroundPosition, textDecorationLine, textDecorationThickness, textUnderlineOffset } = getComputedStyle(link);
+    return { backgroundImage: backgroundImage.replace(/rgb[^)]*\)/g, 'color'), backgroundSize, backgroundPosition, textDecorationLine, textDecorationThickness, textUnderlineOffset };
+  }));
+  await page.goto('products/index.html');
+  expect(await marks()).toEqual(['page', 'page']);
+  const marked = await look();
+  for (const address of ['products/sparkling-water/index.html', 'products/kitkat/index.html', 'products/ramen/index.html', 'products/sparkling-water/hangyodon/index.html']) {
+    // Before any script: the page itself says it.
+    const html = await (await page.request.get(address)).text();
+    expect(html.match(/<a [^>]*aria-current="true"[^>]*>Products<\/a>/g), address).toHaveLength(2);
+    await page.goto(address);
+    await page.waitForLoadState('networkidle');
+    expect(await marks(), address).toEqual(['true', 'true']);
+    expect(await look(), address).toEqual(marked);
+    await expect(page.locator(':is(header .links, #menu nav) [aria-current]')).toHaveCount(2);
+  }
+  // The bar stays when the page changes, and its mark goes along.
+  await page.locator('.pager a').last().click();
+  await expect(page).not.toHaveTitle(/^Hangyodon/);
+  await expect.poll(marks).toEqual(['true', 'true']);
+  if (!wide) await page.getByRole('button', { name: 'Menu' }).click();
+  await page.locator(wide ? 'header .links' : '#menu nav').getByRole('link', { name: 'Products' }).click();
+  await expect(page).toHaveTitle('The catalog | MITIN');
+  await expect.poll(marks).toEqual(['page', 'page']);
+  await page.locator('header').getByRole('link', { name: 'MITIN, home' }).click();
+  await expect(page).toHaveTitle('MITIN: imported snacks and drinks for stores');
+  await expect.poll(marks).toEqual([null, null]);
+});
+
 /** The pages the preview has, by the same rule as the site. */
 const BUILT = pagesBuilt({
   series: records<Series>('series'), products: records<Product>('products'), brands: records<Brand>('brands'), texts: records<Text>('texts'),

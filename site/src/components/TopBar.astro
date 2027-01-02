@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { builtPages } from '../lib/built-pages.ts';
+import { currentMark } from '../lib/current.ts';
 import { navItems } from '../lib/nav.ts';
 import { pictureFile } from '../lib/picture-files.ts';
 import StartInquiry from './StartInquiry.astro';
@@ -13,7 +14,7 @@ const items = navItems(await builtPages());
     <span>MITIN</span>
   </a>
   {items.length > 0 && (
-    <nav class="links" aria-label="Main">{items.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}</nav>
+    <nav class="links" aria-label="Main">{items.map(({ label, href }) => <a href={href} aria-current={currentMark(href, Astro.url.pathname)}>{label}</a>)}</nav>
   )}
   <div class="bar-end">
     <button class="listbtn" type="button" data-open-list>
@@ -28,11 +29,12 @@ const items = navItems(await builtPages());
 <script>
   // The bar stays when the page changes, so the mark of the page being read must be moved. The menu
   // and the footer come new with each page.
+  import { currentMark } from '../lib/current.ts';
   import { onPage } from '../scripts/lifecycle.ts';
 
   onPage(() => {
     for (const link of document.querySelectorAll<HTMLAnchorElement>('.bar .links a')) {
-      link.ariaCurrent = link.pathname === location.pathname ? 'page' : null;
+      link.ariaCurrent = currentMark(link.pathname, location.pathname) ?? null;
     }
   });
 </script>
