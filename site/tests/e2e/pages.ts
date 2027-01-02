@@ -114,8 +114,11 @@ export async function scrollThrough(page: Page): Promise<void> {
       await frame();
       await frame();
     }
-    // A picture in a hidden part never loads.
-    await Promise.all([...document.images].filter(img => img.checkVisibility()).map(img => img.decode().catch(() => {})));
+    // A picture in a hidden part never loads. One further along a row that scrolls sideways comes in WebKit only once the
+    // row is scrolled, and until then its decode() never answers: such a picture is asked for here.
+    const shown = [...document.images].filter(img => img.checkVisibility());
+    for (const img of shown) if (!img.complete) img.loading = 'eager';
+    await Promise.all(shown.map(img => img.decode().catch(() => {})));
     await Promise.all(document.getAnimations().filter(({ timeline }) => timeline === document.timeline).map(({ finished }) => finished.catch(() => {})));
     scrollTo({ top: 0, behavior: 'instant' });
     await frame();
