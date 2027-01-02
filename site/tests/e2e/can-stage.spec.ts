@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import type { Design } from '../../src/scripts/can-stage.ts';
 import { BROWSER, type Browser } from './browser.ts';
 import { sideways } from './pages.ts';
+import { moved, told, watchShifts } from './shifts.ts';
 
 // The first frame is slow here: these machines draw WebGL without a graphics card.
 const FIRST_FRAME = 45_000;
@@ -85,12 +86,7 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(problems.filter(text => !KNOWN.some(known => known.test(text)))).toEqual([]));
 
 test('the still shows first, then the 3D can takes its place without moving the page', async ({ page }) => {
-  await page.addInitScript(() => {
-    (window as any).shift = 0;
-    new PerformanceObserver(list => {
-      for (const entry of list.getEntries() as any[]) if (!entry.hadRecentInput) (window as any).shift += entry.value;
-    }).observe({ type: 'layout-shift', buffered: true });
-  });
+  await watchShifts(page);
   await page.goto('styleguide/index.html');
   const full = stage(page);
   await full.scrollIntoViewIfNeeded();
@@ -106,7 +102,7 @@ test('the still shows first, then the 3D can takes its place without moving the 
   await expect(canvas(full)).toHaveAccessibleName('High Up sparkling water can, Hangyodon, design 1');
   await expect.poll(() => colorsAtCentre(page, canvas(full)), { timeout: FIRST_FRAME }).toBeGreaterThan(20);
   expect((await full.boundingBox())!.height).toBe(before!.height);
-  expect(await page.evaluate(() => (window as any).shift)).toBeLessThan(0.1);
+  expect(await moved(page), await told(page, 'while the can came')).toBeLessThan(0.1);
 });
 
 test('choosing a design changes the can and the pressed button', async ({ page }) => {

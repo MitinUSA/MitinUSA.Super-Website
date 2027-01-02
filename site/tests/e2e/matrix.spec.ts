@@ -7,25 +7,10 @@ import { test, expect, type Page } from '@playwright/test';
 import { serve } from '../../tools/local-server.mjs';
 import { seriesPage, seriesState, type Series } from '../../src/lib/catalog.ts';
 import { FIRST_FRAME, PAGES, PUBLIC_PAGES, open, orderedRecords, scrollThrough, sideways, tooLow, type PageType } from './pages.ts';
+import { firstPaint, moved, told, watchShifts } from './shifts.ts';
 import { TEXT_SPACING } from './text-spacing.ts';
 
 test.describe.configure({ timeout: 120_000 });
-
-declare global { interface Window { shifts: { value: number; at: number; what: string }[] } }
-
-/** Notes everything that moves without the visitor having done anything. */
-const watchShifts = (page: Page) => page.addInitScript(() => {
-  window.shifts = [];
-  type Shift = PerformanceEntry & { value: number; hadRecentInput: boolean; sources: { node?: Node }[] };
-  new PerformanceObserver(list => {
-    for (const { value, hadRecentInput, sources } of list.getEntries() as Shift[]) {
-      if (!hadRecentInput) window.shifts.push({ value, at: scrollY, what: sources.map(({ node }) => (node as HTMLElement)?.outerHTML?.slice(0, 80) ?? node?.textContent).join(' | ') });
-    }
-  }).observe({ type: 'layout-shift', buffered: true });
-});
-/** The sum of all of them. Browsers count only the worst few seconds, so this is the stricter number. */
-const moved = (page: Page) => page.evaluate(() => window.shifts.reduce((sum, { value }) => sum + value, 0));
-const told = async (page: Page, when: string) => `${when}: ${JSON.stringify(await page.evaluate(() => window.shifts), null, 1)}`;
 
 /** Loaded, with its letters, its 3D can where it has one, and half a second without a movement. */
 async function settled(page: Page, { can }: PageType): Promise<void> {
@@ -79,7 +64,7 @@ async function lateFonts(page: Page): Promise<string[]> {
   const held: string[] = [];
   await page.route('**/*.woff2', async route => {
     held.push(route.request().url());
-    await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+    await firstPaint(page);
     await route.continue();
   });
   return held;
